@@ -10,3 +10,5 @@ Décrire le / les cas d'usages pour la validation du correctif / évolution
 ## Breaking change
 Décrire le / les modifications engendrant une migration
 
+## Documentation
+Lien vers la documentation
