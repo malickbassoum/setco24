@@ -373,7 +373,7 @@ class WatermarkController
                     $size = $pdf->getTemplateSize($page);
                     $pdf->AddPage($size['orientation'], $size);
                     $pdf->useImportedPage($page);
-                    $pdf->SetFont($font, '', $fontSize);
+                    $pdf->SetFont($font, '', $watermark['size']);
                     $pdf->SetTextColor($fontColor[0], $fontColor[1], $fontColor[2]);
                     $pdf->SetAlpha((float)$opacity);
                     $pdf->StartTransform();
