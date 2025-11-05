@@ -83,7 +83,7 @@
             </button>
         </ng-container>
     </mat-menu>
-    <div *ngIf="this.fillingParameters.enable" style="padding: 10px;">
+    <div *ngIf="isCompletenessCriteria()" style="padding: 10px;">
         <div [style.color]="fillingRate.color" class="rate">{{ 'lang.contactFilledTo' | translate }}
             <b>{{ fillingRate.value }} %</b>
         </div>

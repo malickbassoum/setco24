@@ -1266,6 +1266,15 @@ export class ContactsFormComponent implements OnInit {
         const countFilling: number = this.contactForm.filter((contact: ContactFormInterface) => contact.filling).length;
         const countValNotEmpty: number = this.contactForm.filter((contact: ContactFormInterface) => !this.isEmptyValue(contact.control.value) && contact.filling).length;
 
+        // Verification whether criteria are defined
+        if (countFilling === 0) {
+            // No completeness criteria defined
+            this.fillingRate.value = null;
+            this.fillingRate.color = '';
+            this.fillingRate.class = '';
+            return;
+        }
+
         this.fillingRate.value = Math.round((countValNotEmpty * 100) / countFilling);
 
         if (this.fillingRate.value <= this.fillingParameters.first_threshold) {
@@ -1397,6 +1406,10 @@ export class ContactsFormComponent implements OnInit {
 
     isConfidentialAddress(): boolean {
         return this.contactForm.filter((contact: ContactFormInterface) => contact.unit === 'address').some((item: ContactFormInterface) => item.confidential && item.control.value === this.contactService.getConfidentialValue());
+    }
+
+    isCompletenessCriteria(): boolean {
+        return this.fillingParameters.enable && !this.functions.empty(this.fillingRate.value) && !Number.isNaN(this.fillingRate.value);
     }
 
     private _filter(value: string): string[] {
