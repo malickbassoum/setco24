@@ -1065,14 +1065,33 @@ class SignatureBookController
             'where' => ['res_id = ?'],
             'data'  => [$args['id']]
         ]);
-        AttachmentModel::update([
-            'set'   => ['status' => 'DEL'],
-            'where' => ['origin = ?', 'status != ?'],
-            'data'  => ["{$args['id']},res_attachments", 'DEL']
+
+        $attachmentAndSignedVersions = AttachmentModel::getWithRecursive([
+            'select'       => [
+                'res_id',
+                'in_send_attach',
+                'res_id_master',
+                'title',
+                'attachment_type'
+            ],
+            'where'        => ['res_id = ?'],
+            'data'         => [$args['id']],
+            'recursiveKey' => "rd.res_id || ',res_attachments' = t.origin",
+            'orderBy'      => ['res_id DESC']
         ]);
 
+        foreach ($attachmentAndSignedVersions as $attach) {
+            if ($attach['res_id'] != $args['id']) {
+                AttachmentModel::update([
+                    'set'   => ['status' => 'DEL'],
+                    'where' => ['res_id = ?'],
+                    'data'  => [$attach['res_id']]
+                ]);
+            }
+        }
+
         if (
-            AttachmentModel::hasAttachmentsSignedByResId(
+            !AttachmentModel::hasAttachmentsSignedByResId(
                 ['resId' => $attachment['res_id_master'], 'userId' => $GLOBALS['id']]
             )
         ) {

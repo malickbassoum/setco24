@@ -232,8 +232,8 @@ abstract class AttachmentModelAbstract
         $attachments = DatabaseModel::select([
             'select' => [1],
             'table'  => ['res_attachments'],
-            'where'  => ['res_id_master = ?', 'signatory_user_serial_id = ?'],
-            'data'   => [$args['resId'], $args['userId']],
+            'where'  => ['res_id_master = ?', 'signatory_user_serial_id = ?', 'status <> ?'],
+            'data'   => [$args['resId'], $args['userId'], 'DEL'],
         ]);
 
         if (empty($attachments)) {
@@ -327,7 +327,7 @@ abstract class AttachmentModelAbstract
             ValidatorModel::intType($aArgs, ['limit']);
         }
 
-        $attachments = DatabaseModel::selectRecursive([
+        return DatabaseModel::selectRecursive([
             'select'       => $aArgs['select'],
             'table'        => 'res_attachments',
             'recursiveKey' => $aArgs['recursiveKey'],
@@ -336,7 +336,5 @@ abstract class AttachmentModelAbstract
             'order_by'     => empty($aArgs['orderBy']) ? [] : $aArgs['orderBy'],
             'limit'        => empty($aArgs['limit']) ? null : $aArgs['limit']
         ]);
-
-        return $attachments;
     }
 }
