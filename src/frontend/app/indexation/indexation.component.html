@@ -78,9 +78,8 @@
                                     [title]="action.label"
                                     mat-menu-item
                                     role="menuitem">
-                                <span *ngIf="!action.enabled"
-                                      [title]="action.label"
-                                      style="flex:1;">{{ action.label }}</span><small
+                                <span [title]="action.label"
+                                      style="flex:1;">{{ action.label }}</span><small *ngIf="!action.enabled"
                                     [attr.aria-label]="'lang.badActionParam' | translate"
                                     [title]="'lang.badActionParam' | translate" color="warn"
                                     style="position: absolute;top: 15px;left: 140px;">{{ 'lang.badActionParam' | translate }}</small>
