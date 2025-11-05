@@ -65,8 +65,6 @@ export class ContactsFormComponent implements OnInit {
     @Output() submitEvent = new EventEmitter<number>();
     @Output() linkContact = new EventEmitter<number>();
 
-    Number = Number; 
-
     countries: any = [];
     countriesFilteredResult: Observable<string[]>;
     postcodesTownFilteredResult: Observable<string[]>;
@@ -1413,5 +1411,9 @@ export class ContactsFormComponent implements OnInit {
     private _filter(value: string): string[] {
         const filterValue = value.toLowerCase();
         return this.countries.filter((option: any) => option.toLowerCase().includes(filterValue));
+    }
+
+    isCompletenessCriteria(): boolean {
+        return this.fillingParameters.enable && !this.functions.empty(this.fillingRate.value) && !Number.isNaN(this.fillingRate.value);
     }
 }
