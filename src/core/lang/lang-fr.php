@@ -784,3 +784,4 @@ const _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_IN_ABOUT_30_DAYS = "Votre jeton d'accè
 <b>expirera dans environ 30 jours ou moins</b>.";
 const _CONTACT_YOUR_ADMIN_TO_RENEW_YOUR_TOKEN = "<br/><br/>Contactez votre administrateur pour renouveler votre jeton, 
 si nécessaire.<br/><br/>";
+const _SING_REQUEST_CANCELLED = "Demande de signature annulée";

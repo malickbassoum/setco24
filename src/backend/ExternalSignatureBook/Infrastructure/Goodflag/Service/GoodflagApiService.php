@@ -1117,6 +1117,8 @@ class GoodflagApiService implements GoodflagApiServiceInterface
                 $status = _SIGNED;
             } elseif (!empty($step['status']) && $step['status'] == 'refused') {
                 $status = _REFUSED;
+            } elseif (!empty($step['status']) && $step['status'] == 'signRequestCancelled') {
+                $status = _SING_REQUEST_CANCELLED;
             } elseif ($processDate == null && empty($step['status'])) {
                 $status = _PENDING;
             } else {
