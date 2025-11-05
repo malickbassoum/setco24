@@ -1408,12 +1408,12 @@ export class ContactsFormComponent implements OnInit {
         return this.contactForm.filter((contact: ContactFormInterface) => contact.unit === 'address').some((item: ContactFormInterface) => item.confidential && item.control.value === this.contactService.getConfidentialValue());
     }
 
+    isCompletenessCriteria(): boolean {
+        return this.fillingParameters.enable && !this.functions.empty(this.fillingRate.value) && !Number.isNaN(this.fillingRate.value);
+    }
+
     private _filter(value: string): string[] {
         const filterValue = value.toLowerCase();
         return this.countries.filter((option: any) => option.toLowerCase().includes(filterValue));
-    }
-
-    isCompletenessCriteria(): boolean {
-        return this.fillingParameters.enable && !this.functions.empty(this.fillingRate.value) && !Number.isNaN(this.fillingRate.value);
     }
 }
