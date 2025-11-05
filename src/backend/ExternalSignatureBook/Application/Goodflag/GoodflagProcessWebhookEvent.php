@@ -212,7 +212,9 @@ class GoodflagProcessWebhookEvent
      * @param array $workflow
      * @return array{
      *   sign?: array{step:int,timestamp:string|null,recipientEmail:string|null,recipientUserId:int|string|null},
-     *   uninvite?: list<array{step:int,timestamp:string|null,recipientEmail:string|null,recipientUserId:int|string|null}>
+     *   uninvite?: list<array{
+     *     step:int,timestamp:string|null,recipientEmail:string|null,recipientUserId:int|string|null
+     *   }>
      * }
      */
     private function mapRelativeStepPerOperationForSignEvent(array $workflow): array
@@ -273,11 +275,15 @@ class GoodflagProcessWebhookEvent
 
         $documents = $this->workflowDatabaseService->retrieveResourcesByWorkflowId($workflowId);
         if (!empty($documents['resources'])) {
-            $mainResource   = $this->mainResourceRepository->getMainResourceByResId($documents['resources'][0]['res_id']);
+            $mainResource   = $this->mainResourceRepository->getMainResourceByResId(
+                $documents['resources'][0]['res_id']
+            );
             $currentWorkflow = $mainResource->getExternalState()['signatureBookWorkflow'];
             $resIdSigned     = $mainResource->getResId();
         } elseif (!empty($documents['attachments'])) {
-            $attachment      = $this->attachmentRepository->getAttachmentByResId($documents['attachments'][0]['res_id']);
+            $attachment      = $this->attachmentRepository->getAttachmentByResId(
+                $documents['attachments'][0]['res_id']
+            );
             $currentWorkflow = $attachment->getExternalState()['signatureBookWorkflow'];
             $resIdSigned     = $attachment->getMainResource()->getResId();
         } else {
