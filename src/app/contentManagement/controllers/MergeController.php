@@ -1049,15 +1049,6 @@ class MergeController
                         'is_confidential'
                     ]
                 ]);
-                $postalAddress = ContactController::getContactAfnor($person);
-                unset($postalAddress[0]);
-                foreach ($postalAddress as $key => $value) {
-                    if (empty($value)) {
-                        unset($postalAddress[$key]);
-                    }
-                }
-                $postalAddress = array_values($postalAddress);
-                $person['postal_address'] = implode("\n", $postalAddress);
 
                 $canViewConfidentiality = PrivilegeController::hasPrivilege([
                     'privilegeId' => 'view_confidential_contact_information',
@@ -1076,8 +1067,17 @@ class MergeController
                             $person[$dbField] = "";
                         }
                     }
-                    $person['postal_address'] = "";
                 }
+
+                $postalAddress = ContactController::getContactAfnor($person);
+                unset($postalAddress[0]);
+                foreach ($postalAddress as $key => $value) {
+                    if (empty($value)) {
+                        unset($postalAddress[$key]);
+                    }
+                }
+                $postalAddress = array_values($postalAddress);
+                $person['postal_address'] = implode("\n", $postalAddress);
 
                 if (!empty($person['civility'])) {
                     $person['civility'] = ContactCivilityController::getLabelById(['id' => $person['civility']]);
