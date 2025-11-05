@@ -677,7 +677,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
             tap((data: any) => {
                 data = data.filter((contact: any) => !this.functions.empty(contact.email) || contact.type === 'contactGroup').map((contact: any) => {
                     let label: string;
-                    if (contact.type === 'user' || contact.type === 'contact') {
+                    if (['user', 'contact', 'entity'].indexOf(contact.type) > -1) {
                         if (!this.functions.empty(contact.firstname) && !this.functions.empty(contact.lastname)) {
                             label = `${contact.firstname} ${contact.lastname}`;
                         } else if (this.functions.empty(contact.firstname) && !this.functions.empty(contact.lastname)) {
@@ -1214,7 +1214,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
     }
 
     formatAndGetEmail(contact): string {
-        if (contact.type === 'user' || contact.type === 'contactGroup') return contact.email;
+        if (['user', 'entity', 'contactGroup'].indexOf(contact.type) > -1) return contact.email;
         return this.contactService.isConfidentialFieldWithoutValue(contact, 'email') ? '' : contact.email.value;
     }
 
@@ -1228,7 +1228,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
         return array.reduce<CorrespondentItem[]>((acc: CorrespondentItem[], item: CorrespondentItem): CorrespondentItem[] => {
             if (item.type === 'email') {
                 acc.push({ type: item.type, email: item.email });
-            } else if (['user', 'contact'].includes(item.type)) {
+            } else if (['user', 'contact', 'entity'].includes(item.type)) {
                 const result: CorrespondentItem = { id: item.id, type: item.type, confidential: item.confidential };
                 if (!this.functions.empty(item.email)) {
                     result.email = item.email;

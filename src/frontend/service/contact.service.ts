@@ -278,7 +278,7 @@ export class ContactService {
         email: string | { value: string, confidential: boolean };
         labelToDisplay: string;
     }): string {
-        if (['email', 'user'].includes(element.type)) {
+        if (['email', 'user', 'entity'].includes(element.type)) {
             return typeof element.email === 'string' ? element.email : element.labelToDisplay;
         } else if (element.type === 'contact' && typeof element.email === 'object') {
             if (element.email.confidential) {
