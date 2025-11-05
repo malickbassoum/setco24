@@ -65,6 +65,8 @@ export class ContactsFormComponent implements OnInit {
     @Output() submitEvent = new EventEmitter<number>();
     @Output() linkContact = new EventEmitter<number>();
 
+    Number = Number; 
+
     countries: any = [];
     countriesFilteredResult: Observable<string[]>;
     postcodesTownFilteredResult: Observable<string[]>;
@@ -1265,6 +1267,15 @@ export class ContactsFormComponent implements OnInit {
     checkFilling(): void {
         const countFilling: number = this.contactForm.filter((contact: ContactFormInterface) => contact.filling).length;
         const countValNotEmpty: number = this.contactForm.filter((contact: ContactFormInterface) => !this.isEmptyValue(contact.control.value) && contact.filling).length;
+
+        // Verification whether criteria are defined
+        if (countFilling === 0) {
+            // No completeness criteria defined
+            this.fillingRate.value = null;
+            this.fillingRate.color = '';
+            this.fillingRate.class = '';
+            return;
+        }
 
         this.fillingRate.value = Math.round((countValNotEmpty * 100) / countFilling);
 
