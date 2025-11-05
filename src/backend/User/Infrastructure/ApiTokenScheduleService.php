@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace MaarchCourrier\User\Infrastructure;
 
 use Exception;
+use History\controllers\HistoryController;
 use MaarchCourrier\User\Domain\Port\ApiTokenScheduleServiceInterface;
 use Notification\models\NotificationScheduleModel;
 use SrcCore\models\CoreConfigModel;
@@ -39,18 +40,16 @@ class ApiTokenScheduleService implements ApiTokenScheduleServiceInterface
      *
      * @param 'normal'|'deleted' $state
      * @param string $scriptPath
-     * @param string $configPath
      *
      * @return array
      */
-    private function buildCronPayload(string $state, string $scriptPath, string $configPath): array
+    private function buildCronPayload(string $state, string $scriptPath): array
     {
         // Always escape shell args to be safe with spaces/special chars.
         $scriptPath = escapeshellarg($scriptPath);
-        $configPath = escapeshellarg($configPath);
 
         // Tag the command so deletion can be scoped safely by the underlying model if supported.
-        $cmd = "php $scriptPath -c $configPath " . self::CRON_TAG;
+        $cmd = "sh $scriptPath " . self::CRON_TAG;
 
         return [
             'state' => $state, // "normal" to create, "deleted" to remove
@@ -74,10 +73,31 @@ class ApiTokenScheduleService implements ApiTokenScheduleServiceInterface
     {
         $configPath = CoreConfigModel::getConfigPath();
         $config = CoreConfigModel::getJsonLoaded(['path' => $configPath]);
-        $scriptPath = rtrim($config['config']['maarchDirectory'], '/') . '/bin/notification/' .
-            self::ALERT_SCRIPT_NAME;
-        $configPath = rtrim($config['config']['maarchDirectory'], '/') . "/$configPath";
-        $this->crontabAction($this->buildCronPayload('normal', $scriptPath, $configPath));
+        $rootDirectory = rtrim($config['config']['maarchDirectory'], '/');
+        $configPath = "$rootDirectory/bin/notification/$configPath";
+
+        $scriptPhpFilePathFromRootDir = "bin/notification/" . self::ALERT_SCRIPT_NAME;
+        $scriptShFilePath = self::getCronScriptPath($rootDirectory);
+        $fileOpen = fopen($scriptShFilePath, 'w+');
+
+        fwrite($fileOpen, '#!/bin/sh');
+        fwrite($fileOpen, "\n");
+        fwrite($fileOpen, "cd $rootDirectory");
+        fwrite($fileOpen, "\n");
+        fwrite($fileOpen, "php $scriptPhpFilePathFromRootDir -c $configPath ");
+        fwrite($fileOpen, "\n");
+        fclose($fileOpen);
+        shell_exec('chmod +x ' . escapeshellarg($scriptShFilePath));
+
+        $this->crontabAction($this->buildCronPayload('normal', $scriptShFilePath));
+
+        HistoryController::add([
+            'tableName' => 'notifications',
+            'recordId'  => self::CRON_TAG,
+            'eventType' => 'ADD',
+            'eventId'   => 'notificationadd',
+            'info'      => _NOTIFICATION_SCRIPT_ADDED,
+        ]);
     }
 
     public function doesNotifAlert(): bool
@@ -102,9 +122,29 @@ class ApiTokenScheduleService implements ApiTokenScheduleServiceInterface
     {
         $configPath = CoreConfigModel::getConfigPath();
         $config = CoreConfigModel::getJsonLoaded(['path' => $configPath]);
-        $scriptPath = rtrim($config['config']['maarchDirectory'], '/') . '/bin/notification/' .
-            self::ALERT_SCRIPT_NAME;
-        $configPath = rtrim($config['config']['maarchDirectory'], '/') . "/$configPath";
-        $this->crontabAction($this->buildCronPayload('deleted', $scriptPath, $configPath));
+        $rootDirectory = rtrim($config['config']['maarchDirectory'], '/');
+        $scriptShFilePath = self::getCronScriptPath($rootDirectory);
+        $this->crontabAction($this->buildCronPayload('deleted', $scriptShFilePath));
+        shell_exec("rm $scriptShFilePath");
+    }
+
+    private function getCronScriptPath(string $rootDirectory): string
+    {
+        $alertScriptShFilename = 'notification';
+        $customId = CoreConfigModel::getCustomId();
+        if (!empty($customId)) {
+            $alertScriptShFilename .= '_' . str_replace(' ', '', $customId);
+        }
+        $alertScriptShFilename .= '_ApiTokenExpirationAlert.sh';
+
+        $pathToFollow = $rootDirectory;
+        if (!empty($customId)) {
+            $pathToFollow = "$rootDirectory/custom/$customId";
+            if (!file_exists("$pathToFollow/bin/notification/scripts/")) {
+                mkdir("$pathToFollow/bin/notification/scripts/", 0777, true);
+            }
+        }
+
+        return "$pathToFollow/bin/notification/scripts/$alertScriptShFilename";
     }
 }
