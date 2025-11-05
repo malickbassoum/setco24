@@ -83,7 +83,7 @@
             </button>
         </ng-container>
     </mat-menu>
-    <div *ngIf="fillingParameters.enable && fillingRate.value !== null && !Number.isNaN(fillingRate.value)" style="padding: 10px;">
+    <div *ngIf="fillingParameters.enable && !functions.empty(fillingRate.value) && !Number.isNaN(fillingRate.value)" style="padding: 10px;">
         <div [style.color]="fillingRate.color" class="rate">{{ 'lang.contactFilledTo' | translate }}
             <b>{{ fillingRate.value }} %</b>
         </div>
