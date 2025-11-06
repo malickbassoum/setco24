@@ -1136,6 +1136,9 @@ class EmailController
                 $returnEmail['recipients'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
                     ? $contact['firstname'] . ' ' . $contact['lastname']
                     : $contact['company'];
+            } elseif ($recipient['type'] == 'entity') {
+                $entityLabel = EntityModel::getById(['select' => ['entity_label'], 'id' => $recipient['id']]);
+                $returnEmail['recipients'][$key]['labelToDisplay'] = $entityLabel['entity_label'];
             }
         }
 
@@ -1161,6 +1164,9 @@ class EmailController
                 $returnEmail['cc'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
                     ? $contact['firstname'] . ' ' . $contact['lastname']
                     : $contact['company'];
+            } elseif ($recipient['type'] == 'entity') {
+                $entityLabel = EntityModel::getById(['select' => ['entity_label'], 'id' => $recipient['id']]);
+                $returnEmail['cc'][$key]['labelToDisplay'] = $entityLabel['entity_label'];
             }
         }
 
@@ -1185,6 +1191,9 @@ class EmailController
                 $returnEmail['cci'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
                     ? $contact['firstname'] . ' ' . $contact['lastname']
                     : $contact['company'];
+            } elseif ($recipient['type'] == 'entity') {
+                $entityLabel = EntityModel::getById(['select' => ['entity_label'], 'id' => $recipient['id']]);
+                $returnEmail['cci'][$key]['labelToDisplay'] = $entityLabel['entity_label'];
             }
         }
 
