@@ -17,9 +17,11 @@ namespace Template\controllers;
 use Basket\models\BasketModel;
 use Contact\controllers\ContactController;
 use Contact\models\ContactModel;
+use Contact\models\ContactParameterModel;
 use CustomField\models\CustomFieldModel;
 use Entity\models\EntityModel;
 use Exception;
+use Group\controllers\PrivilegeController;
 use Note\models\NoteModel;
 use Resource\models\ResModel;
 use Resource\models\ResourceContactModel;
@@ -59,6 +61,21 @@ class DatasourceController
         $datasources['recipient'][0] = $aArgs['params']['recipient'];
         $datasources['res_letterbox'] = [];
         $datasources['sender'] = [];
+
+        $idRecipient = $aArgs['params']['recipient']['id'];
+        $canViewConfidentialContacts = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId'      => $idRecipient
+        ]);
+
+        if (!$canViewConfidentialContacts) {
+            $confidentialFieldsContact = ContactParameterModel::get([
+                'select' => ['identifier'],
+                'where'  => ['confidential = ?'],
+                'data'   => [true]
+            ]);
+            $confidentialFieldsContact = array_column($confidentialFieldsContact, 'identifier');
+        }
 
         $basket = BasketModel::getByBasketId(['select' => ['id'], 'basketId' => 'MyBasket']);
         $preferenceBasket = UserBasketPreferenceModel::get([
@@ -154,6 +171,15 @@ class DatasourceController
             if (!empty($resourceContacts)) {
                 $contact = ContactModel::getById(['id' => $resourceContacts['item_id'], 'select' => ['*']]);
 
+                if ($contact['is_confidential'] && !$canViewConfidentialContacts) {
+                    foreach ($confidentialFieldsContact as $confidentialField) {
+                        $dbField = ContactController::MAPPING_FIELDS[$confidentialField] ?? null;
+                        if (!empty($dbField) && isset($contact[$dbField])) {
+                            $contact[$dbField] = null;
+                        }
+                    }
+                }
+
                 $postalAddress = ContactController::getContactAfnor($contact);
                 unset($postalAddress[0]);
                 $contact['postal_address'] = implode("\n", $postalAddress);
@@ -174,6 +200,21 @@ class DatasourceController
     {
         $datasources['recipient'][0] = $aArgs['params']['recipient'];
         $datasources['notes'] = [];
+
+        $idRecipient = $aArgs['params']['recipient']['id'];
+        $canViewConfidentialContacts = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId'      => $idRecipient
+        ]);
+
+        if (!$canViewConfidentialContacts) {
+            $confidentialFieldsContact = ContactParameterModel::get([
+                'select' => ['identifier'],
+                'where'  => ['confidential = ?'],
+                'data'   => [true]
+            ]);
+            $confidentialFieldsContact = array_column($confidentialFieldsContact, 'identifier');
+        }
 
         $basket = BasketModel::getByBasketId(['select' => ['id'], 'basketId' => 'MyBasket']);
         $preferenceBasket = UserBasketPreferenceModel::get([
@@ -251,6 +292,15 @@ class DatasourceController
             $contact = [];
             if (!empty($resourceContacts)) {
                 $contact = ContactModel::getById(['id' => $resourceContacts['item_id'], 'select' => ['*']]);
+
+                if ($contact['is_confidential'] && !$canViewConfidentialContacts) {
+                    foreach ($confidentialFieldsContact as $confidentialField) {
+                        $dbField = ContactController::MAPPING_FIELDS[$confidentialField] ?? null;
+                        if (!empty($dbField) && isset($contact[$dbField])) {
+                            $contact[$dbField] = null;
+                        }
+                    }
+                }
             }
             $datasources['sender'][] = $contact;
 
