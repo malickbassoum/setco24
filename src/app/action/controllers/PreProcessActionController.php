@@ -1,9 +1,13 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
+ *
+ * /
+
+ /**
  * @brief   Pre Process Action Controller
  * @author  dev <dev@maarch.org>
  * @ingroup core
@@ -23,6 +27,7 @@ use Contact\models\ContactModel;
 use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
 use CustomField\models\CustomFieldModel;
+use DateTime;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Doctype\models\DoctypeModel;
@@ -1178,6 +1183,45 @@ class PreProcessActionController
                 'groupBy' => ['res_id_master', 'title', 'res_id', 'chrono', 'recipient_id', 'recipient_type']
             ]);
 
+            $filteredAttachments = [];
+            $attachmentsByResIdMaster = [];
+
+            foreach ($aAttachments as $attachment) {
+                $masterId = $attachment['res_id_master'];
+
+                if (!isset($attachmentsByResIdMaster[$masterId])) {
+                    $attachmentsByResIdMaster[$masterId] = [];
+                }
+
+                // Déterminer l'identifiant d'origine
+                if (!empty($attachment['relation'])) {
+                    // Extraire le premier ID de la relation
+                    $relationParts = explode(',', $attachment['relation']);
+                    $originKey = $relationParts[0]; // Utiliser le premier ID de relation comme clé de groupe
+                } else {
+                    $originKey = $attachment['res_id']; // Si pas de relation, utiliser son propre ID
+                }
+
+                // Ajouter ou remplacer si c'est une version plus récente
+                if (!isset($attachmentsByResIdMaster[$masterId][$originKey])) {
+                    $attachmentsByResIdMaster[$masterId][$originKey] = $attachment;
+                } else {
+                    // Garder la version avec le res_id le plus élevé (dernière version)
+                    if ($attachment['res_id'] > $attachmentsByResIdMaster[$masterId][$originKey]['res_id']) {
+                        $attachmentsByResIdMaster[$masterId][$originKey] = $attachment;
+                    }
+                }
+            }
+
+            // Reconstruire le tableau plat
+            foreach ($attachmentsByResIdMaster as $masterAttachments) {
+                foreach ($masterAttachments as $attachment) {
+                    $filteredAttachments[] = $attachment;
+                }
+            }
+
+            $aAttachments = $filteredAttachments;
+
             foreach ($data['resources'] as $valueResId) {
                 $documentToSend = false;
                 foreach ($aAttachments as $key => $attachment) {
@@ -2275,13 +2319,13 @@ class PreProcessActionController
             ['resources' => $body['resources'], 'userId' => $GLOBALS['id']]
         );
 
-        $signableAttachmentsTypes = [];
+        /**$signableAttachmentsTypes = [];
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'signable']]);
         foreach ($attachmentsTypes as $type) {
             if ($type['signable']) {
                 $signableAttachmentsTypes[] = $type['type_id'];
             }
-        }
+        }*/
 
         $resourcesInformation = [];
         $env = new Environment();
@@ -2420,8 +2464,8 @@ class PreProcessActionController
                 ];
                 continue;
             }
-            $opinionLimitDate = new \DateTime($resource['opinion_limit_date']);
-            $today = new \DateTime('today');
+            $opinionLimitDate = new DateTime($resource['opinion_limit_date']);
+            $today = new DateTime('today');
             if ($opinionLimitDate < $today) {
                 $resourcesInformation['error'][] = [
                     'alt_identifier' => $resource['alt_identifier'],
@@ -2516,8 +2560,8 @@ class PreProcessActionController
                 ];
                 continue;
             }
-            $opinionLimitDate = new \DateTime($resource['opinion_limit_date']);
-            $today = new \DateTime('today');
+            $opinionLimitDate = new DateTime($resource['opinion_limit_date']);
+            $today = new DateTime('today');
             if ($opinionLimitDate < $today) {
                 $resourcesInformation['error'][] = [
                     'alt_identifier' => $resource['alt_identifier'],
@@ -2635,8 +2679,8 @@ class PreProcessActionController
                 ];
                 continue;
             }
-            $opinionLimitDate = new \DateTime($resource['opinion_limit_date']);
-            $today = new \DateTime('today');
+            $opinionLimitDate = new DateTime($resource['opinion_limit_date']);
+            $today = new DateTime('today');
             if ($opinionLimitDate < $today) {
                 $resourcesInformation['error'][] = [
                     'alt_identifier' => $resource['alt_identifier'],
