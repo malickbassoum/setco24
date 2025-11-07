@@ -308,9 +308,6 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
             this.cancelTemplateEdition();
         }
         this.rotation = null;
-
-        this.headerService.base64 = null;
-        this.headerService.resIdMaster = null;
     }
 
     loadFileFromBase64() {
