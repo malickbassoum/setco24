@@ -758,3 +758,4 @@ const _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_IN_ABOUT_30_DAYS = "Your personal acces
 or less</b>.";
 const _CONTACT_YOUR_ADMIN_TO_RENEW_YOUR_TOKEN = "<br/>Contact your administrator to renew your token, 
 if necessary.<br/><br/>";
+const _SING_REQUEST_CANCELLED = "Signature request cancelled";

@@ -188,6 +188,82 @@ class GoodflagProcessWebhookEvent
     }
 
     /**
+     * Build a summary of operations from a workflow payload.
+     *
+     * Expected shape:
+     * $workflow = [
+     *   ...,
+     *   'steps' => [
+     *     [
+     *       'logs' => [
+     *         [
+     *           'operation' => 'sign'|'uninvite'|...,
+     *           'created' => 1762353183797,
+     *           'recipientEmail' => 'user@example.com',
+     *           'recipientUserId' => 123|null
+     *         ],
+     *         ...
+     *       ]
+     *     ],
+     *     ...
+     *   ]
+     * ];
+     *
+     * @param array $workflow
+     * @return array{
+     *   sign?: array{step:int,timestamp:string|null,recipientEmail:string|null,recipientUserId:int|string|null},
+     *   uninvite?: list<array{
+     *     step:int,timestamp:string|null,recipientEmail:string|null,recipientUserId:int|string|null
+     *   }>
+     * }
+     */
+    private function mapRelativeStepPerOperationForSignEvent(array $workflow): array
+    {
+        $steps = $workflow['steps'] ?? [];
+        $result = [];
+
+        // Helper: find the last occurrence of an operation within a step's logs (scan from the end)
+        $findLastInStep = static function (array $logs, string $operation): ?array {
+            for ($i = count($logs) - 1; $i >= 0; $i--) {
+                $log = $logs[$i];
+                if (($log['operation'] ?? null) === $operation) {
+                    return $log;
+                }
+            }
+            return null;
+        };
+
+        foreach ($steps as $numStep => $step) {
+            $logs = $step['logs'] ?? [];
+
+            // Capture the last 'sign' found while iterating steps
+            $lastSign = $findLastInStep($logs, 'sign');
+            if ($lastSign !== null) {
+                $result['sign'] = [
+                    'step'            => $numStep + 1,
+                    'timestamp'       => $lastSign['created'] ?? null,
+                    'recipientEmail'  => $lastSign['recipientEmail'] ?? null,
+                    'recipientUserId' => $lastSign['recipientUserId'] ?? null,
+                ];
+            }
+
+            // Collect all 'uninvite' logs from earliest → latest
+            foreach ($logs as $log) {
+                if (($log['operation'] ?? null) === 'uninvite') {
+                    $result['uninvite'][] = [
+                        'step'            => $numStep + 1,
+                        'timestamp'       => $log['created'] ?? null,
+                        'recipientEmail'  => $log['recipientEmail'] ?? null,
+                        'recipientUserId' => $log['recipientUserId'] ?? null,
+                    ];
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * @param string $workflowId
      * @return array
      * @throws GoodflagWorkflowIdNotFound
@@ -195,69 +271,82 @@ class GoodflagProcessWebhookEvent
     private function processSignEvent(string $workflowId): array
     {
         $workflow = $this->goodflagApiService->retrieveWorkflow($workflowId);
-
-        $relativeStep = [];
-        foreach ($workflow['steps'] as $numStep => $step) {
-            for ($i = count($step['logs']) - 1; $i >= 0; $i--) {
-                $log = $step['logs'][$i];
-                if ($log['operation'] === 'sign') {
-                    $relativeStep = [
-                        'step'            => $numStep + 1,
-                        'timestamp'       => $log['created'],
-                        'recipientEmail'  => $log['recipientEmail'],
-                        'recipientUserId' => $log['recipientUserId'] ?? null
-                    ];
-                    break;
-                }
-            }
-        }
+        $relative = $this->mapRelativeStepPerOperationForSignEvent($workflow);
 
         $documents = $this->workflowDatabaseService->retrieveResourcesByWorkflowId($workflowId);
-        if (isset($documents['resources']) && count($documents['resources']) > 0) {
-            $mainResource = $this->mainResourceRepository->getMainResourceByResId($documents['resources'][0]['res_id']);
+        if (!empty($documents['resources'])) {
+            $mainResource   = $this->mainResourceRepository->getMainResourceByResId(
+                $documents['resources'][0]['res_id']
+            );
             $currentWorkflow = $mainResource->getExternalState()['signatureBookWorkflow'];
-            $resIdSigned = $mainResource->getResId();
-        } elseif (isset($documents['attachments']) && count($documents['attachments']) > 0) {
-            $attachment = $this->attachmentRepository->getAttachmentByResId($documents['attachments'][0]['res_id']);
+            $resIdSigned     = $mainResource->getResId();
+        } elseif (!empty($documents['attachments'])) {
+            $attachment      = $this->attachmentRepository->getAttachmentByResId(
+                $documents['attachments'][0]['res_id']
+            );
             $currentWorkflow = $attachment->getExternalState()['signatureBookWorkflow'];
-            $resIdSigned = $attachment->getMainResource()->getResId();
+            $resIdSigned     = $attachment->getMainResource()->getResId();
         } else {
             throw new GoodflagWorkflowIdNotFound($workflowId);
         }
 
-        foreach ($currentWorkflow['workflow'] as $key => $workflowStep) {
+        $sign      = $relative['sign'];
+        $uninvites = $relative['uninvite']  ?? [];
+
+        foreach ($currentWorkflow['workflow'] as $i => $step) {
+            $stepNum  = $step['step'];
+            $stepId   = $step['id']    ?? null;
+            $stepMail = $step['email'] ?? null;
+
+            // Mark the signed step
             if (
-                $workflowStep['step'] === $relativeStep['step'] &&
-                ((isset($workflowStep['id']) && $workflowStep['id'] === $relativeStep['recipientUserId']) ||
-                    (isset($workflowStep['email']) && $workflowStep['email'] === $relativeStep['recipientEmail']))
+                $stepNum === $sign['step'] &&
+                (
+                    ($stepId && $stepId === ($sign['recipientUserId'] ?? null)) ||
+                    ($stepMail && $stepMail === ($sign['recipientEmail'] ?? null))
+                )
             ) {
-                $currentWorkflow['workflow'][$key]['status'] = 'signed';
-                $currentWorkflow['workflow'][$key]['processedDate'] = (new DateTime())
-                    ->setTimestamp(intval($relativeStep['timestamp']) / 1000)
+                $currentWorkflow['workflow'][$i]['status'] = 'signed';
+                $currentWorkflow['workflow'][$i]['processedDate'] = (new DateTimeImmutable())
+                    ->setTimestamp(((int)$sign['timestamp']) / 1000)
                     ->format('c');
 
-                if (!empty($workflowStep['firstname']) || !empty($workflowStep['lastname'])) {
-                    $relativeStep['recipientName'] =
-                        trim($workflowStep['firstname'] . ' ' . $workflowStep['lastname']);
-                } elseif (!empty($workflowStep['id'])) {
-                    $goodflagUser = $this->goodflagApiService->retrieveSpecificUser($workflowStep['id']);
-                    $relativeStep['recipientName'] = $goodflagUser['firstName'] . ' ' . $goodflagUser['lastName'];
+                $sign['recipientName'] = trim(($step['firstname'] ?? '') . ' ' . ($step['lastname'] ?? ''));
+                if (empty($sign['recipientName']) && !empty($stepId)) {
+                    $user = $this->goodflagApiService->retrieveSpecificUser($stepId);
+                    $sign['recipientName'] = trim(($user['firstName'] ?? '') . ' ' . ($user['lastName'] ?? ''));
                 }
+                continue;
+            }
 
-                break;
+            // Mark skipped (uninvited) steps
+            foreach ($uninvites as $u) {
+                if (
+                    $u['step'] === $stepNum &&
+                    (
+                        ($stepId && $stepId === ($u['recipientUserId'] ?? null)) ||
+                        ($stepMail && $stepMail === ($u['recipientEmail'] ?? null))
+                    )
+                ) {
+                    $currentWorkflow['workflow'][$i]['status'] = 'signRequestCancelled';
+                    $currentWorkflow['workflow'][$i]['processedDate'] = (new DateTimeImmutable())
+                        ->setTimestamp(((int)$u['timestamp']) / 1000)
+                        ->format('c');
+                    break;
+                }
             }
         }
 
         $this->workflowDatabaseService->updateWorkflowStateInDatabase(
             $workflowId,
             $currentWorkflow['workflow'],
-            $relativeStep['recipientName']
+            $sign['recipientName']
         );
 
         return [
             'tableName' => 'res_letterbox',
             'resId'     => $resIdSigned,
-            'message'   => '[Goodflag] Signature du parapheur par ' . $relativeStep['recipientName']
+            'message'   => '[Goodflag] Signature du parapheur par ' . $sign['recipientName'],
         ];
     }
 
