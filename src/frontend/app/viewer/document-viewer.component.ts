@@ -1402,6 +1402,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         if (!isSaveEvent) {
             this.templateId = null;
             this.triggerEvent.emit('isEditorClosed');
+            this.file.src = this.base64ToArrayBuffer(this.headerService.base64);
         }
     }
 
