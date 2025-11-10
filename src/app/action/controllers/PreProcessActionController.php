@@ -2319,14 +2319,6 @@ class PreProcessActionController
             ['resources' => $body['resources'], 'userId' => $GLOBALS['id']]
         );
 
-        /**$signableAttachmentsTypes = [];
-        $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'signable']]);
-        foreach ($attachmentsTypes as $type) {
-            if ($type['signable']) {
-                $signableAttachmentsTypes[] = $type['type_id'];
-            }
-        }*/
-
         $resourcesInformation = [];
         $env = new Environment();
 
