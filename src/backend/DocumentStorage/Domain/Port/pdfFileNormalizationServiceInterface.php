@@ -15,7 +15,7 @@
 
 namespace MaarchCourrier\DocumentStorage\Domain\Port;
 
-interface pdfFileNormalizationServiceInterface
+interface PdfFileNormalizationServiceInterface
 {
     public function normalize(string $pdfBytes): string;
 }

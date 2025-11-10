@@ -20,7 +20,7 @@ use SrcCore\models\CoreConfigModel;
 use setasign\Fpdi\Tcpdf\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
 
-class pdfFileNormalizationService implements pdfFileNormalizationServiceInterface
+class PdfFileNormalizationService implements PdfFileNormalizationServiceInterface
 {
     /**
      * Normalizes a PDF string using the FPDI library. It processes the PDF to correct its
