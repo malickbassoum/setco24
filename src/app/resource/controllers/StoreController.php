@@ -25,6 +25,7 @@ use Entity\models\EntityModel;
 use Exception;
 use IndexingModel\models\IndexingModelFieldModel;
 use IndexingModel\models\IndexingModelModel;
+use MaarchCourrier\DocumentStorage\Infrastructure\Service\pdfFileNormalizationService;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\CheckDocumentSignatureFieldService;
 use Resource\models\ChronoModel;
 use Resource\models\ResModel;
@@ -70,6 +71,11 @@ class StoreController
 
                     if (isset($data['external_state']) && is_array($data['external_state'])) {
                         $data['external_state'] = json_encode($data['external_state']);
+                    }
+
+                    if (!$hasElectronicCertificate) {
+                        $pdfFileNormalizationService = new PdfFileNormalizationService();
+                        $fileContent = $pdfFileNormalizationService->normalize($fileContent);
                     }
                 }
 
@@ -157,6 +163,11 @@ class StoreController
 
                     if (isset($data['external_state']) && is_array($data['external_state'])) {
                         $data['external_state'] = json_encode($data['external_state']);
+                    }
+
+                    if (!$hasElectronicCertificate) {
+                        $pdfFileNormalizationService = new PdfFileNormalizationService();
+                        $fileContent = $pdfFileNormalizationService->normalize($fileContent);
                     }
                 }
 
