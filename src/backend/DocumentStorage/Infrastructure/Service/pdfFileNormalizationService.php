@@ -83,8 +83,107 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
         return $pdfBytes;
     }
 
+    /**
+     * Détecte si un PDF doit être normalisé (sans mutool).
+     * True si :
+     *  - au moins une page a /Rotate != 0
+     *  - au moins une page a /UserUnit != 1
+     *
+     * Implémentation robuste :
+     *  - 1 appel pdfinfo global (parse "Page rot:" et "UserUnit:")
+     *  - si >1 page : 1 appel pdfinfo -f 1 -l N (parse "Page <n> rot:")
+     */
+    private function pdfHasTransformations(string $pdfBytes, array $options = []): bool
+    {
+        $pdfinfoPath = $options['pdfinfoPath'] ?? 'pdfinfo';
+
+        // 1) Fichier temporaire
+        $tmpDir = rtrim(CoreConfigModel::getTmpPath(), '/').'/';
+        if (!is_dir($tmpDir) || !is_writable($tmpDir)) {
+            return false;
+        }
+        $base    = 'tmp_probe_' . ($GLOBALS['id'] ?? getmypid()) . '_' . mt_rand();
+        $pdfPath = $tmpDir . $base . '.pdf';
+        file_put_contents($pdfPath, $pdfBytes);
+
+        // Helper exec: environnement stable
+        $run = static function (string $cmd, string $cwd): array {
+            $path = getenv('PATH') ?: '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
+            // Forcer locale neutre pour des clés "Page rot", "UserUnit" en anglais
+            $prefix = 'LC_ALL=C LANG=C ';
+            $full = 'cd ' . escapeshellarg($cwd) . ' && ' . $prefix .
+                'PATH=' . escapeshellarg($path) . ' ' . $cmd . ' 2>&1';
+            $out = []; $code = 0; exec($full, $out, $code);
+            return [$code, implode("\n", $out)];
+        };
+
+        try {
+            // ---- Appel global
+            [$code, $out] = $run(escapeshellcmd($pdfinfoPath) . ' ' . escapeshellarg($pdfPath), $tmpDir);
+            if ($code !== 0) {
+                return false;
+            }
+
+            // Pages
+            $pages = 0;
+            if (preg_match('/^Pages:\s+(\d+)/mi', $out, $m)) {
+                $pages = (int)$m[1];
+            }
+
+            // 1a) Détection /Rotate globale (certaines versions affichent la rot. de la 1re page)
+            if (preg_match('/Page rot:\s*([0-9]+)/i', $out, $rm)) {
+                $rot = ((int)$rm[1]) % 360;
+                if ($rot !== 0) {
+                    return true;
+                }
+            }
+
+            // 1b) Détection UserUnit globale
+            // (selon versions, "UserUnit:" peut apparaître dans la sortie globale ou non)
+            if (preg_match('/UserUnit:\s*([0-9.]+)/i', $out, $um)) {
+                $uu = (float)$um[1];
+                if (abs($uu - 1.0) > 1e-6) {
+                    return true;
+                }
+            }
+
+            // Rien vu en global ? Si >1 page, refais un seul pdfinfo sur toutes les pages.
+            if ($pages > 1) {
+                [$c2, $out2] = $run(sprintf(
+                    '%s -f 1 -l %d %s',
+                    escapeshellcmd($pdfinfoPath), $pages, escapeshellarg($pdfPath)
+                ), $tmpDir);
+                if ($c2 === 0) {
+                    // Cherche "Page <n> rot: <angle>"
+                    if (preg_match('/Page\s+\d+\s+rot:\s*([0-9]+)/i', $out2, $rm2)) {
+                        $rot = ((int)$rm2[1]) % 360;
+                        if ($rot !== 0) {
+                            return true;
+                        }
+                    }
+                    // Cherche un UserUnit non 1 (rarement imprimé par page, mais on tente)
+                    if (preg_match('/UserUnit:\s*([0-9.]+)/i', $out2, $um2)) {
+                        $uu = (float)$um2[1];
+                        if (abs($uu - 1.0) > 1e-6) {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            // Si on arrive ici : pas de Rotate ni UserUnit anormal détecté
+            return false;
+
+        } finally {
+            @unlink($pdfPath);
+        }
+    }
+
     public function normalize(string $pdfBytes): string
     {
-        return $this->normalizePdfWithFpdi($pdfBytes);
+        if ($this->pdfHasTransformations($pdfBytes)) {
+            return $this->normalizePdfWithFpdi($pdfBytes);
+        }
+        return $pdfBytes;
     }
 }
