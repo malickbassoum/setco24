@@ -200,7 +200,7 @@
                 </ng-container>
             </div>
             <div>
-                <pdf-viewer (error)="onError($event)" *ngIf="file.src!==null" [autoresize]="true"
+                <pdf-viewer (error)="onError($event)" *ngIf="file.src !== null && !loading" [autoresize]="true"
                             [original-size]="false"
                             [render-text]="true" [rotation]="rotation" [show-all]="true" [src]="file.src"
                             [zoom]="zoom" style="width:100%;font-weight: initial;display: contents;">

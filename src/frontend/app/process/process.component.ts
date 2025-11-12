@@ -761,8 +761,9 @@ export class ProcessComponent implements OnInit, OnDestroy {
         // Remove the temporarily saved item in the session
         this.sessionStorage.remove('currentTool');
 
-        // reset base64
+        // reset base64 and resIdMaster
         this.headerService.base64 = null;
+        this.headerService.resIdMaster = null;
         this.appDocumentViewer.base64 = null;
     }
 
