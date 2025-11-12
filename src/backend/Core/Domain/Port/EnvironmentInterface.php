@@ -39,4 +39,6 @@ interface EnvironmentInterface
     public function getUniqueId(): string;
 
     public function getLanguageType(): string;
+
+    public function isPdfNormalizationEnabled(): bool;
 }

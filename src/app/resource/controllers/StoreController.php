@@ -25,6 +25,7 @@ use Entity\models\EntityModel;
 use Exception;
 use IndexingModel\models\IndexingModelFieldModel;
 use IndexingModel\models\IndexingModelModel;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\DocumentStorage\Infrastructure\Service\pdfFileNormalizationService;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\CheckDocumentSignatureFieldService;
 use Resource\models\ChronoModel;
@@ -63,6 +64,7 @@ class StoreController
                 //Check if electronic certificat is applied on main resource only for PDF
                 if ($args['format'] == 'pdf') {
                     $checkSignatureService = new CheckDocumentSignatureFieldService();
+                    $environnement = new Environment();
                     $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields(
                         $args['encodedFile']
                     );
@@ -73,7 +75,7 @@ class StoreController
                         $data['external_state'] = json_encode($data['external_state']);
                     }
 
-                    if (!$hasElectronicCertificate) {
+                    if (!$hasElectronicCertificate && $environnement->isPdfNormalizationEnabled()) {
                         $pdfFileNormalizationService = new PdfFileNormalizationService();
                         $fileContent = $pdfFileNormalizationService->normalize($fileContent);
                     }
@@ -155,6 +157,7 @@ class StoreController
                 //Check if electronic certificat is applied on attachment for PDF
                 if ($args['format'] == 'pdf') {
                     $checkSignatureService = new CheckDocumentSignatureFieldService();
+                    $environnement = new Environment();
                     $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields(
                         $args['encodedFile']
                     );
@@ -165,7 +168,7 @@ class StoreController
                         $data['external_state'] = json_encode($data['external_state']);
                     }
 
-                    if (!$hasElectronicCertificate) {
+                    if (!$hasElectronicCertificate && $environnement->isPdfNormalizationEnabled()) {
                         $pdfFileNormalizationService = new PdfFileNormalizationService();
                         $fileContent = $pdfFileNormalizationService->normalize($fileContent);
                     }

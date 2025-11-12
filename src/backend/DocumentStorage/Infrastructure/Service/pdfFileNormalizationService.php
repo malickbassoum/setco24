@@ -98,7 +98,7 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
         $pdfinfoPath = $options['pdfinfoPath'] ?? 'pdfinfo';
 
         // 1) Fichier temporaire
-        $tmpDir = rtrim(CoreConfigModel::getTmpPath(), '/').'/';
+        $tmpDir = rtrim(CoreConfigModel::getTmpPath(), '/') . DIRECTORY_SEPARATOR;
         if (!is_dir($tmpDir) || !is_writable($tmpDir)) {
             return false;
         }
@@ -113,7 +113,9 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
             $prefix = 'LC_ALL=C LANG=C ';
             $full = 'cd ' . escapeshellarg($cwd) . ' && ' . $prefix .
                 'PATH=' . escapeshellarg($path) . ' ' . $cmd . ' 2>&1';
-            $out = []; $code = 0; exec($full, $out, $code);
+            $out = [];
+            $code = 0;
+            exec($full, $out, $code);
             return [$code, implode("\n", $out)];
         };
 
@@ -149,10 +151,15 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
 
             // Rien vu en global ? Si >1 page, refais un seul pdfinfo sur toutes les pages.
             if ($pages > 1) {
-                [$c2, $out2] = $run(sprintf(
-                    '%s -f 1 -l %d %s',
-                    escapeshellcmd($pdfinfoPath), $pages, escapeshellarg($pdfPath)
-                ), $tmpDir);
+                [$c2, $out2] = $run(
+                    sprintf(
+                        '%s -f 1 -l %d %s',
+                        escapeshellcmd($pdfinfoPath),
+                        $pages,
+                        escapeshellarg($pdfPath)
+                    ),
+                    $tmpDir
+                );
                 if ($c2 === 0) {
                     // Cherche "Page <n> rot: <angle>"
                     if (preg_match('/Page\s+\d+\s+rot:\s*([0-9]+)/i', $out2, $rm2)) {
@@ -173,7 +180,6 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
 
             // Si on arrive ici : pas de Rotate ni UserUnit anormal détecté
             return false;
-
         } finally {
             @unlink($pdfPath);
         }

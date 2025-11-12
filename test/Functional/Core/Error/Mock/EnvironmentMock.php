@@ -25,6 +25,7 @@ class EnvironmentMock implements EnvironmentInterface
     ];
     public string $loggingMethod = 'standard';
     public bool $isLegacyConversionEnabled = true;
+    public bool $isPdfNormalizationEnabled = false;
 
     public function isDebug(): bool
     {
@@ -87,5 +88,13 @@ class EnvironmentMock implements EnvironmentInterface
     public function getLanguageType(): string
     {
         return "fr";
+    }
+
+    /**
+     * @return bool
+     */
+    public function isPdfNormalizationEnabled(): bool
+    {
+        return $this->isPdfNormalizationEnabled;
     }
 }
