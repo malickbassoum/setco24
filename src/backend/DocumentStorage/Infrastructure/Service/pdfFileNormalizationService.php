@@ -16,6 +16,13 @@
 namespace MaarchCourrier\DocumentStorage\Infrastructure\Service;
 
 use MaarchCourrier\DocumentStorage\Domain\Port\pdfFileNormalizationServiceInterface;
+use SetaPDF_Core_Document;
+use SetaPDF_Core_Document_Page_Contents;
+use SetaPDF_Core_Reader_String;
+use SetaPDF_Core_Type_Array;
+use SetaPDF_Core_Type_IndirectObject;
+use SetaPDF_Core_Type_IndirectReference;
+use SetaPDF_Core_Type_Stream;
 use SrcCore\models\CoreConfigModel;
 use setasign\Fpdi\Tcpdf\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
@@ -178,11 +185,98 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
                 }
             }
 
+            try {
+                if ($this->pdfHasEarlyCmTransformationWithSetaPdf($pdfBytes)) {
+                    return true;
+                }
+            } catch (\Throwable $ignored) {
+                // Si SetaPDF/Core pas dispo ou API différente, on ignore.
+                echo $ignored->getMessage();
+            }
+
             // Si on arrive ici : pas de Rotate ni UserUnit anormal détecté
             return false;
         } finally {
             @unlink($pdfPath);
         }
+    }
+
+    /**
+     * Détecte s'il existe un opérateur "cm" dans le flux d'une page
+     * avant toute opération de peinture (texte, forme, image...).
+     * → Retourne TRUE s'il y a une transformation précoce.
+     */
+    private function pdfHasEarlyCmTransformationWithSetaPdf(string $pdfBytes): bool
+    {
+        $libPath = CoreConfigModel::getSetaPdfFormFillerLibrary();
+        if (!file_exists($libPath)) {
+            return false;
+        }
+        require_once($libPath);
+
+        $reader   = new SetaPDF_Core_Reader_String($pdfBytes);
+        $document = SetaPDF_Core_Document::load($reader);
+        $pages    = $document->getCatalog()->getPages();
+        $count    = $pages->count();
+
+        $reCm    = '/\bcm\b/';
+        $rePaint = '/\b(Tj|TJ|Do|S|s|f\*?|F|B\*?|b\*?|re|m|l|BT|ET)\b/';
+
+        for ($i = 1; $i <= $count; $i++) {
+            $page = $pages->getPage($i);
+            $contents = $page->getContents();
+            $decodedList = [];
+
+            // ✅ Cas 1 : flux direct
+            if ($contents instanceof SetaPDF_Core_Type_Stream) {
+                $decodedList[] = $contents->getStream(true) ?? '';
+            } elseif ($contents instanceof SetaPDF_Core_Type_Array) {
+                foreach ($contents->getValue() as $el) {
+                    $streamObj = $this->resolveToStream($el);
+                    if ($streamObj instanceof SetaPDF_Core_Type_Stream) {
+                        $decodedList[] = $streamObj->getStream(true) ?? '';
+                    }
+                }
+            } elseif ($contents instanceof SetaPDF_Core_Document_Page_Contents) {
+                // getStream() concatène tout en un seul flux logique
+                $decodedList[] = $contents->getStream();
+            } elseif (method_exists($contents, 'getStreamObject')) {
+                $sObj = $contents->getStreamObject();
+                if ($sObj instanceof SetaPDF_Core_Type_IndirectObject) {
+                    $val = $sObj->getValue();
+                    if ($val instanceof SetaPDF_Core_Type_Stream) {
+                        $decodedList[] = $val->getStream(true) ?? '';
+                    }
+                }
+            }
+
+            foreach ($decodedList as $decoded) {
+                if (!is_string($decoded) || trim($decoded) === '') {
+                    continue;
+                }
+
+                $cmPos    = preg_match($reCm, $decoded, $m1, PREG_OFFSET_CAPTURE) ? $m1[0][1] : null;
+                $paintPos = preg_match($rePaint, $decoded, $m2, PREG_OFFSET_CAPTURE) ? $m2[0][1] : null;
+
+                if ($cmPos !== null && ($paintPos === null || $cmPos < $paintPos)) {
+                    return true; // ✅ Transformation détectée avant dessin
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /** Résolution utilitaire vers Stream */
+    private function resolveToStream($el)
+    {
+        if ($el instanceof SetaPDF_Core_Type_IndirectReference) {
+            $el = $el->getValue();
+        }
+        if ($el instanceof SetaPDF_Core_Type_IndirectObject) {
+            $el = $el->getValue();
+        }
+        return ($el instanceof SetaPDF_Core_Type_Stream) ? $el : null;
     }
 
     public function normalize(string $pdfBytes): string
