@@ -14,7 +14,8 @@
         "plugins": [],
         "newInternalParaph": false,
         "debug": false,
-        "isLegacyConversionEnabled": true
+        "isLegacyConversionEnabled": true,
+        "normalizePdf": false
     },
     "database": [
         {

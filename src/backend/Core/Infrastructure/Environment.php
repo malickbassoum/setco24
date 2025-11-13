@@ -128,4 +128,15 @@ class Environment implements EnvironmentInterface
     {
         return CoreConfigModel::getLanguage();
     }
+
+    /**
+     * @return bool
+     * @throws Exception
+     */
+    public function isPdfNormalizationEnabled(): bool
+    {
+        $file = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+        $config = $file['config'];
+        return $config['normalizePdf'] ?? true;
+    }
 }

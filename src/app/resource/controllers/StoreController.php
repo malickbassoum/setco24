@@ -25,6 +25,8 @@ use Entity\models\EntityModel;
 use Exception;
 use IndexingModel\models\IndexingModelFieldModel;
 use IndexingModel\models\IndexingModelModel;
+use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\DocumentStorage\Infrastructure\Service\PdfFileNormalizationService;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\CheckDocumentSignatureFieldService;
 use Resource\models\ChronoModel;
 use Resource\models\ResModel;
@@ -62,6 +64,7 @@ class StoreController
                 //Check if electronic certificat is applied on main resource only for PDF
                 if ($args['format'] == 'pdf') {
                     $checkSignatureService = new CheckDocumentSignatureFieldService();
+                    $environnement = new Environment();
                     $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields(
                         $args['encodedFile']
                     );
@@ -70,6 +73,11 @@ class StoreController
 
                     if (isset($data['external_state']) && is_array($data['external_state'])) {
                         $data['external_state'] = json_encode($data['external_state']);
+                    }
+
+                    if (!$hasElectronicCertificate && $environnement->isPdfNormalizationEnabled()) {
+                        $pdfFileNormalizationService = new PdfFileNormalizationService();
+                        $fileContent = $pdfFileNormalizationService->normalize($fileContent);
                     }
                 }
 
@@ -149,6 +157,7 @@ class StoreController
                 //Check if electronic certificat is applied on attachment for PDF
                 if ($args['format'] == 'pdf') {
                     $checkSignatureService = new CheckDocumentSignatureFieldService();
+                    $environnement = new Environment();
                     $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields(
                         $args['encodedFile']
                     );
@@ -157,6 +166,11 @@ class StoreController
 
                     if (isset($data['external_state']) && is_array($data['external_state'])) {
                         $data['external_state'] = json_encode($data['external_state']);
+                    }
+
+                    if (!$hasElectronicCertificate && $environnement->isPdfNormalizationEnabled()) {
+                        $pdfFileNormalizationService = new PdfFileNormalizationService();
+                        $fileContent = $pdfFileNormalizationService->normalize($fileContent);
                     }
                 }
 
