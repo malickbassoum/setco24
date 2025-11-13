@@ -15,7 +15,7 @@
 
 namespace MaarchCourrier\DocumentStorage\Infrastructure\Service;
 
-use MaarchCourrier\DocumentStorage\Domain\Port\pdfFileNormalizationServiceInterface;
+use MaarchCourrier\DocumentStorage\Domain\Port\PdfFileNormalizationServiceInterface;
 use SetaPDF_Core_Document;
 use SetaPDF_Core_Document_Page_Contents;
 use SetaPDF_Core_Reader_String;

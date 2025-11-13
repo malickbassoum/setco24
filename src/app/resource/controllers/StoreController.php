@@ -26,7 +26,7 @@ use Exception;
 use IndexingModel\models\IndexingModelFieldModel;
 use IndexingModel\models\IndexingModelModel;
 use MaarchCourrier\Core\Infrastructure\Environment;
-use MaarchCourrier\DocumentStorage\Infrastructure\Service\pdfFileNormalizationService;
+use MaarchCourrier\DocumentStorage\Infrastructure\Service\PdfFileNormalizationService;
 use MaarchCourrier\SignatureBook\Infrastructure\Service\CheckDocumentSignatureFieldService;
 use Resource\models\ChronoModel;
 use Resource\models\ResModel;
