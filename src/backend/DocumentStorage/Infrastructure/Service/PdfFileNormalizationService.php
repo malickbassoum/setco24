@@ -6,8 +6,8 @@
  * This file is part of Maarch software.
  *
  * /
-
-/**
+ *
+ * /**
  * @brief   pdfFileNormalization Service
  * @author  dev <dev@maarch.org>
  * @ingroup core
@@ -26,6 +26,7 @@ use SetaPDF_Core_Type_Stream;
 use SrcCore\models\CoreConfigModel;
 use setasign\Fpdi\Tcpdf\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
+use Throwable;
 
 class PdfFileNormalizationService implements PdfFileNormalizationServiceInterface
 {
@@ -61,7 +62,7 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
                 for ($i = 1; $i <= $pageCount; $i++) {
                     // Import de la page comme template (rotation gérée par FPDI)
                     $tplId = $pdf->importPage($i, $box);
-                    $size  = $pdf->getTemplateSize($tplId);
+                    $size = $pdf->getTemplateSize($tplId);
 
                     // Orientation physique de la page de sortie (pas de /Rotate)
                     $orientation = ($size['width'] >= $size['height']) ? 'L' : 'P';
@@ -74,7 +75,7 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
                     // Pose du template plein cadre
                     $pdf->useTemplate($tplId, 0, 0, $size['width'], $size['height'], false);
 
-                    // (Optionnel – alternative au fond blanc : clipping très strict)
+                    // (Optionnel – alternative au fond blanc: clipping très strict)
                     // $pdf->_out('q');
                     // $pdf->_out(sprintf('0 0 %.2F %.2F re W n', $size['width'], $size['height']));
                     // $pdf->useTemplate($tplId, 0, 0, $size['width'], $size['height'], false);
@@ -83,7 +84,7 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
 
                 // Retourne le PDF normalisé (string)
                 return $pdf->Output("", 'S'); // 'S' = retourne la chaîne binaire
-            } catch (\Throwable $e) {
+            } catch (Throwable) {
                 return $pdfBytes;
             }
         }
@@ -109,7 +110,7 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
         if (!is_dir($tmpDir) || !is_writable($tmpDir)) {
             return false;
         }
-        $base    = 'tmp_probe_' . ($GLOBALS['id'] ?? getmypid()) . '_' . mt_rand();
+        $base = 'tmp_probe_' . ($GLOBALS['id'] ?? getmypid()) . '_' . mt_rand();
         $pdfPath = $tmpDir . $base . '.pdf';
         file_put_contents($pdfPath, $pdfBytes);
 
@@ -139,7 +140,7 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
                 $pages = (int)$m[1];
             }
 
-            // 1a) Détection /Rotate globale (certaines versions affichent la rot. de la 1re page)
+            // 1a) Détection /Rotate globale (certaines versions affichent la rotation de la 1re page)
             if (preg_match('/Page rot:\s*([0-9]+)/i', $out, $rm)) {
                 $rot = ((int)$rm[1]) % 360;
                 if ($rot !== 0) {
@@ -148,7 +149,7 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
             }
 
             // 1b) Détection UserUnit globale
-            // (selon versions, "UserUnit:" peut apparaître dans la sortie globale ou non)
+            // (selon versions, "UserUnit :" peut apparaître dans la sortie globale ou non)
             if (preg_match('/UserUnit:\s*([0-9.]+)/i', $out, $um)) {
                 $uu = (float)$um[1];
                 if (abs($uu - 1.0) > 1e-6) {
@@ -189,8 +190,8 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
                 if ($this->pdfHasEarlyCmTransformationWithSetaPdf($pdfBytes)) {
                     return true;
                 }
-            } catch (\Throwable $ignored) {
-                // Si SetaPDF/Core pas dispo ou API différente, on ignore.
+            } catch (Throwable $ignored) {
+                // Si SetaPDF/Core pas disponible ou API différente, on ignore.
                 echo $ignored->getMessage();
             }
 
@@ -214,12 +215,12 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
         }
         require_once($libPath);
 
-        $reader   = new SetaPDF_Core_Reader_String($pdfBytes);
+        $reader = new SetaPDF_Core_Reader_String($pdfBytes);
         $document = SetaPDF_Core_Document::load($reader);
-        $pages    = $document->getCatalog()->getPages();
-        $count    = $pages->count();
+        $pages = $document->getCatalog()->getPages();
+        $count = $pages->count();
 
-        $reCm    = '/\bcm\b/';
+        $reCm = '/\bcm\b/';
         $rePaint = '/\b(Tj|TJ|Do|S|s|f\*?|F|B\*?|b\*?|re|m|l|BT|ET)\b/';
 
         for ($i = 1; $i <= $count; $i++) {
@@ -227,7 +228,7 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
             $contents = $page->getContents();
             $decodedList = [];
 
-            // ✅ Cas 1 : flux direct
+            // Cas 1 : flux direct
             if ($contents instanceof SetaPDF_Core_Type_Stream) {
                 $decodedList[] = $contents->getStream(true) ?? '';
             } elseif ($contents instanceof SetaPDF_Core_Type_Array) {
@@ -255,11 +256,11 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
                     continue;
                 }
 
-                $cmPos    = preg_match($reCm, $decoded, $m1, PREG_OFFSET_CAPTURE) ? $m1[0][1] : null;
+                $cmPos = preg_match($reCm, $decoded, $m1, PREG_OFFSET_CAPTURE) ? $m1[0][1] : null;
                 $paintPos = preg_match($rePaint, $decoded, $m2, PREG_OFFSET_CAPTURE) ? $m2[0][1] : null;
 
                 if ($cmPos !== null && ($paintPos === null || $cmPos < $paintPos)) {
-                    return true; // ✅ Transformation détectée avant dessin
+                    return true; // Transformation détectée avant dessin
                 }
             }
         }

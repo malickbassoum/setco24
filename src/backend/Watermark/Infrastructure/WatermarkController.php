@@ -5,9 +5,9 @@
  * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
- * /
+ */
 
-/**
+ /**
  * @brief   Watermark Controller
  * @author  dev <dev@maarch.org>
  * @ingroup core
