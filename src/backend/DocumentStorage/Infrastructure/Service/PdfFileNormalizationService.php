@@ -268,7 +268,7 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
     }
 
     /** Résolution utilitaire vers Stream */
-    private function resolveToStream($el)
+    private function resolveToStream(mixed $el): ?SetaPDF_Core_Type_Stream
     {
         if ($el instanceof SetaPDF_Core_Type_IndirectReference) {
             $el = $el->getValue();
