@@ -1241,8 +1241,7 @@ class PreProcessActionController
 
                     if ($signedIntegrated !== null) {
                         $filteredAttachments[] = $signedIntegrated;
-                    } // If response_project is integrated AND there is no signed version → send it
-                    elseif ($responseProjectIntegrated !== null && !$hasSignedResponse) {
+                    } elseif ($responseProjectIntegrated !== null && !$hasSignedResponse) {
                         $filteredAttachments[] = $responseProjectIntegrated;
                     }
                 }
