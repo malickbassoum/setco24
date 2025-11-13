@@ -6,8 +6,8 @@
  * This file is part of Maarch software.
  *
  * /
-
- /**
+ *
+ * /**
  * @brief   Pre Process Action Controller
  * @author  dev <dev@maarch.org>
  * @ingroup core
@@ -1169,54 +1169,82 @@ class PreProcessActionController
 
         if (!empty($templates)) {
             $aAttachments = AttachmentModel::get([
-                'select'  => [
-                    'max(relation) as relation',
+                'select' => [
+                    'relation',
                     'res_id_master',
                     'title',
                     'res_id',
                     'identifier as chrono',
                     'recipient_id',
-                    'recipient_type'
+                    'recipient_type',
+                    'attachment_type',
+                    'in_send_attach'
                 ],
-                'where'   => ['res_id_master in (?)', 'status not in (?)', 'in_send_attach = ?'],
-                'data'    => [$data['resources'], ['OBS', 'DEL', 'TMP', 'FRZ'], true],
-                'groupBy' => ['res_id_master', 'title', 'res_id', 'chrono', 'recipient_id', 'recipient_type']
+                'where'  => ['res_id_master in (?)', 'status not in (?)'],
+                'data'   => [$data['resources'], ['OBS', 'DEL', 'TMP', 'FRZ']],
             ]);
 
-            $filteredAttachments = [];
-            $attachmentsByResIdMaster = [];
-
-            foreach ($aAttachments as $attachment) {
-                $masterId = $attachment['res_id_master'];
-
-                if (!isset($attachmentsByResIdMaster[$masterId])) {
-                    $attachmentsByResIdMaster[$masterId] = [];
-                }
-
-                // Déterminer l'identifiant d'origine
-                if (!empty($attachment['relation'])) {
-                    // Extraire le premier ID de la relation
-                    $relationParts = explode(',', $attachment['relation']);
-                    $originKey = $relationParts[0]; // Utiliser le premier ID de relation comme clé de groupe
-                } else {
-                    $originKey = $attachment['res_id']; // Si pas de relation, utiliser son propre ID
-                }
-
-                // Ajouter ou remplacer si c'est une version plus récente
-                if (!isset($attachmentsByResIdMaster[$masterId][$originKey])) {
-                    $attachmentsByResIdMaster[$masterId][$originKey] = $attachment;
-                } else {
-                    // Garder la version avec le res_id le plus élevé (dernière version)
-                    if ($attachment['res_id'] > $attachmentsByResIdMaster[$masterId][$originKey]['res_id']) {
-                        $attachmentsByResIdMaster[$masterId][$originKey] = $attachment;
+            // Find original resource
+            $findOriginId = function ($resId, $attachments) use (&$findOriginId) {
+                foreach ($attachments as $att) {
+                    if ($att['res_id'] == $resId) {
+                        if (!empty($att['relation'])) {
+                            $relationParts = explode(',', $att['relation']);
+                            return $findOriginId((int)$relationParts[0], $attachments);
+                        }
+                        return $resId;
                     }
                 }
+                return $resId;
+            };
+
+            $filteredAttachments = [];
+            $attachmentsByOrigin = [];
+
+            // Group by origin
+            foreach ($aAttachments as $attachment) {
+                $originKey = $findOriginId($attachment['res_id'], $aAttachments);
+                $masterId = $attachment['res_id_master'];
+
+                if (!isset($attachmentsByOrigin[$masterId])) {
+                    $attachmentsByOrigin[$masterId] = [];
+                }
+                if (!isset($attachmentsByOrigin[$masterId][$originKey])) {
+                    $attachmentsByOrigin[$masterId][$originKey] = [];
+                }
+
+                $attachmentsByOrigin[$masterId][$originKey][] = $attachment;
             }
 
-            // Reconstruire le tableau plat
-            foreach ($attachmentsByResIdMaster as $masterAttachments) {
-                foreach ($masterAttachments as $attachment) {
-                    $filteredAttachments[] = $attachment;
+            foreach ($attachmentsByOrigin as $origins) {
+                foreach ($origins as $attachmentsGroup) {
+                    // Find if there is a signed_response with in_send_attach = true
+                    $signedIntegrated = null;
+                    $responseProjectIntegrated = null;
+                    $hasSignedResponse = false;
+
+                    foreach ($attachmentsGroup as $att) {
+                        // Find if there is a signed version whether it's integrated or not
+                        if ($att['attachment_type'] === 'signed_response') {
+                            $hasSignedResponse = true;
+
+                            // Find the most recent integrated signed version
+                            if ($att['in_send_attach']) {
+                                if ($signedIntegrated === null || $att['res_id'] > $signedIntegrated['res_id']) {
+                                    $signedIntegrated = $att;
+                                }
+                            }
+                        } elseif ($att['attachment_type'] === 'response_project' && $att['in_send_attach']) {
+                            $responseProjectIntegrated = $att;
+                        }
+                    }
+
+                    if ($signedIntegrated !== null) {
+                        $filteredAttachments[] = $signedIntegrated;
+                    } // If response_project is integrated AND there is no signed version → send it
+                    elseif ($responseProjectIntegrated !== null && !$hasSignedResponse) {
+                        $filteredAttachments[] = $responseProjectIntegrated;
+                    }
                 }
             }
 
@@ -1515,8 +1543,8 @@ class PreProcessActionController
 
                 $contact = ContactModel::get([
                     'select' => ['firstname', 'lastname', 'company'],
-                    'where' => ['id = ?'],
-                    'data' => [$resource['recipient_id']]
+                    'where'  => ['id = ?'],
+                    'data'   => [$resource['recipient_id']]
                 ]);
 
                 if (!empty($contact[0])) {
@@ -1561,8 +1589,8 @@ class PreProcessActionController
 
                         $contact = ContactModel::get([
                             'select' => ['firstname', 'lastname', 'company'],
-                            'where' => ['id = ?'],
-                            'data' => [$resourceContact['item_id']]
+                            'where'  => ['id = ?'],
+                            'data'   => [$resourceContact['item_id']]
                         ]);
 
                         if (!empty($contact[0])) {
