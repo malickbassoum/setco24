@@ -39,15 +39,15 @@ class DatasourceController
      */
     public static function notifEvents(array $aArgs): array
     {
-        $datasources['notification'][0] = $aArgs['params']['notification'];
-        $datasources['recipient'][0] = $aArgs['params']['recipient'];
-        $datasources['events'] = [];
+        $dataSources['notification'][0] = $aArgs['params']['notification'];
+        $dataSources['recipient'][0] = $aArgs['params']['recipient'];
+        $dataSources['events'] = [];
 
         foreach ($aArgs['params']['events'] as $event) {
-            $datasources['events'][] = $event;
+            $dataSources['events'][] = $event;
         }
 
-        return $datasources;
+        return $dataSources;
     }
 
     /**
@@ -58,24 +58,9 @@ class DatasourceController
      */
     public static function letterboxEvents(array $aArgs): array
     {
-        $datasources['recipient'][0] = $aArgs['params']['recipient'];
-        $datasources['res_letterbox'] = [];
-        $datasources['sender'] = [];
-
-        $idRecipient = $aArgs['params']['recipient']['id'];
-        $canViewConfidentialContacts = PrivilegeController::hasPrivilege([
-            'privilegeId' => 'view_confidential_contact_information',
-            'userId'      => $idRecipient
-        ]);
-
-        if (!$canViewConfidentialContacts) {
-            $confidentialFieldsContact = ContactParameterModel::get([
-                'select' => ['identifier'],
-                'where'  => ['confidential = ?'],
-                'data'   => [true]
-            ]);
-            $confidentialFieldsContact = array_column($confidentialFieldsContact, 'identifier');
-        }
+        $dataSources['recipient'][0] = $aArgs['params']['recipient'];
+        $dataSources['res_letterbox'] = [];
+        $dataSources['sender'] = [];
 
         $basket = BasketModel::getByBasketId(['select' => ['id'], 'basketId' => 'MyBasket']);
         $preferenceBasket = UserBasketPreferenceModel::get([
@@ -158,7 +143,7 @@ class DatasourceController
             ]);
             $res = array_merge($res, $resCustomFieldsData);
 
-            $datasources['res_letterbox'][] = $res;
+            $dataSources['res_letterbox'][] = $res;
 
             $resourceContacts = ResourceContactModel::get([
                 'where' => ['res_id = ?', "mode='sender'", "type='contact'"],
@@ -170,24 +155,16 @@ class DatasourceController
             $contact = [];
             if (!empty($resourceContacts)) {
                 $contact = ContactModel::getById(['id' => $resourceContacts['item_id'], 'select' => ['*']]);
-
-                if ($contact['is_confidential'] && !$canViewConfidentialContacts) {
-                    foreach ($confidentialFieldsContact as $confidentialField) {
-                        $dbField = ContactController::MAPPING_FIELDS[$confidentialField] ?? null;
-                        if (!empty($dbField) && isset($contact[$dbField])) {
-                            $contact[$dbField] = null;
-                        }
-                    }
-                }
+                $contact = self::contactDatasWithConfidentiality($aArgs['params']['recipient']['id'], $contact);
 
                 $postalAddress = ContactController::getContactAfnor($contact);
                 unset($postalAddress[0]);
                 $contact['postal_address'] = implode("\n", $postalAddress);
             }
-            $datasources['sender'][] = $contact;
+            $dataSources['sender'][] = $contact;
         }
 
-        return $datasources;
+        return $dataSources;
     }
 
     /**
@@ -198,23 +175,8 @@ class DatasourceController
      */
     public static function noteEvents(array $aArgs): array
     {
-        $datasources['recipient'][0] = $aArgs['params']['recipient'];
-        $datasources['notes'] = [];
-
-        $idRecipient = $aArgs['params']['recipient']['id'];
-        $canViewConfidentialContacts = PrivilegeController::hasPrivilege([
-            'privilegeId' => 'view_confidential_contact_information',
-            'userId'      => $idRecipient
-        ]);
-
-        if (!$canViewConfidentialContacts) {
-            $confidentialFieldsContact = ContactParameterModel::get([
-                'select' => ['identifier'],
-                'where'  => ['confidential = ?'],
-                'data'   => [true]
-            ]);
-            $confidentialFieldsContact = array_column($confidentialFieldsContact, 'identifier');
-        }
+        $dataSources['recipient'][0] = $aArgs['params']['recipient'];
+        $dataSources['notes'] = [];
 
         $basket = BasketModel::getByBasketId(['select' => ['id'], 'basketId' => 'MyBasket']);
         $preferenceBasket = UserBasketPreferenceModel::get([
@@ -247,7 +209,7 @@ class DatasourceController
                 $note = NoteModel::getById(['id' => $event['record_id']]);
                 $resId = $note['identifier'];
                 $resLetterbox = ResModel::getById(['select' => ['*'], 'resId' => $resId]);
-                $datasources['res_letterbox'][] = $resLetterbox;
+                $dataSources['res_letterbox'][] = $resLetterbox;
             }
 
             $note['linktodoc'] = trim($aArgs['params']['maarchUrl'], '/') .
@@ -274,14 +236,14 @@ class DatasourceController
             }
 
             if ($event['table_name'] == 'notes') {
-                $datasources['res_letterbox'][array_key_last(
-                    $datasources['res_letterbox']
+                $dataSources['res_letterbox'][array_key_last(
+                    $dataSources['res_letterbox']
                 )]['linktodoc'] = $note['linktodoc'];
-                $datasources['res_letterbox'][array_key_last(
-                    $datasources['res_letterbox']
+                $dataSources['res_letterbox'][array_key_last(
+                    $dataSources['res_letterbox']
                 )]['linktodetail'] = $note['linktodetail'];
-                $datasources['res_letterbox'][array_key_last(
-                    $datasources['res_letterbox']
+                $dataSources['res_letterbox'][array_key_last(
+                    $dataSources['res_letterbox']
                 )]['linktoprocess'] = $note['linktodoc'];
 
                 $labelledUser = UserModel::getLabelledUserById(['id' => $note['user_id']]);
@@ -292,31 +254,23 @@ class DatasourceController
             $contact = [];
             if (!empty($resourceContacts)) {
                 $contact = ContactModel::getById(['id' => $resourceContacts['item_id'], 'select' => ['*']]);
-
-                if ($contact['is_confidential'] && !$canViewConfidentialContacts) {
-                    foreach ($confidentialFieldsContact as $confidentialField) {
-                        $dbField = ContactController::MAPPING_FIELDS[$confidentialField] ?? null;
-                        if (!empty($dbField) && isset($contact[$dbField])) {
-                            $contact[$dbField] = null;
-                        }
-                    }
-                }
+                $contact = self::contactDatasWithConfidentiality($aArgs['params']['recipient']['id'], $contact);
             }
-            $datasources['sender'][] = $contact;
+            $dataSources['sender'][] = $contact;
 
-            $datasources['notes'][] = ['content' => $note];
+            $dataSources['notes'][] = ['content' => $note];
 
             // CustomFields
             $resCustomFieldsData = DatasourceController::getCustomFieldsData([
-                'custom_fields' => $datasources['res_letterbox'][0]['custom_fields']
+                'custom_fields' => $dataSources['res_letterbox'][0]['custom_fields']
             ]);
-            $datasources['res_letterbox'][0] = array_merge(
-                $datasources['res_letterbox'][0] ?? [],
+            $dataSources['res_letterbox'][0] = array_merge(
+                $dataSources['res_letterbox'][0] ?? [],
                 $resCustomFieldsData
             );
         }
 
-        return $datasources;
+        return $dataSources;
     }
 
     /**
@@ -359,5 +313,39 @@ class DatasourceController
         }
 
         return $customFieldsData;
+    }
+
+    /**
+     * @param int $idRecipient
+     * @param array $contactDatas
+     * @return array
+     * @throws Exception
+     */
+    private static function contactDatasWithConfidentiality(int $idRecipient, array $contactDatas): array
+    {
+        $canViewConfidentialContacts = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId'      => $idRecipient
+        ]);
+
+        if (!$canViewConfidentialContacts) {
+            $confidentialFieldsContact = ContactParameterModel::get([
+                'select' => ['identifier'],
+                'where'  => ['confidential = ?'],
+                'data'   => [true]
+            ]);
+            $confidentialFieldsContact = array_column($confidentialFieldsContact, 'identifier');
+
+            if ($contactDatas['is_confidential']) {
+                foreach ($confidentialFieldsContact as $confidentialField) {
+                    $dbField = ContactController::MAPPING_FIELDS[$confidentialField] ?? null;
+                    if (!empty($dbField) && isset($contactDatas[$dbField])) {
+                        $contactDatas[$dbField] = null;
+                    }
+                }
+            }
+        }
+
+        return $contactDatas;
     }
 }
