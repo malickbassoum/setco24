@@ -100,7 +100,7 @@ class Email implements EmailInterface
 
     public function setRecipients(array $recipients): EmailInterface
     {
-        $this->recipients = array_unique($recipients);
+        $this->recipients = array_unique($recipients, SORT_REGULAR);
         return $this;
     }
 
@@ -111,7 +111,7 @@ class Email implements EmailInterface
 
     public function setCc(array $cc): EmailInterface
     {
-        $this->cc = array_unique($cc);
+        $this->cc = array_unique($cc, SORT_REGULAR);
         return $this;
     }
 
@@ -122,7 +122,7 @@ class Email implements EmailInterface
 
     public function setCci(array $cci): EmailInterface
     {
-        $this->cci = array_unique($cci);
+        $this->cci = array_unique($cci, SORT_REGULAR);
         return $this;
     }
 
