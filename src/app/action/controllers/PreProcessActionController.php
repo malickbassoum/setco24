@@ -1,9 +1,13 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
+ *
+ * /
+ *
+ * /**
  * @brief   Pre Process Action Controller
  * @author  dev <dev@maarch.org>
  * @ingroup core
@@ -23,6 +27,7 @@ use Contact\models\ContactModel;
 use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
 use CustomField\models\CustomFieldModel;
+use DateTime;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Doctype\models\DoctypeModel;
@@ -1164,19 +1169,85 @@ class PreProcessActionController
 
         if (!empty($templates)) {
             $aAttachments = AttachmentModel::get([
-                'select'  => [
-                    'max(relation) as relation',
+                'select' => [
+                    'relation',
                     'res_id_master',
                     'title',
                     'res_id',
                     'identifier as chrono',
                     'recipient_id',
-                    'recipient_type'
+                    'recipient_type',
+                    'attachment_type',
+                    'in_send_attach'
                 ],
-                'where'   => ['res_id_master in (?)', 'status not in (?)', 'in_send_attach = ?'],
-                'data'    => [$data['resources'], ['OBS', 'DEL', 'TMP', 'FRZ'], true],
-                'groupBy' => ['res_id_master', 'title', 'res_id', 'chrono', 'recipient_id', 'recipient_type']
+                'where'  => ['res_id_master in (?)', 'status not in (?)'],
+                'data'   => [$data['resources'], ['OBS', 'DEL', 'TMP', 'FRZ']],
             ]);
+
+            // Find original resource
+            $findOriginId = function ($resId, $attachments) use (&$findOriginId) {
+                foreach ($attachments as $att) {
+                    if ($att['res_id'] == $resId) {
+                        if (!empty($att['relation'])) {
+                            $relationParts = explode(',', $att['relation']);
+                            return $findOriginId((int)$relationParts[0], $attachments);
+                        }
+                        return $resId;
+                    }
+                }
+                return $resId;
+            };
+
+            $filteredAttachments = [];
+            $attachmentsByOrigin = [];
+
+            // Group by origin
+            foreach ($aAttachments as $attachment) {
+                $originKey = $findOriginId($attachment['res_id'], $aAttachments);
+                $masterId = $attachment['res_id_master'];
+
+                if (!isset($attachmentsByOrigin[$masterId])) {
+                    $attachmentsByOrigin[$masterId] = [];
+                }
+                if (!isset($attachmentsByOrigin[$masterId][$originKey])) {
+                    $attachmentsByOrigin[$masterId][$originKey] = [];
+                }
+
+                $attachmentsByOrigin[$masterId][$originKey][] = $attachment;
+            }
+
+            foreach ($attachmentsByOrigin as $origins) {
+                foreach ($origins as $attachmentsGroup) {
+                    // Find if there is a signed_response with in_send_attach = true
+                    $signedIntegrated = null;
+                    $responseProjectIntegrated = null;
+                    $hasSignedResponse = false;
+
+                    foreach ($attachmentsGroup as $att) {
+                        // Find if there is a signed version whether it's integrated or not
+                        if ($att['attachment_type'] === 'signed_response') {
+                            $hasSignedResponse = true;
+
+                            // Find the most recent integrated signed version
+                            if ($att['in_send_attach']) {
+                                if ($signedIntegrated === null || $att['res_id'] > $signedIntegrated['res_id']) {
+                                    $signedIntegrated = $att;
+                                }
+                            }
+                        } elseif ($att['attachment_type'] === 'response_project' && $att['in_send_attach']) {
+                            $responseProjectIntegrated = $att;
+                        }
+                    }
+
+                    if ($signedIntegrated !== null) {
+                        $filteredAttachments[] = $signedIntegrated;
+                    } elseif ($responseProjectIntegrated !== null && !$hasSignedResponse) {
+                        $filteredAttachments[] = $responseProjectIntegrated;
+                    }
+                }
+            }
+
+            $aAttachments = $filteredAttachments;
 
             foreach ($data['resources'] as $valueResId) {
                 $documentToSend = false;
@@ -1471,8 +1542,8 @@ class PreProcessActionController
 
                 $contact = ContactModel::get([
                     'select' => ['firstname', 'lastname', 'company'],
-                    'where' => ['id = ?'],
-                    'data' => [$resource['recipient_id']]
+                    'where'  => ['id = ?'],
+                    'data'   => [$resource['recipient_id']]
                 ]);
 
                 if (!empty($contact[0])) {
@@ -1517,8 +1588,8 @@ class PreProcessActionController
 
                         $contact = ContactModel::get([
                             'select' => ['firstname', 'lastname', 'company'],
-                            'where' => ['id = ?'],
-                            'data' => [$resourceContact['item_id']]
+                            'where'  => ['id = ?'],
+                            'data'   => [$resourceContact['item_id']]
                         ]);
 
                         if (!empty($contact[0])) {
@@ -2275,14 +2346,6 @@ class PreProcessActionController
             ['resources' => $body['resources'], 'userId' => $GLOBALS['id']]
         );
 
-        $signableAttachmentsTypes = [];
-        $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'signable']]);
-        foreach ($attachmentsTypes as $type) {
-            if ($type['signable']) {
-                $signableAttachmentsTypes[] = $type['type_id'];
-            }
-        }
-
         $resourcesInformation = [];
         $env = new Environment();
 
@@ -2420,8 +2483,8 @@ class PreProcessActionController
                 ];
                 continue;
             }
-            $opinionLimitDate = new \DateTime($resource['opinion_limit_date']);
-            $today = new \DateTime('today');
+            $opinionLimitDate = new DateTime($resource['opinion_limit_date']);
+            $today = new DateTime('today');
             if ($opinionLimitDate < $today) {
                 $resourcesInformation['error'][] = [
                     'alt_identifier' => $resource['alt_identifier'],
@@ -2516,8 +2579,8 @@ class PreProcessActionController
                 ];
                 continue;
             }
-            $opinionLimitDate = new \DateTime($resource['opinion_limit_date']);
-            $today = new \DateTime('today');
+            $opinionLimitDate = new DateTime($resource['opinion_limit_date']);
+            $today = new DateTime('today');
             if ($opinionLimitDate < $today) {
                 $resourcesInformation['error'][] = [
                     'alt_identifier' => $resource['alt_identifier'],
@@ -2635,8 +2698,8 @@ class PreProcessActionController
                 ];
                 continue;
             }
-            $opinionLimitDate = new \DateTime($resource['opinion_limit_date']);
-            $today = new \DateTime('today');
+            $opinionLimitDate = new DateTime($resource['opinion_limit_date']);
+            $today = new DateTime('today');
             if ($opinionLimitDate < $today) {
                 $resourcesInformation['error'][] = [
                     'alt_identifier' => $resource['alt_identifier'],
