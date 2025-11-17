@@ -1262,7 +1262,8 @@ class PreProcessActionController
             }
 
             foreach ($aAttachments as $att) {
-                if (!in_array($att['attachment_type'], ['response_project', 'signed_response'], true)
+                if (
+                    !in_array($att['attachment_type'], ['response_project', 'signed_response'], true)
                     && $att['in_send_attach']
                 ) {
                     $filteredAttachments[] = $att;
