@@ -1184,66 +1184,89 @@ class PreProcessActionController
                 'data'   => [$data['resources'], ['OBS', 'DEL', 'TMP', 'FRZ']],
             ]);
 
-            // Find original resource
-            $findOriginId = function ($resId, $attachments) use (&$findOriginId) {
-                foreach ($attachments as $att) {
-                    if ($att['res_id'] == $resId) {
-                        if (!empty($att['relation'])) {
-                            $relationParts = explode(',', $att['relation']);
-                            return $findOriginId((int)$relationParts[0], $attachments);
-                        }
+            $attachmentsById = [];
+            foreach ($aAttachments as $att) {
+                $attachmentsById[(int)$att['res_id']] = $att;
+            }
+
+            $findOriginId = function (int $resId) use (&$findOriginId, $attachmentsById): int {
+                if (empty($attachmentsById[$resId])) {
+                    return $resId;
+                }
+                $att = $attachmentsById[$resId];
+
+                if ($att['attachment_type'] === 'response_project') {
+                    return $resId;
+                }
+
+                if (!empty($att['relation'])) {
+                    $parts = explode(',', $att['relation']);
+                    $parentId = (int)$parts[0];
+
+                    if ($parentId === 0 || empty($attachmentsById[$parentId])) {
                         return $resId;
                     }
+
+                    return $findOriginId($parentId);
                 }
+
                 return $resId;
             };
 
             $filteredAttachments = [];
             $attachmentsByOrigin = [];
 
-            // Group by origin
             foreach ($aAttachments as $attachment) {
-                $originKey = $findOriginId($attachment['res_id'], $aAttachments);
-                $masterId = $attachment['res_id_master'];
-
-                if (!isset($attachmentsByOrigin[$masterId])) {
-                    $attachmentsByOrigin[$masterId] = [];
-                }
-                if (!isset($attachmentsByOrigin[$masterId][$originKey])) {
-                    $attachmentsByOrigin[$masterId][$originKey] = [];
+                if (!in_array($attachment['attachment_type'], ['response_project', 'signed_response'], true)) {
+                    continue;
                 }
 
-                $attachmentsByOrigin[$masterId][$originKey][] = $attachment;
+                $masterId = (int)$attachment['res_id_master'];
+                $title = (string)$attachment['title'];
+                $recipient = (string)$attachment['recipient_id'];
+                $recipientType = (string)$attachment['recipient_type'];
+
+                $groupKey = $masterId . '|' . $title . '|' . $recipient . '|' . $recipientType;
+
+                if (!isset($attachmentsByOrigin[$groupKey])) {
+                    $attachmentsByOrigin[$groupKey] = [];
+                }
+
+                $attachmentsByOrigin[$groupKey][] = $attachment;
             }
 
-            foreach ($attachmentsByOrigin as $origins) {
-                foreach ($origins as $attachmentsGroup) {
-                    // Find if there is a signed_response with in_send_attach = true
-                    $signedIntegrated = null;
-                    $responseProjectIntegrated = null;
-                    $hasSignedResponse = false;
+            foreach ($attachmentsByOrigin as $attachmentsGroup) {
+                $signedIntegrated = null;
+                $responseProjectIntegrated = null;
+                $hasSignedResponse = false;
 
-                    foreach ($attachmentsGroup as $att) {
-                        // Find if there is a signed version whether it's integrated or not
-                        if ($att['attachment_type'] === 'signed_response') {
-                            $hasSignedResponse = true;
+                foreach ($attachmentsGroup as $att) {
+                    if ($att['attachment_type'] === 'signed_response') {
+                        $hasSignedResponse = true;
 
-                            // Find the most recent integrated signed version
-                            if ($att['in_send_attach']) {
-                                if ($signedIntegrated === null || $att['res_id'] > $signedIntegrated['res_id']) {
-                                    $signedIntegrated = $att;
-                                }
+                        if ($att['in_send_attach']) {
+                            if ($signedIntegrated === null || $att['res_id'] > $signedIntegrated['res_id']) {
+                                $signedIntegrated = $att;
                             }
-                        } elseif ($att['attachment_type'] === 'response_project' && $att['in_send_attach']) {
-                            $responseProjectIntegrated = $att;
                         }
+                    } elseif ($att['attachment_type'] === 'response_project' && $att['in_send_attach']) {
+                        $responseProjectIntegrated = $att;
                     }
+                }
 
-                    if ($signedIntegrated !== null) {
-                        $filteredAttachments[] = $signedIntegrated;
-                    } elseif ($responseProjectIntegrated !== null && !$hasSignedResponse) {
-                        $filteredAttachments[] = $responseProjectIntegrated;
-                    }
+                if ($signedIntegrated !== null) {
+                    $filteredAttachments[] = $signedIntegrated;
+                } elseif ($responseProjectIntegrated !== null && !$hasSignedResponse) {
+                    $filteredAttachments[] = $responseProjectIntegrated;
+                }
+            }
+
+            foreach ($aAttachments as $att) {
+                if (
+                    !in_array($att['attachment_type'], ['response_project', 'signed_response'], true)
+                    && $att['in_send_attach']
+                ) {
+                    $filteredAttachments[] = $att;
                 }
             }
 
