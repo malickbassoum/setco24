@@ -1217,6 +1217,10 @@ class PreProcessActionController
             $attachmentsByOrigin = [];
 
             foreach ($aAttachments as $attachment) {
+                if (!in_array($attachment['attachment_type'], ['response_project', 'signed_response'], true)) {
+                    continue;
+                }
+
                 $masterId = (int)$attachment['res_id_master'];
                 $title = (string)$attachment['title'];
                 $recipient = (string)$attachment['recipient_id'];
@@ -1254,6 +1258,14 @@ class PreProcessActionController
                     $filteredAttachments[] = $signedIntegrated;
                 } elseif ($responseProjectIntegrated !== null && !$hasSignedResponse) {
                     $filteredAttachments[] = $responseProjectIntegrated;
+                }
+            }
+
+            foreach ($aAttachments as $att) {
+                if (!in_array($att['attachment_type'], ['response_project', 'signed_response'], true)
+                    && $att['in_send_attach']
+                ) {
+                    $filteredAttachments[] = $att;
                 }
             }
 
