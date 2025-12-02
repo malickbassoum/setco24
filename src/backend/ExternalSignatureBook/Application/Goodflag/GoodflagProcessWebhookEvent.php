@@ -363,6 +363,11 @@ class GoodflagProcessWebhookEvent
             $resIdMainResource = $mainResource->getResId();
         } elseif (isset($documents['attachments']) && count($documents['attachments']) > 0) {
             $attachment = $this->attachmentRepository->getAttachmentByResId($documents['attachments'][0]['res_id']);
+
+            if ($attachment->getStatus() === 'FRZ') {
+                $this->attachmentRepository->updateAttachment($attachment, ['status' => 'A_TRA']);
+            }
+
             $mainResource = $attachment->getMainResource();
             $resIdMainResource = $mainResource->getResId();
         } else {
