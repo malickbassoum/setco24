@@ -51,9 +51,9 @@ build:
     FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: 'true'
   stage: build
   rules:
-#    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-#      variables:
-#        IMAGE_TAG: $CI_COMMIT_REF_SLUG
+    #    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    #      variables:
+    #        IMAGE_TAG: $CI_COMMIT_REF_SLUG
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $IMAGE_TAG == null'
       variables:
         IMAGE_TAG: $CI_COMMIT_REF_SLUG
@@ -271,3 +271,38 @@ lint:
   artifacts:
     reports:
       codequality: gl-codequality.json
+
+
+# NPM safety check: ensure no lifecycle scripts run and lockfile stays immutable
+npm_safety_check:
+  image: node:18-bullseye
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  variables:
+    NPM_CONFIG_IGNORE_SCRIPTS: "true"
+    NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git ca-certificates --no-install-recommends >/dev/null
+    - git config --global --add safe.directory "$CI_PROJECT_DIR" || true
+    - npm i -g npm@8.19.3 >/dev/null
+    - node --version && npm --version
+  script:
+    - npm ci --ignore-scripts --legacy-peer-deps
+    - |
+      if ! git diff --exit-code -- package-lock.json; then
+        echo "ERROR: package-lock.json changed during install. Failing job." >&2
+        exit 1
+      fi
+    - npm audit --production || true
+  cache:
+    key: "npm-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - .npm/
+    policy: pull-push
+  artifacts:
+    when: always
+    reports:
+      dotenv: [ ]

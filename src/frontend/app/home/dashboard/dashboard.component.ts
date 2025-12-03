@@ -11,7 +11,6 @@ import { of } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
 import { PrivilegeService } from '@service/privileges.service';
 import { HeaderService } from '@service/header.service';
-import { ColorEvent } from 'ngx-color';
 import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { CdkDragDrop, transferArrayItem } from '@angular/cdk/drag-drop';
 
@@ -164,8 +163,8 @@ export class DashboardComponent implements OnInit {
         ).subscribe();
     }
 
-    changeTileColor(tile: any, $event: ColorEvent) {
-        this.headerService.tiles[tile.position].color = $event.color.hex;
+    changeTileColor(tile: any, color: string) {
+        this.headerService.tiles[tile.position].color = color;
         this.http.put(`../rest/tiles/${tile.id}`, this.headerService.tiles[tile.position]).pipe(
             catchError((err: any) => {
                 this.notify.handleErrors(err);

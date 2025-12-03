@@ -8,7 +8,6 @@ import { catchError, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
 import { HeaderService } from '@service/header.service';
-import { ColorEvent } from 'ngx-color';
 import { PrivilegeService } from '@service/privileges.service';
 import { SortPipe } from '@plugins/sorting.pipe';
 import { UntypedFormControl } from '@angular/forms';
@@ -321,8 +320,8 @@ export class TileCreateComponent implements OnInit {
         }
     }
 
-    handleChange($event: ColorEvent) {
-        this.selectedColor = $event.color.hex;
+    handleChange(color: string) {
+        this.selectedColor = color;
     }
 
     onSubmit() {
