@@ -161,13 +161,12 @@ class ContactController
             unset($contacts[$key]['count']);
             $filling = ContactController::getFillingRate(['contactId' => $contact['id']]);
 
-            $contacts[$key]['isUsed'] = $contactsUsed[$contact['id']];
-
-            $contacts[$key]['filling'] = $filling;
-
             $this->hideConfidentialFields($contact);
 
             $contacts[$key] = $contact;
+
+            $contacts[$key]['isUsed'] = $contactsUsed[$contact['id']];
+            $contacts[$key]['filling'] = $filling;
         }
         if (!empty($queryParams['orderBy']) && $queryParams['orderBy'] == 'filling') {
             usort($contacts, function ($a, $b) {
