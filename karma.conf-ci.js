@@ -70,7 +70,8 @@ module.exports = function (config) {
                     '--no-sandbox',
                     '--disable-gpu',
                     '--disable-dev-shm-usage',
-                    '--disable-software-rasterizer'
+                    '--disable-software-rasterizer',
+                    '--remote-debugging-port=9222'
                 ]
             }
         },
