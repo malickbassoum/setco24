@@ -32,7 +32,7 @@ module.exports = function (config) {
             dir: require('path').join(__dirname, './coverage/maarch-courrier'),
             subdir: '.',
             reporters: [
-                { type: 'cobertura' },      // Cobertura report for CI
+                { type: 'cobertura', file: 'cobertura-coverage.xml' },      // Cobertura report for CI (explicit filename for GitLab artifacts)
                 { type: 'text-summary' }    // Summary displayed in logs
             ]
         },
@@ -68,8 +68,16 @@ module.exports = function (config) {
                 base: 'ChromeHeadless',
                 flags: [
                     '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--no-zygote',
+                    '--disable-dev-shm-usage',
                     '--disable-gpu',
-                    '--disable-dev-shm-usage'
+                    '--disable-software-rasterizer',
+                    '--disable-crash-reporter',
+                    '--remote-debugging-port=9222',
+                    '--user-data-dir=/tmp/chrome',
+                    '--disable-extensions',
+                    '--no-first-run'
                 ]
             }
         },
