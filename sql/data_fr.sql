@@ -464,23 +464,23 @@ INSERT INTO contacts_civilities (id, label, abbreviation) VALUES (6, 'Mesdemoise
 INSERT INTO contacts_filling (id, enable, first_threshold, second_threshold) VALUES (1, true, 33, 66);
 
 
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (1, 'civility', false, false, false, false, false);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (2, 'firstname', false, true, true, true, false);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (3, 'lastname', true, true, true, true, false);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (4, 'company', true, false, true, true, false);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (5, 'department', false, false, false, false, false);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (6, 'function', false, false, false, false, false);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (7, 'addressNumber', false, false, true, true, true);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (8, 'addressStreet', false, true, true, true, true);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (9, 'addressAdditional1', false, false, false, false, true);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (10, 'addressAdditional2', false, false, false, false, true);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (11, 'addressPostcode', false, true, true, true, true);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (12, 'addressTown', false, true, true, true, true);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (13, 'addressCountry', false, false, false, false, true);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (14, 'email', false, true, false, false, true);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (15, 'phone', false, true, false, false, true);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (16, 'notes', false, false, false, false);
-INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable) VALUES (17, 'sector', false, false, false, false);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (1, 'civility', false, false, false, false, false);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (2, 'firstname', false, true, true, true, false);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (3, 'lastname', true, true, true, true, false);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (4, 'company', true, false, true, true, false);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (5, 'department', false, false, false, false, false);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (6, 'function', false, false, false, false, false);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (7, 'addressNumber', false, false, true, true, true);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (8, 'addressStreet', false, true, true, true, true);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (9, 'addressAdditional1', false, false, false, false, true);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (10, 'addressAdditional2', false, false, false, false, true);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (11, 'addressPostcode', false, true, true, true, true);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (12, 'addressTown', false, true, true, true, true);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (13, 'addressCountry', false, false, false, false, true);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (14, 'email', false, true, false, false, true);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (15, 'phone', false, true, false, false, true);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (16, 'notes', false, false, false, false, false);
+INSERT INTO contacts_parameters (id, identifier, mandatory, filling, searchable, displayable, confidential) VALUES (17, 'sector', false, false, false, false, false);
 
 
 INSERT INTO custom_fields (id, label, type, mode, "values") VALUES (1, 'Date de fin de contrat', 'date', 'form', '[]');
