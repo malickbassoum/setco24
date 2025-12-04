@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file at the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -27,6 +27,15 @@ use Email\models\EmailModel;
 use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Basket\Infrastructure\Repository\BasketRepository;
+use MaarchCourrier\Basket\Infrastructure\Repository\GroupBasketRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
+use MaarchCourrier\Group\Infrastructure\Repository\GroupRepository;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Resource\controllers\ResourceControlController;
 use Resource\controllers\StoreController;
@@ -44,6 +53,7 @@ use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\TextFormatModel;
 use SrcCore\models\ValidatorModel;
+use Template\models\TemplateModel;
 use User\models\UserModel;
 use Entity\models\ListInstanceModel;
 
@@ -64,7 +74,21 @@ class AttachmentController
             return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
         }
 
-        $id = StoreController::storeAttachment($body);
+        $queryParams = $request->getQueryParams();
+
+        // If the document is not in the signature book, check parameter from attachment type
+        if (empty($body['inSignatureBook'])) {
+            $attachmentType = AttachmentTypeModel::getByTypeId([
+                'select' => ['in_signatory_book_default'],
+                'typeId' => $body['type']
+            ]);
+
+            if ($attachmentType) {
+                $body['inSignatureBook'] = $attachmentType['in_signatory_book_default'];
+            }
+        }
+
+        $id = StoreController::storeAttachment($body, $queryParams);
         if (empty($id) || !empty($id['errors'])) {
             return $response->withStatus(500)->withJson(
                 ['errors' => '[AttachmentController create] ' . $id['errors']]
@@ -115,6 +139,8 @@ class AttachmentController
      */
     public function getById(Request $request, Response $response, array $args): Response
     {
+        $queryParams = $request->getQueryParams();
+
         $attachment = AttachmentModel::getById([
             'id'     => $args['id'],
             'select' => [
@@ -137,10 +163,11 @@ class AttachmentController
                 'fulltext_result as "fulltextResult"',
                 'in_signature_book as "inSignatureBook"',
                 'in_send_attach as "inSendAttach"',
-                'external_state'
+                'external_state',
+                'template_id',
+                'is_annotated'
             ]
         ]);
-        $attachment['external_state'] = json_decode($attachment['external_state'], true);
 
         if (empty($attachment) || in_array($attachment['status'], ['DEL', 'OBS'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Attachment does not exist']);
@@ -149,6 +176,8 @@ class AttachmentController
         if (!ResController::hasRightByResId(['resId' => [$attachment['resIdMaster']], 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(400)->withJson(['errors' => 'Attachment out of perimeter']);
         }
+
+        $attachment['external_state'] = json_decode($attachment['external_state'], true);
 
         if ($attachment['modificationDate'] == $attachment['creationDate']) {
             $attachment['modificationDate'] = null;
@@ -199,8 +228,49 @@ class AttachmentController
             }
         }
 
-        $attachment['canUpdate'] = AttachmentController::canUpdateAttachment(['attachment' => $attachment]);
-        $attachment['canDelete'] = AttachmentController::canDeleteAttachment(['attachment' => $attachment]);
+        $attachment['canUpdate'] = AttachmentController::canUpdateAttachment([
+            'attachment' => $attachment,
+            'groupId'    => $queryParams['groupId'] ?? null,
+            'basketId'   => $queryParams['basketId'] ?? null
+        ]);
+        $attachment['canDelete'] = AttachmentController::canDeleteAttachment([
+            'attachment' => $attachment,
+            'groupId'    => $queryParams['groupId'] ?? null,
+            'basketId'   => $queryParams['basketId'] ?? null
+        ]);
+
+
+        if (!empty($attachment['template_id'])) {
+            $templateRepository = new TemplateRepository();
+            $attachment['template'] = $templateRepository->getById($attachment['template_id']);
+        } else {
+            $attachment['template'] = null;
+        }
+        unset($attachment['template_id']);
+
+        $attachment['isAnnotated'] = $attachment['is_annotated'];
+        if ($attachment['isAnnotated']) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(),
+                $templateRepository,
+                new EntityRepository()
+            );
+            $attachmentRepository = new AttachmentRepository(
+                new UserRepository(),
+                $mainResourceRepository,
+                $templateRepository,
+                new ContactRepository()
+            );
+
+            $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId($args['id']);
+            if (!empty($notAnnotatedAttachment)) {
+                $attachment['lastUnannotatedVersionResId'] = $notAnnotatedAttachment->getResId();
+                $attachment['lastUnannotatedVersionFormat'] =
+                    $notAnnotatedAttachment->getDocument()->getFileExtension();
+            }
+        }
+        unset($attachment['is_annotated']);
 
         return $response->withJson($attachment);
     }
@@ -224,9 +294,15 @@ class AttachmentController
                 'in_signature_book as "inSignatureBook"'
             ]
         ]);
-        if (empty($attachment) || !in_array($attachment['status'], ['A_TRA', 'TRA', 'SEND_MASS'])) {
+        if (empty($attachment)) {
             return $response->withStatus(400)->withJson(['errors' => 'Attachment does not exist']);
+        } elseif (!in_array($attachment['status'], ['A_TRA', 'TRA', 'SEND_MASS'])) {
+            return $response->withStatus(400)->withJson([
+                'errors' => 'Only attachment with status "A_TRA", "TRA" or "SEND_MASS" can be edited.' .
+                    ' Current status is ' . $attachment['status']
+            ]);
         }
+
         if (
             !AttachmentController::canUpdateAttachment(['attachment' => $attachment]) &&
             !SignatureBookController::isResourceInSignatureBook([
@@ -246,9 +322,12 @@ class AttachmentController
 
         $body = $request->getParsedBody();
 
+        $queryParams = $request->getQueryParams();
+        $onlyDocument = !empty($queryParams['onlyDocument'] ?? null);
+
         if (empty($body)) {
             return $response->withStatus(400)->withJson(['errors' => 'Body is not set or empty']);
-        } elseif (!Validator::stringType()->notEmpty()->validate($body['type'])) {
+        } elseif (!Validator::stringType()->notEmpty()->validate($body['type']) && !$onlyDocument) {
             return $response->withStatus(400)->withJson(['errors' => 'Body type is empty or not a string']);
         }
 
@@ -259,23 +338,49 @@ class AttachmentController
             ]);
         }
 
-        $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id']]);
-        $attachmentsTypes = array_column($attachmentsTypes, null, 'type_id');
-        if (empty($attachmentsTypes[$body['type']])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Body type does not exist']);
-        }
-
         $control = ResourceControlController::controlFileData(['body' => $body]);
         if (!empty($control['errors'])) {
             return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
         }
-        $control = AttachmentController::controlRecipient(['body' => $body]);
-        if (!empty($control['errors'])) {
-            return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
+
+        if (!$onlyDocument) {
+            $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id']]);
+            $attachmentsTypes = array_column($attachmentsTypes, null, 'type_id');
+            if (empty($attachmentsTypes[$body['type']])) {
+                return $response->withStatus(400)->withJson(['errors' => 'Body type does not exist']);
+            }
+
+            $control = AttachmentController::controlRecipient(['body' => $body]);
+            if (!empty($control['errors'])) {
+                return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
+            }
+            $control = AttachmentController::controlDates(['body' => $body]);
+            if (!empty($control['errors'])) {
+                return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
+            }
+
+            if (!$attachment['inSignatureBook'] && empty($body['inSignatureBook'])) {
+                $attachmentType = AttachmentTypeModel::getByTypeId([
+                    'select' => ['in_signatory_book_default'],
+                    'typeId' => $body['type']
+                ]);
+
+                if ($attachmentType) {
+                    $body['inSignatureBook'] = $attachmentType['in_signatory_book_default'];
+                }
+            }
         }
-        $control = AttachmentController::controlDates(['body' => $body]);
-        if (!empty($control['errors'])) {
-            return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
+
+        if ($onlyDocument) {
+            $body = [
+                'encodedFile'  => $body['encodedFile'],
+                'format'       => $body['format'],
+                'onlyDocument' => true
+            ];
+        }
+
+        if (!empty($body['encodedFile'])) {
+            $body['isAnnotated'] = false;
         }
 
         $body['id'] = $args['id'];
@@ -462,6 +567,8 @@ class AttachmentController
             return $response->withStatus(400)->withJson(['errors' => 'Query limit is not an integer']);
         }
 
+        $templateRepository = new TemplateRepository();
+
         $excludeAttachmentTypes = ['signed_response', 'summary_sheet'];
 
         $limit = null;
@@ -485,7 +592,9 @@ class AttachmentController
                 'in_signature_book as "inSignatureBook"',
                 'in_send_attach as "inSendAttach"',
                 'format',
-                'external_state'
+                'external_state',
+                'template_id',
+                'external_id'
             ],
             'where'   => ['res_id_master = ?', 'status not in (?)', 'attachment_type not in (?)'],
             'data'    => [$args['resId'], ['DEL', 'OBS'], $excludeAttachmentTypes],
@@ -511,13 +620,20 @@ class AttachmentController
             }
 
             $attachments[$key]['external_state'] = json_decode($attachment['external_state'], true);
+            $attachments[$key]['external_id'] = json_decode($attachment['external_id'], true);
 
             if ($attachment['status'] == 'SIGN') {
-                $signedResponse = AttachmentModel::get([
-                    'select' => ['creation_date', 'typist', 'signatory_user_serial_id'],
-                    'where'  => ['origin = ?', 'status not in (?)'],
-                    'data'   => ["{$attachment['resId']},res_attachments", ['DEL']]
+                $signedResponse = AttachmentModel::getWithRecursive([
+                    'select'       => [
+                        'res_id', 'creation_date', 'typist', 'signatory_user_serial_id', 'in_send_attach'
+                    ],
+                    'where'        => ['res_id = ?'],
+                    'data'         => [$attachment['resId']],
+                    'recursiveKey' => "rd.res_id || ',res_attachments' = t.origin",
+                    'orderBy'      => ['res_id DESC'],
+                    'limit'        => 1
                 ]);
+
                 if (!empty($signedResponse[0])) {
                     if (!empty($signedResponse[0]['signatory_user_serial_id'])) {
                         $attachments[$key]['signatory'] = UserModel::getLabelledUserById([
@@ -532,6 +648,7 @@ class AttachmentController
                         ]);
                     }
                     $attachments[$key]['signDate'] = $signedResponse[0]['creation_date'];
+                    $attachments[$key]['inSendAttach'] = $signedResponse[0]['in_send_attach'];
                 }
             }
 
@@ -541,11 +658,22 @@ class AttachmentController
             unset($attachments[$key]['format']);
 
             $attachments[$key]['canUpdate'] = AttachmentController::canUpdateAttachment([
-                'attachment' => $attachments[$key]
+                'attachment' => $attachments[$key],
+                'groupId'    => $queryParams['groupId'] ?? null,
+                'basketId'   => $queryParams['basketId'] ?? null
             ]);
             $attachments[$key]['canDelete'] = AttachmentController::canDeleteAttachment([
-                'attachment' => $attachments[$key]
+                'attachment' => $attachments[$key],
+                'groupId'    => $queryParams['groupId'] ?? null,
+                'basketId'   => $queryParams['basketId'] ?? null
             ]);
+
+            if (!empty($attachment['template_id'])) {
+                $attachments[$key]['template'] = $templateRepository->getById($attachment['template_id']);
+            } else {
+                $attachments[$key]['template'] = null;
+            }
+            unset($attachments[$key]['template_id']);
         }
 
         $mailevaConfig = CoreConfigModel::getMailevaConfiguration();
@@ -560,12 +688,25 @@ class AttachmentController
     /**
      * @param array $args
      * @return bool
+     * @throws Exception
      */
     public function canUpdateAttachment(array $args): bool
     {
         $attachment = $args['attachment'];
 
         $canUpdate = $GLOBALS['id'] == $attachment['typist'];
+
+        if (!empty($args['groupId']) && !empty($args['basketId'])) {
+            $basketRepository = new BasketRepository();
+            $groupRepository = new GroupRepository();
+            $groupBasketRepository = new GroupBasketRepository($groupRepository, $basketRepository);
+
+            $groupBasket = $groupBasketRepository->getGroupBasket($args['groupId'], $args['basketId']);
+            $listEventData = $groupBasket->getListEventData();
+            if (isset($listEventData['canUpdateDocuments']) && $listEventData['canUpdateDocuments']) {
+                return true;
+            }
+        }
 
         $attachmentPrivilege = '';
 
@@ -615,29 +756,42 @@ class AttachmentController
 
             if (empty($currentStepByResId)) {
                 $canUpdate = true;
-            } elseif (!empty($currentStepByResId)) {
-                if ($attachment['inSignatureBook']) {
-                    $canUpdate = false;
-                } else {
-                    $canUpdate = true;
-                }
             } else {
                 $canUpdate = false;
+                if (!$attachment['inSignatureBook']) {
+                    $canUpdate = true;
+                }
             }
         }
 
+        if (isset($attachment['status']) && ($attachment['status'] === 'SIGN' || $attachment['status'] === 'FRZ')) {
+            $canUpdate = false;
+        }
         return $canUpdate;
     }
 
     /**
      * @param array $args
      * @return bool
+     * @throws Exception
      */
     public function canDeleteAttachment(array $args): bool
     {
         $attachment = $args['attachment'];
 
         $canDelete = $GLOBALS['id'] == $attachment['typist'];
+
+        if (!empty($args['groupId']) && !empty($args['basketId'])) {
+            $basketRepository = new BasketRepository();
+            $groupRepository = new GroupRepository();
+            $groupBasketRepository = new GroupBasketRepository($groupRepository, $basketRepository);
+
+            $groupBasket = $groupBasketRepository->getGroupBasket($args['groupId'], $args['basketId']);
+            $listEventData = $groupBasket->getListEventData();
+            if (isset($listEventData['canUpdateDocuments']) && $listEventData['canUpdateDocuments']) {
+                return true;
+            }
+        }
 
         $attachmentPrivilege = '';
 
@@ -676,14 +830,11 @@ class AttachmentController
 
             if (empty($currentStepByResId)) {
                 $canDelete = true;
-            } elseif (!empty($currentStepByResId)) {
-                if ($attachment['inSignatureBook']) {
-                    $canDelete = false;
-                } else {
-                    $canDelete = true;
-                }
             } else {
                 $canDelete = false;
+                if (!$attachment['inSignatureBook']) {
+                    $canDelete = true;
+                }
             }
         }
 
@@ -698,14 +849,11 @@ class AttachmentController
 
             if (empty($currentStepByResId)) {
                 $canDelete = true;
-            } elseif (!empty($currentStepByResId)) {
-                if ($attachment['inSignatureBook']) {
-                    $canDelete = false;
-                } else {
-                    $canDelete = true;
-                }
             } else {
                 $canDelete = false;
+                if (!$attachment['inSignatureBook']) {
+                    $canDelete = true;
+                }
             }
         }
 
@@ -777,27 +925,66 @@ class AttachmentController
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
 
-        AttachmentModel::setInSendAttachment(
-            ['id' => $aArgs['id'], 'inSendAttachment' => !$attachment['in_send_attach']]
-        );
+        $signedAttachment = AttachmentModel::getWithRecursive([
+            'select'       => [
+                'res_id',
+                'in_send_attach',
+                'res_id_master',
+                'title',
+                'attachment_type'
+            ],
+            'where'        => ['res_id = ?'],
+            'data'         => [$aArgs['id']],
+            'recursiveKey' => "rd.res_id || ',res_attachments' = t.origin",
+            'orderBy'      => ['res_id DESC'],
+            'limit'        => 1
+        ]);
 
-        $info = $attachment['in_send_attach'] ? _ATTACH_REMOVE_FROM_SHIPPING : _ATTACH_ADD_TO_SHIPPING;
-        HistoryController::add([
-            'tableName' => 'res_attachments',
-            'recordId'  => $aArgs['id'],
-            'eventType' => 'UP',
-            'info'      => $info . " : {$attachment['title']}",
-            'moduleId'  => 'attachment',
-            'eventId'   => 'attachmentModification',
-        ]);
-        HistoryController::add([
-            'tableName' => 'res_letterbox',
-            'recordId'  => $attachment['res_id_master'],
-            'eventType' => 'UP',
-            'info'      => $info . " : " . $attachment['title'],
-            'moduleId'  => 'resource',
-            'eventId'   => 'resourceModification',
-        ]);
+        if (!empty($signedAttachment)) {
+            AttachmentModel::setInSendAttachment(
+                ['id' => $signedAttachment[0]['res_id'], 'inSendAttachment' => !$signedAttachment[0]['in_send_attach']]
+            );
+
+            $info = $attachment['in_send_attach'] ? _ATTACH_REMOVE_FROM_SHIPPING : _ATTACH_ADD_TO_SHIPPING;
+            HistoryController::add([
+                'tableName' => 'res_attachments',
+                'recordId'  => $signedAttachment[0]['res_id'],
+                'eventType' => 'UP',
+                'info'      => $info . " : {$signedAttachment[0]['title']}",
+                'moduleId'  => 'attachment',
+                'eventId'   => 'attachmentModification',
+            ]);
+            HistoryController::add([
+                'tableName' => 'res_letterbox',
+                'recordId'  => $signedAttachment[0]['res_id_master'],
+                'eventType' => 'UP',
+                'info'      => $info . " : " . $signedAttachment[0]['title'],
+                'moduleId'  => 'resource',
+                'eventId'   => 'resourceModification',
+            ]);
+        } else {
+            AttachmentModel::setInSendAttachment(
+                ['id' => $aArgs['id'], 'inSendAttachment' => !$attachment['in_send_attach']]
+            );
+
+            $info = $attachment['in_send_attach'] ? _ATTACH_REMOVE_FROM_SHIPPING : _ATTACH_ADD_TO_SHIPPING;
+            HistoryController::add([
+                'tableName' => 'res_attachments',
+                'recordId'  => $aArgs['id'],
+                'eventType' => 'UP',
+                'info'      => $info . " : {$attachment['title']}",
+                'moduleId'  => 'attachment',
+                'eventId'   => 'attachmentModification',
+            ]);
+            HistoryController::add([
+                'tableName' => 'res_letterbox',
+                'recordId'  => $attachment['res_id_master'],
+                'eventType' => 'UP',
+                'info'      => $info . " : " . $attachment['title'],
+                'moduleId'  => 'resource',
+                'eventId'   => 'resourceModification',
+            ]);
+        }
 
         return $response->withJson(['success' => 'success']);
     }
@@ -840,13 +1027,25 @@ class AttachmentController
         ]);
 
         if (empty($tnlAdr)) {
-            ConvertThumbnailController::convert(['type' => 'attachment', 'resId' => $args['id']]);
+            try {
+                ConvertThumbnailController::convert(['type' => 'attachment', 'resId' => $args['id']]);
 
-            $tnlAdr = AdrModel::getTypedAttachAdrByResId([
-                'select' => ['docserver_id', 'path', 'filename'],
-                'resId'  => $args['id'],
-                'type'   => 'TNL'
-            ]);
+                $tnlAdr = AdrModel::getTypedAttachAdrByResId([
+                    'select' => ['docserver_id', 'path', 'filename'],
+                    'resId'  => $args['id'],
+                    'type'   => 'TNL'
+                ]);
+            } catch (Exception $e) {
+                if (str_contains($e->getMessage(), 'adr_attachments_unique_key')) {
+                    $tnlAdr = AdrModel::getTypedAttachAdrByResId([
+                        'select' => ['docserver_id', 'path', 'filename'],
+                        'resId'  => $args['id'],
+                        'type'   => 'TNL'
+                    ]);
+                } else {
+                    throw $e;
+                }
+            }
         }
 
         if (!empty($tnlAdr)) {
@@ -978,6 +1177,7 @@ class AttachmentController
         $libPath = CoreConfigModel::getSetaSignFormFillerLibrary();
         if (!empty($libPath)) {
             require_once($libPath);
+            // @phpstan-ignore-next-line
             $document = SetaPDF_Core_Document::loadByFilename($pathToPdf);
             $pages = $document->getCatalog()->getPages();
             $pageCount = count($pages);
@@ -1045,11 +1245,14 @@ class AttachmentController
         $document = ConvertPdfController::getConvertedPdfById(
             ['resId' => $attachment['res_id'], 'collId' => 'attachments_coll']
         );
+
         if (!empty($document['errors'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Conversion error : ' . $document['errors']]);
+            return $response->withStatus(400)->withJson(['errors' => $document['errors']]);
         } elseif ($document['docserver_id'] == $attachment['docserver_id']) {
             return $response->withStatus(400)->withJson(['errors' => 'Document can not be converted']);
         }
+
+        $data = $request->getQueryParams();
 
         $docserver = DocserverModel::getByDocserverId(
             ['docserverId' => $document['docserver_id'], 'select' => ['path_template', 'docserver_type_id']]
@@ -1077,12 +1280,10 @@ class AttachmentController
             return $response->withStatus(400)->withJson(['errors' => 'Fingerprints do not match']);
         }
 
-        $data = $request->getQueryParams();
-
         $watermark = true;
 
-        if (isset($data['watermark'])) {
-            $watermark = $data['watermark'];
+        if (isset($data['watermark']) && $data['watermark'] === "false") {
+            $watermark = false;
         }
 
         if ($watermark) {
@@ -1194,13 +1395,44 @@ class AttachmentController
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
 
-        $attachmentTodisplay = $attachment[0];
-        $id = $attachmentTodisplay['res_id'];
+        $attachmentToDisplay = $attachment[0];
 
-        $document['docserver_id'] = $attachmentTodisplay['docserver_id'];
-        $document['path'] = $attachmentTodisplay['path'];
-        $document['filename'] = $attachmentTodisplay['filename'];
-        $document['fingerprint'] = $attachmentTodisplay['fingerprint'];
+        $data = $request->getQueryParams();
+        $unannotatedVersion = filter_var($data['unannotatedVersion'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
+
+        if ($unannotatedVersion) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(),
+                $templateRepository,
+                new EntityRepository()
+            );
+            $attachmentRepository = new AttachmentRepository(
+                new UserRepository(),
+                $mainResourceRepository,
+                $templateRepository,
+                new ContactRepository()
+            );
+
+            $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId($args['id']);
+            if (!empty($notAnnotatedAttachment)) {
+                $attachmentToDisplay['res_id'] = $notAnnotatedAttachment->getResId();
+                $attachmentToDisplay['path'] = $notAnnotatedAttachment->getDocument()->getPath();
+                $attachmentToDisplay['filename'] = $notAnnotatedAttachment->getFilename();
+                $attachmentToDisplay['fingerprint'] = $notAnnotatedAttachment->getFingerprint();
+                $attachmentToDisplay['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
+                $attachmentToDisplay['title'] = $notAnnotatedAttachment->getTitle();
+                $attachmentToDisplay['relation'] = $notAnnotatedAttachment->getRelation();
+                $attachmentToDisplay['res_id_master'] = $notAnnotatedAttachment->getMainResource()->getResId();
+            }
+        }
+
+        $id = $attachmentToDisplay['res_id'];
+
+        $document['docserver_id'] = $attachmentToDisplay['docserver_id'];
+        $document['path'] = $attachmentToDisplay['path'];
+        $document['filename'] = $attachmentToDisplay['filename'];
+        $document['fingerprint'] = $attachmentToDisplay['fingerprint'];
 
         $docserver = DocserverModel::getByDocserverId(
             ['docserverId' => $document['docserver_id'], 'select' => ['path_template', 'docserver_type_id']]
@@ -1248,10 +1480,10 @@ class AttachmentController
         }
         $mimeType = $mimeAndSize['mime'];
         $pathInfo = pathinfo($pathToDocument);
-        $data = $request->getQueryParams();
-        $filename = TextFormatModel::formatFilename(['filename' => $attachmentTodisplay['title'], 'maxLength' => 250]);
-        if ($attachmentTodisplay['relation'] > 1) {
-            $filename .= '_V' . $attachmentTodisplay['relation'];
+
+        $filename = TextFormatModel::formatFilename(['filename' => $attachmentToDisplay['title'], 'maxLength' => 250]);
+        if ($attachmentToDisplay['relation'] > 1) {
+            $filename .= '_V' . $attachmentToDisplay['relation'];
         } else {
             $attachmentVersion = AttachmentModel::get([
                 'select' => [1],
@@ -1274,9 +1506,9 @@ class AttachmentController
 
         HistoryController::add([
             'tableName' => 'res_letterbox',
-            'recordId'  => $attachmentTodisplay['res_id_master'],
+            'recordId'  => $attachmentToDisplay['res_id_master'],
             'eventType' => 'VIEW',
-            'info'      => _ATTACH_DISPLAYING . " : {$attachmentTodisplay['title']}",
+            'info'      => _ATTACH_DISPLAYING . " : {$attachmentToDisplay['title']}",
             'moduleId'  => 'attachment',
             'eventId'   => 'resview'
         ]);
@@ -1473,7 +1705,8 @@ class AttachmentController
                 'path',
                 'filename',
                 'format',
-                'attachment_type'
+                'attachment_type',
+                'template_id'
             ],
             'id'     => $args['id']
         ]);
@@ -1515,6 +1748,7 @@ class AttachmentController
                 'resIdMaster'     => $attachment['res_id_master'],
                 'chrono'          => $attachment['identifier'],
                 'type'            => $attachment['attachment_type'],
+                'templateId'      => $attachment['template_id'],
                 'inSignatureBook' => true
             ];
 
@@ -1546,6 +1780,7 @@ class AttachmentController
                     'type'            => $attachment['attachment_type'],
                     'recipientId'     => $recipient['item_id'],
                     'recipientType'   => 'contact',
+                    'templateId'      => $attachment['template_id'],
                     'inSignatureBook' => true
                 ];
 
@@ -1553,6 +1788,11 @@ class AttachmentController
                 if (!empty($id['errors'])) {
                     return ['errors' => $id['errors']];
                 }
+
+                ConvertPdfController::convert([
+                    'resId'  => $id,
+                    'collId' => 'attachments_coll'
+                ]);
             }
         }
 
@@ -1590,6 +1830,8 @@ class AttachmentController
             return ['errors' => 'Body title number of characters must be between 1 and 255 characters)'];
         } elseif (isset($body['status']) && !in_array($body['status'], ['A_TRA', 'TRA', 'SEND_MASS'])) {
             return ['errors' => 'Body status can only be A_TRA, TRA or SEND_MASS'];
+        } elseif (!empty($body['templateId']) && !Validator::intVal()->validate($body['templateId'])) {
+            return ['errors' => 'Body templateId is not an integer'];
         }
 
         if (!ResController::hasRightByResId(['resId' => [$body['resIdMaster']], 'userId' => $GLOBALS['id']])) {
@@ -1600,6 +1842,13 @@ class AttachmentController
         $attachmentsTypes = array_column($attachmentsTypes, 'type_id', 'type_id');
         if (empty($attachmentsTypes[$body['type']])) {
             return ['errors' => 'Body type does not exist'];
+        }
+
+        if (!empty($body['templateId'])) {
+            $template = TemplateModel::getById(['id' => $body['templateId']]);
+            if (empty($template)) {
+                return ['errors' => 'Body templateId does not exist'];
+            }
         }
 
         $control = ResourceControlController::controlFileData(['body' => $body]);

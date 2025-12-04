@@ -1,23 +1,36 @@
-import { Component, OnInit, Input, ViewChild, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { HeaderService } from '@service/header.service';
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { AppService } from '@service/app.service';
-import { tap, catchError, exhaustMap, filter, finalize } from 'rxjs/operators';
+import { catchError, exhaustMap, filter, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SortPipe } from '../../../plugins/sorting.pipe';
 import { CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
-import { UntypedFormControl, Validators, UntypedFormGroup, ValidationErrors, ValidatorFn, AbstractControl } from '@angular/forms';
+import {
+    AbstractControl,
+    UntypedFormControl,
+    UntypedFormGroup,
+    ValidationErrors,
+    ValidatorFn,
+    Validators
+} from '@angular/forms';
 import { DiffusionsListComponent } from '../../diffusions/diffusions-list.component';
 import { FunctionsService } from '@service/functions.service';
 import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
-import { IssuingSiteInputComponent } from '../../administration/registered-mail/issuing-site/indexing/issuing-site-input.component';
-import { RegisteredMailRecipientInputComponent } from '../../administration/registered-mail/indexing/recipient-input.component';
+import {
+    IssuingSiteInputComponent
+} from '../../administration/registered-mail/issuing-site/indexing/issuing-site-input.component';
+import {
+    RegisteredMailRecipientInputComponent
+} from '../../administration/registered-mail/indexing/recipient-input.component';
 import { Router } from '@angular/router';
 import { LinkResourceModalComponent } from '@appRoot/linkedResource/linkResourceModal/link-resource-modal.component';
-import { IndexingModelValuesSelectorComponent } from '@appRoot/administration/indexingModel/valuesSelector/values-selector.component';
+import {
+    IndexingModelValuesSelectorComponent
+} from '@appRoot/administration/indexingModel/valuesSelector/values-selector.component';
 import { ContactAutocompleteComponent } from '../../contact/autocomplete/contact-autocomplete.component';
 
 
@@ -116,7 +129,10 @@ export class IndexingFormComponent implements OnInit {
             label: this.translate.instant('lang.confidential'),
             type: 'radio',
             default_value: null,
-            values: [{ 'id': true, 'label': this.translate.instant('lang.yes') }, { 'id': false, 'label': this.translate.instant('lang.no') }],
+            values: [{ 'id': true, 'label': this.translate.instant('lang.yes') }, {
+                'id': false,
+                'label': this.translate.instant('lang.no')
+            }],
             enabled: true,
         },
         {
@@ -198,7 +214,10 @@ export class IndexingFormComponent implements OnInit {
             label: this.translate.instant('lang.registeredMailType'),
             type: 'select',
             default_value: null,
-            values: [{ 'id': '2D', 'label': this.translate.instant('lang.registeredMail_2D') }, { 'id': '2C', 'label': this.translate.instant('lang.registeredMail_2C') }, { 'id': 'RW', 'label': this.translate.instant('lang.registeredMail_RW') }],
+            values: [{ 'id': '2D', 'label': this.translate.instant('lang.registeredMail_2D') }, {
+                'id': '2C',
+                'label': this.translate.instant('lang.registeredMail_2C')
+            }, { 'id': 'RW', 'label': this.translate.instant('lang.registeredMail_RW') }],
             enabled: true,
         },
         {
@@ -230,7 +249,10 @@ export class IndexingFormComponent implements OnInit {
             label: this.translate.instant('lang.letter'),
             type: 'radio',
             default_value: null,
-            values: [{ 'id': true, 'label': this.translate.instant('lang.yes') }, { 'id': false, 'label': this.translate.instant('lang.no') }],
+            values: [{ 'id': true, 'label': this.translate.instant('lang.yes') }, {
+                'id': false,
+                'label': this.translate.instant('lang.no')
+            }],
             enabled: true,
         },
         {
@@ -404,7 +426,15 @@ export class IndexingFormComponent implements OnInit {
     }
 
     removeItem(arrTarget: string, item: any, index: number) {
-        this.dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.indexingModelModification'), msg: this.translate.instant('lang.updateIndexingFieldWarning') } });
+        this.dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: {
+                title: this.translate.instant('lang.indexingModelModification'),
+                msg: this.translate.instant('lang.updateIndexingFieldWarning')
+            }
+        });
 
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
@@ -641,7 +671,7 @@ export class IndexingFormComponent implements OnInit {
                         });
                     });
 
-                    this.entitiesArray = [... new Set(this.entitiesArray)];
+                    this.entitiesArray = [...new Set(this.entitiesArray)];
 
                     if (this.adminMode) {
                         elem.values = [
@@ -675,7 +705,7 @@ export class IndexingFormComponent implements OnInit {
                             label: entity.label,
                             disabled: !entity.enabled
                         }));
-                        elem.values = [... new Set(elem.values)];
+                        elem.values = [...new Set(elem.values)];
                         elem.event = 'loadDiffusionList';
                         elem.allowedEntities = elem.values.filter((val: any) => val.disabled === false).map((entities: any) => entities.id);
                     }
@@ -777,16 +807,21 @@ export class IndexingFormComponent implements OnInit {
         });
     }
 
-    async fillWithLad(ladResult: any){
+    async fillWithLad(ladResult: any) {
         // Tester si champs existe dans le formulaire
         this.loading = true;
         await Promise.all(this.fieldCategories.map(async (element) => {
             await Promise.all(this['indexingModels_' + element].map(async (elem: any) => {
-                if (elem.identifier === 'documentDate'){
-                    this.arrFormControl[elem.identifier].setValue(new Date(ladResult.documentDate));
-                } else if (elem.identifier === 'subject'){
-                    this.arrFormControl[elem.identifier].setValue(ladResult.subject);
-                } else if (elem.identifier === 'senders' && !this.functions.empty(ladResult.contactIdx)){
+                if (elem.type === 'date' && !this.functions.empty(ladResult[elem.identifier])) {
+                    this.arrFormControl[elem.identifier].setValue(new Date(ladResult[elem.identifier]));
+                } else if ((elem.type === 'string' || elem.type === 'integer') && !this.functions.empty(ladResult[elem.identifier])) {
+                    this.arrFormControl[elem.identifier].setValue(ladResult[elem.identifier]);
+                } else if ((elem.type === 'select' || elem.type === 'radio') && !this.functions.empty(ladResult[elem.identifier])) {
+                    const valueExists: boolean = elem.values.some((option: any) => option.id === ladResult[elem.identifier]);
+                    if (valueExists) {
+                        this.arrFormControl[elem.identifier].setValue(ladResult[elem.identifier]);
+                    }
+                } else if (elem.identifier === 'senders' && !this.functions.empty(ladResult.contactIdx)) {
                     this.http.get('../rest/contacts/' + ladResult.contactIdx).pipe(
                         tap((data: any) => {
                             const dataContact = {
@@ -798,7 +833,7 @@ export class IndexingFormComponent implements OnInit {
                                 'addressNumber': data.addressNumber,
                                 'addressStreet': data.addressStreet,
                                 'addressTown': data.addressTown,
-                                'company': '',
+                                'company': data.company,
                                 'fillingRate': data.fillingRate
                             };
 
@@ -815,6 +850,7 @@ export class IndexingFormComponent implements OnInit {
 
         this.loading = false;
     }
+
     async initElemForm(saveResourceState: boolean = true) {
         this.loading = true;
 
@@ -1017,7 +1053,10 @@ export class IndexingFormComponent implements OnInit {
         await this.resetForm();
 
         if (!this.adminMode) {
-            this.arrFormControl['mail­tracking'] = new UntypedFormControl({ value: '', disabled: this.adminMode ? true : false });
+            this.arrFormControl['mail­tracking'] = new UntypedFormControl({
+                value: '',
+                disabled: this.adminMode ? true : false
+            });
         }
 
         this.http.get(`../rest/indexingModels/${indexModelId}`).pipe(
@@ -1178,7 +1217,10 @@ export class IndexingFormComponent implements OnInit {
             field.enabled = true;
         }
 
-        this.arrFormControl[field.identifier] = new UntypedFormControl({ value: field.default_value, disabled: disabledState });
+        this.arrFormControl[field.identifier] = new UntypedFormControl({
+            value: field.default_value,
+            disabled: disabledState
+        });
 
         if (field.type === 'integer') {
             valArr.push(this.regexValidator(new RegExp('[+-]?([0-9]*[.])?[0-9]+'), { 'floatNumber': '' }));
@@ -1331,6 +1373,7 @@ export class IndexingFormComponent implements OnInit {
                 doctype: value,
                 priority: this.arrFormControl['priority']?.value
             };
+
             if (this.functions.empty(this.arrFormControl['priority']?.value)) {
                 delete objToSend.priority;
             }
@@ -1339,11 +1382,12 @@ export class IndexingFormComponent implements OnInit {
                     tap((data: any) => {
                         limitDate = data.processLimitDate !== null ? new Date(data.processLimitDate) : '';
                         this.arrFormControl['processLimitDate'].setValue(limitDate);
-                        if (this.functions.empty(limitDate)) {
+                        if (this.functions.empty(limitDate) || this.functions.empty(this.arrFormControl['priority'])) {
                             resolve(true);
+                            return;
                         }
                     }),
-                    filter((data) => this.arrFormControl['priority'] !== undefined && data.processLimitDate !== null),
+                    filter((data: { processLimitDate: string }) => data.processLimitDate !== null),
                     exhaustMap(() => this.http.get('../rest/indexing/priority', { params: { 'processLimitDate': limitDate.toDateString() } })),
                     tap((data: any) => {
                         if (!this.functions.empty(this.arrFormControl['priority'])) {
@@ -1354,6 +1398,7 @@ export class IndexingFormComponent implements OnInit {
                     }),
                     catchError((err: any) => {
                         this.notify.handleErrors(err);
+                        resolve(false);
                         return of(false);
                     })
                 ).subscribe();
@@ -1374,11 +1419,13 @@ export class IndexingFormComponent implements OnInit {
                 priority: value,
                 doctype: this.arrFormControl['doctype']?.value
             };
+
             if (!this.functions.empty(objToSend.priority) && this.functions.empty(this.arrFormControl['doctype']?.value)) {
                 delete objToSend.doctype;
             } else if (this.functions.empty(objToSend.priority) && !this.functions.empty(this.arrFormControl['doctype']?.value)) {
                 delete objToSend.priority;
             }
+
             if (!this.adminMode && this.arrFormControl['processLimitDate'] !== undefined) {
                 this.http.get('../rest/indexing/processLimitDate', { params: objToSend }).pipe(
                     tap((data: any) => {
@@ -1454,7 +1501,7 @@ export class IndexingFormComponent implements OnInit {
         return new Promise((resolve) => {
             if (!this.functions.empty(this.resId) && !afterSaveEvent) {
                 this.http.get(`../rest/resources/${this.resId}`).pipe(
-                    tap ((data: any) => {
+                    tap((data: any) => {
                         if (!this.functions.empty(data['doctype']) && field.allowedValues?.indexOf(data['doctype']) === -1) {
                             field.values.find((item: any) => item.id === data['doctype']).disabled = false;
                         }
@@ -1546,7 +1593,10 @@ export class IndexingFormComponent implements OnInit {
 
         this.transferInput(event);
         if (event.item.data.identifier !== 'registeredMail_type') {
-            const obj = event.previousContainer.data.map((item: any, indexItem: number) => ({ index: indexItem, identifier: item.identifier })).filter((item: any) => item.identifier === 'registeredMail_type')[0];
+            const obj = event.previousContainer.data.map((item: any, indexItem: number) => ({
+                index: indexItem,
+                identifier: item.identifier
+            })).filter((item: any) => item.identifier === 'registeredMail_type')[0];
 
             this.initValidator(event.previousContainer.data[obj.index]);
 
@@ -1598,8 +1648,8 @@ export class IndexingFormComponent implements OnInit {
             const documentDate: Date = this.functions.empty(this.creationDateClone) ? new Date() : new Date(this.creationDateClone);
             const resourceNotBefore = new Date(documentDate.setDate(documentDate.getDate() - this.suggestLinksNdaysAgo)).toISOString().split('T')[0];
             const objToSend: any = {
-                creationDate : {
-                    values : {
+                creationDate: {
+                    values: {
                         start: resourceNotBefore,
                         end: null,
                     }

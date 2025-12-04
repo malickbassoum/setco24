@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { SearchResultListComponent } from '@appRoot/search/result-list/search-result-list.component';
 import { SessionStorageService } from '@service/session-storage.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'reconcile-action.component.html',
@@ -35,7 +36,7 @@ export class ReconcileActionComponent implements OnInit {
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<ReconcileActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
         private sessionStorage: SessionStorageService
     ) { }
@@ -57,8 +58,8 @@ export class ReconcileActionComponent implements OnInit {
         this.resourcesErrors = [];
 
         return new Promise((resolve) => {
-            this.http.post('../rest/resourcesList/users/' + this.data.userId + '/groups/' + this.data.groupId + '/baskets/' + this.data.basketId + '/actions/' + this.data.action.id + '/checkReconcile', { resources: this.data.resIds, })
-                .subscribe((data: any) => {
+            this.http.post('../rest/resourcesList/users/' + this.data.userId + '/groups/' + this.data.groupId + '/baskets/' + this.data.basketId + '/actions/' + this.data.action.id + '/checkReconcile', { resources: this.data.resIds, }).pipe(
+                tap((data: any) => {
                     if (!this.functions.empty(data.resourcesInformations.error)) {
                         this.resourcesErrors = data.resourcesInformations.error;
                     }
@@ -69,10 +70,14 @@ export class ReconcileActionComponent implements OnInit {
                     }
                     this.noResourceToProcess = this.resourcesErrors.length === this.data.resIds.length;
                     resolve(true);
-                }, (err: any) => {
+                }),
+                catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
+                    resolve(false);
                     this.dialogRef.close();
-                });
+                    return of(false);
+                })
+            ).subscribe();
         });
     }
 

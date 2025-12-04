@@ -20,7 +20,7 @@ use SrcCore\models\CoreConfigModel;
 
 class ExternalSignatureBookController
 {
-    public function getEnabledSignatureBook(Request $request, Response $response)
+    public function getEnabledSignatureBook(Request $request, Response $response): Response
     {
         $enabledSignatureBook = null;
 

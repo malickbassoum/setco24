@@ -14,12 +14,16 @@
 
 namespace User\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 class UserGroupModel
 {
-    public static function get(array $args = [])
+    /**
+     * @throws Exception
+     */
+    public static function get(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($args, ['limit']);
@@ -36,7 +40,10 @@ class UserGroupModel
         return $usersGroups;
     }
 
-    public static function create(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function create(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['user_id', 'group_id']);
         ValidatorModel::intVal($args, ['user_id', 'group_id']);
@@ -54,7 +61,10 @@ class UserGroupModel
         return true;
     }
 
-    public static function update(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['set', 'where', 'data']);
         ValidatorModel::arrayType($args, ['set', 'where', 'data']);
@@ -69,7 +79,10 @@ class UserGroupModel
         return true;
     }
 
-    public static function delete(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where']);
         ValidatorModel::arrayType($args, ['where', 'data']);
@@ -83,7 +96,10 @@ class UserGroupModel
         return true;
     }
 
-    public static function getWithGroups(array $args = [])
+    /**
+     * @throws Exception
+     */
+    public static function getWithGroups(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($args, ['limit']);

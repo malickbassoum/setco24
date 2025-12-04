@@ -1,26 +1,34 @@
-import { Component, Inject, ViewChild, AfterViewInit, EventEmitter, Output } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Inject, OnInit, Output, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialog as MatDialog,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
-import { NoteEditorComponent } from '../../notes/note-editor.component';
-import { tap, finalize, catchError, exhaustMap } from 'rxjs/operators';
+import { NoteEditorComponent } from '@appRoot/notes/note-editor.component';
+import { catchError, filter, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
-import { VisaWorkflowComponent } from '../../visa/visa-workflow.component';
-import { ActionsService } from '../actions.service';
+import { ResourceInterface, VisaWorkflowComponent } from '@appRoot/visa/visa-workflow.component';
+import { ActionsService } from '@appRoot/actions/actions.service';
 import { Router } from '@angular/router';
 import { SessionStorageService } from '@service/session-storage.service';
-import { UserWorkflow } from '@models/user-workflow.model';
+import { UserWorkflowInterface } from '@models/user-workflow.model';
 import { MatSidenav } from '@angular/material/sidenav';
 import { AttachmentsListComponent } from '@appRoot/attachments/attachments-list.component';
 import { AppService } from '@service/app.service';
+import { SignaturePositionComponent } from '@appRoot/visa/signature-position/signature-position.component';
+import { SignaturePositionInterface } from '@models/signature-position.model';
+import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'send-signature-book-action.component.html',
     styleUrls: ['send-signature-book-action.component.scss'],
 })
-export class SendSignatureBookActionComponent implements AfterViewInit {
+export class SendSignatureBookActionComponent implements AfterViewInit, OnInit {
 
     @ViewChild('noteEditor', { static: false }) noteEditor: NoteEditorComponent;
     @ViewChild('appVisaWorkflow', { static: false }) appVisaWorkflow: VisaWorkflowComponent;
@@ -35,6 +43,7 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
 
     resourcesMailing: any[] = [];
     resourcesError: any[] = [];
+    resourcesToSign: any[] = [];
 
     noResourceToProcess: boolean = null;
 
@@ -44,32 +53,51 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         }
     };
 
-    minimumVisaRole: number = 0;
-    maximumSignRole: number = 0;
     visaNumberCorrect: boolean = true;
     signNumberCorrect: boolean = true;
     atLeastOneSign: boolean = true;
     lastOneIsSign: boolean = true;
     lastOneMustBeSignatory: boolean = false;
-    workflowSignatoryRole: string = '';
     lockVisaCircuit: boolean;
-    visaWorkflowClone: UserWorkflow[];
+    visaWorkflowClone: UserWorkflowInterface[];
 
     canGoToNextRes: boolean = false;
     showToggle: boolean = false;
     inLocalStorage: boolean = false;
+    mainDocumentSigned: boolean = false;
+
+    signaturePositions: SignaturePositionInterface[] = [];
+
+    isFromTemplate: boolean = true;
 
     constructor(
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public translate: TranslateService,
         public http: HttpClient,
         public dialogRef: MatDialogRef<SendSignatureBookActionComponent>,
         public functions: FunctionsService,
         public route: Router,
-        private notify: NotificationService,
         public appService: AppService,
-        private sessionStorage: SessionStorageService
-    ) { }
+        public dialog: MatDialog,
+        public signatureBookService: SignatureBookService,
+        private sessionStorage: SessionStorageService,
+        private notify: NotificationService,
+    ) {
+    }
+
+    async ngOnInit() {
+        this.loading = true;
+        if (!this.data.resource?.integrations?.inSignatureBook && this.data?.additionalInfo?.inSignatureBook && this.data?.resIds?.length === 1) {
+            try {
+                setTimeout(() => {
+                    this.toggleIntegration('inSignatureBook');
+                }, 0);
+            } catch (err) {
+                this.notify.handleSoftErrors(err);
+            }
+        }
+        this.loading = false;
+    }
 
     async ngAfterViewInit(): Promise<void> {
         if (this.data.resIds.length === 0) {
@@ -77,6 +105,20 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
             this.checkSignatureBookInIndexingPage();
         }
         this.initVisaWorkflow();
+        if (this.data?.resource?.integrations?.inSignatureBook && this.data.resIds.length === 1) {
+            this.http.get(`../rest/resources/${this.data.resource.resId}/versionsInformations`).pipe(
+                tap((data: any) => {
+                    this.mainDocumentSigned = data.SIGN.length !== 0;
+                    if (!this.mainDocumentSigned) {
+                        this.toggleDocToSign(true, this.data.resource, true);
+                    }
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
+        }
         this.showToggle = this.data.additionalInfo.showToggle;
         this.canGoToNextRes = this.data.additionalInfo.canGoToNextRes;
         this.inLocalStorage = this.data.additionalInfo.inLocalStorage;
@@ -192,7 +234,6 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
             if (!this.functions.empty(this.data.resource.destination) && !this.noResourceToProcess) {
                 this.noResourceToProcess = false;
                 await this.appVisaWorkflow.loadListModel(this.data.resource.destination);
-                await this.loadVisaSignParameters();
             }
         } else if (this.data.resIds.length > 1) {
             // List page
@@ -204,9 +245,6 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
                 await this.appVisaWorkflow.loadWorkflow(this.data.resIds[0]);
                 await this.loadWorkflowEntity();
             }
-        }
-        if (!this.noResourceToProcess) {
-            this.checkWorkflowParameters(this.appVisaWorkflow.visaWorkflow.items);
         }
     }
 
@@ -254,12 +292,14 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
                         if (data.resourcesInformations.success) {
                             this.resourcesMailing = data.resourcesInformations.success.filter((element: any) => element.mailing);
                         }
-                        this.minimumVisaRole = data.minimumVisaRole;
-                        this.maximumSignRole = data.maximumSignRole;
-                        this.lastOneMustBeSignatory = data.workflowEndBySignatory;
-                        this.workflowSignatoryRole = data.workflowSignatoryRole;
-                        this.lastOneMustBeSignatory = this.workflowSignatoryRole === 'mandatory_final';
+
                         this.lockVisaCircuit = data.lockVisaCircuit;
+
+                        this.resourcesMailing.forEach((element: any) => {
+                            if (this.resourcesToSign.find((resource: any) => resource.resId === element.resId) === undefined) {
+                                this.toggleDocToSign(true, element, false);
+                            }
+                        });
                         resolve(true);
                     }),
                     catchError((err: any) => {
@@ -274,18 +314,23 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
 
     toggleIntegration(integrationId: string): void {
         this.loading = true;
-        this.http.put('../rest/resourcesList/integrations', { resources: this.data.resIds, integrations: { [integrationId]: !this.data.resource.integrations[integrationId] } }).pipe(
+        this.http.put('../rest/resourcesList/integrations', {
+            resources: this.data.resIds,
+            integrations: { [integrationId]: !this.data.resource.integrations[integrationId] }
+        }).pipe(
             tap(async () => {
                 this.data.resource.integrations[integrationId] = !this.data.resource.integrations[integrationId];
                 await this.checkSignatureBook();
+                if (!this.mainDocumentSigned) {
+                    this.toggleDocToSign(this.data.resource.integrations[integrationId], this.data.resource, true);
+                }
                 setTimeout(async () => {
                     if (this.appVisaWorkflow?.emptyWorkflow()) {
-                        await this.appVisaWorkflow.loadWorkflow(this.data.resIds[0]);
+                        await this.appVisaWorkflow.loadWorkflow(this.data.resIds[0]).then(async () => {
+                            await this.appVisaWorkflow.loadVisaSignParameters();
+                        });
                     }
                     this.loadWorkflowEntity();
-                    if (!this.noResourceToProcess) {
-                        this.checkWorkflowParameters(this.appVisaWorkflow.visaWorkflow.items);
-                    }
                 }, 100);
                 this.loading = false
             }),
@@ -296,80 +341,34 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
         ).subscribe();
     }
 
-    async afterAttachmentToggle(): Promise<void> {
+    async afterAttachmentToggle(data: { id: string, attachments: any[] }): Promise<void> {
         await this.checkSignatureBook();
         this.loadWorkflowEntity();
         this.attachmentsList.setTaget(this.attachmentsList.currentIntegrationTarget);
+        if (data.id === 'setInSignatureBook' && this.data.resIds.length === 1) {
+            this.resourcesToSign = [];
+            this.loading = true;
+            if (this.data.resource.integrations.inSignatureBook) {
+                this.toggleDocToSign(true, this.data.resource, true);
+            }
+            const signableAttachments: any[] = data.attachments.filter((attachment: {
+                signable: boolean,
+                inSignatureBook: boolean,
+                status: string
+            }) => attachment.signable && attachment.inSignatureBook && attachment.status === 'A_TRA');
+            signableAttachments.forEach((attachment: any) => {
+                this.toggleDocToSign(true, attachment, false);
+            });
+            this.loading = false;
+        }
     }
 
     isValidAction(): boolean {
-        return !this.noResourceToProcess && this.appVisaWorkflow !== undefined && !this.appVisaWorkflow.emptyWorkflow() && !this.appVisaWorkflow.workflowEnd() && this.signNumberCorrect && this.visaNumberCorrect && this.atLeastOneSign && ((this.lastOneIsSign && this.lastOneMustBeSignatory) || !this.lastOneMustBeSignatory);
-    }
-
-    checkWorkflowParameters(items: any[]): void {
-        let nbVisaRole = 0;
-        let nbSignRole = 0;
-        this.visaWorkflowClone = JSON.parse(JSON.stringify(items));
-        items.forEach(item => {
-            if (this.functions.empty(item.process_date)) {
-                if (item.requested_signature) {
-                    nbSignRole++;
-                } else {
-                    nbVisaRole++;
-                }
-            } else {
-                if (item.signatory) {
-                    nbSignRole++;
-                } else {
-                    nbVisaRole++;
-                }
-            }
-        });
-
-        if (['optional', 'mandatory_final'].indexOf(this.workflowSignatoryRole) > -1) {
-            this.lastOneMustBeSignatory = this.workflowSignatoryRole === 'mandatory_final';
-            this.atLeastOneSign = true;
-        } else {
-            this.atLeastOneSign = nbSignRole >= 1;
-        }
-
-        if (this.maximumSignRole !== 0 || this.minimumVisaRole !== 0) {
-            this.visaNumberCorrect = this.minimumVisaRole === 0 || nbVisaRole >= this.minimumVisaRole;
-            this.signNumberCorrect = this.maximumSignRole === 0 || nbSignRole <= this.maximumSignRole;
-        }
-
-        if (this.lastOneMustBeSignatory) {
-            const lastItem = items[items.length - 1];
-            this.lastOneIsSign = this.functions.empty(lastItem.process_date) ? lastItem.requested_signature : lastItem.signatory;
-        }
-    }
-
-    async loadVisaSignParameters(): Promise<boolean> {
-        return new Promise((resolve) => {
-            this.http.get('../rest/parameters/minimumVisaRole').pipe(
-                tap((data: any) => {
-                    this.minimumVisaRole = data.parameter.param_value_int;
-                }),
-                exhaustMap(() => this.http.get('../rest/parameters/maximumSignRole')),
-                tap((data: any) => {
-                    this.maximumSignRole = data.parameter.param_value_int;
-                    resolve(true);
-                }),
-                exhaustMap(() => this.http.get('../rest/parameters/workflowSignatoryRole')),
-                tap((data: any) => {
-                    if (!this.functions.empty(data.parameter)) {
-                        this.workflowSignatoryRole = data.parameter.param_value_string;
-                    }
-                    resolve(true);
-                }),
-                finalize(() => this.checkWorkflowParameters(this.appVisaWorkflow.getWorkflow())),
-                catchError((err: any) => {
-                    this.notify.handleErrors(err);
-                    resolve(false);
-                    return of(false);
-                })
-            ).subscribe();
-        });
+        return !this.noResourceToProcess &&
+            this.appVisaWorkflow !== undefined &&
+            !this.appVisaWorkflow.emptyWorkflow() &&
+            !this.appVisaWorkflow.workflowEnd() &&
+            !this.appVisaWorkflow.workflowParametersNotValid();
     }
 
     onSidenavStateChanged(): void {
@@ -384,5 +383,95 @@ export class SendSignatureBookActionComponent implements AfterViewInit {
 
     getIntegratedAttachmentsLength(): number {
         return this.attachmentsList?.attachmentsClone.filter((attachment: any) => attachment.inSignatureBook).length;
+    }
+
+    toggleDocToSign(state: boolean, document: any, mainDocument: boolean = true): void {
+        if (state) {
+            if (this.resourcesToSign.find((resource: any) => resource.resId === document.resId) === undefined) {
+                this.resourcesToSign.push(
+                    {
+                        resId: document.resId,
+                        chrono: document.chrono,
+                        title: document.subject ?? document.title,
+                        mainDocument: mainDocument,
+                        template: document.template
+                    });
+            }
+        } else {
+            const index = this.resourcesToSign.map((item: any) => `${item.resId}_${item.mainDocument}`).indexOf(`${document.resId}_${mainDocument}`);
+            this.resourcesToSign.splice(index, 1);
+        }
+
+        setTimeout(() => {
+            this.setSignaturePositions();
+        }, 500);
+    }
+
+    openSignaturePosition(resource: ResourceInterface): void {
+        const dialogRef = this.dialog.open(SignaturePositionComponent, {
+            height: '99vh',
+            panelClass: ['maarch-modal', 'maarch-modal-template'],
+            disableClose: true,
+            data: {
+                resource: resource,
+                workflow: this.appVisaWorkflow.getWorkflow().filter((user: UserWorkflowInterface) => this.functions.empty(user.process_date)),
+                isInternalParaph: true
+            }
+        });
+        dialogRef.afterClosed().pipe(
+            filter((res: any) => !this.functions.empty(res)),
+            tap((res: { signaturePositions: SignaturePositionInterface[] }) => {
+                this.appVisaWorkflow.setPositionsWorkflow(resource, res);
+                this.signaturePositions.filter((data: SignaturePositionInterface) => data.resId === resource.resId).forEach((item: SignaturePositionInterface) => {
+                    item.isFromTemplate = false;
+                });
+                this.notify.success(this.translate.instant('lang.modificationsProcessed'));
+            }),
+            finalize(() => this.loading = false),
+            catchError((err: any) => {
+                this.notify.handleErrors(err);
+                return of(false);
+            })
+        ).subscribe();
+    }
+
+    hasPositions(resource: ResourceInterface): boolean {
+        return this.appVisaWorkflow?.getDocumentsFromPositions().filter((document: {
+            resId: number,
+            mainDocument: boolean
+        }) => document.resId === resource.resId && document.mainDocument === resource.mainDocument).length > 0;
+    }
+
+    setSignaturePositions(): void {
+        this.signaturePositions = [];
+        this.resourcesToSign.forEach((resource) => {
+            // Check if the resource has a non-empty template with signature positions
+            if (!this.functions.empty(resource.template)) {
+                // Create a temporary array to store formatted signature positions
+                const formatData: SignaturePositionInterface[] = [];
+                if (!this.functions.empty(resource.template?.signaturePositions)) {
+                    (resource.template.signaturePositions as SignaturePositionInterface[]).forEach((signature: SignaturePositionInterface) => {
+                        formatData.push({
+                            positionX: signature.positionX,
+                            positionY: signature.positionY,
+                            sequence: signature.sequence,
+                            page: signature.page,
+                            mainDocument: resource.mainDocument,
+                            resId: resource.resId,
+                            isFromTemplate: true
+                        });
+                    });
+                }
+
+                // Concatenate the formatted data to the signaturePositions array
+                this.signaturePositions = this.signaturePositions.concat(formatData);
+            }
+        });
+        if (this.signaturePositions.length > 0) {
+            // Call a function to apply the retrieved signature positions to the workflow
+            setTimeout(() => {
+                this.appVisaWorkflow?.setSignaturePositionsRetrievedFromTemplate();
+            }, 100);
+        }
     }
 }

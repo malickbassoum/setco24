@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -36,6 +36,12 @@ use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use History\controllers\HistoryController;
 use IndexingModel\models\IndexingModelFieldModel;
+use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\Mercure\Application\LaunchLadProcess;
+use MaarchCourrier\Mercure\Infrastructure\Service\MercureService;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use MessageExchange\models\MessageExchangeModel;
 use Note\models\NoteModel;
 use Priority\models\PriorityModel;
@@ -63,6 +69,7 @@ use SignatureBook\controllers\SignatureBookController;
 use Entity\models\ListTemplateModel;
 use Entity\models\ListTemplateItemModel;
 use Resource\Infrastructure\RetrieveResourceFactory;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class ResController extends ResourceControlController
 {
@@ -79,6 +86,39 @@ class ResController extends ResourceControlController
         }
 
         $body = $request->getParsedBody();
+
+        if (!empty($body['format']) && strtolower($body['format']) === 'pdf') {
+            $launchLadProcess = new LaunchLadProcess(new MercureService());
+            $ladResult = $launchLadProcess->execute($body['encodedFile'], $body['format'], $body['modelId']);
+
+            foreach ($ladResult as $ladKey => $ladValue) {
+                if ($ladKey === 'contactIdx' && empty($body['senders']) && !empty($ladValue)) {
+                    $body['senders'][] = ['type' => 'contact', 'id' => $ladValue];
+                } elseif (str_contains($ladKey, 'indexingCustomField_')) {
+                    $customField = explode('_', $ladKey);
+                    if (empty($body['customFields'][$customField[1]]) && !empty($ladValue)) {
+                        $customFieldConfig = CustomFieldModel::getById(["id" => $customField[1]]);
+                        if (
+                            $customFieldConfig['type'] === 'date' ||
+                            $customFieldConfig['type'] === 'string' ||
+                            $customFieldConfig['type'] === 'integer'
+                        ) {
+                            $body['customFields'][$customField[1]] = $ladValue;
+                        } elseif (
+                            $customFieldConfig['type'] === 'radio' ||
+                            $customFieldConfig['type'] === 'select'
+                        ) {
+                            if (in_array($ladValue, $customFieldConfig['values'])) {
+                                $body['customFields'][$customField[1]] = $ladValue;
+                            }
+                        }
+                    }
+                } elseif (empty($body[$ladKey]) && !empty($ladValue)) {
+                    $body[$ladKey] = $ladValue;
+                }
+            }
+        }
+
         $body = StoreController::setDisabledAndEmptyMandatoryFields($body);
 
         $control = ResourceControlController::controlResource(['body' => $body]);
@@ -87,14 +127,15 @@ class ResController extends ResourceControlController
         }
 
         $storedResource = StoreController::storeResource($body);
-        $resId = $storedResource['resId'];
-        $body['encodedFile'] = $storedResource['encodedResource'];
 
-        if (empty($resId) || !empty($resId['errors'])) {
+        if (!empty($storedResource['errors'])) {
             return $response->withStatus(500)->withJson(
-                ['errors' => '[ResController create] ' . $resId['errors']]
+                ['errors' => '[ResController create] ' . $storedResource['errors']]
             );
         }
+
+        $resId = $storedResource['resId'];
+        $body['encodedFile'] = $storedResource['encodedResource'];
 
         ResController::createAdjacentData(['body' => $body, 'resId' => $resId]);
 
@@ -167,7 +208,10 @@ class ResController extends ResourceControlController
             'integrations',
             'retention_frozen',
             'binding',
-            'external_id'
+            'external_id',
+            'external_state',
+            'template_id',
+            'is_annotated'
         ];
         if (empty($queryParams['light'])) {
             $select = array_merge(
@@ -212,7 +256,8 @@ class ResController extends ResourceControlController
         $formattedData = [
             'subject'          => $document['subject'],
             'processLimitDate' => $document['process_limit_date'],
-            'priority'         => $document['priority']
+            'priority'         => $document['priority'],
+            'template'         => $document['template_id']
         ];
         if (empty($queryParams['light'])) {
             $formattedData = array_merge($formattedData, [
@@ -228,6 +273,7 @@ class ResController extends ResourceControlController
             ]);
         }
 
+
         $modelFields = IndexingModelFieldModel::get([
             'select' => ['identifier'],
             'where'  => ['model_id = ?'],
@@ -236,7 +282,7 @@ class ResController extends ResourceControlController
         $modelFields = array_column($modelFields, 'identifier');
 
         foreach ($formattedData as $key => $data) {
-            if (!in_array($key, $modelFields)) {
+            if (!in_array($key, $modelFields) && $key !== 'template') {
                 unset($formattedData[$key]);
             }
         }
@@ -282,6 +328,11 @@ class ResController extends ResourceControlController
                 'where'  => ['res_id = ?', 'mode = ?'],
                 'data'   => [$args['resId'], 'recipient']
             ]);
+        }
+
+        if (!empty($formattedData['template'])) {
+            $templateRepository = new TemplateRepository();
+            $formattedData['template'] = $templateRepository->getById($formattedData['template']);
         }
 
         if (empty($queryParams['light'])) {
@@ -343,12 +394,54 @@ class ResController extends ResourceControlController
         $formattedData['canUpdate'] = ResController::canUpdateFile(['resource' => $formattedData]);
         $formattedData['canDelete'] = false;
 
+        $externalState = json_decode($document['external_state'], true);
+        if (array_key_exists('hasDigitalSignature', $externalState)) {
+            $formattedData['hasDigitalSignature'] = $externalState['hasDigitalSignature'];
+        }
+
+        $formattedData['isAnnotated'] = $document['is_annotated'];
+        if ($formattedData['isAnnotated']) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(),
+                $templateRepository,
+                new EntityRepository()
+            );
+            $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
+                $args['resId']
+            );
+            if (!empty($notAnnotatedResourceVersion)) {
+                $specificVersion = $notAnnotatedResourceVersion;
+                $retrieveResourceFactory = RetrieveResourceFactory::createRetrieveOriginalResource();
+
+                try {
+                    $originalMainFile = $retrieveResourceFactory->getResourceFile(
+                        $args['resId'],
+                        false,
+                        $specificVersion
+                    );
+                    $formattedData['lastUnannotatedVersionFormat'] = $originalMainFile->getPathInfo()['extension'];
+                } catch (Throwable $th) {
+                    return $response->withStatus(
+                        $th->getCode() > 500 || $th->getCode() < 100 ? 500 : $th->getCode()
+                    )->withJson(
+                        ['errors' => $th->getMessage()]
+                    );
+                }
+            } else {
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Not annotated version of document is not found'
+                ]);
+            }
+        }
+
         return $response->withJson($formattedData);
     }
 
     /**
      * @param array $args
      * @return bool
+     * @throws Exception
      */
     public function canUpdateFile(array $args): bool
     {
@@ -438,7 +531,8 @@ class ResController extends ResourceControlController
                     'version',
                     'model_id',
                     'custom_fields',
-                    'integrations'
+                    'integrations',
+                    'is_annotated'
                 ]
             ]
         );
@@ -499,24 +593,27 @@ class ResController extends ResourceControlController
             );
         }
 
-        if (!empty($resource['filename']) && !empty($body['encodedFile'])) {
-            AdrModel::createDocumentAdr([
-                'resId'       => $args['resId'],
-                'type'        => 'DOC',
-                'docserverId' => $resource['docserver_id'],
-                'path'        => $resource['path'],
-                'filename'    => $resource['filename'],
-                'version'     => $resource['version'],
-                'fingerprint' => $resource['fingerprint']
-            ]);
-        }
-
         if ($onlyDocument) {
             $body = [
                 'encodedFile' => $body['encodedFile'],
                 'format'      => $body['format']
             ];
         }
+
+        if (!empty($resource['filename']) && !empty($body['encodedFile'])) {
+            AdrModel::createDocumentAdr([
+                'resId'        => $args['resId'],
+                'type'         => 'DOC',
+                'docserverId'  => $resource['docserver_id'],
+                'path'         => $resource['path'],
+                'filename'     => $resource['filename'],
+                'version'      => $resource['version'],
+                'fingerprint'  => $resource['fingerprint'],
+                'is_annotated' => $resource['is_annotated'] == 'true'
+            ]);
+            $body['isAnnotated'] = false;
+        }
+
         $body['resId'] = $args['resId'];
         $storedResource = StoreController::storeResource($body);
 
@@ -749,7 +846,7 @@ class ResController extends ResourceControlController
             $contentDisposition = $data['mode'] == 'view' ? 'inline' : 'attachment';
             $response = $response->withAddedHeader(
                 'Content-Disposition',
-                "{$contentDisposition}; filename={$formatFilename}.{$pathInfo['extension']}"
+                "$contentDisposition; filename=$formatFilename.{$pathInfo['extension']}"
             );
             return $response->withHeader('Content-Type', $mimeType);
         }
@@ -775,7 +872,11 @@ class ResController extends ResourceControlController
         $pdfVersions = [];
         $signedVersions = [];
         $noteVersions = [];
-        $resource = ResModel::getById(['resId' => $args['resId'], 'select' => ['version', 'filename', 'format']]);
+        $resource = ResModel::getById([
+            'resId'  => $args['resId'],
+            'select' => ['version', 'filename', 'format', 'external_state']
+        ]);
+
         if (empty($resource['filename'])) {
             return $response->withJson(
                 ['DOC' => $docVersions, 'PDF' => $pdfVersions, 'SIGN' => $signedVersions, 'NOTE' => $noteVersions]
@@ -814,6 +915,23 @@ class ResController extends ResourceControlController
             }
         }
         $docVersions[] = $resource['version'];
+
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled() && !empty($resource['external_state'])) {
+            $externalState = json_decode($resource['external_state'], true);
+            if (!empty($externalState['lastUnsignedVersion'])) {
+                return $response->withJson(
+                    [
+                        'DOC'                 => $docVersions,
+                        'PDF'                 => $pdfVersions,
+                        'SIGN'                => $signedVersions,
+                        'NOTE'                => $noteVersions,
+                        'lastUnsignedVersion' => $externalState['lastUnsignedVersion'],
+                        'convert'             => $canConvert
+                    ]
+                );
+            }
+        }
 
         return $response->withJson(
             [
@@ -913,10 +1031,36 @@ class ResController extends ResourceControlController
             }
         }
 
+        $specificVersion = null;
+        $unannotatedVersion = filter_var($data['unannotatedVersion'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
+
+        if ($unannotatedVersion) {
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(),
+                $templateRepository,
+                new EntityRepository()
+            );
+            $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
+                $args['resId']
+            );
+            if (!empty($notAnnotatedResourceVersion)) {
+                $specificVersion = $notAnnotatedResourceVersion;
+            } else {
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Not annotated version of document is not found'
+                ]);
+            }
+        }
+
         $retrieveResourceFactory = RetrieveResourceFactory::createRetrieveOriginalResource();
 
         try {
-            $originalMainFile = $retrieveResourceFactory->getResourceFile($args['resId'], $signedVersion);
+            $originalMainFile = $retrieveResourceFactory->getResourceFile(
+                $args['resId'],
+                $signedVersion,
+                $specificVersion
+            );
         } catch (Throwable $th) {
             return $response->withStatus(
                 $th->getCode() > 500 || $th->getCode() < 100 ? 500 : $th->getCode()
@@ -1514,7 +1658,7 @@ class ResController extends ResourceControlController
 
         if (!empty($body['diffusionList'])) {
             foreach ($body['diffusionList'] as $diffusion) {
-                if ($diffusion['mode'] == 'dest') {
+                if ($diffusion['mode'] == 'dest' && $diffusion['type'] == 'user') {
                     ResModel::update(
                         [
                             'set'   => ['dest_user' => $diffusion['id']],
@@ -1553,7 +1697,6 @@ class ResController extends ResourceControlController
                         if (empty($user) || in_array($user['status'], ['SPD', 'DEL'])) {
                             if ($listTemplate['type'] == 'diffusionList') {
                                 unset($listTemplateItems[$itemKey]);
-                                continue;
                             }
                         }
                     }
@@ -1561,10 +1704,10 @@ class ResController extends ResourceControlController
                 $listTemplate['items'] = array_values($listTemplateItems);
                 if (!empty($listTemplateItems)) {
                     foreach ($listTemplateItems as $diffusion) {
-                        if ($diffusion['item_mode'] == 'dest') {
+                        if ($diffusion['item_mode'] == 'dest' && $diffusion['item_type'] == 'user') {
                             ResModel::update(
                                 [
-                                    'set'   => ['dest_user' => $diffusion['id']],
+                                    'set'   => ['dest_user' => $diffusion['item_id']],
                                     'where' => ['res_id = ?'],
                                     'data'  => [$args['resId']]
                                 ]
@@ -1853,6 +1996,7 @@ class ResController extends ResourceControlController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getProcessingData(Request $request, Response $response, array $args): Response
     {
@@ -1946,10 +2090,8 @@ class ResController extends ResourceControlController
         ]);
 
         if (!empty($resource['docserver_id'])) {
-            $docserver = DocserverModel::getByDocserverId(
-                ['docserverId' => $resource['docserver_id'], 'select' => ['path_template']]
-            );
-            $resource['docserverPathFile'] = $docserver['path_template'] . $resource['path'];
+            $resource['docserverPathFile'] = "{" . $resource['docserver_id'] . "}" .
+                DIRECTORY_SEPARATOR . $resource['path'];
             $resource['docserverPathFile'] = str_replace('//', '/', $resource['docserverPathFile']);
             $resource['docserverPathFile'] = str_replace('#', '/', $resource['docserverPathFile']);
         }

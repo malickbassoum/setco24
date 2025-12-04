@@ -58,3 +58,34 @@
         }
     }
 }
+
+.save-template {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+    background-color: white;
+    z-index: 1;
+}
+
+.manage-signatures-positions[disabled] {
+    cursor: wait;
+}
+
+.position {
+    opacity: 1 !important;
+    color: var(--maarch-color-secondary) !important;
+    margin-right: 5px;
+    cursor: help;
+}
+
+.default {
+    opacity: 0.5;
+    color: gray;
+    margin-right: 5px;
+    cursor: help;
+}

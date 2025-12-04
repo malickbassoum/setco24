@@ -27,8 +27,13 @@ class SendToPastellSpy extends SendToPastell
      * @param array $annexes
      * @return array|string[]
      */
-    public function sendFolderToPastell(int $resId, string $title, string $sousType, string $filePath, array $annexes = []): array
-    {
+    public function sendFolderToPastell(
+        int $resId,
+        string $title,
+        string $sousType,
+        string $filePath,
+        array $annexes = []
+    ): array {
         $this->annexes = $annexes;
         $this->sousTypeGiven = $sousType;
         $this->titlesGiven[] = $title;

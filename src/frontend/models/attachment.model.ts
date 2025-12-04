@@ -1,4 +1,7 @@
-import { StampInterface } from "@models/signature-book.model";
+import { SignatureBookContentHeaderInterface, StampInterface } from "@models/signature-book.model";
+import { WorkflowItemsInterface } from "./maarch-plugin-fortify-model";
+import { SignaturePositionInterface } from "./signature-position.model";
+import { UntypedFormControl } from "@angular/forms";
 
 export interface AttachmentInterface {
     /**
@@ -52,6 +55,11 @@ export interface AttachmentInterface {
     canUpdate: boolean;
 
     /**
+     * Boolean indicating whether the attachment is already signed with certificate
+     */
+    hasDigitalSignature: boolean;
+
+    /**
      * Urn of document content
      */
     resourceUrn: string;
@@ -59,6 +67,36 @@ export interface AttachmentInterface {
     stamps?: StampInterface[];
 
     isAttachment: boolean;
+
+    /**
+     * External resId
+     */
+    externalDocumentId: number | null;
+    fileInformation: SignatureBookContentHeaderInterface
+
+    /**
+     * Visa workflow
+     */
+    visaWorkflow: WorkflowItemsInterface[];
+
+    signaturePositions?: SignaturePositionInterface[];
+
+    /**
+     * Document annotations
+     */
+    annotations?: Blob;
+
+    /**
+     * Versions of document
+     */
+    versions?: DocumentVersionsInterface[];
+
+    /**
+     * If the document is annotated
+     */
+    isAnnotated: boolean;
+
+    isConverted?: boolean;
 }
 
 export class Attachment implements AttachmentInterface {
@@ -73,9 +111,18 @@ export class Attachment implements AttachmentInterface {
     canConvert: boolean = false;
     canDelete: boolean = false;
     canUpdate: boolean = false;
+    hasDigitalSignature: boolean = false;
     resourceUrn: string = '';
-    stamps: StampInterface[] = [];
+    stamps?: StampInterface[] = [];
     isAttachment: boolean = false;
+    externalDocumentId: number = null;
+    fileInformation: SignatureBookContentHeaderInterface = null;
+    visaWorkflow: WorkflowItemsInterface[] = [];
+    signaturePositions?: SignaturePositionInterface[];
+    fileContentWithAnnotations?: Blob = null;
+    versions?: DocumentVersionsInterface[] = [];
+    isAnnotated: boolean = false;
+    isConverted?: boolean = false;
 
     constructor(json: any = null) {
         if (json) {
@@ -86,4 +133,23 @@ export class Attachment implements AttachmentInterface {
             }
         }
     }
+}
+
+export interface DocumentVersionsInterface {
+    resId: number;
+    relation: number;
+}
+
+export interface AttachmentTypeInterface {
+    typeId: UntypedFormControl,
+    label: UntypedFormControl,
+    visible: UntypedFormControl,
+    chrono: UntypedFormControl,
+    emailLink: UntypedFormControl,
+    signable: UntypedFormControl,
+    inSignatureBook: UntypedFormControl,
+    icon: UntypedFormControl,
+    versionEnabled: UntypedFormControl,
+    newVersionDefault: UntypedFormControl,
+    signedByDefault: UntypedFormControl
 }

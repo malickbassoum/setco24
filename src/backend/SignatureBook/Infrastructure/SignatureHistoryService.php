@@ -24,14 +24,14 @@ class SignatureHistoryService implements SignatureHistoryServiceInterface
     public function historySignatureValidation(int $resId, ?int $resIdMaster): void
     {
         if (!empty($resIdMaster)) {
-            $attachment = AttachmentModel::getById(['id' => $resId, 'select' => ['title']]);
+            $attachment = AttachmentModel::getById(['id' => $resId, 'select' => ['title', 'identifier']]);
 
             HistoryController::add([
                 'tableName' => 'res_letterbox',
                 'recordId'  => $resIdMaster,
                 'eventType' => 'SIGN',
                 'eventId'   => 'resourceSign',
-                'info'      => _ATTACHMENT_SIGNED . " : " . $attachment['title']
+                'info'      => _ATTACHMENT_SIGNED . " : " . $attachment['title'] . " - " . $attachment['identifier']
             ]);
 
             HistoryController::add([
@@ -39,16 +39,17 @@ class SignatureHistoryService implements SignatureHistoryServiceInterface
                 'recordId'  => $resId,
                 'eventType' => 'SIGN',
                 'eventId'   => 'attachmentSign',
-                'info'      => _ATTACHMENT_SIGNED . " : " . $attachment['title']
+                'info'      => _ATTACHMENT_SIGNED . " : " . $attachment['title'] . " - " . $attachment['identifier']
             ]);
         } else {
-            $mainResource = ResModel::getById(['resId' => $resId, 'select' => ['subject']]);
+            $mainResource = ResModel::getById(['resId' => $resId, 'select' => ['subject', 'alt_identifier']]);
             HistoryController::add([
                 'tableName' => 'res_letterbox',
                 'recordId'  => $resId,
                 'eventType' => 'SIGN',
                 'eventId'   => 'resourceSign',
                 'info'      => _MAIN_RESOURCE_SIGNED . " : " . $mainResource['subject']
+                    . " - " . $mainResource['alt_identifier']
             ]);
         }
     }
@@ -56,13 +57,14 @@ class SignatureHistoryService implements SignatureHistoryServiceInterface
     public function historySignatureRefus(int $resId, ?int $resIdMaster): void
     {
         if (!empty($resIdMaster)) {
-            $attachment = AttachmentModel::getById(['resId' => $resId, 'select' => ['title']]);
+            $attachment = AttachmentModel::getById(['resId' => $resId, 'select' => ['title', 'identifier']]);
             HistoryController::add([
                 'tableName' => 'res_letterbox',
                 'recordId'  => $resIdMaster,
                 'eventType' => 'SIGN',
                 'eventId'   => 'resourceSign',
                 'info'      => _ATTACHMENT_SIGN_REFUSED . " : " . $attachment['title']
+                    . " - " . $attachment['identifier']
             ]);
 
             HistoryController::add([
@@ -71,15 +73,17 @@ class SignatureHistoryService implements SignatureHistoryServiceInterface
                 'eventType' => 'SIGN',
                 'eventId'   => 'attachmentSign',
                 'info'      => _ATTACHMENT_SIGN_REFUSED . " : " . $attachment['title']
+                    . " - " . $attachment['identifier']
             ]);
         } else {
-            $mainResource = ResModel::getById(['resId' => $resId, 'select' => ['subject']]);
+            $mainResource = ResModel::getById(['resId' => $resId, 'select' => ['subject', 'alt_identifier']]);
             HistoryController::add([
                 'tableName' => 'res_letterbox',
                 'recordId'  => $resId,
                 'eventType' => 'SIGN',
                 'eventId'   => 'resourceSign',
                 'info'      => _MAIN_RESOURCE_SIGN_REFUSED . " : " . $mainResource['subject']
+                    . " - " . $mainResource['alt_identifier']
             ]);
         }
     }

@@ -6,7 +6,9 @@ export const environment = {
     production: false,
     VERSION: require('../../../package.json').version + ' (development mode)',
     BASE_VERSION: require('../../../package.json').version.split('.')[0],
-    AUTHOR: require('../../../package.json').author
+    AUTHOR: require('../../../package.json').author,
+    APP_DESC: require('../../../package.json').description,
+    FULL_VERSION: require('../../../package.json').version
 };
 
 /*

@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { FiltersListService } from '@service/filtersList.service';
 import { ListPropertiesInterface } from '@models/list-properties.model';
+import { MessageActionInterface } from '@models/actions.model';
 
 @Component({
     selector: 'app-resources-list',
@@ -28,7 +29,6 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
     @Output() closeDrawerResList = new EventEmitter<void>();
 
     resources: ResourcesList[] = [];
-    selectedResourceCount: number = 0;
 
     loading: boolean = true;
     endList: boolean = false;
@@ -47,7 +47,17 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
         private notifications: NotificationService,
         private actionService: ActionsService,
         private filtersListService: FiltersListService
-    ) { }
+    ) {
+        this.actionService.catchActionWithData().subscribe((res: MessageActionInterface) => {
+            if (res.id === 'fetchData') {
+                this.loading = true;
+                this.resources = this.resources.filter((resource: ResourcesList) => res.data.indexOf(resource.resId) === -1);
+                this.signatureBookService.resourcesListIds = this.signatureBookService.resourcesListIds.filter((id: number) => res.data.indexOf(id) === -1);
+                this.signatureBookService.selectedMailsCount = 0;
+                this.loading = false;
+            }
+        });
+    }
 
     async ngOnInit(): Promise<void> {
         if (this.resources.length === 0) {
@@ -155,6 +165,9 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
     }
 
     appendData(data: ResourcesList[], mode: 'before' | 'after' = 'after') {
+        data.forEach((resource) => {
+            resource.selected = !!(this.signatureBookService.isCurrentResourceSelected && this.resId);
+        });
         let concatArray: ResourcesList[] = [];
         if (mode === 'before') {
             concatArray = data.concat(this.resources);
@@ -172,7 +185,7 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
         // Set the selected resource
         this.resId = resId;
 
-        // Call the actions service to navigate to the resource
+        // Call the action service to navigate to the resource
         const resIds: number[] = this.resources.map((resource: ResourcesList) => resource.resId);
         this.actionsService
             .goToResource(resIds, this.userId, this.groupId, this.basketId)
@@ -192,7 +205,7 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
                     this.unlockResource();
 
                 } else {
-                    // Notify user that the resource is locked
+                    // Notify the user that the resource is locked
                     this.notifications.error(this.translate.instant('lang.warnResourceLockedByUser'));
                 }
             });
@@ -214,7 +227,7 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
              * changing the container height. This should be delayed with a "setTimeout"
              * because we want it to be executed after the container has effectively
              * changed its height. Another option would be a resize listener for the
-             * container and call this line there but it may requires a library to detect the resize event.
+             * container and call this line there, but it may require a library to detect the resize event.
              * */
             this.viewport.checkViewportSize();
         }, 50);
@@ -224,7 +237,7 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
         if (resourcesLength <= visibleItems) {
             return itemHeight * resourcesLength;
         }
-        // This function is called from the template so it ensures the container will have
+        // This function is called from the template, so it ensures the container will have
         // the final height if number of items are greater than the value in "visibleItems".
         return itemHeight * visibleItems;
     }
@@ -253,9 +266,6 @@ export class ResourcesListComponent implements AfterViewInit, OnInit {
         const res = await this.signatureBookService.toggleSelection(state, this.userId, this.groupId, this.basketId, resource.resId);
         if (!res) {
             this.notifications.error(this.translate.instant('lang.emptyDocsToSign'));
-            resource.selected = false;
         }
-        this.selectedResourceCount = this.resources.filter((res => res.selected)).length;
-        this.signatureBookService.selectedResourceCount = this.selectedResourceCount;
     }
 }

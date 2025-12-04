@@ -28,14 +28,15 @@ class SearchTemplateController
      * @param Response $response
      *
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
         $searchTemplates = SearchTemplateModel::get(
             [
-                'select' => ['id', 'label', 'query'],
-                'where' => ['user_id = ?'],
-                'data' => [$GLOBALS['id']],
+                'select'  => ['id', 'label', 'query'],
+                'where'   => ['user_id = ?'],
+                'data'    => [$GLOBALS['id']],
                 'orderBy' => ['label']
             ]
         );
@@ -84,12 +85,12 @@ class SearchTemplateController
     /**
      * @param Request $request
      * @param Response $response
-     * @param $args
+     * @param array $args
      *
      * @return Response
      * @throws Exception
      */
-    public function delete(Request $request, Response $response, $args = []): Response
+    public function delete(Request $request, Response $response, array $args = []): Response
     {
         if (!Validator::notEmpty()->intVal()->validate($args['id'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Query id is empty or not a numeric']);

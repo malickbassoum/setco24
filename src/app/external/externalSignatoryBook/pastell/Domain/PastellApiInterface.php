@@ -85,7 +85,12 @@ interface PastellApiInterface
      * @param int $nbAttachments
      * @return array
      */
-    public function uploadAttachmentFile(PastellConfig $config, string $idFolder, string $filePath, int $nbAttachments): array;
+    public function uploadAttachmentFile(
+        PastellConfig $config,
+        string $idFolder,
+        string $filePath,
+        int $nbAttachments
+    ): array;
 
     /**
      * @param PastellConfig $config
@@ -97,7 +102,7 @@ interface PastellApiInterface
     /**
      * @param PastellConfig $config
      * @param string $idFolder
-     * @return object|array
+     * @return object
      */
     public function getXmlDetail(PastellConfig $config, string $idFolder): object;
 

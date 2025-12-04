@@ -7,9 +7,11 @@ import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from
 import { HeaderService } from '@service/header.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NotificationService } from '@service/notification/notification.service';
-import { of, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { Router } from '@angular/router';
 import { FunctionsService } from '@service/functions.service';
+import { CollaboraOnlineOptionsInterface } from "@models/editor-manager.model";
+import { AuthService } from '@service/auth.service';
 
 declare let $: any;
 
@@ -22,13 +24,19 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
 
     @Input() editMode: boolean = false;
     @Input() file: any = {};
-    @Input() params: any = {};
+    @Input() params: CollaboraOnlineOptionsInterface;
     @Input() loading: boolean = false;
+    @Input() hideCloseEditor: boolean = false;
+    @Input() hideFullscreenButton: boolean = false;
+    @Input() hideCollapseButton: boolean = false;
+    @Input() unannotatedVersion: boolean = true;
+    @Input() isAnnotated: boolean = false;
 
     @Output() triggerAfterUpdatedDoc = new EventEmitter<string>();
     @Output() triggerCloseEditor = new EventEmitter<string>();
     @Output() triggerModifiedDocument = new EventEmitter<string>();
     @Output() triggerModeModified = new EventEmitter<boolean>();
+    @Output() triggerFullScreen = new EventEmitter<void>();
 
     @ViewChild('collaboraFrame', { static: false }) collaboraFrame: any;
 
@@ -59,7 +67,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
     dialogRef: MatDialogRef<any>;
 
     editorUrl: any = '';
-    token: any = '';
+    token: string = '';
 
     private eventAction = new Subject<any>();
 
@@ -68,38 +76,70 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         public http: HttpClient,
         public dialog: MatDialog,
         public router: Router,
-        private notify: NotificationService,
-        private sanitizer: DomSanitizer,
         public headerService: HeaderService,
-        public functions: FunctionsService
+        public functions: FunctionsService,
+        private sanitizer: DomSanitizer,
+        private notify: NotificationService,
+        private authService: AuthService
     ) { }
 
     @HostListener('window:message', ['$event'])
+    /**
+     * Handles incoming messages from the Collabora Online iframe.
+     * Processes the message data, performs specific actions based on the message type,
+     * and triggers appropriate events or updates the state of the component.
+     *
+     * @param e - The event object containing the message data.
+     *
+     * The function performs the following actions based on the `MessageId` in the message:
+     * - `Doc_ModifiedStatus`: Resets the authentication timer, updates the `isModified` state,
+     *   and triggers events when the document's modified status changes.
+     * - `Action_Save_Resp`: Triggers an event and fetches the temporary file after a successful save.
+     * - `App_LoadingStatus`: Sends a readiness message to the Collabora iframe when the document is loaded.
+     *
+     * Error handling is included to log and handle invalid or malformed message data.
+     */
     onMessage(e: any) {
-        const response = JSON.parse(e.data);
-        // EVENT TO CONSTANTLY UPDATE CURRENT DOCUMENT
-        if (response.MessageId === 'Doc_ModifiedStatus' && response.Values.Modified === false) {
-            this.isModified = false;
-        }
-        if (response.MessageId === 'Action_Save_Resp' && response.Values.success === true && !this.isModified) {
-            setTimeout(() => {
+        try {
+            let data: any;
+
+            try {
+                data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+            } catch (err) {
+                console.error(err, e.data);
+                return;
+            }
+            const response: MessageInterface = data;
+            if (['Doc_ModifiedStatus', 'FollowUser_Changed'].indexOf(response.MessageId) > -1) {
+                this.authService.resetTimer();
+            }
+            // EVENT TO CONSTANTLY UPDATE CURRENT DOCUMENT
+            if (response.MessageId === 'Doc_ModifiedStatus' && response.Values.Modified === false) {
+                this.isModified = false;
+            }
+            if (response.MessageId === 'Action_Save_Resp' && response.Values.success === true && !this.isModified) {
+                setTimeout(() => {
+                    this.triggerAfterUpdatedDoc.emit();
+                    this.getTmpFile();
+                }, 500);
+            } else if (response.MessageId === 'Doc_ModifiedStatus' && response.Values.Modified === false && this.isSaving) {
+                // Collabora sends 'Action_Save_Resp' when it starts saving the document, then sends Doc_ModifiedStatus with Modified = false when it is done saving
                 this.triggerAfterUpdatedDoc.emit();
                 this.getTmpFile();
-            }, 500);
-        } else if (response.MessageId === 'Doc_ModifiedStatus' && response.Values.Modified === false && this.isSaving) {
-            // Collabora sends 'Action_Save_Resp' when it starts saving the document, then sends Doc_ModifiedStatus with Modified = false when it is done saving
-            this.triggerAfterUpdatedDoc.emit();
-            this.getTmpFile();
-        } else if (response.MessageId === 'Doc_ModifiedStatus' && response.Values.Modified === true) {
-            this.isModified = true;
-            this.triggerModifiedDocument.emit();
-        } else if (response.MessageId === 'App_LoadingStatus' && response.Values.Status === 'Document_Loaded') {
-            const message = { 'MessageId': 'Host_PostmessageReady' };
-            this.collaboraFrame.nativeElement.contentWindow.postMessage(JSON.stringify(message), '*');
+            } else if (response.MessageId === 'Doc_ModifiedStatus' && response.Values.Modified === true) {
+                this.isModified = true;
+                this.authService.resetTimer();
+                this.triggerModifiedDocument.emit();
+            } else if (response.MessageId === 'App_LoadingStatus' && response.Values.Status === 'Document_Loaded') {
+                const message = { 'MessageId': 'Host_PostmessageReady' };
+                this.collaboraFrame.nativeElement.contentWindow.postMessage(JSON.stringify(message), '*');
+            }
+        } catch(err) {
+            console.error(err, e.data);
         }
     }
 
-    quit() {
+    quit(): void {
         this.dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.close'), msg: this.translate.instant('lang.confirmCloseEditor') } });
 
         this.dialogRef.afterClosed().pipe(
@@ -111,7 +151,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    closeEditor() {
+    closeEditor(): void {
         if (this.headerService.sideNavLeft !== null && !this.headerService.hideSideBar) {
             this.headerService.sideNavLeft.open();
         }
@@ -130,7 +170,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         this.triggerCloseEditor.emit();
     }
 
-    saveDocument() {
+    saveDocument(): void {
         this.isSaving = true;
 
         const message = {
@@ -145,7 +185,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         this.collaboraFrame.nativeElement.contentWindow.postMessage(JSON.stringify(message), '*');
     }
 
-    async ngOnInit() {
+    async ngOnInit(): Promise<void> {
         this.key = this.generateUniqueId(10);
 
         if (this.canLaunchCollaboraOnline()) {
@@ -170,8 +210,8 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    canLaunchCollaboraOnline() {
-        if (this.isAllowedEditExtension(this.file.format)) {
+    canLaunchCollaboraOnline(): boolean {
+        if (this.isAllowedEditExtension(this.file.format) || this.isAnnotated) {
             return true;
         } else {
             this.notify.error(this.translate.instant('lang.onlyofficeEditDenied') + ' <b>' + this.file.format + '</b> ' + this.translate.instant('lang.collaboraOnlineEditDenied2'));
@@ -180,7 +220,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    checkServerStatus() {
+    checkServerStatus(): Promise<boolean> {
         return new Promise((resolve) => {
             if (location.host === '127.0.0.1' || location.host === 'localhost') {
                 this.notify.error(`${this.translate.instant('lang.errorCollaboraOnline1')}`);
@@ -205,7 +245,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         });
     }
 
-    getTmpFile() {
+    getTmpFile(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.post('../rest/collaboraOnline/file', { token: this.token }).pipe(
                 tap((data: any) => {
@@ -229,7 +269,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         });
     }
 
-    deleteTmpFile() {
+    deleteTmpFile(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.delete('../rest/collaboraOnline/file?token=' + this.token).pipe(
                 tap(() => {
@@ -238,28 +278,35 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
                 catchError((err) => {
                     this.notify.handleErrors(err);
                     this.triggerCloseEditor.emit();
+                    resolve(false);
                     return of(false);
                 }),
             ).subscribe();
         });
     }
 
-    saveEncodedFile() {
+    saveEncodedFile(): Promise<boolean> {
         return new Promise((resolve) => {
-            this.http.post('../rest/collaboraOnline/encodedFile', { content: this.params.content, format: this.file.format, key: this.key }).pipe(
+            const body = {
+                content: this.params.content,
+                format: this.file.format,
+                key: this.key
+            };
+            this.http.post('../rest/collaboraOnline/encodedFile', body).pipe(
                 tap(() => {
                     resolve(true);
                 }),
                 catchError((err) => {
                     this.notify.handleErrors(err);
                     this.triggerCloseEditor.emit();
+                    resolve(false);
                     return of(false);
                 }),
             ).subscribe();
         });
     }
 
-    generateUniqueId(length: number = 5) {
+    generateUniqueId(length: number = 5): number {
         let result = '';
         const characters = '0123456789';
         const charactersLength = characters.length;
@@ -269,7 +316,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         return parseInt(result, 10);
     }
 
-    getConfiguration() {
+    getConfiguration(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.post('../rest/collaboraOnline/configuration', {
                 resId: this.params.objectId,
@@ -277,6 +324,7 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
                 format: this.file.format,
                 path: this.params.objectPath,
                 data: this.params.dataToMerge,
+                unannotatedVersion: this.unannotatedVersion,
                 lang: this.translate.instant('lang.langISO')
             }).pipe(
                 tap((data: any) => {
@@ -288,22 +336,23 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
                 catchError((err) => {
                     this.notify.handleErrors(err);
                     this.triggerCloseEditor.emit();
+                    resolve(false);
                     return of(false);
                 }),
             ).subscribe();
         });
     }
 
-    getFile() {
+    getFile(): Observable<any> {
         this.saveDocument();
         return this.eventAction.asObservable();
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         this.eventAction.complete();
     }
 
-    openFullscreen() {
+    openFullscreen(): void {
         const iframe = $('iframe[name=\'frameEditor\']');
         iframe.css('top', '0px');
         iframe.css('left', '0px');
@@ -326,13 +375,14 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
             iframe.css('z-index', '1');
         }
         this.fullscreenMode = !this.fullscreenMode;
+        this.triggerFullScreen.emit();
     }
 
-    isAllowedEditExtension(extension: string) {
+    isAllowedEditExtension(extension: string): boolean {
         return this.allowedExtension.filter(ext => ext.toLowerCase() === extension.toLowerCase()).length > 0;
     }
 
-    formatAppToolsCss(mode: string, hide: boolean = false) {
+    formatAppToolsCss(mode: string, hide: boolean = false): void {
         const appTools: HTMLElement = $('app-tools-informations')[0];
         if (!this.functions.empty(appTools)) {
             if (mode === 'fullscreen') {
@@ -352,3 +402,10 @@ export class CollaboraOnlineViewerComponent implements OnInit, OnDestroy {
         }
     }
 }
+
+export interface MessageInterface {
+    MessageId: string;
+    SendTime: number;
+    Values: Record<string, string | number | boolean>;
+}
+

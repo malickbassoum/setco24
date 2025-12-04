@@ -14,7 +14,10 @@
 
 namespace MaarchCourrier\Core\Domain\User\Port;
 
-interface UserInterface
+use JsonSerializable;
+use MaarchCourrier\Core\Domain\User\UserMode;
+
+interface UserInterface extends JsonSerializable
 {
     /**
      * Create a user object of an array (keys/values) from the database
@@ -34,9 +37,9 @@ interface UserInterface
 
     /**
      * @param int $id
-     * @return void
+     * @return UserInterface
      */
-    public function setId(int $id): void;
+    public function setId(int $id): UserInterface;
 
     /**
      * @return array
@@ -49,10 +52,7 @@ interface UserInterface
      */
     public function setExternalId(array $externalId): UserInterface;
 
-    /**
-     * @return string
-     */
-    public function getFirstname(): string;
+    public function getFirstname(): ?string;
 
     /**
      * @param string $firstname
@@ -60,10 +60,7 @@ interface UserInterface
      */
     public function setFirstname(string $firstname): UserInterface;
 
-    /**
-     * @return string
-     */
-    public function getLastname(): string;
+    public function getLastname(): ?string;
 
     /**
      * @param string $lastname
@@ -71,10 +68,9 @@ interface UserInterface
      */
     public function setLastname(string $lastname): UserInterface;
 
-    /**
-     * @return string
-     */
-    public function getMail(): string;
+    public function getFullName(): ?string;
+
+    public function getMail(): ?string;
 
     /**
      * @param string $mail
@@ -93,14 +89,32 @@ interface UserInterface
      */
     public function setLogin(string $login): UserInterface;
 
-    /**
-     * @return string
-     */
-    public function getPhone(): string;
+    public function getPhone(): ?string;
 
     /**
      * @param string|null $phone
      * @return UserInterface
      */
     public function setPhone(?string $phone): UserInterface;
+
+    /**
+     * @return int|null
+     */
+    public function getInternalParapheur(): ?int;
+
+    public function getSignatureSubstitutes(): array;
+
+    public function setSignatureSubstitutes(array $signatureSubstitutes): UserInterface;
+
+    public function getMode(): UserMode;
+
+    public function setMode(UserMode $mode): UserInterface;
+
+    public function getLongTimeToken(): array;
+
+    public function setLongTimeToken(array $longTimeToken): UserInterface;
+
+    public function getStatus(): string;
+
+    public function setStatus(string $status): UserInterface;
 }

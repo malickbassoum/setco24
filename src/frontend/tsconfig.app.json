@@ -18,6 +18,12 @@
       ],
       "@langs/*": [
         "../lang/*"
+      ],
+      "@directives/*": [
+        "../../src/frontend/directives/*"
+      ],
+      "@environments/*": [
+        "../../src/frontend/environments/*"
       ]
     }
   },

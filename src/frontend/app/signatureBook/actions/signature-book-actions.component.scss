@@ -25,6 +25,22 @@
     }
 }
 
+.sign-button-not-allowed {
+    background-color: white;
+    cursor: not-allowed;
+    color: var(--maarch-color-danger);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: solid 1px gray;
+    border-radius: 12px;
+
+    i {
+        font-size: 40px;
+        padding: 20px;
+    }
+}
+
 .sign-button-container {
     height: 80px;
     width: 144px;
@@ -156,6 +172,7 @@
 }
 
 .no-stamp {
+    background: white;
     font-size: 20px;
     width: 100px;
     text-align: center;
@@ -163,4 +180,6 @@
     opacity: 0.5;
     border: solid 2px;
     padding: 5px;
+    user-select: none;
+    cursor: not-allowed;
 }

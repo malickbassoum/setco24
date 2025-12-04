@@ -10,14 +10,7 @@
                 </div>
             </div>
             <div class="bg-head-content" [class.fullContainer]="appService.getViewMode()">
-                <mat-card *ngIf="homeMessage"
-                    style="background: #135F7F;color: white;box-shadow: none;border: solid 2px white;width: 100%;border-radius: 20px;padding-bottom: 40px;">
-                    <div style="display: flex;max-height: 250px;overflow: auto;">
-                        <div style="padding-left: 10px;">
-                            <span [innerHTML]="homeMessage"></span>
-                        </div>
-                    </div>
-                </mat-card>
+                <app-welcome-message></app-welcome-message>
             </div>
         </div>
         <div class="container" [class.fullContainer]="appService.getViewMode()">

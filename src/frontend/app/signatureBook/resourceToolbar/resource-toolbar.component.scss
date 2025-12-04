@@ -5,6 +5,7 @@
   height: 100%;
   gap: 10px;
 }
+
 .process-tool {
   align-self: center;
   max-width: 550px;
@@ -36,7 +37,7 @@
       border-right: none;
     }
 
-    i {
+    .mat-icon {
       font-size: 30px;
     }
 
@@ -86,6 +87,12 @@
 .save-modifications {
   position: sticky;
   bottom: 0;
-  text-align:right;
+  text-align: right;
   margin-right: 35px;
+}
+
+.save-modifications {
+  position: sticky;
+  bottom: 0;
+  text-align: right;
 }

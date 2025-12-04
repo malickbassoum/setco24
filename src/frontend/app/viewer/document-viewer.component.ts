@@ -1,12 +1,12 @@
-import { Component, OnInit, Input, ViewChild, EventEmitter, Output, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { HeaderService } from '@service/header.service';
 import { AppService } from '@service/app.service';
-import { tap, catchError, filter, map, exhaustMap, take, finalize } from 'rxjs/operators';
+import { catchError, exhaustMap, filter, finalize, map, take, tap } from 'rxjs/operators';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
-import { MatLegacyDialogRef as MatDialogRef, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { AlertComponent } from '@plugins/modal/alert.component';
 import { SortPipe } from '@plugins/sorting.pipe';
 import { PluginSelectSearchComponent } from '@plugins/select-search/select-search.component';
@@ -21,8 +21,11 @@ import { CollaboraOnlineViewerComponent } from '@plugins/collabora-online/collab
 import { AuthService } from '@service/auth.service';
 import { LocalStorageService } from '@service/local-storage.service';
 import { Office365SharepointViewerComponent } from '@plugins/office365-sharepoint/office365-sharepoint-viewer.component';
-import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
+import {
+    ExternalSignatoryBookManagerService
+} from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { AttachmentInterface } from '@models/attachment.model';
 
 @Component({
     selector: 'app-document-viewer',
@@ -47,7 +50,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     @Input() tmpFilename: string;
 
     /**
-     * base64 of document  (@format is required!)
+     * base64 of a document (@format is required!)
      */
     @Input() base64: any = null;
     @Input() format: string = null;
@@ -65,12 +68,12 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
 
     /**
-     * Resource of document link to attachment (@mode = 'attachment' required!)
+     * Resource of a document link to attachment (@mode = 'attachment' required!)
      */
     @Input() resIdMaster: number = null;
 
     /**
-     * Can manage document ? (create, delete, update)
+     * Can manage a document? (create, delete, update)
      */
     @Input() editMode: boolean = false;
 
@@ -80,12 +83,12 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     @Input() hideTools: boolean = false;
 
     /**
-     * Title of new tab when open document in external tab
+     * Title of a new tab when open a document in an external tab
      */
     @Input() title: string = '';
 
     /**
-     * To load specific attachment type in template list (to create document)
+     * To load a specific attachment type in a template list (to create a document)
      */
     @Input() attachType: string = null;
 
@@ -104,10 +107,20 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     @Input() chrono: string = '';
 
+    @Input() isAnnotated: boolean = false;
+
+    @Input() isFromInternalParaph: boolean = false;
+
     /**
-      * Event emitter
-      */
+     * To load a specific attachment type in a template list (to create a document)
+     */
+    @Input() lastUnannotatedVersionFormat: string = null;
+
+    /**
+     * Event emitter
+     */
     @Output() triggerEvent = new EventEmitter<string>();
+    @Output() triggerFullScreen = new EventEmitter<void>();
 
 
     /**
@@ -189,6 +202,8 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     downloadingProof: boolean = false;
 
+    templateId: number = null;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -204,7 +219,21 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         private authService: AuthService,
         private localStorage: LocalStorageService
     ) {
-        (<any>window).pdfWorkerSrc = 'pdfjs/pdf.worker.min.js';
+        /**
+         * The `pdf.worker.min.mjs` file is used instead of `pdf.worker.min.js` starting from
+         * version 4.x of `pdfjs-dist` to align with modern JavaScript module standards.
+         *
+         * The `.mjs` extension indicates that this file is an ES (ECMAScript) module,
+         * which is necessary for environments that support modules like modern browsers
+         * or bundlers like Webpack.
+         *
+         * Using `.mjs` allows `pdfjs-dist` to take advantage of native module loading,
+         * providing better optimization and compatibility with JavaScript’s module system.
+         *
+         * It is important to configure the `workerSrc` path to point to this `.mjs` file
+         * in projects using `pdfjs-dist` version 4.x and above.
+         **/
+        (<any>window).pdfWorkerSrc = 'pdfjs/pdf.worker.min.mjs';
     }
 
     ngOnInit() {
@@ -262,6 +291,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
                     // Envoi à la LAD si fichier temporaire (scan2maarch)
                     this.triggerEvent.emit('launchLad');
+                    this.headerService.base64 = this.file.content;
                     this.noConvertedFound = false;
                     this.loading = false;
                 }),
@@ -315,6 +345,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         };
                         this.editMode = true;
                         this.triggerEvent.emit();
+                        this.headerService.base64 = this.file.content;
                         if (data.encodedConvertedResource !== undefined) {
                             this.noConvertedFound = false;
                         } else {
@@ -339,9 +370,9 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     uploadTrigger(fileInput: any) {
         if (fileInput.target.files && fileInput.target.files[0] && this.isExtensionAllowed(fileInput.target.files[0])) {
             const fileData: any = {
-                name : fileInput.target.files[0].name,
-                type : fileInput.target.files[0].type,
-                format : fileInput.target.files[0].name.split('.').pop(),
+                name: fileInput.target.files[0].name,
+                type: fileInput.target.files[0].type,
+                format: fileInput.target.files[0].name.split('.').pop(),
                 content: null
             };
             // CHECK IF WE ARE UPLOADING NEW VERSION FOR DOCUMENT
@@ -359,6 +390,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
                 reader.onload = (value: any) => {
                     this.file.content = this.getBase64Document(value.target.result);
+                    this.headerService.base64 = this.file.content;
                     this.triggerEvent.emit('uploadFile');
                     if (this.file.type !== 'application/pdf') {
                         this.convertDocument(this.file);
@@ -368,6 +400,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         this.loading = false;
                     }
                 };
+                this.triggerEvent.emit('isNewVersionUploaded');
             }
         } else {
             this.loading = false;
@@ -380,6 +413,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
             reader.readAsArrayBuffer(fileInput.target.files[0]);
             reader.onload = async (value: any) => {
                 file.content = this.getBase64Document(value.target.result);
+                this.headerService.base64 = file.content;
                 this.triggerEvent.emit('uploadFile');
                 if (file.type !== 'application/pdf') {
                     this.loading = true;
@@ -462,10 +496,16 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     getBase64Document(buffer: ArrayBuffer) {
-        const TYPED_ARRAY = new Uint8Array(buffer);
-        const STRING_CHAR = TYPED_ARRAY.reduce((data, byte) => data + String.fromCharCode(byte), '');
-
-        return btoa(STRING_CHAR);
+        try {
+            // Create a copy of the buffer to prevent detachment issues
+            const bufferCopy = buffer.slice(0);
+            const TYPED_ARRAY = new Uint8Array(bufferCopy);
+            const STRING_CHAR = TYPED_ARRAY.reduce((data, byte) => data + String.fromCharCode(byte), '');
+            return btoa(STRING_CHAR);
+        } catch (error) {
+            console.error('Buffer conversion error:', error);
+            throw new Error('Failed to convert buffer to base64');
+        }
     }
 
     base64ToArrayBuffer(base64: string) {
@@ -531,6 +571,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         } else {
             this.noConvertedFound = true;
             this.loading = false;
+            this.headerService.base64 = null;
         }
     }
 
@@ -606,7 +647,12 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     cleanFile(confirm: boolean = true) {
         if (confirm) {
-            this.dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.delete'), msg: this.translate.instant('lang.confirmAction') } });
+            this.dialogRef = this.dialog.open(ConfirmComponent, {
+                panelClass: 'maarch-modal',
+                autoFocus: false,
+                disableClose: true,
+                data: { title: this.translate.instant('lang.delete'), msg: this.translate.instant('lang.confirmAction') }
+            });
 
             this.dialogRef.afterClosed().pipe(
                 filter((data: string) => data === 'ok'),
@@ -633,6 +679,9 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
             src: null
         };
         this.docToUploadValue = '';
+        this.templateId = null;
+        this.headerService.base64 = null;
+        this.headerService.resIdMaster = null;
         this.triggerEvent.emit('cleanFile');
     }
 
@@ -672,7 +721,10 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         return data;
                     }),
                     filter((data: any) => !this.functions.empty(data.content)),
-                    exhaustMap((data: any) => this.http.post('../rest/convertedFile', { name: `${data.name}.${data.format}`, base64: `${data.content}` })),
+                    exhaustMap((data: any) => this.http.post('../rest/convertedFile', {
+                        name: `${data.name}.${data.format}`,
+                        base64: `${data.content}`
+                    })),
                     tap((data: any) => {
                         resolve(data.encodedResource);
                     })
@@ -694,11 +746,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     canBeConverted(file: any): boolean {
         const fileExtension = '.' + file.name.toLowerCase().split('.').pop();
-        if (this.allowedExtensions.filter(ext => ext.canConvert === true && ext.mimeType === file.type && ext.extension === fileExtension).length > 0) {
-            return true;
-        } else {
-            return false;
-        }
+        return this.allowedExtensions.filter(ext => ext.canConvert === true && ext.mimeType === file.type && ext.extension === fileExtension).length > 0;
     }
 
     isExtensionAllowed(file: any) {
@@ -706,10 +754,26 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         const allowedExtensions = this.resourceDatas?.inMailing ? this.allowedExtensions.filter(ext => this.allowedExtensionsMailing.indexOf(ext.extension.replace('.', '')) > -1) : this.allowedExtensions;
 
         if (allowedExtensions.filter(ext => (ext.mimeType === file.type || (this.functions.empty(ext.mimeType) && this.functions.empty(file.type))) && ext.extension === fileExtension).length === 0) {
-            this.dialog.open(AlertComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.notAllowedExtension') + ' !', msg: this.translate.instant('lang.file') + ' : <b>' + file.name + '</b>, ' + this.translate.instant('lang.type') + ' : <b>' + file.type + '</b><br/><br/><u>' + this.translate.instant('lang.allowedExtensions') + '</u> : <br/>' + allowedExtensions.map(ext => ext.extension).filter((elem: any, index: any, self: any) => index === self.indexOf(elem)).join(', ') } });
+            this.dialog.open(AlertComponent, {
+                panelClass: 'maarch-modal',
+                autoFocus: false,
+                disableClose: true,
+                data: {
+                    title: this.translate.instant('lang.notAllowedExtension') + ' !',
+                    msg: this.translate.instant('lang.file') + ' : <b>' + file.name + '</b>, ' + this.translate.instant('lang.type') + ' : <b>' + file.type + '</b><br/><br/><u>' + this.translate.instant('lang.allowedExtensions') + '</u> : <br/>' + allowedExtensions.map(ext => ext.extension).filter((elem: any, index: any, self: any) => index === self.indexOf(elem)).join(', ')
+                }
+            });
             return false;
         } else if (file.size > this.maxFileSize && this.maxFileSize > 0) {
-            this.dialog.open(AlertComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.maxFileSizeReached') + ' ! ', msg: this.translate.instant('lang.maxFileSize') + ' : ' + this.maxFileSizeLabel } });
+            this.dialog.open(AlertComponent, {
+                panelClass: 'maarch-modal',
+                autoFocus: false,
+                disableClose: true,
+                data: {
+                    title: this.translate.instant('lang.maxFileSizeReached') + ' ! ',
+                    msg: this.translate.instant('lang.maxFileSize') + ' : ' + this.maxFileSizeLabel
+                }
+            });
             return false;
         } else {
             return true;
@@ -757,7 +821,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     openPdfInTab() {
         let src = '';
-        if (this.file.contentMode === 'route'){
+        if (this.file.contentMode === 'route') {
             this.http.get(this.file.contentView, { responseType: 'json' }).pipe(
                 tap((data: any) => {
                     const contentBlob = this.b64toBlob(data.encodedDocument, data.mimeType);
@@ -811,12 +875,17 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         this.file.src = this.base64ToArrayBuffer(data.encodedDocument);
                         this.loading = false;
                         this.noFile = false;
+                        this.headerService.base64 = data.encodedDocument;
                     }
                 },
                 (err: any) => {
                     if (err.error.errors === 'Document has no file') {
                         this.noFile = true;
-                    } else if (err.error.errors === 'Converted Document not found' || err.error.errors === 'Document can not be converted') {
+                    } else if (
+                        err.error.errors === 'Converted Document not found' ||
+                        err.error.errors === 'Document can not be converted' ||
+                        err.error.errors.startsWith('Conversion failed')
+                    ) {
                         this.file.contentMode = 'route';
                         this.file.content = `../rest/attachments/${resId}/originalContent?mode=base64`;
                         this.noConvertedFound = true;
@@ -844,7 +913,8 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                     (data: any) => {
                         if (data.encodedDocument) {
                             this.isSigned = this.file.subinfos.signedDocVersions;
-                            const fileToDownload: string = this.file.subinfos.signedDocVersions || this.file.subinfos.commentedDocVersions ? 'originalContent?signedVersion=true&mode=base64' : 'originalContent?mode=base64';                            this.file.contentMode = 'route';
+                            const fileToDownload: string = this.file.subinfos.signedDocVersions || this.file.subinfos.commentedDocVersions ? 'originalContent?signedVersion=true&mode=base64' : 'originalContent?mode=base64';
+                            this.file.contentMode = 'route';
                             this.file.name = `${data.filename}`;
                             this.file.format = data.originalFormat;
                             this.file.signatoryId = data.signatoryId;
@@ -853,11 +923,22 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                             this.file.src = this.base64ToArrayBuffer(data.encodedDocument);
                             this.loading = false;
                             this.noFile = false;
+                            this.headerService.base64 = data.encodedDocument;
                         }
                     },
                     (err: any) => {
-                        this.notify.error(err.error.errors);
-                        this.noFile = true;
+                        if (
+                            err.error.errors === 'Converted Document not found' ||
+                            err.error.errors === 'Document can not be converted' ||
+                            err.error.errors.startsWith('Conversion failed')
+                        ) {
+                            this.file.contentMode = 'route';
+                            this.file.content = `../rest/resources/${resId}/originalContent?mode=base64`;
+                            this.noConvertedFound = true;
+                        } else {
+                            this.notify.error(err.error.errors);
+                            this.noFile = true;
+                        }
                         this.loading = false;
                         return of(false);
                     }
@@ -884,16 +965,22 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                     let signedDocVersions = false;
                     let commentedDocVersions = false;
                     if (data.DOC[data.DOC.length - 1] !== undefined) {
-                        signedDocVersions = data.SIGN.indexOf(data.DOC[data.DOC.length - 1]) > -1 ? true : false;
-                        commentedDocVersions = data.NOTE.indexOf(data.DOC[data.DOC.length - 1]) > -1 ? true : false;
-                        mainDocPDFVersions = data.PDF.indexOf(data.DOC[data.DOC.length - 1]) > -1 ? true : false;
+                        signedDocVersions = data.SIGN.indexOf(data.DOC[data.DOC.length - 1]) > -1;
+                        commentedDocVersions = data.NOTE.indexOf(data.DOC[data.DOC.length - 1]) > -1;
+                        mainDocPDFVersions = data.PDF.indexOf(data.DOC[data.DOC.length - 1]) > -1;
+                    }
+
+                    let lastUnsignedVersion = -1;
+                    if (data.lastUnsignedVersion !== undefined) {
+                        lastUnsignedVersion = data.lastUnsignedVersion;
                     }
 
                     this.file.subinfos = {
                         mainDocVersions: mainDocVersions,
                         signedDocVersions: signedDocVersions,
                         commentedDocVersions: commentedDocVersions,
-                        mainDocPDFVersions: mainDocPDFVersions
+                        mainDocPDFVersions: mainDocPDFVersions,
+                        lastUnsignedVersion: lastUnsignedVersion
                     };
                 }),
                 exhaustMap(() => this.http.get(`../rest/resources/${this.resId}/fileInformation`)),
@@ -919,12 +1006,27 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
     confirmEditTemplate(templateId: number) {
         let confirmMsg = '';
+        const canViewConfidentialInformation: boolean = this.headerService.user.privileges.indexOf('view_confidential_contact_information') > -1;
+
         if (this.mode === 'attachment') {
             confirmMsg = this.translate.instant('lang.editionAttachmentConfirmFirst') + '<br><br>' + this.translate.instant('lang.editionAttachmentConfirmThird');
         } else {
             confirmMsg = this.translate.instant('lang.editionAttachmentConfirmFirst') + '<br><br>' + this.translate.instant('lang.editionAttachmentConfirmSecond');
         }
-        this.dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { idModal: 'confirmEditTemplate', title: this.translate.instant('lang.templateEdition'), msg: confirmMsg } });
+
+        if (!canViewConfidentialInformation) {
+            confirmMsg += '<br><br><b>' + this.translate.instant('lang.cannotMergeConfidentialFields') + '</b><br>';
+        }
+        this.dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: {
+                idModal: 'confirmEditTemplate',
+                title: this.translate.instant('lang.templateEdition'),
+                msg: confirmMsg
+            }
+        });
 
         this.dialogRef.afterClosed().pipe(
             tap((data: string) => {
@@ -935,6 +1037,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
             filter((data: string) => data === 'ok'),
             tap(() => {
                 this.launchEditTemplate(templateId);
+                this.templateId = templateId;
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
@@ -999,15 +1102,38 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     editResource() {
         if (!this.functions.empty(this.externalId.signatureBookId)) {
             this.notify.error(this.translate.instant('lang.sendInExternalSignatoryBook'));
-        } else if (this.editor.mode === 'java' && this.file.format.toLowerCase() === 'pdf') {
+        } else if (this.editor.mode === 'java' && this.file.format.toLowerCase() === 'pdf' && !this.isAnnotated) {
             this.notify.error(this.translate.instant('lang.javaEditDenied') + ' <b>PDF</b> ' + this.translate.instant('lang.javaEditDenied2'));
         } else {
-            if (this.mode === 'attachment') {
-                this.editAttachment();
+            const isAnnotated: boolean = (this.isFromInternalParaph && this.signatureBookService.docsToSign.find((attachment: AttachmentInterface) => attachment.resId === this.resId)?.isAnnotated) || this.isAnnotated;
+            const target: string = this.mode === 'attachment' ? 'editAttachment' : 'editMainDocument';
+            if (isAnnotated) {
+                const dialogRef: MatDialogRef<ConfirmComponent, any> = this.dialog.open(ConfirmComponent, {
+                    panelClass: 'maarch-modal',
+                    autoFocus: false,
+                    disableClose: true,
+                    data: {
+                        title: this.translate.instant('lang.warning'),
+                        msg: this.translate.instant('lang.editWithAnnotations')
+                    }
+                });
+
+                dialogRef.afterClosed().pipe(
+                    filter((data: string) => data === 'ok'),
+                    tap(() => this.editAttachmentOrMainDocument(target)),
+                    catchError((err: any) => {
+                        this.notify.handleSoftErrors(err);
+                        return of(false);
+                    })
+                ).subscribe();
             } else {
-                this.editMainDocument();
+                this.editAttachmentOrMainDocument(target);
             }
         }
+    }
+
+    editAttachmentOrMainDocument(target: string): void {
+        this[target]();
     }
 
     editAttachment() {
@@ -1057,6 +1183,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 })
             ).subscribe();
         }
+        this.triggerEvent.emit('isFileEdited');
     }
 
     editMainDocument() {
@@ -1134,7 +1261,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
             return this.onlyofficeViewer !== undefined;
         } else if (this.editor.mode === 'collaboraOnline') {
             return this.collaboraOnlineViewer !== undefined;
-        }  else if (this.editor.mode === 'office365sharepoint') {
+        } else if (this.editor.mode === 'office365sharepoint') {
             return this.officeSharepointViewer !== undefined;
         } else {
             return this.editInProgress;
@@ -1189,7 +1316,6 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
                 this.listTemplates = arrValues;
             })
-
         ).subscribe();
     }
 
@@ -1219,7 +1345,6 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                         });
                         this.listTemplates = arrValues;
                     })
-
                 ).subscribe();
             } else {
                 let arrTypes: any = [];
@@ -1265,16 +1390,20 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
 
                         this.listTemplates = arrValues;
                     })
-
                 ).subscribe();
             }
         }
     }
 
-    closeEditor() {
+    closeEditor(isSaveEvent: boolean = false) {
         this.templateListForm.reset();
         this.editInProgress = false;
         this.isDocModified = false;
+        if (!isSaveEvent) {
+            this.templateId = null;
+            this.triggerEvent.emit('isEditorClosed');
+            this.file.src = this.base64ToArrayBuffer(this.headerService.base64);
+        }
     }
 
     setEditor() {
@@ -1300,14 +1429,14 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 map((data: any) => {
                     const formatdatas = {
                         encodedFile: data.content,
-                        format: data.format,
+                        format: this.lastUnannotatedVersionFormat ?? data.format,
                         resId: this.resId
                     };
                     return formatdatas;
                 }),
                 exhaustMap((data) => this.http.put(`../rest/resources/${this.resId}?onlyDocument=true`, data)),
                 tap(() => {
-                    this.closeEditor();
+                    this.closeEditor(true);
                     this.authService.catchEvent().subscribe((res: string) => {
                         if (res === 'login') {
                             this.logoutTrigger = true;
@@ -1360,17 +1489,20 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
                 tap((data: any) => {
                     this.file = {
                         name: 'maarch',
-                        format: data.format,
+                        format: this.lastUnannotatedVersionFormat ?? data.format,
                         type: 'application/pdf',
                         contentMode: 'base64',
                         content: data.content,
                         src: null
                     };
                 }),
-                exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', { format: data.format, encodedFile: data.content })),
+                exhaustMap((data) => this.http.post('../rest/convertedFile/encodedFile', {
+                    format: this.lastUnannotatedVersionFormat ?? data.format,
+                    encodedFile: data.content
+                })),
                 tap((data: any) => {
                     this.file.src = this.base64ToArrayBuffer(data.encodedResource);
-                    this.closeEditor();
+                    this.closeEditor(true);
                     resolve(true);
                 }),
                 finalize(() => this.loading = false),
@@ -1425,7 +1557,12 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     unsignMainDocument() {
-        this.dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.UNSIGN'), msg: this.translate.instant('lang.confirmAction') } });
+        this.dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: { title: this.translate.instant('lang.UNSIGN'), msg: this.translate.instant('lang.confirmAction') }
+        });
 
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
@@ -1538,7 +1675,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     }
 
     /**
-     * @param type - Zoom operation type : 'in' for zoom in and 'out' for zoom out.
+     * @param type - Zoom operation type: 'in' for zoom in and 'out' for zoom out.
      */
     zoomDocument(type: string) {
         const zoomFactor: number = 1.2; // Increases or decreases the zoom level by 20% for each click
@@ -1549,8 +1686,34 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         }
     }
 
-    async downloadProof(data: { resId: number, chrono: string }): Promise<void> {
-        this.downloadingProof = true;
-        await this.signatureBookService.downloadProof(data, false).then(() => this.downloadingProof = false);
+    canDownloadProof(): boolean {
+        return this.resId !== null &&
+            this.file?.subinfos?.signedDocVersions &&
+            (
+                (
+                    !this.functions.empty(this.externalId?.internalParapheur) &&
+                    this.signatureBookService.config.isNewInternalParaph &&
+                    this.privilegeService.hasCurrentUserPrivilege('download_proof_file')
+                )
+                ||
+                !this.functions.empty(this.externalId[this.externalSignatoryBook.signatoryBookEnabled])
+            )
     }
+
+    async downloadProof(data: { resId: number; chrono: string; externalId: Record<string, any> }): Promise<void> {
+        this.downloadingProof = true;
+
+        try {
+            const externalId = data.externalId[this.externalSignatoryBook.signatoryBookEnabled];
+
+            if (this.functions.empty(externalId)) {
+                await this.signatureBookService.downloadProof(data, false);
+            } else {
+                await this.externalSignatoryBook.downloadProof(externalId);
+            }
+        } finally {
+            this.downloadingProof = false;
+        }
+    }
+
 }

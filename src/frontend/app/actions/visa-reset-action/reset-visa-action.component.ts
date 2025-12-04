@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { VisaWorkflowComponent } from '../../visa/visa-workflow.component';
 import { FunctionsService } from '@service/functions.service';
 import { SessionStorageService } from '@service/session-storage.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'reset-visa-action.component.html',
@@ -35,7 +36,7 @@ export class ResetVisaActionComponent implements OnInit {
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<ResetVisaActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
         private sessionStorage: SessionStorageService
     ) { }
@@ -82,7 +83,10 @@ export class ResetVisaActionComponent implements OnInit {
     }
 
     executeAction() {
-        this.http.put(this.data.processActionRoute, { resources: this.data.resIds, note: this.noteEditor.getNote() }).pipe(
+        const realResSelected: number[] = this.data.resIds.filter(
+            (resId: number) => this.resourcesErrors.map((resErr) => resErr.res_id).indexOf(resId) === -1
+        );
+        this.http.put(this.data.processActionRoute, { resources: realResSelected, note: this.noteEditor.getNote() }).pipe(
             tap(() => {
                 this.dialogRef.close(this.data.resIds);
             }),

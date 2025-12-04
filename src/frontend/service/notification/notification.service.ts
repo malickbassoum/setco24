@@ -1,6 +1,8 @@
-import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack-bar';
-import { Injectable, Component, Inject } from '@angular/core';
-import { MAT_LEGACY_SNACK_BAR_DATA as MAT_SNACK_BAR_DATA } from '@angular/material/legacy-snack-bar';
+import {
+    MAT_LEGACY_SNACK_BAR_DATA as MAT_SNACK_BAR_DATA,
+    MatLegacySnackBar as MatSnackBar
+} from '@angular/material/legacy-snack-bar';
+import { Component, Inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -10,7 +12,8 @@ import { TranslateService } from '@ngx-translate/core';
     styleUrls: ['notification.service.scss'],
 })
 export class CustomSnackbarComponent {
-    constructor(@Inject(MAT_SNACK_BAR_DATA) public data: any) { }
+    constructor(@Inject(MAT_SNACK_BAR_DATA) public data: any) {
+    }
 
     dismiss() {
         this.data.close();
@@ -22,6 +25,7 @@ export class NotificationService {
 
     constructor(public translate: TranslateService, private router: Router, public snackBar: MatSnackBar) {
     }
+
     success(message: string) {
         if (message !== undefined) {
             const duration = this.getMessageDuration(message, 2000);
@@ -40,10 +44,12 @@ export class NotificationService {
         const snackBar = this.snackBar.openFromComponent(CustomSnackbarComponent, {
             duration: duration,
             panelClass: `${type}-snackbar`,
-            verticalPosition : 'top',
-            data: { url: url, message: message, icon: icon, close: () => {
-                snackBar.dismiss();
-            } }
+            verticalPosition: 'top',
+            data: {
+                url: url, message: message, icon: icon, close: () => {
+                    snackBar.dismiss();
+                }
+            }
         });
     }
 
@@ -112,12 +118,26 @@ export class NotificationService {
 
     handleBlobErrors(err: any) {
         console.debug(err);
-        const blob = err.error, reader = new FileReader();
-        reader.onload = (res) => {
-            const msg = JSON.parse(res.target.result as string);
-            this.error(`${err.status} : ${msg.errors}`, err.url);
-        };
-        reader.readAsText(blob);
+        const blob = err.error;
+
+        // Check if the error is a valid Blob
+        if (blob instanceof Blob) {
+            const reader = new FileReader();
+            reader.onload = (res) => {
+                try {
+                    const msg = JSON.parse(res.target?.result as string);
+                    this.error(`${err.status} : ${msg.errors}`, err.url);
+                } catch (e) {
+                    // Fallback if JSON parsing fails
+                    this.error(`Unknown error`, err.url);
+                }
+            };
+            reader.readAsText(blob);
+        } else {
+            // Fallback for non-Blob errors (e.g., plain strings or undefined)
+            const message = typeof blob === 'string' ? blob : 'Unknown error';
+            this.error(`${err.status} : ${message}`, err.url);
+        }
     }
 
     getMessageDuration(message: string, minimumDuration: number) {

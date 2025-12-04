@@ -113,15 +113,21 @@ export class TechnicalInformationComponent implements OnInit {
                         };
                     }
                 });
-                Object.keys(data.externalId).forEach(key => {
-                    if (this.functions.empty(this.techData[key])) {
-                        this.techData[key] = {
-                            label: key,
-                            value: data.externalId[key],
-                            icon: 'fa fa-key'
-                        };
-                    }
-                });
+
+                /*
+                 * Do not display technical information
+                 * related to external connectors or other sensitive data
+                 *
+                 *   Object.keys(data.externalId).forEach(key => {
+                 *       if (this.functions.empty(this.techData[key])) {
+                 *           this.techData[key] = {
+                 *               label: key,
+                 *               value: data.externalId[key],
+                 *               icon: 'fa fa-key'
+                 *           };
+                 *       }
+                 *   });
+                */
             }),
             catchError((err: any) => {
                 this.notify.handleSoftErrors(err);
@@ -134,5 +140,6 @@ export class TechnicalInformationComponent implements OnInit {
         return Object.keys(this.customsData).length === 0;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     originalOrder = (a: KeyValue<string, any>, b: KeyValue<string, any>): number => 0;
 }

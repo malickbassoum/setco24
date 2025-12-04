@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ViewContainerRef, TemplateRef, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
@@ -11,7 +11,7 @@ import { FiltersListService } from '@service/filtersList.service';
 import { Overlay } from '@angular/cdk/overlay';
 import { AppService } from '@service/app.service';
 import { IndexingFormComponent } from './indexing-form/indexing-form.component';
-import { tap, finalize, catchError, map, filter, take } from 'rxjs/operators';
+import { catchError, filter, finalize, map, take, tap } from 'rxjs/operators';
 import { DocumentViewerComponent } from '../viewer/document-viewer.component';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { ActionsService } from '../actions/actions.service';
@@ -19,8 +19,11 @@ import { SortPipe } from '@plugins/sorting.pipe';
 import { FunctionsService } from '@service/functions.service';
 import { of, Subscription } from 'rxjs';
 import { SelectIndexingModelComponent } from './select-indexing-model/select-indexing-model.component';
-import { IndexationAttachmentsListComponent } from '@appRoot/attachments/indexation/indexation-attachments-list.component';
+import {
+    IndexationAttachmentsListComponent
+} from '@appRoot/attachments/indexation/indexation-attachments-list.component';
 import { LadService } from '@service/lad.service';
+import { ActionInterface } from '@models/actions.model';
 
 @Component({
     templateUrl: 'indexation.component.html',
@@ -49,11 +52,12 @@ export class IndexationComponent implements OnInit, OnDestroy {
 
     actionsList: any[] = [];
     actionsListLoaded: boolean = false;
-    selectedAction: any = {
+    selectedAction: ActionInterface = {
         id: 0,
         label: '',
         component: '',
         default: false,
+        categories: [],
         categoryUse: []
     };
     tmpFilename: string = '';
@@ -65,6 +69,8 @@ export class IndexationComponent implements OnInit, OnDestroy {
     isMailing: boolean = false;
 
     resourceToLink: number[];
+
+    attachmentsListPanelOpened: boolean = false;
 
     constructor(
         public translate: TranslateService,
@@ -96,7 +102,8 @@ export class IndexationComponent implements OnInit, OnDestroy {
 
             if (this.resourceToLink.length > 0) {
                 this.http.post(`../rest/resources/${resIds[0]}/linkedResources`, { linkedResources: this.resourceToLink }).pipe(
-                    tap(() => {}),
+                    tap(() => {
+                    }),
                     catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
                         return of(false);
@@ -125,7 +132,11 @@ export class IndexationComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.headerService.injectInSideBarLeft(this.adminMenuTemplate, this.viewContainerRef, 'adminMenu', 'form');
-        this.headerService.sideBarButton = { icon: 'fa fa-home', label: this.translate.instant('lang.backHome'), route: '/home' };
+        this.headerService.sideBarButton = {
+            icon: 'fa fa-home',
+            label: this.translate.instant('lang.backHome'),
+            route: '/home'
+        };
 
         this.fetchData();
     }
@@ -144,7 +155,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
                         label: action.label,
                         component: action.component,
                         enabled: action.enabled,
-                        default: index === 0 ? true : false,
+                        default: index === 0,
                         categoryUse: action.categories
                     }));
                     return data;
@@ -172,7 +183,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
 
     onSubmit() {
         if (this.indexingForm.isValidForm() && this.appIndexationAttachmentsList.isValid()) {
-            this.actionService.loading = true;
+            this.actionService.setLoading(true);
             const formatdatas = this.indexingForm.formatDatas(this.indexingForm.getDatas());
 
             formatdatas['modelId'] = this.currentIndexingModel.master !== null ? this.currentIndexingModel.master : this.currentIndexingModel.id;
@@ -183,12 +194,13 @@ export class IndexationComponent implements OnInit, OnDestroy {
                 tap((data: any) => {
                     formatdatas['encodedFile'] = data.content;
                     formatdatas['format'] = data.format;
+                    formatdatas['templateId'] = this.appDocumentViewer.templateId;
 
                     this.isMailing = !this.functions.empty(formatdatas.recipients) && formatdatas.recipients.length > 0 && this.currentIndexingModel.category === 'outgoing' && formatdatas['encodedFile'] === null;
 
                     if (formatdatas['encodedFile'] === null && this.currentIndexingModel.mandatoryFile) {
                         this.notify.error(this.translate.instant('lang.mandatoryFile'));
-                        this.actionService.loading = false;
+                        this.actionService.setLoading(false);
                     } else if (formatdatas['encodedFile'] === null && this.currentIndexingModel.category !== 'registeredMail') {
                         this.dialogRef = this.dialog.open(
                             ConfirmComponent, {
@@ -205,7 +217,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
                         this.dialogRef.afterClosed().pipe(
                             tap((result: string) => {
                                 if (result !== 'ok') {
-                                    this.actionService.loading = false;
+                                    this.actionService.setLoading(false);
                                 }
                             }),
                             filter((result: string) => result === 'ok'),
@@ -258,7 +270,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
         this.currentIndexingModel = indexingModel;
     }
 
-    selectAction(action: any) {
+    selectAction(action: ActionInterface) {
         this.selectedAction = action;
     }
 
@@ -266,6 +278,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
     ngOnDestroy() {
         // unsubscribe to ensure no memory leaks
         this.subscription.unsubscribe();
+        this.headerService.resetBase64AndResId();
     }
 
     showActionInCurrentCategory(action: any) {
@@ -280,15 +293,12 @@ export class IndexationComponent implements OnInit, OnDestroy {
                     label: '',
                     component: '',
                     default: false,
+                    categories: [],
                     categoryUse: []
                 };
             }
         }
-        if (action.categoryUse.indexOf(this.indexingForm.getCategory()) > -1) {
-            return true;
-        } else {
-            return false;
-        }
+        return action.categoryUse.indexOf(this.indexingForm.getCategory()) > -1;
     }
 
     hasActions() {
@@ -299,14 +309,14 @@ export class IndexationComponent implements OnInit, OnDestroy {
         }
     }
 
-    setLoadedForm(){
+    setLoadedForm() {
         this.loadedForm = true;
     }
 
     async refreshDatas(event: string) {
-        if (event === 'launchLad' && this.currentIndexingModel.ladProcessing && await this.ladService.isEnabled()){
+        if (event === 'launchLad' && this.currentIndexingModel.ladProcessing && await this.ladService.isEnabled()) {
             // Attendre que le formulaire soit chargé pour pouvoir lancer la LAD
-            if (this.loadedForm){
+            if (this.loadedForm) {
                 this.ladService.initLad();
                 const res = await this.ladService.launchLadProcess(this.appDocumentViewer.file);
                 if (res) {
@@ -321,7 +331,7 @@ export class IndexationComponent implements OnInit, OnDestroy {
         this.appDocumentViewer.setDatas(this.indexingForm.formatDatas(this.indexingForm.getDatas()));
     }
 
-    sleep(ms: number){
+    sleep(ms: number) {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
 }

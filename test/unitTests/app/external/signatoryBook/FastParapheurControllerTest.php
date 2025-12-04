@@ -15,8 +15,6 @@ use Exception;
 use ExternalSignatoryBook\controllers\FastParapheurController;
 use MaarchCourrier\Tests\CourrierTestCase;
 
-use function PHPUnit\Framework\assertArrayNotHasKey;
-
 class FastParapheurControllerTest extends CourrierTestCase
 {
     private static $remoteSignatoryBookPath = null;
@@ -101,239 +99,6 @@ class FastParapheurControllerTest extends CourrierTestCase
         $replace = "<optionOtp>true</optionOtp>";
         $content = str_replace($search, $replace, $content);
         file_put_contents(self::$remoteSignatoryBookPath, $content);
-    }
-
-
-    /**
-     * @return void
-     * @throws Exception
-     */
-    public function testCheckSignatoryBookFileIsMissing(): void
-    {
-        // Arrange
-        unlink(self::$remoteSignatoryBookPath);
-
-        // Act
-        $fastConfig = FastParapheurController::getConfig();
-
-        // Assert
-        $this->assertNotEmpty($fastConfig);
-        $this->assertNotEmpty($fastConfig['code'], "Le code erreur n'existe pas");
-        $this->assertNotEmpty($fastConfig['errors'], "Le message erreur n'existe pas");
-
-        $this->assertSame($fastConfig['code'], 400);
-        $this->assertSame($fastConfig['errors'], "SignatoryBooks configuration file missing or empty");
-    }
-
-    /**
-     * @return array[]
-     * @throws DOMException
-     */
-    public function provideConfigFileWithoutFastParapheurConfig(): array
-    {
-        $xml = new DOMDocument("1.0", "utf-8");
-        $xmlRoot = $xml->createElement("root");
-        $xmlSignatoryBookEnabled = $xml->createElement('signatoryBookEnabled', 'fastParapheur');
-        $xmlSignatoryBook = $xml->createElement('signatoryBook');
-
-        $xmlRoot->appendChild($xmlSignatoryBookEnabled);
-        $xmlRoot->appendChild($xmlSignatoryBook);
-        $xml->appendChild($xmlRoot);
-
-        return [
-            'Remote Signatory Books file data without FastParapheur' => [
-                'input' => $xml->saveXML(),
-                'expectedOutput' => [
-                    'code' => 500,
-                    'errors' => 'FastParapheur configuration is missing'
-                ]
-            ]
-        ];
-    }
-
-    /**
-     * @dataProvider provideConfigFileWithoutFastParapheurConfig
-     */
-    public function testCheckFastParapheurConfigIsMissing($input, $expectedOutput): void
-    {
-        // Arrange
-        unlink(self::$remoteSignatoryBookPath);
-        file_put_contents(self::$remoteSignatoryBookPath, $input);
-
-        // Act
-        $fastConfig = FastParapheurController::getConfig();
-
-        // Assert
-        $this->assertNotEmpty($fastConfig);
-        $this->assertIsArray($fastConfig, "La configuration n'est pas un tableau");
-        $this->assertNotEmpty($fastConfig['code'], "Le code erreur n'existe pas");
-        $this->assertNotEmpty($fastConfig['errors'], "Le message erreur n'existe pas");
-
-        $this->assertSame($fastConfig['code'], $expectedOutput['code']);
-        $this->assertSame($fastConfig['errors'], $expectedOutput['errors']);
-    }
-
-    /**
-     * @return array
-     */
-    public function provideAnMissingKeysFromConfig(): array
-    {
-        $doc = new DOMDocument();
-        $xmlStr = simplexml_load_file(self::$defaultRemoteSignatoryBookPath)->asXML();
-        $doc->loadXML($xmlStr);
-
-        $signatoryBookNode = $doc->getElementsByTagName('root')->item(0)->getElementsByTagName('signatoryBook')->item(3);
-
-        // remove workflowTypes node
-        $workflowTypesNode = $signatoryBookNode->getElementsByTagName('workflowTypes')->item(0);
-        $signatoryBookNode->removeChild($workflowTypesNode);
-        $xmlStrWithoutWorkflowTypes = $doc->saveXML();
-
-        // put back workflowTypes and remove subscriberId
-        $subscriberIdNode = $signatoryBookNode->getElementsByTagName('subscriberId')->item(0);
-        $signatoryBookNode->appendChild($workflowTypesNode);
-        $signatoryBookNode->removeChild($subscriberIdNode);
-        $xmlStrWithoutSubscriberId = $doc->saveXML();
-
-        // put back subscriberId and remove url
-        $urlNode = $signatoryBookNode->getElementsByTagName('url')->item(0);
-        $signatoryBookNode->appendChild($subscriberIdNode);
-        $signatoryBookNode->removeChild($urlNode);
-        $xmlStrWithoutUrl = $doc->saveXML();
-
-        // put back url and remove certPath
-        $certPathNode = $signatoryBookNode->getElementsByTagName('certPath')->item(0);
-        $signatoryBookNode->appendChild($urlNode);
-        $signatoryBookNode->removeChild($certPathNode);
-        $xmlStrWithoutCertPath = $doc->saveXML();
-
-        // put back certPath and remove certPass
-        $certPassNode = $signatoryBookNode->getElementsByTagName('certPass')->item(0);
-        $signatoryBookNode->appendChild($certPathNode);
-        $signatoryBookNode->removeChild($certPassNode);
-        $xmlStrWithoutCertPass = $doc->saveXML();
-
-        // put back certPass and remove certType
-        $certTypeNode = $signatoryBookNode->getElementsByTagName('certType')->item(0);
-        $signatoryBookNode->appendChild($certPassNode);
-        $signatoryBookNode->removeChild($certTypeNode);
-        $xmlStrWithoutCertType = $doc->saveXML();
-
-        // put back certType and remove validatedState
-        $validatedStateNode = $signatoryBookNode->getElementsByTagName('validatedState')->item(0);
-        $signatoryBookNode->appendChild($certTypeNode);
-        $signatoryBookNode->removeChild($validatedStateNode);
-        $xmlStrWithoutValidatedState = $doc->saveXML();
-
-        // put back validatedState and remove refusedState
-        $refusedStateNode = $signatoryBookNode->getElementsByTagName('refusedState')->item(0);
-        $signatoryBookNode->appendChild($validatedStateNode);
-        $signatoryBookNode->removeChild($refusedStateNode);
-        $xmlStrWithoutRefusedState = $doc->saveXML();
-
-        // put back refusedState and remove optionOtp
-        $optionOtpNode = $signatoryBookNode->getElementsByTagName('optionOtp')->item(0);
-        $signatoryBookNode->appendChild($refusedStateNode);
-        $signatoryBookNode->removeChild($optionOtpNode);
-        $xmlStrWithoutOptionOtp = $doc->saveXML();
-
-        return [
-            'Without workflowTypes' => [
-                'input' => $xmlStrWithoutWorkflowTypes,
-                'expectedOutput' => [
-                    'code' => 500,
-                    'errors' => 'workflowTypes not found for FastParapheur'
-                ]
-            ],
-            'Without subscriberId' => [
-                'input' => $xmlStrWithoutSubscriberId,
-                'expectedOutput' => [
-                    'code' => 500,
-                    'errors' => 'subscriberId not found for FastParapheur'
-                ]
-            ],
-            'Without url' => [
-                'input' => $xmlStrWithoutUrl,
-                'expectedOutput' => [
-                    'code' => 500,
-                    'errors' => 'url not found for FastParapheur'
-                ]
-            ],
-            'Without certPath' => [
-                'input' => $xmlStrWithoutCertPath,
-                'expectedOutput' => [
-                    'code' => 500,
-                    'errors' => 'certPath not found for FastParapheur'
-                ]
-            ],
-            'Without certPass' => [
-                'input' => $xmlStrWithoutCertPass,
-                'expectedOutput' => [
-                    'code' => 500,
-                    'errors' => 'certPass not found for FastParapheur'
-                ]
-            ],
-            'Without certType' => [
-                'input' => $xmlStrWithoutCertType,
-                'expectedOutput' => [
-                    'code' => 500,
-                    'errors' => 'certType not found for FastParapheur'
-                ]
-            ],
-            'Without validatedState' => [
-                'input' => $xmlStrWithoutValidatedState,
-                'expectedOutput' => [
-                    'code' => 500,
-                    'errors' => 'validatedState not found for FastParapheur'
-                ]
-            ],
-            'Without refusedState' => [
-                'input' => $xmlStrWithoutRefusedState,
-                'expectedOutput' => [
-                    'code' => 500,
-                    'errors' => 'refusedState not found for FastParapheur'
-                ]
-            ]
-        ];
-    }
-
-    /**
-     * @dataProvider provideAnMissingKeysFromConfig
-     */
-    public function testCheckFastParapheurMissingConfigKeys($input, $expectedOutput): void
-    {
-        // Arrange
-        unlink(self::$remoteSignatoryBookPath);
-        file_put_contents(self::$remoteSignatoryBookPath, $input);
-
-        // Act
-        $fastConfig = FastParapheurController::getConfig();
-
-        // Assert
-        $this->assertNotEmpty($fastConfig);
-        $this->assertIsArray($fastConfig);
-
-        // Assert
-        $this->assertNotEmpty($fastConfig);
-        $this->assertIsArray($fastConfig, "La configuration n'est pas un tableau");
-        $this->assertNotEmpty($fastConfig['code'], "Le code erreur n'existe pas");
-        $this->assertNotEmpty($fastConfig['errors'], "Le message erreur n'existe pas");
-
-        $this->assertSame($fastConfig['code'], $expectedOutput['code']);
-        $this->assertSame($fastConfig['errors'], $expectedOutput['errors']);
-    }
-
-    /**
-     * @return void
-     * @throws Exception
-     */
-    public function testGetOptionOtp(): void
-    {
-        $fastConfig = FastParapheurController::getConfig();
-        $this->assertNotEmpty($fastConfig);
-        $this->assertIsArray($fastConfig, "La configuration n'est pas un tableau");
-        $this->assertArrayHasKey('optionOtp', $fastConfig, "La configuration ne contient pas 'optionOtp' comme clé");
-        $this->assertSame($fastConfig['optionOtp'], 'false', "La configuration OTP n'est pas désactivé par défault");
     }
 
     /**
@@ -659,6 +424,70 @@ class FastParapheurControllerTest extends CourrierTestCase
         $this->assertSame(1, count($preparedSteps[100]['pictogramme-visa']));
         $this->assertArrayHasKey('pictogramme-signature', $preparedSteps[100]);
         $this->assertSame(1, count($preparedSteps[100]['pictogramme-signature']));
+    }
+
+    /**
+     * @return void
+     */
+    public function testCanGetMultipleVisaAndSignStampsStepsForTheSameDocument(): void
+    {
+        self::$signStep[0]['signaturePositions'][0]['sequence'] = 0;
+        $signaturePositions1 = self::$signStep[0]['signaturePositions'];
+
+        self::$signStep[0]['signaturePositions'][0]['sequence'] = 1;
+        $signaturePositions2 = self::$signStep[0]['signaturePositions'];
+
+        self::$signStep[0]['signaturePositions'][0]['sequence'] = 2;
+        $signaturePositions3 = self::$signStep[0]['signaturePositions'];
+        $steps = [
+            [
+                "resId"                => 100,
+                "mainDocument"         => true,
+                "externalId"           => "signataire@maarch.test",
+                "sequence"             => 0,
+                "action"               => "sign",
+                "signatureMode"        => "sign",
+                "signaturePositions"   => $signaturePositions1,
+                "datePositions"        => [],
+                "externalInformations" => null
+            ],
+            [
+                "resId"                => 100,
+                "mainDocument"         => true,
+                "externalId"           => "bbain@maarch.test",
+                "sequence"             => 1,
+                "action"               => "visa",
+                "signatureMode"        => "visa",
+                "signaturePositions"   => $signaturePositions2,
+                "datePositions"        => [],
+                "externalInformations" => null
+            ],
+            [
+                "resId"                => 100,
+                "mainDocument"         => true,
+                "externalId"           => "example@maarch.test",
+                "sequence"             => 2,
+                "action"               => "sign",
+                "signatureMode"        => "sign",
+                "signaturePositions"   => $signaturePositions3,
+                "datePositions"        => [],
+                "externalInformations" => null
+            ]
+        ];
+
+        $preparedSteps = FastParapheurController::prepareStampsSteps($steps);
+
+        $this->assertIsArray($preparedSteps);
+        $this->assertNotEmpty($preparedSteps);
+        $this->assertArrayHasKey(100, $preparedSteps);
+        $this->assertSame(2, count($preparedSteps[100]));
+        $this->assertArrayHasKey('pictogramme-visa', $preparedSteps[100]);
+        $this->assertSame(1, count($preparedSteps[100]['pictogramme-visa']));
+        $this->assertSame(1, $preparedSteps[100]['pictogramme-visa'][1]['index']);
+        $this->assertArrayHasKey('pictogramme-signature', $preparedSteps[100]);
+        $this->assertSame(2, count($preparedSteps[100]['pictogramme-signature']));
+        $this->assertSame(1, $preparedSteps[100]['pictogramme-signature'][0]['index']);
+        $this->assertSame(2, $preparedSteps[100]['pictogramme-signature'][2]['index']);
     }
 
     /**

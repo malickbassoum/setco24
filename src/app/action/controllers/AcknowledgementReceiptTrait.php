@@ -198,7 +198,7 @@ trait AcknowledgementReceiptTrait
                 $mergedDocument['encodedDocument'] = $encodedDocument["encodedResource"];
                 $format = 'pdf';
 
-                if (!empty($mergedDocument['encodedDocument']['errors'])) {
+                if (!empty($mergedDocument['encodedDocument']['errors'] ?? null)) {
                     DatabaseModel::rollbackTransaction();
                     return [];
                 }
@@ -234,6 +234,7 @@ trait AcknowledgementReceiptTrait
                 $emailsToSend[] = [
                     'id'          => $id,
                     'email'       => $contact['email'],
+                    'contactId'   => $contact['id'],
                     'encodedHtml' => $mergedDocument['encodedDocument']
                 ];
             }
@@ -294,7 +295,13 @@ trait AcknowledgementReceiptTrait
                 'userId'  => $currentUser['id'],
                 'data'    => [
                     'sender'     => $emailSender,
-                    'recipients' => [$email['email']],
+                    'recipients' => [
+                        [
+                            'type'  => 'contact',
+                            'email' => $email['email'],
+                            'id'    => $email['contactId'],
+                        ]
+                    ],
                     'object'     => substr($subjectToSend, 0, 100),
                     'body'       => base64_decode($email['encodedHtml']),
                     'document'   => ['id' => $args['resId'], 'isLinked' => false, 'original' => true],

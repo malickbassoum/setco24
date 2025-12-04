@@ -1,10 +1,10 @@
+.idea/
 /.angular/cache
 installed.lck
 config/config.json
 apps/maarch_entreprise/xml/log4php.xml
 *.log
 test/unitTests/build/
-cypress/
 modules/visa/xml/remoteSignatoryBooks.xml
 /dist/
 /dist-addin/
@@ -13,8 +13,14 @@ node_modules/
 /tmp/*
 # vendor/ is not versioned on develop, but should be versioned in release branches
 vendor/
-coverage/
+coverage/*
+!coverage/maarch-courrier/
+!coverage/maarch-courrier/cobertura-coverage.xml
+
 plugins/maarch-plugins-*/
 
 docker.local.env
 compose.dev.yml
+
+# ignore the build info file
+src/frontend/assets/build-info.json

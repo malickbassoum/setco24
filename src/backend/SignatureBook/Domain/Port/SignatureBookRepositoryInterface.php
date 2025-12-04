@@ -25,6 +25,14 @@ interface SignatureBookRepositoryInterface
      *
      * @return bool
      */
+    public function canAddAttachmentsInSignatureBook(MainResourceInterface $mainResource, UserInterface $user): bool;
+
+    /**
+     * @param MainResourceInterface $mainResource
+     * @param UserInterface $user
+     *
+     * @return bool
+     */
     public function canUpdateResourcesInSignatureBook(MainResourceInterface $mainResource, UserInterface $user): bool;
 
     /**
@@ -34,4 +42,6 @@ interface SignatureBookRepositoryInterface
      * @return bool
      */
     public function isMainResourceInSignatureBookBasket(MainResourceInterface $mainResource, UserInterface $user): bool;
+
+    public function retrieveSignatureBookPrivileges(int $groupId, int $basketId): array;
 }

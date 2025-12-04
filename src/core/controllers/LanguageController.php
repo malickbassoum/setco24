@@ -13,6 +13,7 @@
 
 namespace SrcCore\controllers;
 
+use Exception;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
@@ -20,14 +21,25 @@ use SrcCore\models\ValidatorModel;
 
 class LanguageController
 {
-    public function getByLang(Request $request, Response $response, array $args)
+    /**
+     * @param  Request  $request
+     * @param  Response  $response
+     * @param  array  $args
+     * @return Response
+     */
+    public function getByLang(Request $request, Response $response, array $args): Response
     {
         $language = LanguageController::getLanguage(['language' => $args['lang']]);
 
         return $response->withJson($language);
     }
 
-    public static function getLanguage(array $args)
+    /**
+     * @param  array  $args
+     * @return array[]
+     * @throws Exception
+     */
+    public static function getLanguage(array $args): array
     {
         ValidatorModel::notEmpty($args, ['language']);
         ValidatorModel::stringType($args, ['language']);

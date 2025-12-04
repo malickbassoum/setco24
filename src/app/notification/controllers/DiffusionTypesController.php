@@ -68,10 +68,11 @@ class DiffusionTypesController
 
     /**
      * @param array $args
-     * @return array|mixed|void|null
+     *
+     * @return array|int|null
      * @throws Exception
      */
-    public static function getRecipientsByCopie(array $args = [])
+    public static function getRecipientsByCopie(array $args = []): array|int|null
     {
         if ($args['request'] == 'recipients') {
             $table = ['listinstance li', 'users us'];
@@ -187,14 +188,17 @@ class DiffusionTypesController
 
             return $resId[0]['res_id'] ?? null;
         }
+
+        return [];
     }
 
     /**
      * @param array $args
-     * @return array|mixed|void
+     *
+     * @return array|int|null
      * @throws Exception
      */
-    public static function getRecipientsByDestEntity(array $args = [])
+    public static function getRecipientsByDestEntity(array $args = []): array|int|null
     {
         if ($args['request'] == 'recipients') {
             return DatabaseModel::select([
@@ -252,16 +256,19 @@ class DiffusionTypesController
                 'data'      => $arrayPDO,
             ]);
 
-            return $resId[0]['res_id'];
+            return $resId[0]['res_id'] ?? null;
         }
+
+        return [];
     }
 
     /**
      * @param array $args
-     * @return array|mixed|void
+     *
+     * @return array|int|null
      * @throws Exception
      */
-    public static function getRecipientsByDestUserSign(array $args = [])
+    public static function getRecipientsByDestUserSign(array $args = []): array|int|null
     {
         if ($args['request'] == 'recipients') {
             $table = ['listinstance li', 'users us'];
@@ -361,16 +368,19 @@ class DiffusionTypesController
                 'data'      => $arrayPDO,
             ]);
 
-            return $resId[0]['res_id'];
+            return $resId[0]['res_id'] ?? null;
         }
+
+        return [];
     }
 
     /**
      * @param array $args
-     * @return array|mixed|void
+     *
+     * @return array|int|null
      * @throws Exception
      */
-    public static function getRecipientsByDestUserVisa(array $args = [])
+    public static function getRecipientsByDestUserVisa(array $args = []): array|int|null
     {
         if ($args['request'] == 'recipients') {
             $table = ['listinstance li', 'users us'];
@@ -470,16 +480,19 @@ class DiffusionTypesController
                 'data'      => $arrayPDO,
             ]);
 
-            return $resId[0]['res_id'];
+            return $resId[0]['res_id'] ?? null;
         }
+
+        return [];
     }
 
     /**
      * @param array $args
-     * @return array|mixed|void
+     *
+     * @return array|int|null
      * @throws Exception
      */
-    public static function getRecipientsByDestUser(array $args = [])
+    public static function getRecipientsByDestUser(array $args = []): array|int|null
     {
         if ($args['request'] == 'recipients') {
             $table = ['listinstance li', 'users us'];
@@ -579,8 +592,10 @@ class DiffusionTypesController
                 'data'      => $arrayPDO,
             ]);
 
-            return $resId[0]['res_id'];
+            return $resId[0]['res_id'] ?? null;
         }
+
+        return [];
     }
 
     /**
@@ -634,7 +649,9 @@ class DiffusionTypesController
 
     /**
      * @param array $args
+     *
      * @return array
+     * @throws Exception
      */
     public static function getRecipientsByUser(array $args = []): array
     {

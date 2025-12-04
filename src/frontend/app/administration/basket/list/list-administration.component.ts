@@ -9,6 +9,7 @@ import { FunctionsService } from '@service/functions.service';
 import { DndDropEvent } from 'ngx-drag-drop';
 import { CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { BasketGroupListActionInterface } from "@models/actions.model";
 
 declare let $: any;
 
@@ -20,6 +21,7 @@ declare let $: any;
 export class ListAdministrationComponent implements OnInit {
     @Input() currentBasketGroup: any;
     @Output() refreshBasketGroup = new EventEmitter<any>();
+    @Input() selectedGroup: any;
 
     loading: boolean = false;
 
@@ -271,16 +273,17 @@ export class ListAdministrationComponent implements OnInit {
         canUpdateDocuments: false,
         goToNextDocument: false,
         canGoToNextRes: false,
+        canAddAttachments: false,
     };
     selectedProcessToolClone: string = null;
 
     actionsChosen: any[]= [];
 
-    availableValidationsActions: any[] = [];
-    availableValidationsActionsClone: any[] = [];
+    availableValidationsActions: BasketGroupListActionInterface[] = [];
+    availableValidationsActionsClone: BasketGroupListActionInterface[] = [];
 
-    availableRefusalActions: any[] = [];
-    availableRefusalActionsClone: any[] = [];
+    availableRefusalActions: BasketGroupListActionInterface[] = [];
+    availableRefusalActionsClone: BasketGroupListActionInterface[] = [];
 
     refusalActionsId: string [] = ['interrupt_visa', 'rejection_visa_redactor', 'rejection_visa_previous', 'redirect_visa_entity'];
 
@@ -325,6 +328,8 @@ export class ListAdministrationComponent implements OnInit {
         } else if (this.currentBasketGroup.list_event === 'signatureBookAction') {
             this.selectedProcessTool.canUpdateDocuments = this.currentBasketGroup.list_event_data === null ? false : this.currentBasketGroup.list_event_data.canUpdateDocuments;
             this.selectedProcessTool.goToNextDocument = this.currentBasketGroup.list_event_data === null ? false : this.currentBasketGroup.list_event_data.goToNextDocument;
+            this.selectedProcessTool.canAddAttachments = this.currentBasketGroup.list_event_data === null ? false : this.currentBasketGroup.list_event_data.canAddAttachments;
+
         }
 
         this.selectedProcessToolClone = JSON.parse(JSON.stringify(this.selectedProcessTool));
@@ -532,7 +537,7 @@ export class ListAdministrationComponent implements OnInit {
     }
 
     moveAllActions(source: string, target: string, type: string, ): void {
-        this[source].forEach((action: any) => {
+        this[source].forEach((action: BasketGroupListActionInterface) => {
             action['type'] = type;
             this[target].push(action);
         })
@@ -553,7 +558,7 @@ export class ListAdministrationComponent implements OnInit {
         }
     }
 
-    moveAction(action: any, arraySource: string, arrayTarget: string, type: string): void {
+    moveAction(action: BasketGroupListActionInterface, arraySource: string, arrayTarget: string, type: string): void {
         action.type = type;
         this[arrayTarget].push(action);
         const index: number = this[arraySource].indexOf(action);
@@ -562,12 +567,13 @@ export class ListAdministrationComponent implements OnInit {
 
     setActionsChosen(action: BasketGroupListActionInterface = null): Promise<boolean> {
         return new Promise((resolve) => {
+            this.loading = true;
             this.actionsChosen = [];
             this.availableValidationsActions = [];
             this.availableRefusalActions = [];
             this.availableValidationsActionsClone = [];
             this.availableRefusalActionsClone = [];
-            this.loading = true;
+            this.currentBasketGroup = this.selectedGroup;
 
             this.actionsChosen = this.currentBasketGroup?.groupActions.filter((action: any) => action.checked);
             this.actionsChosen = this.formatActions(this.actionsChosen);
@@ -647,9 +653,3 @@ export class ListAdministrationComponent implements OnInit {
     }
 }
 
-export interface BasketGroupListActionInterface {
-    id: number;
-    type: string;
-    actionPage: string;
-    defaultActionList: boolean;
-}

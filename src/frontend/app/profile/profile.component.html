@@ -6,7 +6,7 @@
                 <mat-icon *ngIf="!haveAbsScheduled" color="warn" mat-list-icon class="fa fa-plane"></mat-icon>
                 <mat-icon *ngIf="haveAbsScheduled" color="warn" mat-list-icon class="fa fa-plane-slash"></mat-icon>
                 <p mat-line>
-                    {{ (!haveAbsScheduled ? 'lang.activateMyAbs' : 'lang.deactivateAbsence') | translate}}
+                    {{ (!haveAbsScheduled ? 'lang.activateMyAbs' : 'lang.cancelModifyAbsence') | translate}}
                 </p>
             </a>
             <a *ngIf="user.canModifyPassword" mat-list-item (click)="changePasswd();">
@@ -87,7 +87,7 @@
                                                     class="fa fa-2x"
                                                     [ngClass]="[hidePassword ? 'fa-eye-slash' : 'fa-eye']"></mat-icon>
                                                 <mat-hint
-                                                    *ngIf="!firstFormGroup.controls['retypePasswordCtrl'].hasError('mismatch') && firstFormGroup.controls['retypePasswordCtrl'].value != ''">
+                                                    *ngIf="!firstFormGroup.controls['retypePasswordCtrl'].hasError('mismatch') && firstFormGroup.controls['retypePasswordCtrl'].value !== ''">
                                                     <i color="accent" class="fa fa-check"></i>
                                                     <span color="accent">{{'lang.passwordMatch' | translate}}</span>
                                                 </mat-hint>
@@ -137,7 +137,9 @@
                                             <input matInput type="text" id="lastname" name="lastname"
                                                 title="{{'lang.lastname' | translate}}"
                                                 placeholder="{{'lang.lastname' | translate}}"
-                                                [(ngModel)]="user.lastname" required>
+                                                [(ngModel)]="user.lastname" required
+                                                [disabled]="!user.canModifyInformations"
+                                            >
                                         </mat-form-field>
                                     </div>
                                     <div class="col-sm-5" style="font-weight:bold;">
@@ -145,7 +147,9 @@
                                             <input matInput type="text" id="firstname" name="firstname"
                                                 title="{{'lang.firstname' | translate}}"
                                                 placeholder="{{'lang.firstname' | translate}}"
-                                                [(ngModel)]="user.firstname" required>
+                                                [(ngModel)]="user.firstname" required
+                                                [disabled]="!user.canModifyInformations"
+                                            >
                                         </mat-form-field>
                                     </div>
                                     <div class="col-sm-2" style="font-style:italic;">
@@ -153,7 +157,9 @@
                                             <input matInput type="text" id="initials" name="initials"
                                                 title="{{'lang.initials' | translate}}"
                                                 placeholder="{{'lang.initials' | translate}}"
-                                                [(ngModel)]="user.initials">
+                                                [(ngModel)]="user.initials"
+                                                [disabled]="!user.canModifyInformations"
+                                            >
                                         </mat-form-field>
                                     </div>
                                 </div>
@@ -163,7 +169,9 @@
                                             <input matInput type="tel" id="phone" name="phone"
                                                 title="{{'lang.phoneNumber' | translate}}"
                                                 placeholder="{{'lang.phoneNumber' | translate}}"
-                                                [(ngModel)]="user.phone" pattern="\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$">
+                                                [(ngModel)]="user.phone" pattern="\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$"
+                                                [disabled]="!user.canModifyInformations"
+                                            >
                                         </mat-form-field>
                                     </div>
                                 </div>
@@ -173,7 +181,9 @@
                                             <input matInput type="email" id="mail" name="mail"
                                                 title="{{'lang.email' | translate}}"
                                                 placeholder="{{'lang.email' | translate}}" [(ngModel)]="user.mail"
-                                                pattern="(^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$)" required>
+                                                pattern="(^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$)" required
+                                                [disabled]="!user.canModifyInformations"
+                                            >
                                         </mat-form-field>
                                     </div>
                                 </div>
@@ -267,19 +277,18 @@
                                         [externalIdMaarchParapheur]="user.external_id[authService?.externalSignatoryBook?.id]">
                                     </app-signature-book>
                                 </mat-expansion-panel>
-                                <mat-expansion-panel>
+                                <mat-expansion-panel [disabled]="!signatureBookService.config.isNewInternalParaph">
                                     <mat-expansion-panel-header>
                                         <mat-panel-title>
-                                            <mat-icon color="primary" class="fas fa-cubes"
-                                                style="font-size:25px;width:50px;"></mat-icon>
-                                            {{'lang.otherPlugins' | translate}}
+                                            <mat-icon color="primary" class="fa fa-user"
+                                                style="font-size:24px; width:50px;"></mat-icon>
+                                            {{ 'lang.delegatedUsers' | translate }}
                                         </mat-panel-title>
                                         <mat-panel-description *ngIf="!appService.getViewMode()">
-                                            {{'lang.otherPluginsDesc' | translate}}
+                                            {{ 'lang.delegatedUsersDesc' | translate }}
                                         </mat-panel-description>
                                     </mat-expansion-panel-header>
-
-                                    <app-other-plugin></app-other-plugin>
+                                    <app-delegated-users [delegatedUsers]="user.signatureSubstitutes"></app-delegated-users>
                                 </mat-expansion-panel>
                             </mat-accordion>
                         </mat-tab>
@@ -319,9 +328,9 @@
             <mat-divider></mat-divider>
             <h3 mat-subheader>{{'lang.entities' | translate}}</h3>
             <mat-list-item *ngFor="let userEntity of user.entities">
-                <mat-icon color="primary" *ngIf="userEntity.primary_entity == 'Y'" mat-list-icon class="fa fa-sitemap">
+                <mat-icon color="primary" *ngIf="userEntity.primary_entity === 'Y'" mat-list-icon class="fa fa-sitemap">
                 </mat-icon>
-                <mat-icon color="primary" *ngIf="userEntity.primary_entity != 'Y'" mat-list-icon class="fa fa-sitemap"
+                <mat-icon color="primary" *ngIf="userEntity.primary_entity !== 'Y'" mat-list-icon class="fa fa-sitemap"
                     style="position:relative;">
                     <!--<button mat-icon-button
                         style="cursor:pointer;position: absolute;right: -20px;top: -20px;font-size:10px;"
@@ -329,10 +338,10 @@
                         <mat-icon class="fa fa-arrow-up"></mat-icon>
                     </button>-->
                 </mat-icon>
-                <h4 mat-line [ngStyle]="{'font-weight': userEntity.primary_entity == 'Y' ? 'bold' : 'normal'}"
+                <h4 mat-line [ngStyle]="{'font-weight': userEntity.primary_entity === 'Y' ? 'bold' : 'normal'}"
                     matTooltip="{{userEntity.entity_label}}">
                     {{userEntity.entity_label}}
-                    <span *ngIf="userEntity.primary_entity == 'Y'" class="label label-primary"
+                    <span *ngIf="userEntity.primary_entity === 'Y'" class="label label-primary"
                         style="font-weight:normal">{{'lang.primary' | translate}}</span>
                 </h4>
                 <p mat-line>

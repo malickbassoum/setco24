@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  * @brief   ActionsControllerTest
  * @author  dev <dev@maarch.org>
@@ -11,12 +11,19 @@
 
 namespace MaarchCourrier\Tests\core;
 
+use Exception;
 use SrcCore\controllers\AutoCompleteController;
 use SrcCore\http\Response;
 use MaarchCourrier\Tests\CourrierTestCase;
+use User\models\UserModel;
+use Zend_Search_Lucene_Exception;
 
 class AutocompleteControllerTest extends CourrierTestCase
 {
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetContactsForGroups(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -31,18 +38,22 @@ class AutocompleteControllerTest extends CourrierTestCase
         $fullRequest = $request->withQueryParams($aArgs);
 
         $response = $autocompleteController->getContacts($fullRequest, new Response());
-        $responseBody = json_decode((string)$response->getBody());
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertIsArray($responseBody);
         $this->assertNotEmpty($responseBody);
 
         foreach ($responseBody as $value) {
-            $this->assertIsInt($value->id);
-            $this->assertIsString($value->contact);
-            $this->assertIsString($value->address);
+            $this->assertIsInt($value['id']);
+            $this->assertIsString($value['contact']);
+            $this->assertIsString($value['address']);
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetMaarchParapheurUsers(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -51,8 +62,8 @@ class AutocompleteControllerTest extends CourrierTestCase
         $request = $this->createRequest('GET');
 
         $aArgs = [
-            'search'                 => 'manfred',
-            'exludeAlreadyConnected' => 'true'
+            'search'                  => 'manfred',
+            'excludeAlreadyConnected' => 'true'
         ];
         $fullRequest = $request->withQueryParams($aArgs);
 
@@ -94,6 +105,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetCorrespondents(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -121,6 +136,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetUsers(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -149,6 +168,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetUsersForAdministration(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -177,7 +200,7 @@ class AutocompleteControllerTest extends CourrierTestCase
 
         // TEST WITH BBLIER
         $GLOBALS['login'] = 'bblier';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
         $aArgs = [
@@ -200,10 +223,14 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetUsersForCircuit(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -232,6 +259,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetContactsCompany(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -262,6 +293,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         $this->assertNotEmpty($contact->addressCountry);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetEntities(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -290,6 +325,9 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetStatuses(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -313,6 +351,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Zend_Search_Lucene_Exception
+     */
     public function testGetBanAddresses(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -365,6 +407,10 @@ class AutocompleteControllerTest extends CourrierTestCase
         $this->assertSame('Bad Request', $responseBody->errors);
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetAvailableContactsForM2M(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -390,10 +436,14 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetFolders(): void
     {
         $GLOBALS['login'] = 'bblier';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
         $autocompleteController = new AutoCompleteController();
@@ -420,10 +470,14 @@ class AutocompleteControllerTest extends CourrierTestCase
         }
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @return void
+     * @throws Exception
+     */
     public function testGetTags(): void
     {
         $autocompleteController = new AutoCompleteController();

@@ -17,6 +17,7 @@ namespace MaarchCourrier\Tests\Functional\Core\Error;
 use MaarchCourrier\Core\Infrastructure\Error\ErrorHandler;
 use MaarchCourrier\Tests\CourrierTestCase;
 use MaarchCourrier\Tests\Functional\Core\Error\Mock\EnvironmentMock;
+use MaarchCourrier\Tests\Functional\Core\Error\Mock\StubLangProblem;
 use MaarchCourrier\Tests\Functional\Core\Error\Mock\StubProblem;
 
 class ErrorHandlerTest extends CourrierTestCase
@@ -45,10 +46,9 @@ class ErrorHandlerTest extends CourrierTestCase
             [
                 'title'   => 'An error occurred',
                 'type'    => 'internalServerProblem',
-                'detail'  => 'Internal server error',
-                'errors'  => 'Internal server error',
+                'detail'  => _INTERNAL_SERVER_ERROR,
+                'errors'  => _INTERNAL_SERVER_ERROR,
                 'status'  => 500,
-                'lang'    => null,
                 'context' => [
                     'message' => 'A technical exception'
                 ]
@@ -117,7 +117,6 @@ class ErrorHandlerTest extends CourrierTestCase
                 'detail'  => 'My custom problem : toto',
                 'errors'  => 'My custom problem : toto',
                 'status'  => 418,
-                'lang'    => null,
                 'context' => [
                     'value' => 'toto'
                 ]
@@ -152,6 +151,43 @@ class ErrorHandlerTest extends CourrierTestCase
         $this->assertArrayHasKey('line', $responseBody);
         $this->assertArrayHasKey('trace', $responseBody);
 
+        $this->assertSame(418, $response->getStatusCode());
+    }
+
+    public function testProblemSerializationIncludesLangWhenNotNull(): void
+    {
+        $environmentMock = new EnvironmentMock();
+
+        $errorHandler = new ErrorHandler($environmentMock);
+
+        $exception = new StubLangProblem('toto');
+
+        $request = $this->createRequest('GET');
+        $response = $errorHandler->__invoke(
+            $request,
+            $exception,
+            true,
+            true,
+            true
+        );
+
+
+        $responseBody = json_decode($response->getBody(), true);
+
+        $this->assertSame(
+            [
+                'title'   => 'An error occurred',
+                'type'    => 'stubLangProblem',
+                'detail'  => 'My custom problem : toto',
+                'errors'  => 'My custom problem : toto',
+                'status'  => 418,
+                'context' => [
+                    'value' => 'toto'
+                ],
+                'lang' => 'toto'
+            ],
+            $responseBody
+        );
         $this->assertSame(418, $response->getStatusCode());
     }
 }

@@ -14,39 +14,50 @@
 
 namespace CustomField\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 class CustomFieldModel
 {
-    public static function get(array $args = [])
+    /**
+     * @param array $args
+     * @return array
+     * @throws Exception
+     */
+    public static function get(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($args, ['limit']);
 
         $fields = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['custom_fields'],
-            'where'     => empty($args['where']) ? [] : $args['where'],
-            'data'      => empty($args['data']) ? [] : $args['data'],
-            'order_by'  => empty($args['orderBy']) ? [] : $args['orderBy'],
-            'limit'     => empty($args['limit']) ? 0 : $args['limit']
+            'select'   => empty($args['select']) ? ['*'] : $args['select'],
+            'table'    => ['custom_fields'],
+            'where'    => empty($args['where']) ? [] : $args['where'],
+            'data'     => empty($args['data']) ? [] : $args['data'],
+            'order_by' => empty($args['orderBy']) ? [] : $args['orderBy'],
+            'limit'    => empty($args['limit']) ? 0 : $args['limit']
         ]);
 
         return $fields;
     }
 
-    public static function getById(array $args)
+    /**
+     * @param array $args
+     * @return array
+     * @throws Exception
+     */
+    public static function getById(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id']);
         ValidatorModel::intVal($args, ['id']);
         ValidatorModel::arrayType($args, ['select']);
 
         $field = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['custom_fields'],
-            'where'     => ['id = ?'],
-            'data'      => [$args['id']],
+            'select' => empty($args['select']) ? ['*'] : $args['select'],
+            'table'  => ['custom_fields'],
+            'where'  => ['id = ?'],
+            'data'   => [$args['id']],
         ]);
 
         if (empty($field[0])) {
@@ -56,7 +67,12 @@ class CustomFieldModel
         return $field[0];
     }
 
-    public static function create(array $args)
+    /**
+     * @param array $args
+     * @return int
+     * @throws Exception
+     */
+    public static function create(array $args): int
     {
         ValidatorModel::notEmpty($args, ['label', 'type']);
         ValidatorModel::stringType($args, ['label', 'type', 'values']);
@@ -66,17 +82,22 @@ class CustomFieldModel
         DatabaseModel::insert([
             'table'         => 'custom_fields',
             'columnsValues' => [
-                'id'        => $nextSequenceId,
-                'label'     => $args['label'],
-                'type'      => $args['type'],
-                'values'    => $args['values']
+                'id'     => $nextSequenceId,
+                'label'  => $args['label'],
+                'type'   => $args['type'],
+                'values' => $args['values']
             ]
         ]);
 
         return $nextSequenceId;
     }
 
-    public static function update(array $args)
+    /**
+     * @param array $args
+     * @return true
+     * @throws Exception
+     */
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['set', 'where', 'data']);
         ValidatorModel::arrayType($args, ['set', 'where', 'data']);
@@ -91,7 +112,12 @@ class CustomFieldModel
         return true;
     }
 
-    public static function delete(array $args)
+    /**
+     * @param array $args
+     * @return true
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where']);
         ValidatorModel::arrayType($args, ['where', 'data']);
@@ -105,14 +131,19 @@ class CustomFieldModel
         return true;
     }
 
-    public static function getValuesSQL(array $args)
+    /**
+     * @param array $args
+     * @return array
+     * @throws Exception
+     */
+    public static function getValuesSQL(array $args): array
     {
         ValidatorModel::notEmpty($args, ['key', 'label', 'table', 'clause']);
         ValidatorModel::stringType($args, ['key', 'table', 'clause']);
         ValidatorModel::arrayType($args, ['label']);
         ValidatorModel::intVal($args, ['resId']);
 
-        if (preg_match('/@resId/', $args['clause'])) {
+        if (str_contains($args['clause'], '@resId')) {
             if (empty($args['resId'])) {
                 return [];
             }
@@ -122,9 +153,9 @@ class CustomFieldModel
         $select = array_column($args['label'], 'column');
         $select[] = $args['key'];
         $rawValues = DatabaseModel::select([
-            'select'    => $select,
-            'table'     => [$args['table']],
-            'where'     => [$args['clause']],
+            'select' => $select,
+            'table'  => [$args['table']],
+            'where'  => [$args['clause']],
         ]);
 
         $values = [];

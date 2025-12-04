@@ -184,7 +184,9 @@ class MultigestController
 
         foreach ($body['entities'] as $entity) {
             if (!Validator::notEmpty()->intVal()->validate($entity)) {
-                return $response->withStatus(400)->withJson(['errors' => 'Body entities contains non integer values']);
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Body entities contains non integer values'
+                ]);
             }
         }
         $entities = EntityModel::get(['select' => ['id'], 'where' => ['id in (?)'], 'data' => [$body['entities']]]);
@@ -203,7 +205,9 @@ class MultigestController
         $account = json_encode($account);
 
         EntityModel::update([
-            'postSet' => ['external_id' => "jsonb_set(coalesce(external_id, '{}'::jsonb), '{multigest}', '{$account}')"],
+            'postSet' => [
+                'external_id' => "jsonb_set(coalesce(external_id, '{}'::jsonb), '{multigest}', '{$account}')"
+            ],
             'where'   => ['id in (?)'],
             'data'    => [$body['entities']]
         ]);
@@ -285,7 +289,9 @@ class MultigestController
 
         foreach ($body['entities'] as $entity) {
             if (!Validator::notEmpty()->intVal()->validate($entity)) {
-                return $response->withStatus(400)->withJson(['errors' => 'Body entities contains non integer values']);
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Body entities contains non integer values'
+                ]);
             }
         }
         $entities = EntityModel::get(['select' => ['id'], 'where' => ['id in (?)'], 'data' => [$body['entities']]]);
@@ -298,9 +304,9 @@ class MultigestController
             'id'       => $args['id'],
             'label'    => $body['label'],
             'login'    => $body['login'],
-            'password' => empty($body['password']) ? $externalId['multigest']['password'] : PasswordController::encrypt(
-                ['dataToEncrypt' => $body['password']]
-            ),
+            'password' => empty($body['password']) ?
+                $externalId['multigest']['password'] :
+                PasswordController::encrypt(['dataToEncrypt' => $body['password']]),
             'sasId'    => $body['sasId']
         ];
         $account = json_encode($account);
@@ -312,7 +318,9 @@ class MultigestController
         ]);
 
         EntityModel::update([
-            'postSet' => ['external_id' => "jsonb_set(coalesce(external_id, '{}'::jsonb), '{multigest}', '{$account}')"],
+            'postSet' => [
+                'external_id' => "jsonb_set(coalesce(external_id, '{}'::jsonb), '{multigest}', '{$account}')"
+            ],
             'where'   => ['id in (?)'],
             'data'    => [$body['entities']]
         ]);
@@ -972,7 +980,10 @@ class MultigestController
             return '';
         }
         if ($field == 'initiatorLabel' && !empty($document['initiator'])) {
-            $initiator = EntityModel::getByEntityId(['entityId' => $document['initiator'], 'select' => ['entity_label']]);
+            $initiator = EntityModel::getByEntityId([
+                'entityId' => $document['initiator'],
+                'select'   => ['entity_label']
+            ]);
             if (!empty($initiator)) {
                 return $initiator['entity_label'];
             }
@@ -1005,7 +1016,9 @@ class MultigestController
         if (str_starts_with($field, 'senderAddress_')) {
             $contactIndex = MultigestController::fieldNameToIndex($field);
             if (!empty($rawContacts[$contactIndex])) {
-                return ContactController::getFormattedContactWithAddress(['contact' => $rawContacts[$contactIndex]])['contact']['otherInfo'];
+                return ContactController::getFormattedContactWithAddress(
+                    ['contact' => $rawContacts[$contactIndex]]
+                )['contact']['otherInfo'];
             } else {
                 return '';
             }
@@ -1036,10 +1049,10 @@ class MultigestController
     }
 
     /**
-     * @param $field
+     * @param string $field
      * @return int
      */
-    private static function fieldNameToIndex($field): int
+    private static function fieldNameToIndex(string $field): int
     {
         $fieldParts = explode($field, '_');
         if (count($fieldParts) > 1) {

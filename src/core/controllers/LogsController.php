@@ -16,6 +16,7 @@
 namespace SrcCore\controllers;
 
 use Exception;
+use MaarchCourrier\Core\Domain\Port\LogsInterface;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\processors\LogProcessor;
@@ -28,7 +29,7 @@ use Monolog\Formatter\LineFormatter;
 use Monolog\Processor\ProcessIdProcessor;
 use Monolog\Processor\MemoryUsageProcessor;
 
-class LogsController
+class LogsController implements LogsInterface
 {
     public const DEFAULT_LOG_FORMAT = "[%datetime%] %level_name% [%extra.process_id%]" .
     " [%channel%][%WHERE%][%ID%][%HOW%][%USER%][%WHAT%][%ID_MODULE%][%REMOTE_IP%]\n";
@@ -38,10 +39,16 @@ class LogsController
     /**
      * @param array $logConfig
      * @param array $loggerConfig
+     * @param bool $isCustomFormatLineUse
+     * @param string|null $name
      * @return Logger|array $logger
      */
-    public static function initMonologLogger(array $logConfig, array $loggerConfig): Logger|array
-    {
+    public static function initMonologLogger(
+        array $logConfig,
+        array $loggerConfig,
+        bool $isCustomFormatLineUse,
+        ?string $name
+    ): Logger|array {
         if (empty($logConfig)) {
             return ['code' => 400, 'errors' => "Log config is empty !"];
         }
@@ -60,14 +67,15 @@ class LogsController
         if (empty($loggerConfig['level'])) {
             return ['code' => 400, 'errors' => "Logger configuration 'level' is empty"];
         }
-
-        $formatter = new LineFormatter($output, $dateFormat);
-
         $streamHandler = new StreamHandler($loggerConfig['file']);
-        $streamHandler->setFormatter($formatter);
 
-        $customId = CoreConfigModel::getCustomId() ?: 'SCRIPT';
-        $logger = new Logger($customId);
+        if ($isCustomFormatLineUse) {
+            $formatter = new LineFormatter($output, $dateFormat);
+            $streamHandler->setFormatter($formatter);
+        }
+
+        $loggerName = $name ?: 'SCRIPT';
+        $logger = new Logger($loggerName);
         $filterHandler = new FilterHandler($streamHandler, $logger->toMonologLevel($loggerConfig['level']));
         $logger->pushHandler($filterHandler);
 
@@ -101,13 +109,14 @@ class LogsController
      */
     public static function getLogConfig(): ?array
     {
-        $logConfig = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
-
-        if (empty($logConfig['log'])) {
-            return null;
+        $configPaths = ['config/config.json', 'config/config.json.default'];
+        foreach ($configPaths as $path) {
+            $logConfig = CoreConfigModel::getJsonLoaded(['path' => $path]);
+            if (!empty($logConfig['log'])) {
+                return $logConfig['log'];
+            }
         }
-
-        return $logConfig['log'];
+        return null;
     }
 
     /**
@@ -173,10 +182,12 @@ class LogsController
 
         $logger = LogsController::initMonologLogger(
             ['dateTimeFormat' => $log['dateTimeFormat']],
-            ['lineFormat' => $log['lineFormat'], 'file' => $log['path'], 'level' => $log['levelConfig']]
+            ['lineFormat' => $log['lineFormat'], 'file' => $log['path'], 'level' => $log['levelConfig']],
+            true,
+            CoreConfigModel::getCustomId()
         );
 
-        $log['line'] = null;
+        $log['line'] = '';
 
         $logger->pushProcessor(new LogProcessor($log['logData'], !empty($log['isSql'])));
 
@@ -266,18 +277,18 @@ class LogsController
     public static function calculateFileSizeToBytes(string $value): ?int
     {
         $maxFileSize = null;
-        $numpart = substr($value, 0, strlen($value) - 2);
+        $numberPart = substr($value, 0, strlen($value) - 2);
         $suffix = strtoupper(substr($value, -2));
 
         switch ($suffix) {
             case 'KB':
-                $maxFileSize = (int)((int)$numpart * 1024);
+                $maxFileSize = (int)$numberPart * 1024;
                 break;
             case 'MB':
-                $maxFileSize = (int)((int)$numpart * 1024 * 1024);
+                $maxFileSize = (int)$numberPart * 1024 * 1024;
                 break;
             case 'GB':
-                $maxFileSize = (int)((int)$numpart * 1024 * 1024 * 1024);
+                $maxFileSize = (int)$numberPart * 1024 * 1024 * 1024;
                 break;
             default:
                 if (is_numeric($value)) {

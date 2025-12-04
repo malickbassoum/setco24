@@ -15,6 +15,7 @@
 namespace Folder\controllers;
 
 use Attachment\models\AttachmentModel;
+use Configuration\models\ConfigurationModel;
 use Entity\models\EntityModel;
 use Exception;
 use Folder\models\EntityFolderModel;
@@ -303,7 +304,7 @@ class FolderController
         if (!empty($data['parent_id']) && !Validator::intval()->validate($data['parent_id'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body parent_id is not an integer']);
         }
-        if ($data['parent_id'] == $args['id']) {
+        if (!empty($data['parent_id']) && $data['parent_id'] == $args['id']) {
             return $response->withStatus(400)->withJson(['errors' => 'Parent_id and id can not be the same']);
         }
         if (
@@ -826,6 +827,8 @@ class FolderController
         $formattedResources = [];
         $allResources = [];
         $count = 0;
+        $templateColumns = [];
+
         if (!empty($foldersResources)) {
             $queryParams = $request->getQueryParams();
             $queryParams['offset'] = (empty($queryParams['offset']) ||
@@ -867,26 +870,49 @@ class FolderController
                     'groupBy' => ['res_id_master']
                 ]);
 
-                $select = [
-                    'res_letterbox.res_id',
-                    'res_letterbox.subject',
-                    'res_letterbox.barcode',
-                    'res_letterbox.alt_identifier',
-                    'status.label_status AS "status.label_status"',
-                    'status.img_filename AS "status.img_filename"',
-                    'priorities.color AS "priorities.color"',
-                    'res_letterbox.filename as res_filename',
-                    'res_letterbox.retention_frozen',
-                    'res_letterbox.binding'
-                ];
-                $tableFunction = ['status', 'priorities'];
-                $leftJoinFunction = ['res_letterbox.status = status.id', 'res_letterbox.priority = priorities.id'];
+                $adminFolder = ConfigurationModel::getByPrivilege([
+                    'privilege' => 'admin_folders',
+                    'select'    => ['value']
+                ]);
+
+                if (!empty($adminFolder)) {
+                    $configuration = json_decode($adminFolder['value'], true);
+                    $listDisplay = $configuration['listDisplay']['subInfos'];
+                    $templateColumns = $configuration['listDisplay']['templateColumns'];
+
+                    $selectData = ResourceListController::getSelectData(['listDisplay' => $listDisplay]);
+                    $select = $selectData['select'];
+                    $tableFunction = $selectData['tableFunction'];
+                    $leftJoinFunction = $selectData['leftJoinFunction'];
+                } else {
+                    $listDisplay = ['folders'];
+
+                    $select = [
+                        'res_letterbox.res_id',
+                        'res_letterbox.subject',
+                        'res_letterbox.barcode',
+                        'res_letterbox.alt_identifier',
+                        'status.label_status AS "status.label_status"',
+                        'status.img_filename AS "status.img_filename"',
+                        'priorities.color AS "priorities.color"',
+                        'res_letterbox.filename as res_filename',
+                        'res_letterbox.retention_frozen',
+                        'res_letterbox.binding'
+                    ];
+                    $tableFunction = ['status', 'priorities'];
+                    $leftJoinFunction = ['res_letterbox.status = status.id', 'res_letterbox.priority = priorities.id'];
+                }
+
 
                 $order = 'CASE res_letterbox.res_id ';
                 foreach ($resIds as $key => $resId) {
                     $order .= "WHEN {$resId} THEN {$key} ";
                 }
                 $order .= 'END';
+
+                $columnsToDelete = ['res_letterbox.confidentiality', 'res_letterbox.integrations'];
+                $select = array_diff($select, $columnsToDelete);
+                $select = array_values($select);
 
                 $resources = ResourceListModel::getOnResource([
                     'select'   => $select,
@@ -908,7 +934,7 @@ class FolderController
                     'attachments'  => $attachments,
                     'checkLocked'  => false,
                     'trackedMails' => $followedResources,
-                    'listDisplay'  => ['folders']
+                    'listDisplay'  => $listDisplay
                 ]);
 
                 $folderPrivilege = PrivilegeController::hasPrivilege(
@@ -921,6 +947,10 @@ class FolderController
                         $formattedResources[$key]['allowed'] = ResController::hasRightByResId(
                             ['resId' => [$formattedResource['resId']], 'userId' => $GLOBALS['id']]
                         );
+
+                        if (!$formattedResources[$key]['allowed']) {
+                            $formattedResources[$key]['display'] = [];
+                        }
                     }
                 }
             }
@@ -928,9 +958,12 @@ class FolderController
             $count = count($rawResources);
         }
 
-        return $response->withJson(
-            ['resources' => $formattedResources, 'countResources' => $count, 'allResources' => $allResources]
-        );
+        return $response->withJson([
+            'resources'       => $formattedResources,
+            'countResources'  => $count,
+            'allResources'    => $allResources,
+            'templateColumns' => $templateColumns
+        ]);
     }
 
     /**
@@ -1349,13 +1382,13 @@ class FolderController
     }
 
     /**
-     * @param $parentId
-     * @param $levelParent
-     * @param $folderOwner
+     * @param int $parentId
+     * @param int $levelParent
+     * @param int $folderOwner
      * @return void
      * @throws Exception
      */
-    private static function updateChildren($parentId, $levelParent, $folderOwner): void
+    private static function updateChildren(int $parentId, int $levelParent, int $folderOwner): void
     {
         $folderChild = FolderModel::getChild(['id' => $parentId]);
         if (!empty($folderChild)) {
@@ -1375,5 +1408,20 @@ class FolderController
                 'data'  => [$idsChildren]
             ]);
         }
+    }
+
+    /**
+     * @param Request $request
+     * @param Response $response
+     *
+     * @return Response
+     * @throws Exception
+     */
+    public function getConfiguration(Request $request, Response $response): Response
+    {
+        $configuration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_folders']);
+        $configuration = json_decode($configuration['value'] ?? '[]', true);
+
+        return $response->withJson(['configuration' => $configuration]);
     }
 }

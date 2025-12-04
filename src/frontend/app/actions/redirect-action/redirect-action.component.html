@@ -1,5 +1,17 @@
 <div class="mat-dialog-content-container">
-    <h1 mat-dialog-title>"{{data.action.label}}"</h1>
+    <h1 mat-dialog-title>
+        <span style="flex: 1;">
+            {{data.action.label}}
+        </span>
+        <button *ngIf="!loading" 
+                [title]="'lang.close' | translate" 
+                mat-icon-button 
+                tyle="margin-left:auto;"
+                (click)="dialogRef.close();">
+            <mat-icon class="fa fa-times"></mat-icon>
+        </button>
+    </h1>
+
     <div mat-dialog-content [class.fullWidth]="redirectMode === 'entity'">
         <div *ngIf="loading" class="loading" style="display:flex;height:100%;">
             <mat-spinner style="margin:auto;"></mat-spinner>
@@ -74,7 +86,18 @@
                     <mat-list *ngIf="destUser !== null">
                         <mat-list-item>
                             <mat-icon mat-list-icon class="fa fa-2x fa-user" color="primary"></mat-icon>
-                            <h4 mat-line>{{destUser.labelToDisplay}}</h4>
+                            <h4 mat-line style="display: flex; align-items: center;">
+                                <ng-container *ngIf="destUser?.status === 'ABS'">
+                                    <mat-icon
+                                        mat-list-icon
+                                        class="fas fa-circle"
+                                        color="warn"
+                                        style="font-size: 10px; margin-right: -10px; margin-left: -3px; cursor: help"
+                                        [title]="'lang.absUser' | translate">
+                                    </mat-icon>
+                                </ng-container>
+                                {{destUser.labelToDisplay}}
+                            </h4>
                             <p mat-line style="opacity:0.5;">
                                 {{destUser.descriptionToDisplay}} </p>
                         </mat-list-item>
@@ -120,8 +143,10 @@
         </button>
         <button mat-raised-button mat-button
             [disabled]="loading"
-            [mat-dialog-close]="">
-            {{'lang.cancel' | translate}}
+            (click)="onCancel()">
+            {{ (redirectMode === '' || !canBackToRedirect) 
+            ? ('lang.cancel' | translate) 
+            : ('lang.back'   | translate) }}
         </button>
     </div>
 </div>

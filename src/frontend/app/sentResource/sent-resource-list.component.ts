@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
@@ -6,17 +6,19 @@ import { of } from 'rxjs';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { MatSort } from '@angular/material/sort';
 import { MatLegacyTableDataSource as MatTableDataSource } from '@angular/material/legacy-table';
-import { map, catchError, filter, tap } from 'rxjs/operators';
+import { catchError, filter, map, tap } from 'rxjs/operators';
 import { FunctionsService } from '@service/functions.service';
 import { PrivilegeService } from '@service/privileges.service';
 import { SentResourcePageComponent } from './sent-resource-page/sent-resource-page.component';
 import { SentNumericPackagePageComponent } from './sent-numeric-package-page/sent-numeric-package-page.component';
 import { ShippingModalComponent } from './shippingModal/shipping-modal.component';
+import { ContactService } from "@service/contact.service";
 
 @Component({
     selector: 'app-sent-resource-list',
     templateUrl: 'sent-resource-list.component.html',
     styleUrls: ['sent-resource-list.component.scss'],
+    providers: [ContactService]
 })
 export class SentResourceListComponent implements OnInit {
 
@@ -44,14 +46,16 @@ export class SentResourceListComponent implements OnInit {
     filterTypes: any[] = [];
 
 
-
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
         public dialog: MatDialog,
         public functions: FunctionsService,
-        public privilegeService: PrivilegeService) { }
+        public privilegeService: PrivilegeService,
+        public contactService: ContactService,
+        private notify: NotificationService
+    ) {
+    }
 
     async ngOnInit(): Promise<void> {
         this.loadList();
@@ -82,13 +86,13 @@ export class SentResourceListComponent implements OnInit {
                     data = data.map((item: any) => {
                         let email;
                         if (!this.functions.empty(item.contact.email)) {
-                            email = item.contact.email;
+                            email = item.contact;
                         } else {
                             email = this.translate.instant('lang.withoutEmail');
                         }
-                        let name;
-                        if (!this.functions.empty(item.contact.firstname) || !this.functions.empty(item.contact.lastname)) {
-                            name = item.contact.firstname + ' ' + item.contact.lastname;
+                        let name: string;
+                        if (!this.functions.empty(item.contact.labelToDisplay)) {
+                            name = item.contact.labelToDisplay;
                         } else if (!this.functions.empty(item.contact.company)) {
                             name = item.contact.company;
                         } else {
@@ -98,7 +102,10 @@ export class SentResourceListComponent implements OnInit {
                         return {
                             id: item.id,
                             sender: false,
-                            recipients: item.format === 'html' ? email : name,
+                            recipients: item.format === 'html' ? this.contactService.getRecipientsByCorrespondantTarget([{
+                                ...email,
+                                type: 'contact'
+                            }]) : name,
                             creationDate: item.creationDate,
                             sendDate: item.sendDate,
                             type: 'acknowledgementReceipt',
@@ -134,7 +141,7 @@ export class SentResourceListComponent implements OnInit {
                     data.emails = data.emails.map((item: any) => ({
                         id: item.id,
                         sender: item.sender.email,
-                        recipients: item.recipients,
+                        recipients: this.contactService.getRecipientsByCorrespondantTarget(item.recipients),
                         creationDate: item.creation_date,
                         sendDate: item.send_date,
                         type: 'email',
@@ -204,8 +211,11 @@ export class SentResourceListComponent implements OnInit {
                 map((data: any) => {
                     data = data.map((item: any) => ({
                         id: item.id,
+                        sendingId: item.sendingId,
                         sender: item.userLabel,
+                        sendMode: item.sendMode ?? '',
                         recipients: item.recipients,
+                        recipientId: item.recipients[0].recipientId,
                         creationDate: item.creationDate,
                         sendDate: item.creationDate,
                         type: 'shipping',
@@ -222,7 +232,8 @@ export class SentResourceListComponent implements OnInit {
                 tap((data: any) => {
                     data.forEach((element: any) => {
                         element.recipients.forEach((el: any, index: number) => {
-                            // convert object to array to use filter function
+                            delete el.recipientId;
+                            // convert an object to array to use a filter function
                             el = Object.values(el);
                             element.recipients[index] = el.filter((item: any) => item !== '');
                         });
@@ -323,7 +334,12 @@ export class SentResourceListComponent implements OnInit {
         }
 
         if (row.canManage || row.id === null) {
-            const dialogRef = this.dialog.open(SentNumericPackagePageComponent, { panelClass: 'maarch-modal', width: '60vw', disableClose: true, data: { title: title, resId: this.resId, emailId: row.id } });
+            const dialogRef = this.dialog.open(SentNumericPackagePageComponent, {
+                panelClass: 'maarch-modal',
+                width: '60vw',
+                disableClose: true,
+                data: { title: title, resId: this.resId, emailId: row.id }
+            });
 
             dialogRef.afterClosed().pipe(
                 filter((data: any) => data.state === 'success' || data === 'success'),
@@ -376,7 +392,7 @@ export class SentResourceListComponent implements OnInit {
                     data.emails = data.emails.map((item: any) => ({
                         id: item.id,
                         sender: item.sender.email,
-                        recipients: item.recipients,
+                        recipients: this.contactService.getRecipientsByCorrespondantTarget(item.recipients),
                         creationDate: item.creation_date,
                         sendDate: item.send_date,
                         type: 'email',

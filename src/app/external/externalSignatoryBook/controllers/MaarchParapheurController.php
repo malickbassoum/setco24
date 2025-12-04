@@ -92,7 +92,7 @@ class MaarchParapheurController
 
     /**
      * @param array $aArgs
-     * @return array|string[]
+     * @return array
      * @throws CrossReferenceException
      * @throws FilterException
      * @throws PdfParserException
@@ -103,6 +103,8 @@ class MaarchParapheurController
     public static function sendDatas(array $aArgs): array
     {
         $attachmentToFreeze = [];
+        $encodedMainZipFile = '';
+        $workflow = [];
 
         $mainResource = ResModel::getOnView([
             'select' => [
@@ -119,7 +121,8 @@ class MaarchParapheurController
                 'typist',
                 'type_label',
                 'destination',
-                'filename'
+                'filename',
+                'category_id'
             ],
             'where'  => ['res_id = ?'],
             'data'   => [$aArgs['resIdMaster']]
@@ -475,7 +478,6 @@ class MaarchParapheurController
                         ]
                     );
 
-                    $workflow = [];
                     foreach ($aArgs['steps'] as $step) {
                         if (
                             !$step['mainDocument'] && ($step['resId'] == $resId ||
@@ -570,8 +572,8 @@ class MaarchParapheurController
 
                     if (!empty($response['response']['errors']) || !empty($response['errors'])) {
                         return [
-                            'error' => 'Error during processing in MaarchParapheur : ' . $response['response']['errors']
-                                ?? $response['errors']
+                            'error' => 'Error during processing in MaarchParapheur : ' .
+                                ($response['response']['errors'] ?? $response['errors'])
                         ];
                     }
 
@@ -597,7 +599,6 @@ class MaarchParapheurController
                         ]
                     );
 
-                    $workflow = [];
                     foreach ($aArgs['steps'] as $step) {
                         if ($step['resId'] == $aArgs['resIdMaster'] && $step['mainDocument']) {
                             $signaturePositions = null;
@@ -684,12 +685,13 @@ class MaarchParapheurController
 
                     if (!empty($response['response']['errors']) || !empty($response['errors'])) {
                         return [
-                            'error' => 'Error during processing in MaarchParapheur : ' . $response['response']['errors']
-                                ?? $response['errors']
+                            'error' => 'Error during processing in MaarchParapheur : ' .
+                                ($response['response']['errors'] ?? $response['errors'])
                         ];
                     }
 
-                    $attachmentToFreeze['letterbox_coll'][$integratedResource[0]['res_id']] = $response['response']['id'];
+                    $attachmentToFreeze['letterbox_coll'][$integratedResource[0]['res_id']] =
+                        $response['response']['id'];
                 }
             }
         } elseif ($aArgs['objectSent'] == 'mail') {
@@ -739,6 +741,7 @@ class MaarchParapheurController
         }
 
         $workflowInfos = [];
+        $historyInfos = '';
         foreach ($workflow as $value) {
             if (!empty($value['externalInformations'])) {
                 $userInfos['firstname'] = $value['externalInformations']['firstname'];
@@ -759,6 +762,8 @@ class MaarchParapheurController
                 $userInfos['firstname'] = $curlResponse['response']['user']['firstname'];
                 $userInfos['lastname'] = $curlResponse['response']['user']['lastname'];
             }
+
+            $mode = '';
             if ($value['mode'] == 'note') {
                 $mode = _NOTE_USER;
             } elseif ($value['mode'] == 'visa') {
@@ -853,6 +858,9 @@ class MaarchParapheurController
     {
         $version = $aArgs['version'];
         foreach ($aArgs['idsToRetrieve'][$version] as $resId => $value) {
+            $externalId = json_decode($value['external_id'], true);
+            $value['external_id'] = $externalId['signatureBookId'];
+
             if (!is_numeric($value['external_id'])) {
                 continue;
             }
@@ -897,12 +905,14 @@ class MaarchParapheurController
             $state = MaarchParapheurController::getState(['workflow' => $documentWorkflow]);
 
             if (in_array($state['status'], ['validated', 'refused'])) {
-                $signedDocument = MaarchParapheurController::getDocument(
-                    ['config' => $aArgs['config'], 'documentId' => $value['external_id'], 'status' => $state['status']]
-                );
-                $aArgs['idsToRetrieve'][$version][$resId]['format'] = 'pdf';
-                $aArgs['idsToRetrieve'][$version][$resId]['encodedFile'] = $signedDocument['encodedDocument'];
                 if ($state['status'] == 'validated' && in_array($state['mode'], ['sign', 'visa'])) {
+                    $signedDocument = MaarchParapheurController::getDocument([
+                        'config'     => $aArgs['config'],
+                        'documentId' => $value['external_id'],
+                        'status'     => $state['status']
+                    ]);
+                    $aArgs['idsToRetrieve'][$version][$resId]['format'] = 'pdf';
+                    $aArgs['idsToRetrieve'][$version][$resId]['encodedFile'] = $signedDocument['encodedDocument'];
                     $aArgs['idsToRetrieve'][$version][$resId]['status'] = 'validated';
                     $signedProofDocument = MaarchParapheurController::getDocumentProof(
                         ['config' => $aArgs['config'], 'documentId' => $value['external_id']]
@@ -1018,13 +1028,13 @@ class MaarchParapheurController
      */
     public static function getDocument(array $args): array
     {
-        $type = $args['status'] == 'validated' ? '?type=esign' : '';
+        $type = $args['status'] == 'validated' ? '&type=esign' : '';
         $response = CurlModel::exec([
             'url'       => rtrim(
                 $args['config']['data']['url'],
                 '/'
             ) . '/rest/documents/' . $args['documentId'] .
-                '/content' . $type,
+                '/content?mode=base64' . $type,
             'basicAuth' => [
                 'user'     => $args['config']['data']['userId'],
                 'password' => $args['config']['data']['password']
@@ -1036,10 +1046,10 @@ class MaarchParapheurController
     }
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return array
      */
-    public static function getState($aArgs): array
+    public static function getState(array $aArgs): array
     {
         $state['status'] = 'validated';
         $state['workflowInfo'] = [];
@@ -1072,7 +1082,12 @@ class MaarchParapheurController
             }
         }
 
-        $state['mode'] = $step['mode'];
+        if (isset($step)) {
+            $state['mode'] = $step['mode'];
+        } else {
+            $state['mode'] = null;
+        }
+
         return $state;
     }
 
@@ -1091,6 +1106,10 @@ class MaarchParapheurController
         }
 
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
+
+        $userId = null;
+        $password = null;
+        $url = null;
 
         if ($loadedXml->signatoryBookEnabled == 'maarchParapheur') {
             foreach ($loadedXml->signatoryBook as $value) {
@@ -1162,6 +1181,10 @@ class MaarchParapheurController
                 "login"     => $body['login'],
                 "email"     => $userInfo['mail']
             ];
+
+            $userId = null;
+            $password = null;
+            $url = null;
 
             foreach ($loadedXml->signatoryBook as $value) {
                 if ($value->id == "maarchParapheur") {
@@ -1236,6 +1259,10 @@ class MaarchParapheurController
 
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
 
+        $userId = null;
+        $password = null;
+        $url = null;
+
         if ($loadedXml->signatoryBookEnabled == 'maarchParapheur') {
             foreach ($loadedXml->signatoryBook as $value) {
                 if ($value->id == "maarchParapheur") {
@@ -1309,6 +1336,7 @@ class MaarchParapheurController
      * @param Response $response
      * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public static function unlinkUserToMaarchParapheur(Request $request, Response $response, array $aArgs): Response
     {
@@ -1368,9 +1396,10 @@ class MaarchParapheurController
             }
 
             if (empty($url) || empty($userId) || empty($password)) {
-                return $response->withStatus(400)->withJson(
-                    ['errors' => 'Could not get remote signatory book configuration. Please check your configuration file.']
-                );
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Could not get remote signatory book configuration.' .
+                        ' Please check your configuration file.'
+                ]);
             }
 
             $userInfo = UserModel::getById(['select' => ['external_id'], 'id' => $aArgs['id']]);
@@ -1436,7 +1465,7 @@ class MaarchParapheurController
 
             if (!empty($externalId['maarchParapheur'])) {
                 $userSignatures = UserSignatureModel::get([
-                    'select' => ['signature_path', 'signature_file_name', 'id'],
+                    'select' => ['signature_path', 'signature_file_name', 'id', 'docserver_id'],
                     'where'  => ['user_serial_id = ?'],
                     'data'   => [$aArgs['id']]
                 ]);
@@ -1444,18 +1473,18 @@ class MaarchParapheurController
                     return $response->withStatus(400)->withJson(['errors' => 'User has no signature']);
                 }
 
-                $docserver = DocserverModel::getCurrentDocserver(
-                    ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-                );
-                if (empty($docserver['path_template']) || !file_exists($docserver['path_template'])) {
-                    return $response->withStatus(400)->withJson(
-                        ['errors' => 'Path for signature docserver does not exists']
-                    );
-                }
-
                 $signatures = [];
                 $signaturesId = [];
                 foreach ($userSignatures as $value) {
+                    $docserver = DocserverModel::getByDocserverId(
+                        ['docserverId' => $value['docserver_id'], 'select' => ['path_template']]
+                    );
+                    if (empty($docserver['path_template']) || !file_exists($docserver['path_template'])) {
+                        return $response->withStatus(400)->withJson(
+                            ['errors' => 'Path for signature docserver does not exists']
+                        );
+                    }
+
                     $pathToSignature = $docserver['path_template'] . str_replace(
                         '#',
                         '/',
@@ -1478,6 +1507,10 @@ class MaarchParapheurController
                     "signatures"          => $signatures,
                     "externalApplication" => 'maarchCourrier'
                 ];
+
+                $userId = null;
+                $password = null;
+                $url = null;
 
                 foreach ($loadedXml->signatoryBook as $value) {
                     if ($value->id == "maarchParapheur") {
@@ -1671,11 +1704,11 @@ class MaarchParapheurController
     }
 
     /**
-     * @param $args
+     * @param array $args
      * @return false|array
      * @throws Exception
      */
-    public static function userExists($args): bool|array
+    public static function userExists(array $args): bool|array
     {
         ValidatorModel::notEmpty($args, ['userId']);
         ValidatorModel::intVal($args, ['userId']);

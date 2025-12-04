@@ -1,7 +1,8 @@
 .editor-config {
     ::ng-deep.mat-tab-disabled {
-        opacity: 1 !important;
-        color: initial !important;
+        opacity: 0.5 !important;
+        color: gray;
+        cursor: not-allowed;
     }
 }
 
@@ -25,8 +26,8 @@
         position: absolute;
         top: -10px;
         left: 10px;
-        padding: 0px;
-        margin: 0px;
+        padding: 0;
+        margin: 0;
         color: var(--maarch-color-primary);
     }
 }
@@ -73,4 +74,44 @@
     display: flex;
     margin-bottom: 10px;
     margin-left: 10px;
+}
+
+.plugins-list {
+    display: block;
+    padding: 10px;
+}
+
+.manifest-info {
+    font-weight: bold;
+    color: var(--maarch-color-primary);
+    font-size: 13px;
+}
+
+.download-manifest {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+    margin-bottom: -20px;
+
+    button:disabled {
+        cursor: not-allowed;
+    }
+}
+
+.watermark-position {
+    padding-top: 1.25em;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-gap: 90px;
+}
+
+.watermark-style {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    grid-gap: 90px;
+    padding-right: 30px;
+    padding-top: 1.25em;
 }

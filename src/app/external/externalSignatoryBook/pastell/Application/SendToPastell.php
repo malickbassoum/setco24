@@ -60,7 +60,7 @@ class SendToPastell
     /**
      * Sending data and main file to ExternalSignatoryBookTrait
      * @param int $resId
-     * @return string[]
+     * @return array
      */
     public function sendData(int $resId): array
     {
@@ -96,7 +96,7 @@ class SendToPastell
      * Getting data, file content and infos fom MC to be sent
      * @param int $resId
      * @param string $sousType
-     * @return string[]|void
+     * @return array
      */
     public function sendResource(int $resId, string $sousType): array
     {
@@ -139,7 +139,10 @@ class SendToPastell
         $mainDocumentIntegration = json_decode($mainResource['integrations'], true);
 
         $mainResourceFilePath = $this->resourceFile->getMainResourceFilePath($resId);
-        if ($mainDocumentIntegration['inSignatureBook'] && empty(json_decode($mainResource['external_id'], true))) {
+        if (
+            $mainDocumentIntegration['inSignatureBook'] &&
+            empty(json_decode($mainResource['external_id'], true))
+        ) {
             $resId = $mainResource['res_id'];
             $title = $mainResource['subject'];
             // Getting path of the main file
@@ -180,10 +183,15 @@ class SendToPastell
      * @param string $sousType
      * @param string $filePath
      * @param array $annexes
-     * @return array|string[]
+     * @return array
      */
-    public function sendFolderToPastell(int $resId, string $title, string $sousType, string $filePath, array $annexes = []): array
-    {
+    public function sendFolderToPastell(
+        int $resId,
+        string $title,
+        string $sousType,
+        string $filePath,
+        array $annexes = []
+    ): array {
         $config = $this->pastellConfig->getPastellConfig();
 
         // Checking folder creation
@@ -237,7 +245,9 @@ class SendToPastell
         if (in_array('send-iparapheur', $info['actionPossibles'])) {
             $sendIparapheur = $this->pastellApi->sendIparapheur($config, $idFolder);
             if (!$sendIparapheur) {
-                return ['error' => 'L\'action « send-iparapheur »  n\'est pas permise : Le dernier état du document (send-iparapheur) ne permet pas de déclencher cette action'];
+                $info = "L'action « send-iparapheur »  n'est pas permise : ";
+                $info .= "Le dernier état du document (send-iparapheur) ne permet pas de déclencher cette action";
+                return ['error' => $info];
             }
         }
         $this->processVisaWorkflow->processVisaWorkflow($resId, false);

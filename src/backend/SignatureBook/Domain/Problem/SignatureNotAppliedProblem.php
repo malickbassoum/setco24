@@ -21,7 +21,7 @@ class SignatureNotAppliedProblem extends Problem
     public function __construct(string $message)
     {
         parent::__construct(
-            "Signature not applied on document : " . $message,
+            _SIGNATURE_NOT_APPLIED . " : " . $message,
             400,
             [
                 'value' => $message

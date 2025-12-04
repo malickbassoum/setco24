@@ -1,11 +1,11 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 /**
  * @brief API to manage batchs
@@ -16,15 +16,25 @@
  * @version $Revision$
  */
 
+use Attachment\models\AttachmentModel;
+use History\controllers\HistoryController;
+use History\models\BatchHistoryModel;
+use Note\models\NoteModel;
+use Parameter\models\ParameterModel;
+use Resource\models\ResModel;
+use SrcCore\controllers\LogsController;
+use User\models\UserModel;
+
 /**
  * Exit the batch with a return code, message in the log and
  * in the database if necessary
  *
  * @param int $returnCode code to exit (if > O error)
  * @param string $message message to the log and the DB
- * @return nothing exit the program
+ * @return void
+ * @throws Exception
  */
-function Bt_exitBatch($returnCode, $message='')
+function Bt_exitBatch(int $returnCode, string $message = ''): void
 {
     if (file_exists($GLOBALS['lckFile'])) {
         unlink($GLOBALS['lckFile']);
@@ -43,24 +53,24 @@ function Bt_exitBatch($returnCode, $message='')
             fclose($semaphore);
         }
         Bt_writeLog(['level' => 'ERROR', 'message' => $message]);
-        Bt_logInDataBase($GLOBALS['totalProcessedResources'], 1, $message.' (return code: '. $returnCode.')');
+        Bt_logInDataBase($GLOBALS['totalProcessedResources'], 1, $message . ' (return code: ' . $returnCode . ')');
     } elseif ($message <> '') {
         Bt_writeLog(['level' => 'INFO', 'message' => $message]);
-        Bt_logInDataBase($GLOBALS['totalProcessedResources'], 0, $message.' (return code: '. $returnCode.')');
+        Bt_logInDataBase($GLOBALS['totalProcessedResources'], 0, $message . ' (return code: ' . $returnCode . ')');
     }
     Bt_updateWorkBatch();
     exit($returnCode);
 }
 
 /**
-* Insert in the database the report of the batch
-* @param long $totalProcessed total of resources processed in the batch
-* @param long $totalErrors total of errors in the batch
-* @param string $info message in db
-*/
-function Bt_logInDataBase($totalProcessed=0, $totalErrors=0, $info='')
+ * Insert in the database the report of the batch
+ * @param int $totalProcessed total of resources processed in the batch
+ * @param int $totalErrors total of errors in the batch
+ * @param string $info message in db
+ */
+function Bt_logInDataBase(int $totalProcessed = 0, int $totalErrors = 0, string $info = ''): void
 {
-    \History\models\BatchHistoryModel::create([
+    BatchHistoryModel::create([
         'module_name'     => $GLOBALS['batchName'],
         'batch_id'        => $GLOBALS['wb'],
         'info'            => substr(str_replace('\\', '\\\\', str_replace("'", "`", $info)), 0, 999),
@@ -71,33 +81,35 @@ function Bt_logInDataBase($totalProcessed=0, $totalErrors=0, $info='')
 
 
 /**
-* Insert in the database a line for history
-*/
-function Bt_history($aArgs = [])
+ * Insert in the database a line for history
+ * @throws Exception
+ */
+function Bt_history($aArgs = []): void
 {
-    $user = \User\models\UserModel::get(['select' => ['id'], 'orderBy' => ["user_id='superadmin' desc"], 'limit' => 1]);
-    \History\controllers\HistoryController::add([
-        'tableName'    => $aArgs['table_name'],
-        'recordId'     => $aArgs['record_id'],
-        'eventType'    => $aArgs['event_type'],
-        'eventId'      => $aArgs['event_id'],
-        'userId'       => $user[0]['id'],
-        'info'         => $aArgs['info']
+    $user = UserModel::get(['select' => ['id'], 'orderBy' => ["user_id='superadmin' desc"], 'limit' => 1]);
+    HistoryController::add([
+        'tableName' => $aArgs['table_name'],
+        'recordId'  => $aArgs['record_id'],
+        'eventType' => $aArgs['event_type'],
+        'eventId'   => $aArgs['event_id'],
+        'userId'    => $user[0]['id'],
+        'info'      => $aArgs['info']
     ]);
 }
 
 /**
  * Get the batch if of the batch
  *
- * @return nothing
+ * @return void
+ * @throws Exception
  */
-function Bt_getWorkBatch()
+function Bt_getWorkBatch(): void
 {
-    $parameter = \Parameter\models\ParameterModel::getById(['select' => ['param_value_int'], 'id' => $GLOBALS['batchName']."_id"]);
+    $parameter = ParameterModel::getById(['select' => ['param_value_int'], 'id' => $GLOBALS['batchName'] . "_id"]);
     if (!empty($parameter)) {
         $GLOBALS['wb'] = $parameter['param_value_int'] + 1;
     } else {
-        \Parameter\models\ParameterModel::create(['id' => $GLOBALS['batchName']."_id", 'param_value_int' => 1]);
+        ParameterModel::create(['id' => $GLOBALS['batchName'] . "_id", 'param_value_int' => 1]);
         $GLOBALS['wb'] = 1;
     }
 }
@@ -105,20 +117,21 @@ function Bt_getWorkBatch()
 /**
  * Update the database with the new batch id of the batch
  *
- * @return nothing
+ * @return void
+ * @throws Exception
  */
-function Bt_updateWorkBatch()
+function Bt_updateWorkBatch(): void
 {
-    \Parameter\models\ParameterModel::update(['id' => $GLOBALS['batchName']."_id", 'param_value_int' => $GLOBALS['wb']]);
+    ParameterModel::update(['id' => $GLOBALS['batchName'] . "_id", 'param_value_int' => $GLOBALS['wb']]);
 }
 
 /**
  * Include the file requested if exists
  *
  * @param string $file path of the file to include
- * @return nothing
+ * @return void
  */
-function Bt_myInclude($file)
+function Bt_myInclude(string $file): void
 {
     if (file_exists($file)) {
         include_once($file);
@@ -127,9 +140,12 @@ function Bt_myInclude($file)
     }
 }
 
-function Bt_writeLog($args = [])
+/**
+ * @throws Exception
+ */
+function Bt_writeLog($args = []): void
 {
-    \SrcCore\controllers\LogsController::add([
+    LogsController::add([
         'isTech'    => true,
         'moduleId'  => $GLOBALS['moduleId'],
         'level'     => $args['level'],
@@ -139,7 +155,10 @@ function Bt_writeLog($args = [])
     ]);
 }
 
-function Bt_createNote($aArgs = [])
+/**
+ * @throws Exception
+ */
+function Bt_createNote($aArgs = []): void
 {
     if (!empty($aArgs['notes'])) {
         foreach ($aArgs['notes'] as $note) {
@@ -148,13 +167,15 @@ function Bt_createNote($aArgs = [])
                 if (!empty($note['creatorId'])) {
                     $creatorId = $note['creatorId'];
                 } else {
-                    $users = \User\models\UserModel::get(['select' => ['id'], 'orderBy' => ["user_id='superadmin' desc"], 'limit' => 1]);
+                    $users = UserModel::get(
+                        ['select' => ['id'], 'orderBy' => ["user_id='superadmin' desc"], 'limit' => 1]
+                    );
                     $creatorId = $users[0]['id'];
                 }
                 if (!empty($note['creatorName'])) {
                     $creatorName = $note['creatorName'] . ' (Maarch Parapheur) : ';
                 }
-                \Note\models\NoteModel::create([
+                NoteModel::create([
                     'resId'     => $aArgs['resId'],
                     'user_id'   => $creatorId,
                     'note_text' => $creatorName . $note['content'],
@@ -164,26 +185,29 @@ function Bt_createNote($aArgs = [])
     }
 }
 
+/**
+ * @throws Exception
+ */
 function Bt_createAttachment($args = [])
 {
     $opts = [
-        CURLOPT_URL => rtrim($GLOBALS['applicationUrl'], "/") . '/rest/attachments',
-        CURLOPT_HTTPHEADER => [
+        CURLOPT_URL            => rtrim($GLOBALS['applicationUrl'], "/") . '/rest/attachments',
+        CURLOPT_HTTPHEADER     => [
             'accept:application/json',
             'content-type:application/json',
-            'Authorization: Basic ' . base64_encode($GLOBALS['userWS']. ':' .$GLOBALS['passwordWS']),
+            'Authorization: Basic ' . base64_encode($GLOBALS['userWS'] . ':' . $GLOBALS['passwordWS']),
         ],
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_SSL_VERIFYPEER => false,
-        CURLOPT_POSTFIELDS => json_encode($args),
-        CURLOPT_POST => true
+        CURLOPT_POSTFIELDS     => json_encode($args),
+        CURLOPT_POST           => true
     ];
 
     $curl = curl_init();
     curl_setopt_array($curl, $opts);
     $rawResponse = curl_exec($curl);
-    $error       = curl_error($curl);
-    
+    $error = curl_error($curl);
+
     $code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
     if ($code == 404) {
         Bt_writeLog(['level' => 'ERROR', 'message' => 'Create attachment failed : maarchUrl is not correct']);
@@ -199,7 +223,7 @@ function Bt_createAttachment($args = [])
     if (!empty($return['errors'])) {
         Bt_writeLog(['level' => 'ERROR', 'message' => "Create attachment failed : {$return['errors']}"]);
         return false;
-    } elseif (!empty($return['message']) && strpos($return['message'], 'Slim Application Error') !== false) {
+    } elseif (!empty($return['message']) && str_contains($return['message'], 'Slim Application Error')) {
         foreach ($return['exception'] as $value) {
             $message = "Create attachment failed : [Type : {$value['type']}][Message : {$value['message']}][File : {$value['file']}][Line : {$value['line']}]";
             Bt_writeLog(['level' => 'ERROR', 'message' => $message]);
@@ -210,14 +234,19 @@ function Bt_createAttachment($args = [])
     return $return;
 }
 
-function Bt_validatedMail($aArgs = [])
+/**
+ * @throws Exception
+ */
+function Bt_validatedMail($aArgs = []): void
 {
-    $attachments = \Attachment\models\AttachmentModel::get(['select' => ['count(1)'], 'where' => ['res_id_master = ?', 'status = ?'], 'data' => [$aArgs['resId'], 'FRZ']]);
+    $attachments = AttachmentModel::get(
+        ['select' => ['count(1)'], 'where' => ['res_id_master = ?', 'status = ?'], 'data' => [$aArgs['resId'], 'FRZ']]
+    );
     if ($attachments[0]['count'] == 0) {
-        \Resource\models\ResModel::update([
-            'set'     => ['status' => $aArgs['status']],
-            'where'   => ['res_id = ?'],
-            'data'    => [$aArgs['resId']]
+        ResModel::update([
+            'set'   => ['status' => $aArgs['status']],
+            'where' => ['res_id = ?'],
+            'data'  => [$aArgs['resId']]
         ]);
     }
 }

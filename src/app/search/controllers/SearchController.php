@@ -316,6 +316,7 @@ class SearchController
      * @param Response $response
      *
      * @return Response
+     * @throws Exception
      */
     public function getConfiguration(Request $request, Response $response): Response
     {
@@ -1020,7 +1021,7 @@ class SearchController
 
             $notesMatch = [];
             foreach ($allNotes as $note) {
-                if ($note['user_id'] == $GLOBALS['id']) {
+                if ($note['user_id'] ?? null == $GLOBALS['id']) {
                     $notesMatch[] = $note['identifier'];
                     continue;
                 }
@@ -1056,7 +1057,7 @@ class SearchController
             $args['searchWhere'][] = 'res_id in (select DISTINCT res_id_master from res_attachments 
             where attachment_type in (?) and status in (?))';
             $args['searchData'][] = $body['attachment_type']['values'];
-            $args['searchData'][] = ['TRA', 'A_TRA', 'FRZ'];
+            $args['searchData'][] = ['TRA', 'A_TRA', 'FRZ', 'SIGN'];
         }
         if (
             !empty($body['attachment_creationDate']) && !empty($body['attachment_creationDate']['values']) &&

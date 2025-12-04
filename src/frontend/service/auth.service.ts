@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 import { LocalStorageService } from './local-storage.service';
 import { NotificationService } from './notification/notification.service';
 import { HeaderService } from './header.service';
-import { Observable, of, Subject, Subscription, timer } from 'rxjs';
-import { catchError, switchMap, tap } from 'rxjs/operators';
+import { from, Observable, of, Subject, Subscription, timer } from 'rxjs';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { PrivilegeService } from './privileges.service';
 import { AlertComponent } from '@plugins/modal/alert.component';
 import { FunctionsService } from './functions.service';
@@ -13,6 +13,7 @@ import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { AdministrationService } from '@appRoot/administration/administration.service';
 import { PluginConfigInterface } from './plugin-manager.service';
+import { ProConnectService } from "@service/proconnect.service";
 
 @Injectable({
     providedIn: 'root',
@@ -28,7 +29,7 @@ export class AuthService {
     user: any = {};
     maarchUrl: string = '';
     noInstall: boolean = false;
-    externalSignatoryBook: any = null;
+    externalSignatoryBook: { id: string, from?: string, integratedWorkflow?: boolean, optionOtp?: boolean } = { id: '', from: '', integratedWorkflow: false, optionOtp: false };
     idleTime: number; // Inactivity time
     plugins: PluginConfigInterface[];
 
@@ -41,16 +42,18 @@ export class AuthService {
 
     constructor(
         public http: HttpClient,
+        public dialog: MatDialog,
+        public translate: TranslateService,
+        public adminService: AdministrationService,
         private router: Router,
         private headerService: HeaderService,
         private notify: NotificationService,
         private localStorage: LocalStorageService,
         private privilegeService: PrivilegeService,
         private functionsService: FunctionsService,
-        public dialog: MatDialog,
-        public translate: TranslateService,
-        public adminService: AdministrationService
-    ) {}
+        private proConnectService: ProConnectService,
+    ) {
+    }
 
     catchEvent(): Observable<any> {
         return this.eventAction.asObservable();
@@ -115,6 +118,8 @@ export class AuthService {
     clearTokens() {
         this.localStorage.remove('MaarchCourrierToken');
         this.localStorage.remove('MaarchCourrierRefreshToken');
+        this.localStorage.remove('Proconnect-idToken');
+        sessionStorage.removeItem('ignorePluginsWarning');
     }
 
     refreshToken() {
@@ -138,7 +143,8 @@ export class AuthService {
 
     async logout(cleanUrl: boolean = true, forcePageLogin: boolean = false, history: boolean = false) {
         this.clearFilters();
-        if (['cas', 'keycloak'].indexOf(this.authMode) > -1 && !forcePageLogin) {
+        this.headerService.tiles = undefined;
+        if (['cas', 'keycloak', 'sso'].indexOf(this.authMode) > -1 && !forcePageLogin) {
             this.SsoLogout(cleanUrl);
         } else {
             if (history) {
@@ -166,7 +172,11 @@ export class AuthService {
             .pipe(
                 tap(async (data: any) => {
                     this.redirectAfterLogout(cleanUrl);
-                    window.location.href = data.logoutUrl;
+                    if (!this.functionsService.empty(data.logoutUrl)) {
+                        window.location.href = data.logoutUrl;
+                    } else {
+                        this.router.navigate(['/login']);
+                    }
                 })
             )
             .subscribe();
@@ -222,8 +232,8 @@ export class AuthService {
 
     getCurrentUserInfo(): Observable<any> {
         return this.http.get('../rest/currentUser/profile').pipe(
-            tap((data: any) => {
-                this.headerService.user = {
+            switchMap((data: any) => {
+                const baseUser = {
                     mode: data.mode,
                     id: data.id,
                     status: data.status,
@@ -234,14 +244,19 @@ export class AuthService {
                     entities: data.entities,
                     groups: data.groups,
                     preferences: data.preferences,
-                    privileges:
-                        data.privileges[0] === 'ALL_PRIVILEGES'
-                            ? this.privilegeService.getAllPrivileges(!data.lockAdvancedPrivileges, this.authMode)
-                            : data.privileges,
                     featureTour: data.featureTour,
                     externalId: data.external_id,
+                    nbResourcesFollowed: data.nbFollowedResources,
                 };
-                this.headerService.nbResourcesFollowed = data.nbFollowedResources;
+
+                return data.privileges[0] === 'ALL_PRIVILEGES'
+                    ? from(this.privilegeService.getAllPrivileges(!data.lockAdvancedPrivileges, this.authMode, data.groups)).pipe(
+                        map(privileges => ({ ...baseUser, privileges }))
+                    )
+                    : of({ ...baseUser, privileges: data.privileges });
+            }),
+            tap(user => {
+                this.headerService.user = user;
                 this.privilegeService.resfreshUserShortcuts();
             })
         );
@@ -296,4 +311,14 @@ export class AuthService {
             .pipe(switchMap(() => this.logout()))
             .subscribe();
     }
+
+
+    logoutUser(): void {
+        if (this.proConnectService.proConnectConfig.enabled) {
+            this.proConnectService.isProConnectInitialized = true;
+        }
+        this.proConnectService.removeProConnectSessions();
+        this.logout(true, false, true);
+    }
+
 }

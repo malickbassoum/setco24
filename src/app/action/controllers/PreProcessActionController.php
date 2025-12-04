@@ -1,9 +1,13 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
+ *
+ * /
+ *
+ * /**
  * @brief   Pre Process Action Controller
  * @author  dev <dev@maarch.org>
  * @ingroup core
@@ -23,6 +27,7 @@ use Contact\models\ContactModel;
 use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
 use CustomField\models\CustomFieldModel;
+use DateTime;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Doctype\models\DoctypeModel;
@@ -30,11 +35,38 @@ use Email\controllers\EmailController;
 use Entity\models\EntityModel;
 use Entity\models\ListInstanceModel;
 use Exception;
-use ExternalSignatoryBook\controllers\IxbusController;
+use ExportSeda\controllers\PreProcessActionSEDATrait;
 use ExternalSignatoryBook\controllers\MaarchParapheurController;
 use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use IndexingModel\models\IndexingModelFieldModel;
+use MaarchCourrier\Attachment\Domain\Attachment;
+use MaarchCourrier\Attachment\Infrastructure\Factory\AttachmentFileRetrieverFactory;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\Contact\Infrastructure\Service\AfnorContactService;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceInterface;
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\DocumentStorage\Infrastructure\Service\FileSystemService;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaShippingFeeCalculation;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory\IxbusRetrieveInitializationFactory;
+use MaarchCourrier\MainResource\Domain\MainResource;
+use MaarchCourrier\MainResource\Infrastructure\Factory\RetrieveMainResourceFileFactory;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Action\Checker\SignatureBookActionPermissionCheckerFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Domain\User;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use Multigest\controllers\MultigestController;
 use Note\models\NoteModel;
 use Parameter\models\ParameterModel;
 use RegisteredMail\models\RegisteredMailModel;
@@ -45,20 +77,17 @@ use Resource\controllers\StoreController;
 use Resource\models\ResModel;
 use Resource\models\ResourceContactModel;
 use Respect\Validation\Validator;
-use Shipping\controllers\ShippingTemplateController;
-use Shipping\models\ShippingTemplateModel;
+use SignatureBook\controllers\SignatureBookController;
 use Slim\Psr7\Request;
-use SrcCore\http\Response;
+use SrcCore\controllers\LogsController;
+use SrcCore\controllers\PasswordController;
 use SrcCore\controllers\PreparedClauseController;
+use SrcCore\http\Response;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\ValidatorModel;
 use Template\models\TemplateModel;
 use User\models\UserEntityModel;
 use User\models\UserModel;
-use ExportSeda\controllers\PreProcessActionSEDATrait;
-use Multigest\controllers\MultigestController;
-use SrcCore\controllers\PasswordController;
-use SignatureBook\controllers\SignatureBookController;
 
 class PreProcessActionController
 {
@@ -148,10 +177,16 @@ class PreProcessActionController
 
             if ($mode == 'USERS') {
                 if (!empty($allowedEntities)) {
+                    $excludedStatus = ['DEL', 'SPD'];
+                    $parameters = json_decode($action['parameters'], true);
+                    if (!$parameters['filterAbsentUsers']) {
+                        $excludedStatus[] = 'ABS';
+                    }
+
                     $users = UserEntityModel::getWithUsers([
-                        'select'  => ['DISTINCT users.id', 'users.user_id', 'firstname', 'lastname'],
+                        'select'  => ['DISTINCT users.id', 'users.user_id', 'firstname', 'lastname', 'status'],
                         'where'   => ['users_entities.entity_id in (?)', 'status not in (?)'],
-                        'data'    => [$allowedEntities, ['DEL', 'ABS', 'SPD']],
+                        'data'    => [$allowedEntities, $excludedStatus],
                         'orderBy' => ['lastname', 'firstname']
                     ]);
 
@@ -162,7 +197,7 @@ class PreProcessActionController
                         )['entity_label'];
                     }
                 }
-            } elseif ($mode == 'ENTITY') {
+            } else {
                 $primaryEntity = UserModel::getPrimaryEntityById(
                     ['id' => $GLOBALS['id'], 'select' => ['entities.entity_id']]
                 );
@@ -208,6 +243,7 @@ class PreProcessActionController
                 'keepDestForRedirection'      => !empty($parameters['keepDestForRedirection']),
                 'keepCopyForRedirection'      => !empty($parameters['keepCopyForRedirection']),
                 'keepOtherRoleForRedirection' => !empty($parameters['keepOtherRoleForRedirection']),
+                'filterAbsentUsers'           => !empty($parameters['filterAbsentUsers']),
                 'autoRedirectToUser'          => $autoRedirectToUser
             ]
         );
@@ -229,6 +265,8 @@ class PreProcessActionController
         $parameters = json_decode($action['parameters'], true);
         $mode = $parameters['mode'] ?? 'auto';
         $data = $request->getQueryParams();
+
+        $currentMode = '';
 
         if (empty($data['mode']) && $mode == 'both') {
             $currentMode = 'auto';
@@ -475,7 +513,11 @@ class PreProcessActionController
                     !empty($contact['address_street']) && !empty($contact['address_town']) &&
                     !empty($contact['address_postcode'])
                 ) {
-                    if ((!file_exists($pathToDocument) || !is_file($pathToDocument)) && $currentMode == 'auto') {
+                    if (
+                        isset($pathToDocument) &&
+                        (!file_exists($pathToDocument) || !is_file($pathToDocument)) &&
+                        $currentMode == 'auto'
+                    ) {
                         $noSendAR['number'] += 1;
                         $noSendAR['list'][] = [
                             'resId'          => $resId,
@@ -522,10 +564,10 @@ class PreProcessActionController
                         ];
                     }
                 }
-                if (!empty($emailSender) || $currentMode == 'manual') {
+                if ((!empty($emailSender) && is_array($emailSender)) || $currentMode == 'manual') {
                     $emailSenders[] = $emailSender;
                     $sendEmail += $email;
-                } elseif (empty($emailSender) && $currentMode != 'manual') {
+                } elseif ($emailSender == null) {
                     $noSendAR['number'] += 1;
                     $noSendAR['list'][] = [
                         'resId'          => $resId,
@@ -615,32 +657,33 @@ class PreProcessActionController
             ['resources' => $data['resources'], 'userId' => $GLOBALS['id']]
         );
 
-        $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
-
         $errors = [];
-        $signatureBookEnabled = '';
-        if (!empty($loadedXml)) {
-            $config['id'] = (string)$loadedXml->signatoryBookEnabled;
-            foreach ($loadedXml->signatoryBook as $value) {
-                if ($value->id == $config['id']) {
-                    $config['data'] = (array)$value;
-                    break;
-                }
-            }
+        $signatureBookEnabled = (new ExternalSignatureBookConfigService())->getEnable();
+        $additionalsInfos = [];
+        $availableResources = [];
 
-            $signatureBookEnabled = $config['id'];
+        if (!empty($signatureBookEnabled)) {
             $additionalsInfos = [
                 'attachments'  => [],
                 'noAttachment' => []
             ];
+
             if ($signatureBookEnabled == 'ixbus') {
-                $additionalsInfos['ixbus'] = IxbusController::getInitializeDatas($config);
+                $ixbusInit = (new IxbusRetrieveInitializationFactory())->create();
+                $additionalsInfos['ixbus'] = $ixbusInit->getInitialize();
             }
-            $availableResources = [];
+
             if (
-                in_array($signatureBookEnabled, ['maarchParapheur', 'fastParapheur', 'iParapheur', 'ixbus', 'pastell'])
+                in_array($signatureBookEnabled, [
+                    'maarchParapheur',
+                    'fastParapheur',
+                    'iParapheur',
+                    'ixbus',
+                    'pastell',
+                    'goodflag'
+                ])
             ) {
-                if (is_array($data['resources']) && count($data['resources']) == 1) {
+                if (count($data['resources']) == 1) {
                     $resDestination = ResModel::getById([
                         'select' => ['destination'],
                         'resId'  => $data['resources'][0]
@@ -824,101 +867,6 @@ class PreProcessActionController
                         }
                     }
                 }
-            } elseif ($signatureBookEnabled == 'xParaph') {
-                $userInfos = UserModel::getById(['id' => $GLOBALS['id'], 'select' => ['external_id']]);
-                $externalId = json_decode($userInfos['external_id'], true);
-                $additionalsInfos['accounts'] = [];
-                if (!empty($externalId['xParaph'])) {
-                    $additionalsInfos['accounts'] = $externalId['xParaph'];
-                }
-
-                foreach ($data['resources'] as $resId) {
-                    $noAttachmentsResource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier']]);
-                    if (empty($noAttachmentsResource['alt_identifier'])) {
-                        $noAttachmentsResource['alt_identifier'] = _UNDEFINED;
-                    }
-
-                    // Check attachments
-                    $attachments = AttachmentModel::get([
-                        'select' => [
-                            'res_id',
-                            'title',
-                            'identifier',
-                            'attachment_type',
-                            'status',
-                            'typist',
-                            'docserver_id',
-                            'path',
-                            'filename',
-                            'creation_date',
-                            'validation_date',
-                            'relation',
-                            'origin_id'
-                        ],
-                        'where'  => [
-                            "res_id_master = ?",
-                            "attachment_type not in (?)",
-                            "status not in ('DEL', 'OBS', 'FRZ', 'TMP')",
-                            "in_signature_book = 'true'"
-                        ],
-                        'data'   => [$resId, ['signed_response']]
-                    ]);
-
-                    if (empty($attachments)) {
-                        $additionalsInfos['noAttachment'][] = [
-                            'alt_identifier' => $noAttachmentsResource['alt_identifier'],
-                            'res_id'         => $resId,
-                            'reason'         => 'noAttachmentInSignatoryBook'
-                        ];
-                    } else {
-                        foreach ($attachments as $value) {
-                            $resIdAttachment = $value['res_id'];
-                            $collId = 'attachments_coll';
-
-                            $adrInfo = ConvertPdfController::getConvertedPdfById(
-                                ['resId' => $resIdAttachment, 'collId' => $collId]
-                            );
-                            if (empty($adrInfo['docserver_id'])) {
-                                $additionalsInfos['noAttachment'][] = [
-                                    'alt_identifier' => $noAttachmentsResource['alt_identifier'],
-                                    'res_id'         => $resIdAttachment,
-                                    'reason'         => 'noAttachmentConversion'
-                                ];
-                                break;
-                            }
-                            $docserverInfo = DocserverModel::getByDocserverId(
-                                ['docserverId' => $adrInfo['docserver_id']]
-                            );
-                            if (empty($docserverInfo['path_template'])) {
-                                $additionalsInfos['noAttachment'][] = [
-                                    'alt_identifier' => $noAttachmentsResource['alt_identifier'],
-                                    'res_id'         => $resIdAttachment,
-                                    'reason'         => 'docserverDoesNotExists'
-                                ];
-                                break;
-                            }
-                            $filePath = $docserverInfo['path_template'] .
-                                str_replace('#', '/', $adrInfo['path']) .
-                                $adrInfo['filename'];
-                            if (!is_file($filePath)) {
-                                $additionalsInfos['noAttachment'][] = [
-                                    'alt_identifier' => $noAttachmentsResource['alt_identifier'],
-                                    'res_id'         => $resIdAttachment,
-                                    'reason'         => 'fileDoesNotExists'
-                                ];
-                                break;
-                            }
-                        }
-                        $statuses = array_column($attachments, 'status');
-                        $mailing = in_array('SEND_MASS', $statuses);
-
-                        $additionalsInfos['attachments'][] = [
-                            'res_id'         => $resId,
-                            'alt_identifier' => $noAttachmentsResource['alt_identifier'],
-                            'mailing'        => $mailing
-                        ];
-                    }
-                }
             }
         }
 
@@ -973,6 +921,8 @@ class PreProcessActionController
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
 
         $errors = [];
+        $additionalsInfos = [];
+
         if (!empty($loadedXml)) {
             $config['id'] = 'maarchParapheur';
             foreach ($loadedXml->signatoryBook as $value) {
@@ -1075,20 +1025,27 @@ class PreProcessActionController
     {
         $mailevaConfig = CoreConfigModel::getMailevaConfiguration();
         if (empty($mailevaConfig)) {
-            return $response->withJson(
-                ['fatalError' => 'Maileva configuration does not exist', 'reason' => 'missingMailevaConfig']
-            );
-        } elseif (!$mailevaConfig['enabled']) {
-            return $response->withJson(
-                ['fatalError' => 'Maileva configuration is disabled', 'reason' => 'disabledMailevaConfig']
-            );
+            return $response->withJson([
+                'fatalError' => 'Maileva configuration does not exist',
+                'reason'     => 'missingMailevaConfig'
+            ]);
+        }
+        if (!$mailevaConfig['enabled']) {
+            return $response->withJson([
+                'fatalError' => 'Maileva configuration is disabled',
+                'reason'     => 'disabledMailevaConfig'
+            ]);
         }
 
         $data = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($data['resources'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty or not an array']);
+        } elseif (isset($data['sendMode']) && !Validator::stringType()->validate($data['sendMode'])) {
+            return $response->withStatus(400)->withJson(['errors' => 'Body sendMode is empty or not a string']);
         }
+
+        $sendMode = $data['sendMode'] ?? '';
 
         $data['resources'] = array_slice($data['resources'], 0, 500);
         if (!ResController::hasRightByResId(['resId' => $data['resources'], 'userId' => $GLOBALS['id']])) {
@@ -1105,8 +1062,12 @@ class PreProcessActionController
             'data'   => [$data['resources']]
         ]);
 
-        $aTemplates = [];
+        $templates = [];
         $entities = [];
+        /**
+         * @var (MainResourceInterface|AttachmentInterface)[] $resources
+         *  Array of resources (can be a mix of MainResourceInterface and AttachmentInterface)
+         */
         $resources = [];
         $canNotSend = [];
 
@@ -1128,22 +1089,48 @@ class PreProcessActionController
                 $entitiesInfos[] = $value['entity_label'];
             }
 
-            $aTemplates = ShippingTemplateModel::getByEntities([
-                'select'   => ['id', 'label', 'description', 'options', 'fee'],
-                'entities' => $entitiesId
-            ]);
+            $templates = (new MailevaTemplateRepository())->getByEntityIds($entitiesId);
+
+            // use the sendMode from the first template, if not use from $body higher up
+            $sendMode = empty($sendMode) ? $templates[0]->getOptions()['sendMode'] : $sendMode;
+
+            $logConfig = LogsController::getLogConfig();
+            $logTypeInfo = LogsController::getLogType('logTechnique');
+            $logger = LogsController::initMonologLogger(
+                $logConfig,
+                $logTypeInfo,
+                false,
+                CoreConfigModel::getCustomId()
+            );
+
+            $afnorContactService = new AfnorContactService();
+            $mailevaContactExporter = new MailevaContactExporter(
+                $logger,
+                $afnorContactService
+            );
+
+            $mailevaConfig = (new MailevaConfiguration(new ConfigurationRepository()))->getMailevaConfiguration();
+            $mailevaApiService = new MailevaApiService($logger, $mailevaContactExporter);
 
             $hasRegisteredMail = false;
-            foreach ($aTemplates as $key => $value) {
-                $aTemplates[$key]['options'] = json_decode($value['options'], true);
-                $aTemplates[$key]['fee'] = json_decode($value['fee'], true);
-                if (str_contains($aTemplates[$key]['options']['sendMode'], 'digital_registered_mail')) {
+            foreach ($templates as $template) {
+                if (str_contains($template->getOptions()['sendMode'], 'digital_registered_mail')) {
                     $hasRegisteredMail = true;
+                    break;
+                } elseif (str_contains($template->getOptions()['sendMode'], 'ere')) {
+                    $options = $template->getOptions();
+
+                    $mailevaApiService->setConfig($mailevaConfig, $template);
+                    $result = $mailevaApiService->getEreSenderDetailById($options['senderId']);
+
+                    $options['senderLabel'] = "{$result['last_name']} {$result['first_name']} ({$result['email']})";
+
+                    $template->setOptions($options);
                 }
             }
         }
         $invalidEntityAddress = false;
-        if (!empty($hasRegisteredMail)) {
+        if (!empty($hasRegisteredMail) && $sendMode != 'ere') {
             $addressEntity = UserModel::getPrimaryEntityById([
                 'id'     => $GLOBALS['id'],
                 'select' => [
@@ -1180,26 +1167,110 @@ class PreProcessActionController
             }
         }
 
-        if (!empty($aTemplates)) {
+        if (!empty($templates)) {
             $aAttachments = AttachmentModel::get([
-                'select'  => [
-                    'max(relation) as relation',
+                'select' => [
+                    'relation',
                     'res_id_master',
                     'title',
                     'res_id',
                     'identifier as chrono',
                     'recipient_id',
-                    'recipient_type'
+                    'recipient_type',
+                    'attachment_type',
+                    'in_send_attach'
                 ],
-                'where'   => ['res_id_master in (?)', 'status not in (?)', 'in_send_attach = ?'],
-                'data'    => [$data['resources'], ['OBS', 'DEL', 'TMP', 'FRZ'], true],
-                'groupBy' => ['res_id_master', 'title', 'res_id', 'chrono', 'recipient_id', 'recipient_type']
+                'where'  => ['res_id_master in (?)', 'status not in (?)'],
+                'data'   => [$data['resources'], ['OBS', 'DEL', 'TMP', 'FRZ']],
             ]);
 
-            $resourcesInfo = ResModel::get(
-                ['select' => ['alt_identifier', 'res_id'], 'where' => ['res_id in (?)'], 'data' => [$data['resources']]]
-            );
-            $resourcesChrono = array_column($resourcesInfo, 'alt_identifier', 'res_id');
+            $attachmentsById = [];
+            foreach ($aAttachments as $att) {
+                $attachmentsById[(int)$att['res_id']] = $att;
+            }
+
+            $findOriginId = function (int $resId) use (&$findOriginId, $attachmentsById): int {
+                if (empty($attachmentsById[$resId])) {
+                    return $resId;
+                }
+                $att = $attachmentsById[$resId];
+
+                if ($att['attachment_type'] === 'response_project') {
+                    return $resId;
+                }
+
+                if (!empty($att['relation'])) {
+                    $parts = explode(',', $att['relation']);
+                    $parentId = (int)$parts[0];
+
+                    if ($parentId === 0 || empty($attachmentsById[$parentId])) {
+                        return $resId;
+                    }
+
+                    return $findOriginId($parentId);
+                }
+
+                return $resId;
+            };
+
+            $filteredAttachments = [];
+            $attachmentsByOrigin = [];
+
+            foreach ($aAttachments as $attachment) {
+                if (!in_array($attachment['attachment_type'], ['response_project', 'signed_response'], true)) {
+                    continue;
+                }
+
+                $masterId = (int)$attachment['res_id_master'];
+                $title = (string)$attachment['title'];
+                $recipient = (string)$attachment['recipient_id'];
+                $recipientType = (string)$attachment['recipient_type'];
+
+                $groupKey = $masterId . '|' . $title . '|' . $recipient . '|' . $recipientType;
+
+                if (!isset($attachmentsByOrigin[$groupKey])) {
+                    $attachmentsByOrigin[$groupKey] = [];
+                }
+
+                $attachmentsByOrigin[$groupKey][] = $attachment;
+            }
+
+            foreach ($attachmentsByOrigin as $attachmentsGroup) {
+                $signedIntegrated = null;
+                $responseProjectIntegrated = null;
+                $hasSignedResponse = false;
+
+                foreach ($attachmentsGroup as $att) {
+                    if ($att['attachment_type'] === 'signed_response') {
+                        $hasSignedResponse = true;
+
+                        if ($att['in_send_attach']) {
+                            if ($signedIntegrated === null || $att['res_id'] > $signedIntegrated['res_id']) {
+                                $signedIntegrated = $att;
+                            }
+                        }
+                    } elseif ($att['attachment_type'] === 'response_project' && $att['in_send_attach']) {
+                        $responseProjectIntegrated = $att;
+                    }
+                }
+
+                if ($signedIntegrated !== null) {
+                    $filteredAttachments[] = $signedIntegrated;
+                } elseif ($responseProjectIntegrated !== null && !$hasSignedResponse) {
+                    $filteredAttachments[] = $responseProjectIntegrated;
+                }
+            }
+
+            foreach ($aAttachments as $att) {
+                if (
+                    !in_array($att['attachment_type'], ['response_project', 'signed_response'], true)
+                    && $att['in_send_attach']
+                ) {
+                    $filteredAttachments[] = $att;
+                }
+            }
+
+            $aAttachments = $filteredAttachments;
 
             foreach ($data['resources'] as $valueResId) {
                 $documentToSend = false;
@@ -1217,12 +1288,12 @@ class PreProcessActionController
                         ) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noAttachmentConversion',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         $docserver = DocserverModel::getByDocserverId(
                             [
@@ -1236,12 +1307,12 @@ class PreProcessActionController
                         if (!is_file($pathToDocument)) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noAttachmentConversion',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         $docserverType = DocserverTypeModel::getById(
                             ['id' => $docserver['docserver_type_id'], 'select' => ['fingerprint_mode']]
@@ -1252,64 +1323,81 @@ class PreProcessActionController
                         if ($convertedDocument['fingerprint'] != $fingerprint) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'fingerprintsDoNotMatch',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         if (empty($attachment['recipient_id']) || $attachment['recipient_type'] != 'contact') {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noAttachmentContact',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         $contact = ContactModel::getById(['select' => ['*'], 'id' => $attachment['recipient_id']]);
                         if (empty($contact)) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noAttachmentContact',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
+
                         if (
-                            !empty($contact['address_country']) &&
-                            strtoupper(trim($contact['address_country'])) != 'FRANCE'
+                            $sendMode == 'ere' &&
+                            (
+                                empty($contact['email'] ?? null) ||
+                                filter_var($contact['email'], FILTER_VALIDATE_EMAIL) === false
+                            )
                         ) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
+                                'reason'               => 'theContactEmailAddressIsInvalid',
+                                'attachmentIdentifier' => $attachment['chrono']
+                            ];
+                            unset($aAttachments[$key]);
+                            continue;
+                        }
+
+                        if ($sendMode != 'ere' && strtoupper(trim($contact['address_country'])) != 'FRANCE') {
+                            $canNotSend[] = [
+                                'resId'                => $valueResId,
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'noFranceContact',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
                         $afnorAddress = ContactController::getContactAfnor($contact);
                         if (
+                            $sendMode != 'ere' &&
                             (empty($afnorAddress[1]) && empty($afnorAddress[2])) ||
                             empty($afnorAddress[6]) ||
                             !preg_match("/^\d{5}\s/", $afnorAddress[6])
                         ) {
                             $canNotSend[] = [
                                 'resId'                => $valueResId,
-                                'chrono'               => $resourcesChrono[$valueResId],
+                                'chrono'               => $attachment['chrono'],
                                 'reason'               => 'incompleteAddressForPostal',
                                 'attachmentIdentifier' => $attachment['chrono']
                             ];
                             unset($aAttachments[$key]);
-                            break;
+                            continue;
                         }
 
                         $attachment['type'] = 'attachment';
+                        $attachment['integrations'] = ["inShipping" => true];
                         $resources[] = $attachment;
                         unset($aAttachments[$key]);
                     }
@@ -1396,38 +1484,61 @@ class PreProcessActionController
                                         $contact = ContactModel::getById(
                                             ['select' => ['*'], 'id' => $resourceContact['item_id']]
                                         );
+
                                         if (empty($contact)) {
                                             $canNotSend[] = [
                                                 'resId'  => $valueResId,
                                                 'chrono' => $resInfo['chrono'],
                                                 'reason' => 'noMailContact'
                                             ];
-                                        } elseif (
-                                            !empty($contact['address_country']) &&
-                                            strtoupper(trim($contact['address_country'])) != 'FRANCE'
-                                        ) {
-                                            $canNotSend[] = [
-                                                'resId'  => $valueResId,
-                                                'chrono' => $resInfo['chrono'],
-                                                'reason' => 'noFranceContact'
-                                            ];
-                                        } else {
-                                            $afnorAddress = ContactController::getContactAfnor($contact);
+                                            continue;
+                                        }
+
+                                        if ($sendMode != 'ere') {
                                             if (
-                                                (empty($afnorAddress[1]) && empty($afnorAddress[2])) ||
-                                                empty($afnorAddress[6]) ||
-                                                !preg_match("/^\d{5}\s/", $afnorAddress[6])
+                                                !empty($contact['address_country']) &&
+                                                strtoupper(trim($contact['address_country'])) != 'FRANCE'
                                             ) {
                                                 $canNotSend[] = [
                                                     'resId'  => $valueResId,
                                                     'chrono' => $resInfo['chrono'],
-                                                    'reason' => 'incompleteAddressForPostal'
+                                                    'reason' => 'noFranceContact'
                                                 ];
+                                                continue;
+                                            } else {
+                                                $afnorAddress = ContactController::getContactAfnor($contact);
+                                                if (
+                                                    (empty($afnorAddress[1]) && empty($afnorAddress[2])) ||
+                                                    empty($afnorAddress[6]) ||
+                                                    !preg_match("/^\d{5}\s/", $afnorAddress[6])
+                                                ) {
+                                                    $canNotSend[] = [
+                                                        'resId'  => $valueResId,
+                                                        'chrono' => $resInfo['chrono'],
+                                                        'reason' => 'incompleteAddressForPostal'
+                                                    ];
+                                                    continue;
+                                                }
                                             }
+                                        }
+
+                                        if (
+                                            $sendMode == 'ere' &&
+                                            (
+                                                empty($contact['email'] ?? null) ||
+                                                filter_var($contact['email'], FILTER_VALIDATE_EMAIL) === false
+                                            )
+                                        ) {
+                                            $canNotSend[] = [
+                                                'resId'  => $valueResId,
+                                                'chrono' => $resInfo['chrono'],
+                                                'reason' => 'theContactEmailAddressIsInvalid'
+                                            ];
                                         }
                                     }
                                 }
                                 $resInfo['type'] = 'mail';
+                                $resInfo['integrations'] = json_decode($resInfo['integrations'], true);
                                 $resources[] = $resInfo;
                             }
                         }
@@ -1441,29 +1552,123 @@ class PreProcessActionController
                     ];
                 }
             }
+        }
 
-            foreach ($aTemplates as $key => $value) {
-                if (!empty($resources)) {
-                    $templateFee = ShippingTemplateController::calculShippingFee([
-                        'fee'       => $value['fee'],
-                        'resources' => $resources
-                    ]);
-                } else {
-                    $templateFee = 0;
+        $groupedMailingsForFeeCalculation = [];
+        $resourcesByContactAndCourrier = [];
+
+        foreach ($resources as $resource) {
+            if ($resource['type'] === 'attachment') {
+                $courrierId = $resource['res_id_master'];
+                $contactId = $resource['recipient_id'];
+                $resource['contactLabel'] = null;
+
+                $contact = ContactModel::get([
+                    'select' => ['firstname', 'lastname', 'company'],
+                    'where'  => ['id = ?'],
+                    'data'   => [$resource['recipient_id']]
+                ]);
+
+                if (!empty($contact[0])) {
+                    $firstname = $contact[0]['firstname'] ?? '';
+                    $lastname = $contact[0]['lastname'] ?? '';
+                    $company = $contact[0]['company'] ?? '';
+
+                    $resource['contactLabel'] = "$firstname $lastname";
+                    if (!empty($contact[0]['company'])) {
+                        $resource['contactLabel'] .= " ($company)";
+                    }
+
+                    $resource['contactId'] = $resource['recipient_id'];
+
+                    unset($resource['recipient_id']);
                 }
-                $aTemplates[$key]['fee'] = number_format(
-                    $templateFee,
-                    2,
-                    '.',
-                    ''
-                );
+
+                if (!empty($courrierId) && !empty($contactId)) {
+                    if (!isset($resourcesByContactAndCourrier[$courrierId])) {
+                        $resourcesByContactAndCourrier[$courrierId] = [];
+                    }
+
+                    if (!isset($resourcesByContactAndCourrier[$courrierId][$contactId])) {
+                        $resourcesByContactAndCourrier[$courrierId][$contactId] = [];
+                    }
+
+                    $resourcesByContactAndCourrier[$courrierId][$contactId][] = $resource;
+                    $groupedMailingsForFeeCalculation[$courrierId][$contactId][] = (new Attachment())
+                        ->setResId($resource['res_id']);
+                }
+            } else {
+                $resourceContacts = ResourceContactModel::get([
+                    'where' => ['res_id = ?', 'mode = ?', 'type = ?'],
+                    'data'  => [$resource['res_id'], 'recipient', 'contact']
+                ]);
+
+                if (!empty($resourceContacts)) {
+                    foreach ($resourceContacts as $resourceContact) {
+                        $courrierId = $resource['res_id'];
+                        $contactId = $resourceContact['item_id'];
+                        $resource['contactLabel'] = null;
+
+                        $contact = ContactModel::get([
+                            'select' => ['firstname', 'lastname', 'company'],
+                            'where'  => ['id = ?'],
+                            'data'   => [$resourceContact['item_id']]
+                        ]);
+
+                        if (!empty($contact[0])) {
+                            $firstname = $contact[0]['firstname'] ?? '';
+                            $lastname = $contact[0]['lastname'] ?? '';
+                            $company = $contact[0]['company'] ?? '';
+
+                            $resource['contactLabel'] = "$firstname $lastname";
+                            if (!empty($contact[0]['company'])) {
+                                $resource['contactLabel'] .= " ($company)";
+                            }
+
+                            $resource['contactId'] = $resourceContact['item_id'];
+
+                            unset($resourceContact['item_id']);
+                        }
+
+                        if (!empty($courrierId) && !empty($contactId)) {
+                            if (!isset($resourcesByContactAndCourrier[$courrierId][$contactId])) {
+                                $resourcesByContactAndCourrier[$courrierId][$contactId] = [];
+                            }
+
+                            $resourcesByContactAndCourrier[$courrierId][$contactId][] = $resource;
+                            $groupedMailingsForFeeCalculation[$courrierId][$contactId][] = (new MainResource())
+                                ->setResId($resource['res_id']);
+                        }
+                    }
+                }
             }
         }
 
+        foreach ($templates as $template) {
+            $fee = 0.0;
+            if (!empty($resourcesByContactAndCourrier)) {
+                $feeCalculation = new MailevaShippingFeeCalculation(
+                    new RetrieveMainResourceFileFactory(),
+                    new AttachmentFileRetrieverFactory(),
+                    new FileSystemService()
+                );
+                $fee = $feeCalculation->calculateTotalFee($template, $groupedMailingsForFeeCalculation);
+            }
+
+            $templateFee = $template->getFee();
+            $templateFee['totalShippingFee'] = number_format(
+                $fee,
+                2,
+                '.',
+                ''
+            );
+            $template->setFee($templateFee);
+        }
+
         return $response->withJson([
-            'shippingTemplates'    => $aTemplates,
+            'shippingTemplates'    => $templates,
             'entities'             => $entitiesInfos,
-            'resources'            => $resources,
+            'resources'            => $resourcesByContactAndCourrier,
             'canNotSend'           => $canNotSend,
             'invalidEntityAddress' => $invalidEntityAddress
         ]);
@@ -1603,14 +1808,17 @@ class PreProcessActionController
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty or not an array']);
         }
 
-        $errors = ResourceListController::listControl(
-            [
-                'groupId'       => $args['groupId'],
-                'userId'        => $args['userId'],
-                'basketId'      => $args['basketId'],
-                'currentUserId' => $GLOBALS['id']
-            ]
-        );
+        if (!empty($args['basketId']) && $args['basketId'] != 'null') {
+            $errors = ResourceListController::listControl(
+                [
+                    'groupId'       => $args['groupId'],
+                    'userId'        => $args['userId'],
+                    'basketId'      => $args['basketId'],
+                    'currentUserId' => $GLOBALS['id']
+                ]
+            );
+        }
+
         if (!empty($errors['errors'])) {
             return $response->withStatus($errors['code'])->withJson(['errors' => $errors['errors']]);
         }
@@ -1619,6 +1827,8 @@ class PreProcessActionController
         if (!ResController::hasRightByResId(['resId' => $body['resources'], 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
+
+        $templateRepository = new TemplateRepository();
 
         $signableAttachmentsTypes = [];
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'signable']]);
@@ -1634,7 +1844,10 @@ class PreProcessActionController
 
         $resourcesInformations = [];
         foreach ($body['resources'] as $resId) {
-            $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier', 'integrations']]);
+            $resource = ResModel::getById([
+                'resId'  => $resId,
+                'select' => ['alt_identifier', 'integrations', 'template_id']
+            ]);
             if (empty($resource['alt_identifier'])) {
                 $resource['alt_identifier'] = _UNDEFINED;
             }
@@ -1653,13 +1866,18 @@ class PreProcessActionController
                 ]);
             }
 
+            $templateInformations = (!empty($resource['template_id'])) ?
+                $templateRepository->getById($resource['template_id']) :
+                null;
+
             if (empty($attachments)) {
                 $integrations = json_decode($resource['integrations'], true);
                 if (!empty($integrations['inSignatureBook'])) {
                     $resourcesInformations['success'][] = [
                         'res_id'         => $resId,
                         'alt_identifier' => $resource['alt_identifier'],
-                        'mailing'        => false
+                        'mailing'        => false,
+                        'template'       => $templateInformations
                     ];
                 } else {
                     $resourcesInformations['error'][] = [
@@ -1674,7 +1892,8 @@ class PreProcessActionController
                 $resourcesInformations['success'][] = [
                     'res_id'         => $resId,
                     'alt_identifier' => $resource['alt_identifier'],
-                    'mailing'        => $mailing
+                    'mailing'        => $mailing,
+                    'template'       => $templateInformations
                 ];
             }
         }
@@ -1716,20 +1935,20 @@ class PreProcessActionController
      */
     public function checkContinueVisaCircuit(Request $request, Response $response, array $args): Response
     {
+        //TODO refacto en hexa
         $body = $request->getParsedBody();
+        $data = $request->getQueryParams();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty or not an array']);
         }
 
-        $errors = ResourceListController::listControl(
-            [
-                'groupId'       => $args['groupId'],
-                'userId'        => $args['userId'],
-                'basketId'      => $args['basketId'],
-                'currentUserId' => $GLOBALS['id']
-            ]
-        );
+        $errors = ResourceListController::listControl([
+            'groupId'       => $args['groupId'],
+            'userId'        => $args['userId'],
+            'basketId'      => $args['basketId'],
+            'currentUserId' => $GLOBALS['id']
+        ]);
         if (!empty($errors['errors'])) {
             return $response->withStatus($errors['code'])->withJson(['errors' => $errors['errors']]);
         }
@@ -1738,9 +1957,12 @@ class PreProcessActionController
         if (!ResController::hasRightByResId(['resId' => $body['resources'], 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
+
         $body['resources'] = PreProcessActionController::getNonLockedResources(
             ['resources' => $body['resources'], 'userId' => $GLOBALS['id']]
         );
+
+        $action = ActionModel::getById(['id' => $args['actionId'], 'select' => ['parameters']]);
 
         $signableAttachmentsTypes = [];
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'signable']]);
@@ -1751,7 +1973,67 @@ class PreProcessActionController
         }
 
         $resourcesInformations = [];
+        $env = new Environment();
+
+        $userRepository = null;
+        $mainResourceRepository = null;
+        $attachmentRepository = null;
+        $visaWorkflowRepository = null;
+        $visaWorkflows = [];
+        $performActionValidator = null;
+        $connectedUser = null;
+        $basketOwner = null;
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            $templateRepository = new TemplateRepository();
+            $userRepository = new UserRepository();
+            $mainResourceRepository = new MainResourceRepository(
+                $userRepository,
+                $templateRepository,
+                new EntityRepository()
+            );
+            $attachmentRepository = new AttachmentRepository(
+                $userRepository,
+                $mainResourceRepository,
+                $templateRepository,
+                new ContactRepository()
+            );
+            $visaWorkflowRepository = new VisaWorkflowRepository(new UserRepository());
+
+            $performActionValidator = (new SignatureBookActionPermissionCheckerFactory())->create();
+
+            $connectedUser = (new User())
+                ->setId($GLOBALS['id']);
+
+            $basketOwner = (new User())
+                ->setId($args['userId']);
+        }
+
         foreach ($body['resources'] as $resId) {
+            $mainResource = null;
+            $currentUserSequence = null;
+
+            if ($env->isNewInternalParapheurEnabled()) {
+                $mainResource = $mainResourceRepository->getMainResourceByResId($resId);
+                $mainResourceSignaturePositions = $mainResource->getSignaturePositions();
+                $activeVisaWorkflow = $visaWorkflowRepository->getActiveVisaWorkflowByMainResource($mainResource);
+
+                foreach ($activeVisaWorkflow as $visaStep) {
+                    $user = $userRepository->getUserById($visaStep->getItemId());
+                    if (empty($user)) {
+                        return $response->withStatus(400)->withJson([
+                            'errors' => 'User ' . $visaStep->getItemId() . ' is unknown'
+                        ]);
+                    }
+                    $visaStep->setExternalId($user->getInternalParapheur());
+                    if ($currentUserSequence === null && $visaStep->getProcessDate() == null) {
+                        $currentUserSequence = $visaStep;
+                    }
+                }
+
+                $visaWorkflows[$resId] = $activeVisaWorkflow;
+            }
+
             $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier']]);
             if (empty($resource['alt_identifier'])) {
                 $resource['alt_identifier'] = _UNDEFINED;
@@ -1766,6 +2048,18 @@ class PreProcessActionController
                     'limit'   => 1
                 ]
             );
+
+
+            if ($env->isNewInternalParapheurEnabled()) {
+                $canIPerformAction = $performActionValidator->check(
+                    $mainResource,
+                    $connectedUser,
+                    $basketOwner,
+                    $args['groupId'],
+                    $args['basketId']
+                );
+            }
+
             if (empty($isSignatory[0])) {
                 $hasCircuit = ListInstanceModel::get(
                     [
@@ -1775,29 +2069,84 @@ class PreProcessActionController
                     ]
                 );
                 if (!empty($hasCircuit)) {
-                    $resourcesInformations['error'][] = [
+                    $errorInfo = [
                         'alt_identifier' => $resource['alt_identifier'],
                         'res_id'         => $resId,
                         'reason'         => 'endedCircuit'
                     ];
                 } else {
-                    $resourcesInformations['error'][] = [
+                    $errorInfo = [
                         'alt_identifier' => $resource['alt_identifier'],
                         'res_id'         => $resId,
                         'reason'         => 'noCircuitAvailable'
                     ];
                 }
+                if ($env->isNewInternalParapheurEnabled()) {
+                    $errorInfo['hasDigitalSignature'] = $mainResource->getHasDigitalSignature() ?? false;
+                }
+                $resourcesInformations['error'][] = $errorInfo;
+            } elseif ($env->isNewInternalParapheurEnabled()) {
+                $integration = $mainResource->isInSignatureBook();
+                if (empty($canIPerformAction)) {
+                    $resourcesInformations['error'][] = [
+                        'alt_identifier' => $resource['alt_identifier'],
+                        'res_id'         => $resId,
+                        'reason'         => 'userCannotPerformAction'
+                    ];
+                } else {
+                    if ($currentUserSequence === null) {
+                        return $response->withStatus(400)->withJson([
+                            'errors' => 'The current user sequence in unknown'
+                        ]);
+                    }
+                    $applyStampEnabled = !empty($data['applyStampEnabled']) ? $data['applyStampEnabled'] : 'false';
+                    $objetSequence = $mainResource->getSignaturePositionBySequence($currentUserSequence->getSequence());
+
+                    if (
+                        $integration && $applyStampEnabled == 'true'
+                        && (empty($mainResourceSignaturePositions) || empty($objetSequence))
+                    ) {
+                        $resourcesInformations['error'][] = [
+                            'alt_identifier' => $resource['alt_identifier'],
+                            'res_id'         => $resId,
+                            'reason'         => 'noSignaturePositionsAvailable'
+                        ];
+                    }
+
+                    $attachments = $attachmentRepository->getAttachmentsInSignatureBookByMainResource(
+                        $mainResource
+                    );
+                    foreach ($attachments as $attachment) {
+                        $isAttachmentSignable = $attachment->isSignable();
+                        if ($isAttachmentSignable) {
+                            $objetSequence = $attachment->getSignaturePositionBySequence(
+                                $currentUserSequence->getSequence()
+                            );
+                            if (
+                                (empty($attachment->getSignaturePositions()) || empty($objetSequence))
+                                && $applyStampEnabled == 'true'
+                            ) {
+                                $resourcesInformations['error'][] = [
+                                    'alt_identifier' => $attachment->getChrono(),
+                                    'res_id'         => $attachment->getResId(),
+                                    'reason'         => 'noSignaturePositionsAvailable'
+                                ];
+                            }
+                        }
+                    }
+                }
             } elseif ($isSignatory[0]['requested_signature'] && !$isSignatory[0]['signatory']) {
-                $resourcesInformations['warning'][] = [
+                $warningInfo = [
                     'alt_identifier' => $resource['alt_identifier'],
                     'res_id'         => $resId,
                     'reason'         => 'userHasntSigned'
                 ];
+                $resourcesInformations['warning'][] = $warningInfo;
             } else {
                 $attachments = [];
                 if (!empty($signableAttachmentsTypes)) {
                     $attachments = AttachmentModel::get([
-                        'select' => ['status'],
+                        'select' => ['res_id, status'],
                         'where'  => [
                             'res_id_master = ?',
                             'attachment_type in (?)',
@@ -1813,12 +2162,23 @@ class PreProcessActionController
                     $statuses = array_column($attachments, 'status');
                     $mailing = in_array('SEND_MASS', $statuses);
                 }
-                $resourcesInformations['success'][] = [
+
+                $successInfo = [
                     'res_id'         => $resId,
                     'alt_identifier' => $resource['alt_identifier'],
                     'mailing'        => $mailing
                 ];
+
+                $resourcesInformations['success'][] = $successInfo;
             }
+        }
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            return $response->withJson([
+                'resourcesInformations' => $resourcesInformations,
+                'visaWorkflow'          => $visaWorkflows,
+                'parameters'            => json_decode($action['parameters'], true)
+            ]);
         }
 
         return $response->withJson(['resourcesInformations' => $resourcesInformations]);
@@ -1831,22 +2191,23 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkRejectVisa(Request $request, Response $response, array $args): Response
-    {
+    public function checkRejectVisa(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body resources is empty or not an array']);
         }
 
-        $errors = ResourceListController::listControl(
-            [
-                'groupId'       => $args['groupId'],
-                'userId'        => $args['userId'],
-                'basketId'      => $args['basketId'],
-                'currentUserId' => $GLOBALS['id']
-            ]
-        );
+        $errors = ResourceListController::listControl([
+            'groupId'       => $args['groupId'],
+            'userId'        => $args['userId'],
+            'basketId'      => $args['basketId'],
+            'currentUserId' => $GLOBALS['id']
+        ]);
         if (!empty($errors['errors'])) {
             return $response->withStatus($errors['code'])->withJson(['errors' => $errors['errors']]);
         }
@@ -1859,15 +2220,21 @@ class PreProcessActionController
             ['resources' => $body['resources'], 'userId' => $GLOBALS['id']]
         );
 
-        $signableAttachmentsTypes = [];
-        $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'signable']]);
-        foreach ($attachmentsTypes as $type) {
-            if ($type['signable']) {
-                $signableAttachmentsTypes[] = $type['type_id'];
-            }
+        $resourcesInformation = [];
+        $env = new Environment();
+
+        $performActionValidator = null;
+        $connectedUser = null;
+        $basketOwner = null;
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            $performActionValidator = (new SignatureBookActionPermissionCheckerFactory())->create();
+            $connectedUser = (new User())
+                ->setId($GLOBALS['id']);
+            $basketOwner = (new User())
+                ->setId($args['userId']);
         }
 
-        $resourcesInformation = [];
         foreach ($body['resources'] as $resId) {
             $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier']]);
             if (empty($resource['alt_identifier'])) {
@@ -1883,6 +2250,19 @@ class PreProcessActionController
                     'limit'   => 1
                 ]
             );
+
+            if ($env->isNewInternalParapheurEnabled()) {
+                $mainResource = (new MainResource())
+                    ->setResId($resId);
+                $canIPerformAction = $performActionValidator->check(
+                    $mainResource,
+                    $connectedUser,
+                    $basketOwner,
+                    $args['groupId'],
+                    $args['basketId']
+                );
+            }
+
             if (empty($isSignatory[0])) {
                 $hasCircuit = ListInstanceModel::get(
                     [
@@ -1904,6 +2284,12 @@ class PreProcessActionController
                         'reason'         => 'noCircuitAvailable'
                     ];
                 }
+            } elseif ($env->isNewInternalParapheurEnabled() && empty($canIPerformAction)) {
+                $resourcesInformation['error'][] = [
+                    'alt_identifier' => $resource['alt_identifier'],
+                    'res_id'         => $resId,
+                    'reason'         => 'userCannotPerformAction'
+                ];
             } else {
                 $hasPrevious = ListInstanceModel::get([
                     'select'  => ['listinstance_id', 'item_id'],
@@ -1952,8 +2338,11 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkInterruptResetVisa(Request $request, Response $response, array $args): Response
-    {
+    public function checkInterruptResetVisa(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -1980,15 +2369,21 @@ class PreProcessActionController
             ['resources' => $body['resources'], 'userId' => $GLOBALS['id']]
         );
 
-        $signableAttachmentsTypes = [];
-        $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'signable']]);
-        foreach ($attachmentsTypes as $type) {
-            if ($type['signable']) {
-                $signableAttachmentsTypes[] = $type['type_id'];
-            }
+        $resourcesInformation = [];
+        $env = new Environment();
+
+        $performActionValidator = null;
+        $connectedUser = null;
+        $basketOwner = null;
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            $performActionValidator = (new SignatureBookActionPermissionCheckerFactory())->create();
+            $connectedUser = (new User())
+                ->setId($GLOBALS['id']);
+            $basketOwner = (new User())
+                ->setId($args['userId']);
         }
 
-        $resourcesInformation = [];
         foreach ($body['resources'] as $resId) {
             $resource = ResModel::getById(['resId' => $resId, 'select' => ['alt_identifier']]);
             if (empty($resource['alt_identifier'])) {
@@ -2004,6 +2399,19 @@ class PreProcessActionController
                     'limit'   => 1
                 ]
             );
+
+            if ($env->isNewInternalParapheurEnabled()) {
+                $mainResource = (new MainResource())
+                    ->setResId($resId);
+                $canIPerformAction = $performActionValidator->check(
+                    $mainResource,
+                    $connectedUser,
+                    $basketOwner,
+                    $args['groupId'],
+                    $args['basketId']
+                );
+            }
+
             if (empty($isSignatory[0])) {
                 $hasCircuit = ListInstanceModel::get(
                     [
@@ -2025,6 +2433,12 @@ class PreProcessActionController
                         'reason'         => 'noCircuitAvailable'
                     ];
                 }
+            } elseif ($env->isNewInternalParapheurEnabled() && empty($canIPerformAction)) {
+                $resourcesInformation['error'][] = [
+                    'alt_identifier' => $resource['alt_identifier'],
+                    'res_id'         => $resId,
+                    'reason'         => 'userCannotPerformAction'
+                ];
             } else {
                 $resourcesInformation['success'][] = [
                     'alt_identifier' => $resource['alt_identifier'],
@@ -2043,8 +2457,11 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkValidateParallelOpinion(Request $request, Response $response, array $args): Response
-    {
+    public function checkValidateParallelOpinion(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2089,8 +2506,8 @@ class PreProcessActionController
                 ];
                 continue;
             }
-            $opinionLimitDate = new \DateTime($resource['opinion_limit_date']);
-            $today = new \DateTime('today');
+            $opinionLimitDate = new DateTime($resource['opinion_limit_date']);
+            $today = new DateTime('today');
             if ($opinionLimitDate < $today) {
                 $resourcesInformation['error'][] = [
                     'alt_identifier' => $resource['alt_identifier'],
@@ -2138,8 +2555,11 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkGiveParallelOpinion(Request $request, Response $response, array $args): Response
-    {
+    public function checkGiveParallelOpinion(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2182,8 +2602,8 @@ class PreProcessActionController
                 ];
                 continue;
             }
-            $opinionLimitDate = new \DateTime($resource['opinion_limit_date']);
-            $today = new \DateTime('today');
+            $opinionLimitDate = new DateTime($resource['opinion_limit_date']);
+            $today = new DateTime('today');
             if ($opinionLimitDate < $today) {
                 $resourcesInformation['error'][] = [
                     'alt_identifier' => $resource['alt_identifier'],
@@ -2212,8 +2632,14 @@ class PreProcessActionController
 
             $isInCircuit = ListInstanceModel::get([
                 'select' => [1],
-                'where'  => ['res_id = ?', 'difflist_type = ?', 'process_date is null', 'item_id = ?', 'item_mode = ?'],
-                'data'   => [$resId, 'entity_id', $args['userId'], 'avis']
+                'where'  => [
+                    'res_id = ?',
+                    'difflist_type = ?',
+                    'process_date is null',
+                    'item_id = ?',
+                    'item_mode IN (?)'
+                ],
+                'data'   => [$resId, 'entity_id', $args['userId'], ['avis', 'avis_copy', 'avis_info']]
             ]);
             if (empty($isInCircuit)) {
                 $resourcesInformation['error'][] = [
@@ -2248,8 +2674,11 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkContinueOpinionCircuit(Request $request, Response $response, array $args): Response
-    {
+    public function checkContinueOpinionCircuit(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2292,8 +2721,8 @@ class PreProcessActionController
                 ];
                 continue;
             }
-            $opinionLimitDate = new \DateTime($resource['opinion_limit_date']);
-            $today = new \DateTime('today');
+            $opinionLimitDate = new DateTime($resource['opinion_limit_date']);
+            $today = new DateTime('today');
             if ($opinionLimitDate < $today) {
                 $resourcesInformation['error'][] = [
                     'alt_identifier' => $resource['alt_identifier'],
@@ -2368,8 +2797,11 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function isDestinationChanging(Request $request, Response $response, array $args): Response
-    {
+    public function isDestinationChanging(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         if (!ResController::hasRightByResId(['resId' => [$args['resId']], 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
@@ -2400,8 +2832,11 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public static function checkConfirmWithFieldsAction(Request $request, Response $response, array $args): Response
-    {
+    public static function checkConfirmWithFieldsAction(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2486,8 +2921,11 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public static function checkCloseWithFieldsAction(Request $request, Response $response, array $args): Response
-    {
+    public static function checkCloseWithFieldsAction(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2585,8 +3023,11 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkReconcile(Request $request, Response $response, array $args): Response
-    {
+    public function checkReconcile(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2630,7 +3071,10 @@ class PreProcessActionController
                 continue;
             }
 
-            $resourcesInformation['success'][] = ['alt_identifier' => $resource['alt_identifier'], 'res_id' => $resId];
+            $resourcesInformation['success'][] = [
+                'alt_identifier' => $resource['alt_identifier'],
+                'res_id'         => $resId
+            ];
         }
 
         return $response->withJson(['resourcesInformations' => $resourcesInformation]);
@@ -2643,8 +3087,11 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkSendAlfresco(Request $request, Response $response, array $args): Response
-    {
+    public function checkSendAlfresco(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2720,7 +3167,10 @@ class PreProcessActionController
                 continue;
             }
 
-            $resourcesInformations['success'][] = ['res_id' => $resId, 'alt_identifier' => $resource['alt_identifier']];
+            $resourcesInformations['success'][] = [
+                'res_id'         => $resId,
+                'alt_identifier' => $resource['alt_identifier']
+            ];
         }
 
         return $response->withJson(['resourcesInformations' => $resourcesInformations]);
@@ -2733,8 +3183,11 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkSendMultigest(Request $request, Response $response, array $args): Response
-    {
+    public function checkSendMultigest(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2832,7 +3285,10 @@ class PreProcessActionController
                 continue;
             }
 
-            $resourcesInformations['success'][] = ['res_id' => $resId, 'alt_identifier' => $resource['alt_identifier']];
+            $resourcesInformations['success'][] = [
+                'res_id'         => $resId,
+                'alt_identifier' => $resource['alt_identifier']
+            ];
         }
 
         return $response->withJson(['resourcesInformations' => $resourcesInformations]);
@@ -2845,8 +3301,11 @@ class PreProcessActionController
      * @return Response
      * @throws Exception
      */
-    public function checkPrintDepositList(Request $request, Response $response, array $args): Response
-    {
+    public function checkPrintDepositList(
+        Request $request,
+        Response $response,
+        array $args
+    ): Response {
         $body = $request->getParsedBody();
 
         if (!Validator::arrayType()->notEmpty()->validate($body['resources'])) {
@@ -2981,8 +3440,9 @@ class PreProcessActionController
      * @return array
      * @throws Exception
      */
-    private static function getNonLockedResources(array $args): array
-    {
+    private static function getNonLockedResources(
+        array $args
+    ): array {
         ValidatorModel::notEmpty($args, ['resources', 'userId']);
         ValidatorModel::arrayType($args, ['resources']);
         ValidatorModel::intVal($args, ['userId']);

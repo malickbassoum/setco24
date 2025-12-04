@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -18,6 +18,12 @@ use Attachment\models\AttachmentModel;
 use DateTime;
 use Entity\models\EntityModel;
 use Exception;
+use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterMustBeInteger;
+use MaarchCourrier\ExternalExport\Application\Maileva\GetMailevaShippingInfo;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\ShippingRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Respect\Validation\Validator;
 use Shipping\models\ShippingModel;
@@ -101,21 +107,48 @@ class ShippingController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws MainResourceOutOfPerimeterProblem
+     * @throws ParameterMustBeInteger
+     */
+    public function getMailevaShippingInfoByResId(Request $request, Response $response, array $args): Response
+    {
+        $shippingRepository = new ShippingRepository(new MailevaTemplateRepository());
+        $userRepository = new UserRepository();
+
+        if (!Validator::intVal()->validate($args['resId'])) {
+            throw new ParameterMustBeInteger('Resource ID');
+        }
+
+        if (!ResController::hasRightByResId(['resId' => [(int)$args['resId']], 'userId' => $GLOBALS['id']])) {
+            throw new MainResourceOutOfPerimeterProblem();
+        }
+
+        $useCase = new GetMailevaShippingInfo($shippingRepository, $userRepository);
+        $result = $useCase->execute((int)$args['resId'], $GLOBALS['id']);
+
+        return $response->withJson($result);
+    }
+
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
      * @throws Exception
      */
     public function getShippingAttachmentsList(Request $request, Response $response, array $args): Response
     {
-        if (!Validator::intVal()->validate($args['shippingId'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Route shippingId is not an integer']);
+        if (empty($args['sendingId'])) {
+            return $response->withStatus(400)->withJson(['errors' => 'Route sendingId is empty']);
         }
 
         $shipping = ShippingModel::get([
             'select' => ['id', 'document_id', 'document_type', 'attachments'],
-            'where'  => ['id = ?'],
-            'data'   => [$args['shippingId']]
+            'where'  => ['sending_id = ?'],
+            'data'   => [$args['sendingId']]
         ]);
         if (empty($shipping[0])) {
-            return $response->withStatus(400)->withJson(['errors' => 'No shipping with this id']);
+            return $response->withStatus(400)->withJson(['errors' => 'No shipping with this sending id']);
         }
         $shipping = $shipping[0];
 
@@ -167,17 +200,17 @@ class ShippingController
      */
     public function getHistory(Request $request, Response $response, array $args): Response
     {
-        if (!Validator::intVal()->validate($args['shippingId'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Route shippingId is not an integer']);
+        if (empty($args['sendingId'])) {
+            return $response->withStatus(400)->withJson(['errors' => 'Route sendingId is empty']);
         }
 
         $shipping = ShippingModel::get([
             'select' => ['id', 'document_id', 'document_type', 'history'],
-            'where'  => ['id = ?'],
-            'data'   => [$args['shippingId']]
+            'where'  => ['sending_id = ?'],
+            'data'   => [$args['sendingId']]
         ]);
         if (empty($shipping[0])) {
-            return $response->withStatus(400)->withJson(['errors' => 'No shipping with this id']);
+            return $response->withStatus(400)->withJson(['errors' => 'No shipping with this sending id']);
         }
         $shipping = $shipping[0];
         $shipping['history'] = json_decode($shipping['history'], true);

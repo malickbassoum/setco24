@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
@@ -6,8 +6,8 @@ import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from
 import { MatLegacyMenuTrigger as MatMenuTrigger } from '@angular/material/legacy-menu';
 
 import { Router } from '@angular/router';
-import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
-import { filter, exhaustMap, tap, map, catchError } from 'rxjs/operators';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
+import { filter, exhaustMap, tap, catchError } from 'rxjs/operators';
 import { HeaderService } from '@service/header.service';
 import { MenuShortcutComponent } from '../../menu/menu-shortcut.component';
 import { of } from 'rxjs';
@@ -18,7 +18,7 @@ import { PrivilegeService } from '@service/privileges.service';
     templateUrl: 'followed-action-list.component.html',
     styleUrls: ['followed-action-list.component.scss'],
 })
-export class FollowedActionListComponent implements OnInit {
+export class FollowedActionListComponent {
 
     @ViewChild(MatMenuTrigger, { static: false }) contextMenu: MatMenuTrigger;
 
@@ -64,8 +64,6 @@ export class FollowedActionListComponent implements OnInit {
         private headerService: HeaderService,
         public privilegeService: PrivilegeService,
     ) { }
-
-    ngOnInit(): void {}
 
     open(x: number, y: number, row: any) {
         // Adjust the menu anchor position

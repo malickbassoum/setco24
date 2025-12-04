@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  * @brief   ShippingTemplateController
  * @author  dev <dev@maarch.org>
@@ -11,16 +11,19 @@
 
 namespace Shipping\controllers;
 
-use Convert\controllers\ConvertPdfController;
 use DateTime;
-use Docserver\models\DocserverModel;
 use Entity\models\EntityModel;
 use Exception;
 use Firebase\JWT\Key;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
-use Imagick;
-use ImagickException;
+use MaarchCourrier\Contact\Infrastructure\Service\AfnorContactService;
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaContactExporter;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaEreGetSendersList;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Service\MailevaApiService;
 use Respect\Validation\Validator;
 use SrcCore\models\CurlModel;
 use Resource\models\ResModel;
@@ -48,30 +51,35 @@ class ShippingTemplateController
             'registered_mail/v2/sendings',
             'simple_registered_mail/v1/sendings',
             'lel/v2/sendings',
-            'lrc/v1/sendings'
+            'lrc/v1/sendings',
+            'registered_mail/v4/sendings'
         ],
         'ON_STATUS_REJECTED'        => [
             'mail/v2/sendings',
             'registered_mail/v2/sendings',
             'simple_registered_mail/v1/sendings',
             'lel/v2/sendings',
-            'lrc/v1/sending'
+            'lrc/v1/sending',
+            'registered_mail/v4/sendings'
         ],
         'ON_STATUS_PROCESSED'       => [
             'mail/v2/sendings',
             'registered_mail/v2/sendings',
             'simple_registered_mail/v1/sendings',
             'lel/v2/sendings',
-            'lrc/v1/sending'
+            'lrc/v1/sending',
+            'registered_mail/v4/sendings'
         ],
         'ON_DEPOSIT_PROOF_RECEIVED' => [
-            'registered_mail/v2/sendings'
+            'registered_mail/v2/sendings',
+            'registered_mail/v4/sendings'
         ],
         'ON_STATUS_ARCHIVED'        => [
             'mail/v2/sendings',
             'registered_mail/v2/sendings',
             'simple_registered_mail/v1/sendings',
-            'lel/v2/sending'
+            'lel/v2/sending',
+            'registered_mail/v4/sendings'
         ]
     ];
 
@@ -79,6 +87,7 @@ class ShippingTemplateController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -141,6 +150,33 @@ class ShippingTemplateController
                 ShippingTemplateController::isSubscribed(['accountId' => $shippingInfo['account']['id']]));
         unset($shippingInfo['subscriptions']);
 
+        $senders = [];
+
+        if ($shippingInfo['options']['sendMode'] == 'ere') {
+            $logConfig = LogsController::getLogConfig();
+            $logTypeInfo = LogsController::getLogType('logTechnique');
+
+            $logger = LogsController::initMonologLogger(
+                $logConfig,
+                $logTypeInfo,
+                false,
+                CoreConfigModel::getCustomId()
+            );
+
+            $afnorContactService = new AfnorContactService();
+            $mailevaContactExporter = new MailevaContactExporter(
+                $logger,
+                $afnorContactService
+            );
+
+            $configurationRepository = new ConfigurationRepository();
+            $senders = (new MailevaEreGetSendersList(
+                new MailevaConfiguration($configurationRepository),
+                new MailevaApiService($logger, $mailevaContactExporter),
+                new MailevaTemplateRepository()
+            ))->execute($args['id'], []);
+        }
+
         $allEntities = EntityModel::get([
             'select'    => ['e1.id', 'e1.entity_id', 'e1.entity_label', 'e2.id as parent_id'],
             'table'     => ['entities e1', 'entities e2'],
@@ -167,6 +203,13 @@ class ShippingTemplateController
             $allEntities[$key]['text'] = $value['entity_label'];
         }
 
+        if ($shippingInfo['options']['sendMode'] == 'ere') {
+            return $response->withJson([
+                'shipping' => $shippingInfo,
+                'entities' => $allEntities,
+                'senders'  => $senders
+            ]);
+        }
         return $response->withJson(['shipping' => $shippingInfo, 'entities' => $allEntities]);
     }
 
@@ -226,9 +269,10 @@ class ShippingTemplateController
                     return $response->withStatus(400)->withJson(['errors' => $subscriptions['errors']]);
                 }
                 $body['subscriptions'] = $subscriptions['subscriptions'];
+                $iat = (int)$subscriptions['iat'];
                 $tokenMinIat = date_create_from_format(
                     'U',
-                    $subscriptions['iat'] - 1
+                    (string)($iat - 1)
                 ); // apply -1 to allow the new notifications but not those before
                 $tokenMinIat = date_format($tokenMinIat, 'c');
                 ShippingTemplateModel::update([
@@ -290,6 +334,9 @@ class ShippingTemplateController
             $alreadySubscribed = ShippingTemplateController::isSubscribed(['accountId' => $body['account']['id']]);
         }
         unset($shippingInfo);
+        if (!empty($body['senders'])) {
+            unset($body['senders']);
+        }
 
         $body['options'] = !empty($body['options']) ? json_encode($body['options']) : '{}';
         $body['fee'] = !empty($body['fee']) ? json_encode($body['fee']) : '{}';
@@ -304,7 +351,8 @@ class ShippingTemplateController
                 return $response->withStatus(400)->withJson(['errors' => $subscriptions['errors']]);
             }
             $body['subscriptions'] = $subscriptions['subscriptions'];
-            $body['token_min_iat'] = date_create_from_format('U', $subscriptions['iat'] - 1);
+            $iat = (int)$subscriptions['iat'];
+            $body['token_min_iat'] = date_create_from_format('U', (string)($iat - 1));
             $body['token_min_iat'] = date_format($body['token_min_iat'], 'c');
         } elseif (!$body['subscribed'] && $alreadySubscribed) {
             $subscriptions = ShippingTemplateController::unsubscribeFromNotifications($body);
@@ -414,6 +462,7 @@ class ShippingTemplateController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function initShipping(Request $request, Response $response): Response
     {
@@ -692,7 +741,8 @@ class ShippingTemplateController
             }
         }
 
-        $actionStatus = null;
+        $initialStatus = ResModel::getById(['resId' => $resId, 'select' => ['status']]);
+        $actionStatus = $initialStatus['status'];
         foreach ($actionParameters as $phaseStatuses) {
             if (in_array($body['eventType'], $phaseStatuses['mailevaStatus'])) {
                 if ($phaseStatuses['actionStatus'] == '_NOSTATUS_') {
@@ -841,6 +891,7 @@ class ShippingTemplateController
      * @param array $args
      * @param string $mode
      * @return array
+     * @throws Exception
      */
     private static function checkData(array $args, string $mode): array
     {
@@ -895,51 +946,28 @@ class ShippingTemplateController
             $errors[] = 'fee must be an array with positive values';
         }
 
-        return $errors;
-    }
+        if ($args['options']['sendMode'] === 'ere') {
+            if (!empty($args['fee'])) {
+                foreach ($args['fee'] as $key => $fee) {
+                    if ($key != 'ereSendingPrice' && $fee != 0) {
+                        $errors[] = 'Only ereSendingPrice can be set for ERE mode';
+                    }
+                }
+            }
 
-    /**
-     * @param array $args
-     * @return float|int|mixed
-     * @throws ImagickException
-     * @throws Exception
-     */
-    public static function calculShippingFee(array $args): mixed
-    {
-        $fee = 0;
-        foreach ($args['resources'] as $value) {
-            $resourceId = $value['res_id'];
+            if (!empty($args['options']['shapingOptions'])) {
+                $errors[] = 'Shaping options are not available for ERE mode';
+            }
 
-            $collId = $value['type'] == 'attachment' ? 'attachments_coll' : 'letterbox_coll';
+            if ($args['subscribed']) {
+                $errors[] = 'Subscribed mode is not available for ERE mode';
+            }
 
-            $convertedResource = ConvertPdfController::getConvertedPdfById(
-                [
-                    'resId'  => $resourceId,
-                    'collId' => $collId
-                ]
-            );
-            $docserver = DocserverModel::getByDocserverId(
-                [
-                    'docserverId' => $convertedResource['docserver_id'],
-                    'select'      => ['path_template']
-                ]
-            );
-            $pathToDocument = $docserver['path_template'] .
-                str_replace(
-                    '#',
-                    DIRECTORY_SEPARATOR,
-                    $convertedResource['path']
-                ) . $convertedResource['filename'];
-
-            $img = new Imagick();
-            $img->pingImage($pathToDocument);
-            $pageCount = $img->getNumberImages();
-
-            $attachmentFee = ($pageCount > 1) ? ($pageCount - 1) * $args['fee']['nextPagePrice'] : 0;
-            $fee = $fee + $attachmentFee + $args['fee']['firstPagePrice'] + $args['fee']['postagePrice'];
+            if (empty($args['options']['senderId'])) {
+                $errors[] = 'senderId is mandatory for ERE mode';
+            }
         }
-
-        return $fee;
+        return $errors;
     }
 
     /**
@@ -1073,7 +1101,7 @@ class ShippingTemplateController
             return ['errors' => 'Maileva configuration is disabled'];
         }
         $configFile = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
-        $maarchUrl = rtrim($configFile['config']['maarchUrl'], '/') ?? null;
+        $maarchUrl = rtrim($configFile['config']['maarchUrl'], '/');
         if (empty($maarchUrl)) {
             return ['errors' => 'maarchUrl is not configured'];
         }
@@ -1115,7 +1143,7 @@ class ShippingTemplateController
                         'errors' => 'Maileva POST/subscriptions returned HTTP ' .
                             $curlResponse['code'] .
                             '; ' .
-                            json_encode($curlResponse['response'], true)
+                            json_encode($curlResponse['response'], JSON_THROW_ON_ERROR)
                     ];
                 }
 
@@ -1134,7 +1162,7 @@ class ShippingTemplateController
                     $subscriptions
                 )
             )
-        ) ?? [];
+        );
 
         return ['subscriptions' => $subscriptions, 'jwt' => $jwt, 'iat' => $iat];
     }
@@ -1240,20 +1268,21 @@ class ShippingTemplateController
      */
     private static function getMailevaAuthToken(array $mailevaConfig, array $shippingTemplateAccount): mixed
     {
+        $urlAuth = 'auth/realms/services/protocol/openid-connect/token';
+        $data = [
+            'grant_type' => 'password',
+            'username'   => $shippingTemplateAccount['id'],
+            'password'   => PasswordController::decrypt(['encryptedData' => $shippingTemplateAccount['password']])
+        ];
+
+        $body = http_build_query($data);
+
         $curlAuth = CurlModel::exec([
-            'url'         => $mailevaConfig['connectionUri'] . '/authentication/oauth2/token',
-            'basicAuth'   => ['user' => $mailevaConfig['clientId'], 'password' => $mailevaConfig['clientSecret']],
-            'headers'     => ['Content-Type: application/x-www-form-urlencoded'],
-            'method'      => 'POST',
-            'queryParams' => [
-                'grant_type' => 'password',
-                'username'   => $shippingTemplateAccount['id'],
-                'password'   => PasswordController::decrypt(
-                    [
-                        'encryptedData' => $shippingTemplateAccount['password']
-                    ]
-                )
-            ]
+            'url'       => "{$mailevaConfig['connectionUri']}/{$urlAuth}",
+            'basicAuth' => ['user' => $mailevaConfig['clientId'], 'password' => $mailevaConfig['clientSecret']],
+            'headers'   => ['Content-Type: application/x-www-form-urlencoded'],
+            'method'    => 'POST',
+            'body'      => $body
         ]);
 
         if ($curlAuth['code'] != 200) {

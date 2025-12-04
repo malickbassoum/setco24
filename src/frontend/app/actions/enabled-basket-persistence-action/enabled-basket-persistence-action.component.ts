@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { NoteEditorComponent } from '../../notes/note-editor.component';
 import { tap, finalize, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     selector: 'app-enabled-basket-persistence-action.component',
@@ -23,7 +24,7 @@ export class EnabledBasketPersistenceActionComponent {
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<EnabledBasketPersistenceActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface
     ) { }
 
     onSubmit() {

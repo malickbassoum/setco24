@@ -21,7 +21,7 @@ class GroupDeletionInSignatureBookFailedProblem extends Problem
     public function __construct(array $content)
     {
         parent::__construct(
-            "Group deletion in signature book failed :  " . $content["errors"],
+            _DELETE_GROUP_SIGNATORY_BOOK_FAILED . " :  " . $content["errors"],
             500,
             [
                 'errors' => $content["errors"]

@@ -3,7 +3,7 @@
         <button mat-button style="padding-top: 5px;padding-bottom: 5px;" (click)="goTo()">
             <i class="{{headerService.sideBarButton.icon}}" style="height: auto"></i>&nbsp;
             <span>{{headerService.sideBarButton.label}}</span>
-        </button>   
+        </button>
     </div>
     <div class="panelHeader-logo" [class.text-center]="headerService.sideBarButton !== null">
         <button mat-button style="margin-right: 30px;" (click)="goToHome()" title="{{'lang.home' | translate}}">

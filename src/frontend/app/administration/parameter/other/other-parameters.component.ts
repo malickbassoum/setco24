@@ -2,9 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
 import { KeyValue } from '@angular/common';
+import { of } from 'rxjs';
 import { UntypedFormControl, Validators } from '@angular/forms';
 import { catchError, debounceTime, filter, finalize, map, tap } from 'rxjs/operators';
-import { ColorEvent } from 'ngx-color';
 import { FunctionsService } from '@service/functions.service';
 import {
     amber,
@@ -27,10 +27,15 @@ import {
     yellow,
 } from 'material-colors';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
-import { of } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { CheckSaeInterconnectionComponent } from './checkSaeInterconnection/check-sae-interconnection.component';
+import {
+    AddinOutlookConfigurationModalComponent
+} from "@appRoot/profile/other-plugin/configuration/addin-outlook-configuration-modal.component";
+import { AuthService } from "@service/auth.service";
+import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
+import { WatermarkConfig, WatermarkInterface } from "@models/watermark.model";
 
 @Component({
     selector: 'app-other-parameters',
@@ -75,17 +80,42 @@ export class OtherParametersComponent implements OnInit {
         version: new UntypedFormControl('Exchange2016')
     };
 
-    watermark = {
-        enabled: new UntypedFormControl(true),
-        text: new UntypedFormControl('Copie conforme de [alt_identifier] le [date_now] [hour_now]'),
-        posX: new UntypedFormControl(30),
-        posY: new UntypedFormControl(35),
-        angle: new UntypedFormControl(0),
-        opacity: new UntypedFormControl(0.5),
-        font: new UntypedFormControl('helvetica'),
-        size: new UntypedFormControl(10),
-        color: new UntypedFormControl([20, 192, 30]),
-    };
+    documentWatermark: WatermarkInterface = this.createWatermark({
+        enabled: true,
+        text: 'Copie conforme de [alt_identifier] le [date_now] [hour_now]',
+        posX: 30,
+        posY: 35,
+        angle: 0,
+        opacity: 0.5,
+        font: 'helvetica',
+        size: 10,
+        color: [20, 192, 30]
+    });
+
+    attachmentWatermark: WatermarkInterface = this.createWatermark({
+        enabled: true,
+        text: 'Copie conforme de [identifier] le [date_now] [hour_now]',
+        posX: 30,
+        posY: 35,
+        angle: 0,
+        opacity: 0.5,
+        font: 'helvetica',
+        size: 10,
+        color: [20, 192, 30]
+    });
+
+    electronicSignatureWatermark: WatermarkInterface = this.createWatermark({
+        enabled: true,
+        text: 'Signé électroniquement par délégation par [user_firstname] [user_lastname] le [current_date]',
+        posX: 70,
+        posY: 8,
+        angle: 0,
+        opacity: 0.8,
+        font: 'helvetica',
+        size: 10,
+        color: '#c11010',
+        dateFormat: 'd/m/Y à H:i:s'
+    });
 
     saeConfig = {
         maarchRM: {
@@ -275,6 +305,15 @@ export class OtherParametersComponent implements OnInit {
         blueGrey['100'],
     ];
 
+    dateFormats: { id: string, label: string }[] = [
+        { id: 'd/m/Y H:i:s', label: 'D/M/Y H:M:S' },
+        { id: 'm/d/Y H:i:s', label: 'M/D/Y H:M:S' },
+        { id: 'Y-m-d H:i:s', label: 'Y-M-D H:M:S' },
+        { id: 'd-m-Y H:i', label: 'D-M-Y H:M' },
+        { id: 'm-d-Y H:i', label: 'M-D-Y H:M' },
+        { id: 'Y/m/d H:i', label: 'Y/M/D H:M' }
+    ];
+
     retentionRules: any[] = [
         {
             'id': 'id1',
@@ -316,24 +355,29 @@ export class OtherParametersComponent implements OnInit {
 
     exportSedaUrl: string = this.functions.getDocBaseUrl() + '/guat/guat_exploitation/Seda_send.html';
 
-
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
+        public signatureBookService: SignatureBookService,
         private dialog: MatDialog,
-        private notify: NotificationService,
         public functions: FunctionsService,
-    ) { }
+        private notify: NotificationService,
+        private authService: AuthService
+    ) {
+    }
 
     async ngOnInit() {
-        this.getStatuses();
-        this.getDoctypes();
-        this.getIndexingModels();
-        this.getAttachmentTypes();
+        await this.getStatuses();
+        await this.getDoctypes();
+        await this.getIndexingModels();
+        await this.getAttachmentTypes();
+        await this.setMaarchUrl();
         await this.getWatermarkConfiguration();
         await this.getEditorsConfiguration();
         await this.getAddinOutlookConfConfiguration();
         await this.getSaeConfig();
+        await this.signatureBookService.getMaarchParapheurApiInfo();
+
         Object.keys(this.editorsConf).forEach(editorId => {
             Object.keys(this.editorsConf[editorId]).forEach((elementId: any) => {
                 this.editorsConf[editorId][elementId].valueChanges
@@ -346,8 +390,18 @@ export class OtherParametersComponent implements OnInit {
                     ).subscribe();
             });
         });
-        Object.keys(this.watermark).forEach(elemId => {
-            this.watermark[elemId].valueChanges
+        Object.keys(this.documentWatermark).forEach(elemId => {
+            this.documentWatermark[elemId].valueChanges
+                .pipe(
+                    debounceTime(1000),
+                    tap(() => {
+                        this.saveWatermarkConf();
+                    }),
+                ).subscribe();
+        });
+
+        Object.keys(this.attachmentWatermark).forEach(elemId => {
+            this.attachmentWatermark[elemId].valueChanges
                 .pipe(
                     debounceTime(1000),
                     tap(() => {
@@ -365,33 +419,86 @@ export class OtherParametersComponent implements OnInit {
                     }),
                 ).subscribe();
         });
+
+        Object.keys(this.electronicSignatureWatermark).forEach((elemId: string) => {
+            this.electronicSignatureWatermark[elemId].valueChanges
+                .pipe(
+                    debounceTime(1000),
+                    tap(() => {
+                        this.saveWatermarkConf();
+                    })
+                ).subscribe();
+        })
     }
 
-    getWatermarkConfiguration() {
-        return new Promise((resolve) => {
+    getWatermarkConfiguration(): Promise<boolean> {
+        return new Promise<boolean>((resolve) => {
             this.http.get('../rest/watermark/configuration').pipe(
                 tap((data: any) => {
-                    if (!this.functions.empty(data.configuration)) {
-                        this.watermark = {
-                            enabled: new UntypedFormControl(data.configuration.enabled),
-                            text: new UntypedFormControl(data.configuration.text),
-                            posX: new UntypedFormControl(data.configuration.posX),
-                            posY: new UntypedFormControl(data.configuration.posY),
-                            angle: new UntypedFormControl(data.configuration.angle),
-                            opacity: new UntypedFormControl(data.configuration.opacity),
-                            font: new UntypedFormControl(data.configuration.font),
-                            size: new UntypedFormControl(data.configuration.size),
-                            color: new UntypedFormControl(data.configuration.color),
+                    const documentsWatermark = data.configuration.documents;
+
+                    if (!this.functions.empty(documentsWatermark)) {
+                        this.documentWatermark = {
+                            enabled: new UntypedFormControl(documentsWatermark.enabled),
+                            text: new UntypedFormControl(documentsWatermark.text),
+                            posX: new UntypedFormControl(documentsWatermark.posX),
+                            posY: new UntypedFormControl(documentsWatermark.posY),
+                            angle: new UntypedFormControl(documentsWatermark.angle),
+                            opacity: new UntypedFormControl(documentsWatermark.opacity),
+                            font: new UntypedFormControl(documentsWatermark.font),
+                            size: new UntypedFormControl(documentsWatermark.size),
+                            color: new UntypedFormControl(documentsWatermark.color),
                         };
                     }
+                    this.documentWatermark['color'].setValue(this.functions.rgbToHex(this.documentWatermark.color.value[0], this.documentWatermark.color.value[1], this.documentWatermark.color.value[2]));
+
+                    const attachmentsWatermark = data.configuration.attachments;
+
+                    if (!this.functions.empty(attachmentsWatermark)) {
+                        this.attachmentWatermark = {
+                            enabled: new UntypedFormControl(attachmentsWatermark.enabled),
+                            text: new UntypedFormControl(attachmentsWatermark.text),
+                            posX: new UntypedFormControl(attachmentsWatermark.posX),
+                            posY: new UntypedFormControl(attachmentsWatermark.posY),
+                            angle: new UntypedFormControl(attachmentsWatermark.angle),
+                            opacity: new UntypedFormControl(attachmentsWatermark.opacity),
+                            font: new UntypedFormControl(attachmentsWatermark.font),
+                            size: new UntypedFormControl(attachmentsWatermark.size),
+                            color: new UntypedFormControl(attachmentsWatermark.color),
+                        };
+                    }
+                    this.attachmentWatermark['color'].setValue(this.functions.rgbToHex(this.attachmentWatermark.color.value[0], this.attachmentWatermark.color.value[1], this.attachmentWatermark.color.value[2]));
+
+
+                    const electronicSignatureWatermark = data.configuration.electronicSignature;
+
+                    if (!this.functions.empty(electronicSignatureWatermark)) {
+                        this.electronicSignatureWatermark = {
+                            enabled: new UntypedFormControl(electronicSignatureWatermark.enabled),
+                            text: new UntypedFormControl(electronicSignatureWatermark.text),
+                            posX: new UntypedFormControl(electronicSignatureWatermark.posX ?? 10),
+                            posY: new UntypedFormControl(electronicSignatureWatermark.posY ?? 8),
+                            angle: new UntypedFormControl(electronicSignatureWatermark.angle ?? 0),
+                            opacity: new UntypedFormControl(electronicSignatureWatermark.opacity ?? 0.8),
+                            font: new UntypedFormControl(electronicSignatureWatermark.font ?? 'helvetica'),
+                            size: new UntypedFormControl(electronicSignatureWatermark.size ?? 10),
+                            color: new UntypedFormControl(electronicSignatureWatermark.color),
+                            dateFormat: new UntypedFormControl(electronicSignatureWatermark.dateFormat ?? 'd/m/Y H:i:s'),
+                        }
+                    }
                     resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(false);
+                    return of(false);
                 })
             ).subscribe();
         });
     }
 
-    getAddinOutlookConfConfiguration() {
-        return new Promise((resolve) => {
+    getAddinOutlookConfConfiguration(): Promise<boolean> {
+        return new Promise<boolean>((resolve) => {
             this.http.get('../rest/plugins/outlook/configuration').pipe(
                 tap(async (data: any) => {
                     if (!this.functions.empty(data.configuration) && Object.keys(data.configuration).length > 1) {
@@ -410,13 +517,18 @@ export class OtherParametersComponent implements OnInit {
                         this.saveAddinOutlookConf();
                     }
                     resolve(true);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(false);
+                    return of (false);
                 })
             ).subscribe();
         });
     }
 
-    getEditorsConfiguration() {
-        return new Promise((resolve) => {
+    getEditorsConfiguration(): Promise<boolean> {
+        return new Promise<boolean>((resolve) => {
             this.http.get('../rest/configurations/admin_document_editors').pipe(
                 map((data: any) => data.configuration.value),
                 tap((data: any) => {
@@ -438,14 +550,11 @@ export class OtherParametersComponent implements OnInit {
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
-                    return of(false);
+                    resolve(false);
+                    return of (false);
                 })
             ).subscribe();
         });
-    }
-
-    getInputType(value: any) {
-        return typeof value;
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -457,7 +566,12 @@ export class OtherParametersComponent implements OnInit {
     }
 
     removeEditor(index: number) {
-        const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.delete'), msg: this.translate.instant('lang.confirmAction') } });
+        const dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: { title: this.translate.instant('lang.delete'), msg: this.translate.instant('lang.confirmAction') }
+        });
 
         dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
@@ -528,12 +642,35 @@ export class OtherParametersComponent implements OnInit {
     }
 
     formatWatermarkConfig() {
-        const obj: any = {};
-        Object.keys(this.watermark).forEach(elemId => {
-            obj[elemId] = this.watermark[elemId].value;
+        const documents = {};
+        const attachments = {};
+        const electronicSignature = {};
 
+        Object.keys(this.documentWatermark).forEach((elemId: string) => {
+            if (elemId === 'color') {
+                documents[elemId] = this.functions.hexToRgb(this.documentWatermark[elemId].value);
+            } else {
+                documents[elemId] = this.documentWatermark[elemId].value;
+            }
         });
-        return obj;
+
+        Object.keys(this.attachmentWatermark).forEach((elemId: string) => {
+            if (elemId === 'color') {
+                attachments[elemId] = this.functions.hexToRgb(this.attachmentWatermark[elemId].value);
+            } else {
+                attachments[elemId] = this.attachmentWatermark[elemId].value;
+            }
+        });
+
+        if (this.canConfigureElectronicSignatureWatermark) {
+            Object.keys(this.electronicSignatureWatermark).forEach((elemId: string) => {
+                electronicSignature[elemId] = this.electronicSignatureWatermark[elemId].value;
+            });
+        } else {
+            electronicSignature['enabled'] = false;
+        }
+
+        return { documents: documents, attachments: attachments, electronicSignature: electronicSignature };
     }
 
     formatEditorsConfig() {
@@ -559,12 +696,8 @@ export class OtherParametersComponent implements OnInit {
         return obj;
     }
 
-    handleChange($event: ColorEvent) {
-        this.watermark.color.setValue([$event.color.rgb.r, $event.color.rgb.g, $event.color.rgb.b]);
-    }
-
-    getDoctypes() {
-        return new Promise((resolve) => {
+    getDoctypes(): Promise<number | null> {
+        return new Promise<number | null>((resolve) => {
             this.http.get('../rest/doctypes').pipe(
                 tap((data: any) => {
                     let arrValues: any[] = [];
@@ -599,26 +732,36 @@ export class OtherParametersComponent implements OnInit {
                     });
                     this.doctypes = arrValues;
                     const defaultDoctype = arrValues.filter((struct: any) => !struct.disabled)[0].id;
-                    resolve(defaultDoctype);
+                    resolve(defaultDoctype || null);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(null);
+                    return of (false);
                 })
             ).subscribe();
         });
     }
 
-    getIndexingModels() {
-        return new Promise((resolve) => {
+    getIndexingModels(): Promise<number | null> {
+        return new Promise<number | null>((resolve) => {
             this.http.get('../rest/indexingModels').pipe(
                 tap((data: any) => {
                     this.indexingModels = data.indexingModels.filter((info: any) => info.private === false);
                     const defaultIndexingModel = data.indexingModels[0].id;
                     resolve(defaultIndexingModel);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(null);
+                    return of (false);
                 })
             ).subscribe();
         });
     }
 
-    getStatuses() {
-        return new Promise((resolve) => {
+    getStatuses(): Promise<number | null> {
+        return new Promise<number | null>((resolve) => {
             this.http.get('../rest/statuses').pipe(
                 tap((data: any) => {
                     this.statuses = data.statuses.map((status: any) => ({
@@ -627,14 +770,19 @@ export class OtherParametersComponent implements OnInit {
                         statusId: status.id
                     }));
                     const defaultStatus = data.statuses[0].identifier;
-                    resolve(defaultStatus);
+                    resolve(defaultStatus || null);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(null);
+                    return of (false);
                 })
             ).subscribe();
         });
     }
 
-    getAttachmentTypes() {
-        return new Promise((resolve) => {
+    getAttachmentTypes(): Promise<number | null> {
+        return new Promise<number | null>((resolve) => {
             this.http.get('../rest/attachmentsTypes').pipe(
                 tap((data: any) => {
                     Object.keys(data.attachmentsTypes).forEach(templateType => {
@@ -644,7 +792,12 @@ export class OtherParametersComponent implements OnInit {
                         });
                     });
                     const defAttachment: any = Object.values(data.attachmentsTypes)[0];
-                    resolve(defAttachment.id);
+                    resolve(defAttachment?.id || null);
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve(null);
+                    return of (false);
                 })
             ).subscribe();
         });
@@ -662,8 +815,8 @@ export class OtherParametersComponent implements OnInit {
         });
     }
 
-    getSaeConfig() {
-        return new Promise((resolve) => {
+    getSaeConfig(): Promise<boolean> {
+        return new Promise<boolean>((resolve) => {
             this.http.get('../rest/seda/configuration').pipe(
                 map((data: any) => data.configuration),
                 tap((data: any) => {
@@ -694,7 +847,8 @@ export class OtherParametersComponent implements OnInit {
                     resolve(true);
                 }),
                 catchError((err: any) => {
-                    this.notify.handleErrors(err);
+                    this.notify.handleSoftErrors(err);
+                    resolve(false);
                     return of(false);
                 })
             ).subscribe();
@@ -738,7 +892,7 @@ export class OtherParametersComponent implements OnInit {
         Object.keys(this.saeConfig).forEach(elemId => {
             if (elemId === 'maarchRM') {
                 Object.keys(this.saeConfig[elemId]).forEach((item: any) => {
-                    maarchRM[item] =  item !== 'M2M' ? this.saeConfig[elemId][item].value : { gec: this.saeConfig[elemId][item].value };
+                    maarchRM[item] = item !== 'M2M' ? this.saeConfig[elemId][item].value : { gec: this.saeConfig[elemId][item].value };
                 });
             } else {
                 Object.keys(this.saeConfig[elemId]).forEach((item: any) => {
@@ -757,7 +911,7 @@ export class OtherParametersComponent implements OnInit {
             }
         });
         objToSend = {
-            ... maarchRM,
+            ...maarchRM,
             externalSAE: externalSAE
         };
         return objToSend;
@@ -839,9 +993,9 @@ export class OtherParametersComponent implements OnInit {
             return saeKeys.filter((element: any) => ['certificateSSL', 'M2M'].indexOf(element) === -1).every((item: any) => !this.functions.empty(this.saeConfig['maarchRM'][item].value));
         } else {
             return this.retentionRules.every((item: any) => !this.functions.empty(item.label) && !this.functions.empty(item.id)) &&
-                    this.archiveEntities.every((item: any) => !this.functions.empty(item.label) && !this.functions.empty(item.id)) &&
-                    this.archivalAgreements.every((item: any) => !this.functions.empty(item.label) && !this.functions.empty(item.id)) &&
-                    !this.functions.empty(this.saeConfig['maarchRM']['sae'].value);
+                this.archiveEntities.every((item: any) => !this.functions.empty(item.label) && !this.functions.empty(item.id)) &&
+                this.archivalAgreements.every((item: any) => !this.functions.empty(item.label) && !this.functions.empty(item.id)) &&
+                !this.functions.empty(this.saeConfig['maarchRM']['sae'].value);
 
         }
     }
@@ -849,17 +1003,65 @@ export class OtherParametersComponent implements OnInit {
     setDefaultEditor(editor: string) {
         // Loop through all editors
         for (const key in this.editorsConf) {
-            if (this.editorsConf.hasOwnProperty(key)) {
-                // Set the "default" property to true for the selected editor, otherwise false
-                this.editorsConf[key]['default'].setValue(key === editor);
-            }
+            // Set the "default" property to true for the selected editor, otherwise false
+            this.editorsConf[key]['default'].setValue(key === editor);
         }
     }
 
-    isDefaultEditor(editor: string): boolean {
-        if (!this.functions.empty(this.editorsConf[editor])) {
-            return this.editorsConf[editor]['default'].value;
+    openAddinOutlookConfiguration() {
+        this.dialog.open(AddinOutlookConfigurationModalComponent, {
+            panelClass: 'maarch-modal',
+            width: '99%',
+        });
+    }
+
+    setMaarchUrl(): Promise<void> {
+        return new Promise<void>((resolve) => {
+            this.http.get<{ maarchUrl: string }>('../rest/authenticationInformations').pipe(
+                tap((data) => {
+                    this.authService.maarchUrl = data.maarchUrl;
+                    resolve();
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    resolve();
+                    return of(false);
+                })
+            ).subscribe();
+        });
+    }
+
+    isAppSecure() {
+        return this.authService.maarchUrl.split(':')[0] === 'https';
+    }
+
+    canConfigureElectronicSignatureWatermark(): boolean {
+        return this.signatureBookService.config.isNewInternalParaph && !this.functions.empty(this.signatureBookService.mpAPiPlugin);
+    }
+
+    /**
+     * Creates a watermark configuration object based on the provided settings.
+     *
+     * @param {WatermarkConfig} config - The configuration object containing settings for the watermark.
+     * @return {WatermarkInterface} The initialized watermark object with specified or default properties.
+     */
+    private createWatermark(config: WatermarkConfig): WatermarkInterface {
+        const watermark: WatermarkInterface = {
+            enabled: new UntypedFormControl(config.enabled ?? true),
+            text: new UntypedFormControl(config.text ?? ''),
+            posX: new UntypedFormControl(config.posX ?? 0),
+            posY: new UntypedFormControl(config.posY ?? 0),
+            angle: new UntypedFormControl(config.angle ?? 0),
+            opacity: new UntypedFormControl(config.opacity ?? 1),
+            font: new UntypedFormControl(config.font ?? 'helvetica'),
+            size: new UntypedFormControl(config.size ?? 12),
+            color: new UntypedFormControl(config.color ?? '#000000')
+        };
+
+        if (!this.functions.empty(config.dateFormat)) {
+            watermark.dateFormat = new UntypedFormControl(config.dateFormat);
         }
-        return false;
+
+        return watermark;
     }
 }

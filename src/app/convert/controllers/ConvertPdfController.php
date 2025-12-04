@@ -21,6 +21,7 @@ use Docserver\controllers\DocserverController;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Exception;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
 use Respect\Validation\Validator;
@@ -43,6 +44,7 @@ class ConvertPdfController
     {
         $tmpPath = CoreConfigModel::getTmpPath();
         $extension = pathinfo($aArgs['fullFilename'], PATHINFO_EXTENSION);
+        $output = $return = null;
         if (strtolower($extension) == 'html' || strtolower($extension) == 'htm') {
             $pdfFilepath = str_replace('.' . $extension, '', $aArgs['fullFilename']) . '.pdf';
             $command = "wkhtmltopdf -B 10mm -L 10mm -R 10mm -T 10mm --load-error-handling ignore" .
@@ -95,7 +97,15 @@ class ConvertPdfController
             }
 
             ConvertPdfController::addBom($aArgs['fullFilename']);
-            $command = "timeout 30 unoconv -f pdf " . escapeshellarg($aArgs['fullFilename']);
+            $isLegacyConversionEnable = (new Environment())->isLegacyConversionEnabled();
+
+            if ($isLegacyConversionEnable) {
+                $command = "timeout 30 unoconv -f pdf " . escapeshellarg($aArgs['fullFilename']);
+            } else {
+                //The soffice command is LibreOffice, trust.
+                $command = "timeout 30 soffice --headless --convert-to pdf --outdir $tmpPath " .
+                    escapeshellarg($aArgs['fullFilename']);
+            }
 
             exec('export HOME=' . $tmpPath . ' && ' . $command . ' 2>&1', $output, $return);
         }
@@ -121,7 +131,10 @@ class ConvertPdfController
         $docInfo = pathinfo($aArgs['fullFilename']);
         $tmpPath = CoreConfigModel::getTmpPath();
         if (!file_exists($tmpPath . $docInfo["filename"] . '.pdf')) {
-            return ['errors' => '[ConvertPdf]  Conversion failed ! ' . implode(" ", $convertedFile['output'])];
+            return [
+                'errors' => '[ConvertPdf] ' . _CONVERSION_FAILED,
+                'details' => implode(" ", $convertedFile['output'])
+            ];
         } else {
             return ['fullFilename' => $tmpPath . $docInfo["filename"] . '.pdf'];
         }
@@ -201,7 +214,8 @@ class ConvertPdfController
 
             if (!file_exists($tmpPath . $fileNameOnTmp . '.pdf')) {
                 return [
-                    'errors' => '[ConvertPdf]  Conversion failed ! ' . implode(" ", $convertedFile['output'])
+                    'errors' => _CONVERSION_FAILED,
+                    'details' => $convertedFile['output']
                 ];
             }
         }
@@ -250,7 +264,7 @@ class ConvertPdfController
 
     /**
      * @param array $aArgs
-     * @return array|string[]
+     * @return array
      * @throws Exception
      */
     public static function convertFromEncodedResource(array $aArgs): array
@@ -270,7 +284,10 @@ class ConvertPdfController
         ]);
 
         if (!file_exists($tmpPath . $tmpFilename . '.pdf')) {
-            return ['errors' => '[ConvertPdf]  Conversion failed ! ' . implode(" ", $convertedFile['output'])];
+            return [
+                'errors' => '[ConvertPdf] ' . _CONVERSION_FAILED,
+                'details' => implode(" ", $convertedFile['output'])
+            ];
         }
 
         if (is_file("{$tmpPath}{$tmpFilename}.{$aArgs['extension']}")) {
@@ -304,7 +321,7 @@ class ConvertPdfController
             $resource = ResModel::getById(['resId' => $args['resId'], 'select' => ['version']]);
 
             $convertedDocument = AdrModel::getDocuments([
-                'select'  => ['id', 'docserver_id', 'path', 'filename', 'fingerprint'],
+                'select'  => ['id', 'docserver_id', 'path', 'filename', 'fingerprint', 'type'],
                 'where'   => ['res_id = ?', 'type in (?)', 'version = ?'],
                 'data'    => [$args['resId'], ['PDF', 'SIGN'], $resource['version']],
                 'orderBy' => ["type='SIGN' DESC"],
@@ -409,10 +426,10 @@ class ConvertPdfController
     }
 
     /**
-     * @param $filePath
+     * @param  string  $filePath
      * @return void
      */
-    public static function addBom($filePath): void
+    public static function addBom(string $filePath): void
     {
         $extension = pathinfo($filePath, PATHINFO_EXTENSION);
         if (strtolower($extension) == strtolower('txt')) {
@@ -479,15 +496,15 @@ class ConvertPdfController
                     'errors' => 'File accepted but can not be converted in pdf'
                 ]);
             }
-            $convertion = ConvertPdfController::convertFromEncodedResource([
+            $conversion = ConvertPdfController::convertFromEncodedResource([
                 'encodedResource' => $body['base64'],
                 'context'         => $body['context'] ?? null,
                 'extension'       => $ext
             ]);
-            if (empty($convertion['errors'])) {
-                return $response->withJson($convertion);
+            if (empty($conversion['errors'])) {
+                return $response->withJson($conversion);
             } else {
-                return $response->withStatus(400)->withJson($convertion);
+                return $response->withStatus(400)->withJson($conversion);
             }
         }
     }
@@ -522,14 +539,14 @@ class ConvertPdfController
         $queryParams = $request->getQueryParams();
         if (!empty($queryParams['convert'])) {
             if (ConvertPdfController::canConvert(['extension' => $extension])) {
-                $convertion = ConvertPdfController::convertFromEncodedResource([
+                $conversion = ConvertPdfController::convertFromEncodedResource([
                     'encodedResource' => $encodedResource,
                     'extension'       => $extension
                 ]);
-                if (!empty($convertion['errors'])) {
-                    $encodedFiles['convertedResourceErrors'] = $convertion['errors'];
+                if (!empty($conversion['errors'])) {
+                    $encodedFiles['convertedResourceErrors'] = $conversion['errors'];
                 } else {
-                    $encodedFiles['encodedConvertedResource'] = $convertion['encodedResource'];
+                    $encodedFiles['encodedConvertedResource'] = $conversion['encodedResource'];
                 }
             }
         }
@@ -557,14 +574,14 @@ class ConvertPdfController
             return $response->withStatus(400)->withJson(['errors' => 'Format can not be converted']);
         }
 
-        $convertion = ConvertPdfController::convertFromEncodedResource([
+        $conversion = ConvertPdfController::convertFromEncodedResource([
             'encodedResource' => $body['encodedFile'],
             'extension'       => $body['format']
         ]);
-        if (!empty($convertion['errors'])) {
-            return $response->withStatus(400)->withJson(['errors' => $convertion['errors']]);
+        if (!empty($conversion['errors'])) {
+            return $response->withStatus(400)->withJson(['errors' => $conversion['errors']]);
         }
 
-        return $response->withJson($convertion);
+        return $response->withJson($conversion);
     }
 }

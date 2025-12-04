@@ -27,8 +27,9 @@ use SrcCore\models\CoreConfigModel;
 use stdClass;
 use User\models\UserModel;
 
-// phpcs:ignore
+// phpcs:disable
 require_once 'modules/export_seda/Controllers/ReceiveMessage.php';
+// phpcs:enable
 
 class MessageExchangeReviewController
 {

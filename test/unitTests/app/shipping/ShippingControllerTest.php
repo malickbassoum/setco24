@@ -1,14 +1,16 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 namespace MaarchCourrier\Tests\app\shipping;
 
+use Exception;
+use MaarchCourrier\Authorization\Domain\Problem\MainResourceOutOfPerimeterProblem;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
@@ -20,27 +22,30 @@ use User\models\UserModel;
 
 class ShippingControllerTest extends CourrierTestCase
 {
-    private static $id = null;
-    private static $resId = null;
+    private static ?int $id = null;
+    private static ?int $resId = null;
 
+    /**
+     * @throws Exception
+     */
     public function testCreate()
     {
-        $shipping    = new ShippingTemplateController();
+        $shipping = new ShippingTemplateController();
 
         $args = [
-            'label'           => 'TEST',
-            'description'     => 'description du TEST',
-            'options'         => [
-                'shaping'    => ['color', 'duplexPrinting', 'addressPage'],
-                'sendMode'   => 'fast'
+            'label'       => 'TEST',
+            'description' => 'description du TEST',
+            'options'     => [
+                'shaping'  => ['color', 'duplexPrinting', 'addressPage', 'envelopeWindowsType'],
+                'sendMode' => 'fast'
             ],
-            'fee'             => ['firstPagePrice' => 0, 'nextPagePrice' => 2, 'postagePrice' => 12],
-            'entities'        => [1, 2],
-            'account'         => ['id' => 'toto', 'password' => '1234']
+            'fee'         => ['firstPagePrice' => 0, 'nextPagePrice' => 2, 'postagePrice' => 12],
+            'entities'    => [1, 2],
+            'account'     => ['id' => 'toto', 'password' => '1234']
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $shipping->create($fullRequest, new Response());
+        $response = $shipping->create($fullRequest, new Response());
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -51,7 +56,7 @@ class ShippingControllerTest extends CourrierTestCase
         $args = [
             'description' => 'description too long !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!',
             'options'     => [
-                'shaping'  => ['color', 'duplexPrinting', 'addressPage'],
+                'shaping'  => ['color', 'duplexPrinting', 'addressPage', 'envelopeWindowsType'],
                 'sendMode' => 'fast'
             ],
             'fee'         => ['firstPagePrice' => 1, 'nextPagePrice' => 2, 'postagePrice' => -12],
@@ -60,7 +65,7 @@ class ShippingControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $shipping->create($fullRequest, new Response());
+        $response = $shipping->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -73,7 +78,7 @@ class ShippingControllerTest extends CourrierTestCase
         $args = [
             'description' => 'description',
             'options'     => [
-                'shaping'  => ['color', 'duplexPrinting', 'addressPage'],
+                'shaping'  => ['color', 'duplexPrinting', 'addressPage', 'envelopeWindowsType'],
                 'sendMode' => 'fast'
             ],
             'fee'         => ['firstPagePrice' => 1, 'nextPagePrice' => 2, 'postagePrice' => 12],
@@ -82,7 +87,7 @@ class ShippingControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $shipping->create($fullRequest, new Response());
+        $response = $shipping->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -94,7 +99,7 @@ class ShippingControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response  = $shipping->create($fullRequest, new Response());
+        $response = $shipping->create($fullRequest, new Response());
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
         $this->assertSame('Service forbidden', $responseBody->errors);
@@ -104,12 +109,15 @@ class ShippingControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetById()
     {
         $request = $this->createRequest('GET');
-        $shipping    = new ShippingTemplateController();
+        $shipping = new ShippingTemplateController();
 
-        $response  = $shipping->getById($request, new Response(), ['id' => self::$id]);
+        $response = $shipping->getById($request, new Response(), ['id' => self::$id]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -119,6 +127,7 @@ class ShippingControllerTest extends CourrierTestCase
         $this->assertSame('color', $responseBody->shipping->options->shaping[0]);
         $this->assertSame('duplexPrinting', $responseBody->shipping->options->shaping[1]);
         $this->assertSame('addressPage', $responseBody->shipping->options->shaping[2]);
+        $this->assertSame('envelopeWindowsType', $responseBody->shipping->options->shaping[3]);
         $this->assertSame('fast', $responseBody->shipping->options->sendMode);
         $this->assertSame(0, $responseBody->shipping->fee->firstPagePrice);
         $this->assertSame(2, $responseBody->shipping->fee->nextPagePrice);
@@ -127,12 +136,12 @@ class ShippingControllerTest extends CourrierTestCase
         $this->assertNotNull($responseBody->entities);
 
         ######## ERROR #############
-        $response  = $shipping->getById($request, new Response(), ['id' => 999999999]);
+        $response = $shipping->getById($request, new Response(), ['id' => 999999999]);
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
         $this->assertSame('Shipping does not exist', $responseBody->errors);
 
-        $response  = $shipping->getById($request, new Response(), ['id' => 'wrong format']);
+        $response = $shipping->getById($request, new Response(), ['id' => 'wrong format']);
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
         $this->assertSame('id is not an integer', $responseBody->errors);
@@ -141,7 +150,7 @@ class ShippingControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response  = $shipping->getById($request, new Response(), ['id' => self::$id]);
+        $response = $shipping->getById($request, new Response(), ['id' => self::$id]);
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
         $this->assertSame('Service forbidden', $responseBody->errors);
@@ -151,12 +160,15 @@ class ShippingControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetList()
     {
         $request = $this->createRequest('GET');
-        $shipping    = new ShippingTemplateController();
+        $shipping = new ShippingTemplateController();
 
-        $response  = $shipping->get($request, new Response());
+        $response = $shipping->get($request, new Response());
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertNotNull($responseBody->shippings);
@@ -170,7 +182,7 @@ class ShippingControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response  = $shipping->get($request, new Response());
+        $response = $shipping->get($request, new Response());
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
         $this->assertSame('Service forbidden', $responseBody->errors);
@@ -180,22 +192,25 @@ class ShippingControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testUpdate()
     {
         $args = [
-            'label'           => 'TEST 2',
-            'description'     => 'description du test 2',
-            'options'         => [
-                'shaping'    => ['color', 'address_page'],
-                'sendMode'   => 'fast'
+            'label'       => 'TEST 2',
+            'description' => 'description du test 2',
+            'options'     => [
+                'shaping'  => ['color', 'address_page'],
+                'sendMode' => 'fast'
             ],
-            'fee'        => ['firstPagePrice' => 10, 'nextPagePrice' => 20, 'postagePrice' => 12],
-            'account'    => ['id' => 'toto', 'password' => '1234'],
-            'subscribed' => false
+            'fee'         => ['firstPagePrice' => 10, 'nextPagePrice' => 20, 'postagePrice' => 12],
+            'account'     => ['id' => 'toto', 'password' => '1234'],
+            'subscribed'  => false
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
-        $shipping    = new ShippingTemplateController();
+        $shipping = new ShippingTemplateController();
         $response = $shipping->update($fullRequest, new Response(), ['id' => self::$id]);
 
         $responseBody = json_decode((string)$response->getBody());
@@ -203,9 +218,9 @@ class ShippingControllerTest extends CourrierTestCase
         $this->assertSame('success', $responseBody->success);
 
         $request = $this->createRequest('GET');
-        $shipping    = new ShippingTemplateController();
+        $shipping = new ShippingTemplateController();
 
-        $response  = $shipping->getById($request, new Response(), ['id' => self::$id]);
+        $response = $shipping->getById($request, new Response(), ['id' => self::$id]);
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertNotEmpty($responseBody);
@@ -225,14 +240,14 @@ class ShippingControllerTest extends CourrierTestCase
                 'shaping'  => ['color', 'duplexPrinting', 'addressPage'],
                 'sendMode' => 'fast'
             ],
-            'fee'        => ['firstPagePrice' => 1, 'nextPagePrice' => 2, 'postagePrice' => 12],
-            'account'    => ['id' => 'toto', 'password' => '1234'],
-            'entities'   => 'wrong format',
-            'subscribed' => false
+            'fee'         => ['firstPagePrice' => 1, 'nextPagePrice' => 2, 'postagePrice' => 12],
+            'account'     => ['id' => 'toto', 'password' => '1234'],
+            'entities'    => 'wrong format',
+            'subscribed'  => false
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
-        $response     = $shipping->update($fullRequest, new Response(), ['id' => 'wrong format']);
+        $response = $shipping->update($fullRequest, new Response(), ['id' => 'wrong format']);
         $this->assertSame(500, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -248,13 +263,13 @@ class ShippingControllerTest extends CourrierTestCase
                 'shaping'  => ['color', 'address_page'],
                 'sendMode' => 'fast'
             ],
-            'fee'        => ['firstPagePrice' => 10, 'nextPagePrice' => 20, 'postagePrice' => 12],
-            'account'    => ['id' => 'toto'],
-            'subscribed' => false
+            'fee'         => ['firstPagePrice' => 10, 'nextPagePrice' => 20, 'postagePrice' => 12],
+            'account'     => ['id' => 'toto'],
+            'subscribed'  => false
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
-        $shipping    = new ShippingTemplateController();
+        $shipping = new ShippingTemplateController();
         $response = $shipping->update($fullRequest, new Response(), ['id' => self::$id]);
 
         $responseBody = json_decode((string)$response->getBody());
@@ -265,7 +280,7 @@ class ShippingControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response  = $shipping->update($request, new Response(), ['id' => self::$id]);
+        $response = $shipping->update($request, new Response(), ['id' => self::$id]);
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
         $this->assertSame('Service forbidden', $responseBody->errors);
@@ -275,10 +290,13 @@ class ShippingControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testDelete()
     {
         $request = $this->createRequest('DELETE');
-        $shipping    = new ShippingTemplateController();
+        $shipping = new ShippingTemplateController();
 
         $response = $shipping->delete($request, new Response(), ['id' => self::$id]);
         $responseBody = json_decode((string)$response->getBody());
@@ -298,7 +316,7 @@ class ShippingControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response  = $shipping->delete($request, new Response(), ['id' => self::$id]);
+        $response = $shipping->delete($request, new Response(), ['id' => self::$id]);
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
         $this->assertSame('Service forbidden', $responseBody->errors);
@@ -308,12 +326,15 @@ class ShippingControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testInitShipping()
     {
         $request = $this->createRequest('GET');
-        $shipping    = new ShippingTemplateController();
+        $shipping = new ShippingTemplateController();
 
-        $response  = $shipping->initShipping($request, new Response());
+        $response = $shipping->initShipping($request, new Response());
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertNotNull($responseBody->entities);
@@ -328,7 +349,7 @@ class ShippingControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response  = $shipping->initShipping($request, new Response());
+        $response = $shipping->initShipping($request, new Response());
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
         $this->assertSame('Service forbidden', $responseBody->errors);
@@ -338,6 +359,9 @@ class ShippingControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetByResId()
     {
         $GLOBALS['login'] = 'cchaplin';
@@ -376,7 +400,7 @@ class ShippingControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('POST', $argsMailNew);
 
-        $response     = $resController->create($fullRequest, new Response());
+        $response = $resController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         self::$resId = $responseBody['resId'];
         $this->assertIsInt(self::$resId);
@@ -386,8 +410,8 @@ class ShippingControllerTest extends CourrierTestCase
             'documentId'        => self::$resId,
             'documentType'      => 'resource',
             'options'           => json_encode([
-                'shaping'    => ['color', 'duplexPrinting', 'addressPage'],
-                'sendMode'   => 'fast'
+                'shaping'  => ['color', 'duplexPrinting', 'addressPage'],
+                'sendMode' => 'fast'
             ]),
             'fee'               => 2,
             'recipientEntityId' => 13,
@@ -400,13 +424,13 @@ class ShippingControllerTest extends CourrierTestCase
         $request = $this->createRequest('GET');
 
         // Fail
-        $response  = ShippingController::getByResId($request, new Response(), ['resId' => self::$resId * 1000]);
+        $response = ShippingController::getByResId($request, new Response(), ['resId' => self::$resId * 1000]);
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
 
         // Success
-        $response  = ShippingController::getByResId($request, new Response(), ['resId' => self::$resId]);
+        $response = ShippingController::getByResId($request, new Response(), ['resId' => self::$resId]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -418,12 +442,258 @@ class ShippingControllerTest extends CourrierTestCase
 
         ResModel::delete([
             'where' => ['res_id in (?)'],
-            'data' => [[self::$resId]]
+            'data'  => [[self::$resId]]
         ]);
 
         $res = ResModel::getById(['resId' => self::$resId, 'select' => ['*']]);
         $this->assertIsArray($res);
         $this->assertEmpty($res);
+
+        $GLOBALS['login'] = 'superadmin';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testGetMailevaShippingInfoByResId()
+    {
+        $GLOBALS['login'] = 'cchaplin';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+
+        $resController = new ResController();
+
+        //  CREATE
+        $fileContent = file_get_contents('test/unitTests/samples/test.txt');
+        $encodedFile = base64_encode($fileContent);
+
+        $argsMailNew = [
+            'modelId'          => 1,
+            'status'           => 'NEW',
+            'encodedFile'      => $encodedFile,
+            'format'           => 'txt',
+            'confidentiality'  => false,
+            'documentDate'     => '2019-01-01 17:18:47',
+            'arrivalDate'      => '2019-01-01 17:18:47',
+            'processLimitDate' => '2029-01-01',
+            'doctype'          => 102,
+            'destination'      => 15,
+            'initiator'        => 15,
+            'subject'          => 'Breaking News : Superman is alive - PHP unit',
+            'typist'           => 19,
+            'priority'         => 'poiuytre1357nbvc',
+            'followed'         => true,
+            'diffusionList'    => [
+                [
+                    'id'   => 11,
+                    'type' => 'user',
+                    'mode' => 'dest'
+                ]
+            ]
+        ];
+        $fullRequest = $this->createRequestWithBody('POST', $argsMailNew);
+
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+        self::$resId = $responseBody['resId'];
+        $this->assertIsInt(self::$resId);
+
+        $sendingId = 'sending-id';
+        ShippingModel::create([
+            'userId'            => $GLOBALS['id'],
+            'documentId'        => self::$resId,
+            'documentType'      => 'resource',
+            'options'           => json_encode([
+                'shaping'  => ['color', 'duplexPrinting', 'addressPage'],
+                'sendMode' => 'fast'
+            ]),
+            'fee'               => 2,
+            'recipientEntityId' => 13,
+            'accountId'         => 'toto',
+            'recipients'        => json_encode([['', 'Maarch SARL', 'Contact Maarch']]),
+            'actionId'          => 1,
+            'sendingId'         => $sendingId
+        ]);
+
+        $controller = new ShippingController();
+        $request = $this->createRequest('GET');
+
+        $this->expectException(MainResourceOutOfPerimeterProblem::class);
+        $controller->getMailevaShippingInfoByResId(
+            $request,
+            new Response(),
+            ['resId' => self::$resId * 1000]
+        );
+
+        $response = $controller->getMailevaShippingInfoByResId($request, new Response(), ['resId' => self::$resId]);
+        $this->assertSame(200, $response->getStatusCode());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        $this->assertIsArray($responseBody);
+        $this->assertNotEmpty($responseBody);
+        $this->assertSame($sendingId, $responseBody[0]['sendingId']);
+        $this->assertSame($GLOBALS['id'], $responseBody[0]['userId']);
+        $this->assertIsString($responseBody[0]['userLabel']);
+        $this->assertNotEmpty($responseBody[0]['creationDate']);
+        $this->assertIsArray($responseBody[0]['recipients']);
+        $this->assertSame('Maarch SARL', $responseBody[0]['recipients'][0]['company']);
+        $this->assertSame('Contact Maarch', $responseBody[0]['recipients'][0]['contactLabel']);
+
+        ResModel::delete([
+            'where' => ['res_id in (?)'],
+            'data'  => [[self::$resId]]
+        ]);
+
+        $res = ResModel::getById(['resId' => self::$resId, 'select' => ['*']]);
+        $this->assertIsArray($res);
+        $this->assertEmpty($res);
+
+        $GLOBALS['login'] = 'superadmin';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testDuplicateSendingIds()
+    {
+        $GLOBALS['login'] = 'cchaplin';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+
+        $resController = new ResController();
+
+        // Créer une ressource de test
+        $fileContent = file_get_contents('test/unitTests/samples/test.txt');
+        $encodedFile = base64_encode($fileContent);
+
+        $argsMailNew = [
+            'modelId'          => 1,
+            'status'           => 'NEW',
+            'encodedFile'      => $encodedFile,
+            'format'           => 'txt',
+            'confidentiality'  => false,
+            'documentDate'     => '2019-01-01 17:18:47',
+            'arrivalDate'      => '2019-01-01 17:18:47',
+            'processLimitDate' => '2029-01-01',
+            'doctype'          => 102,
+            'destination'      => 15,
+            'initiator'        => 15,
+            'subject'          => 'Test Duplicate Shipping - PHP unit',
+            'typist'           => 19,
+            'priority'         => 'poiuytre1357nbvc',
+            'followed'         => true,
+            'diffusionList'    => [
+                [
+                    'id'   => 11,
+                    'type' => 'user',
+                    'mode' => 'dest'
+                ]
+            ]
+        ];
+        $fullRequest = $this->createRequestWithBody('POST', $argsMailNew);
+
+        $response = $resController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+        self::$resId = $responseBody['resId'];
+        $this->assertIsInt(self::$resId);
+
+        // Créer plusieurs expéditions avec le même sending_id
+        $sameSendingId = 'duplicate-sending-id';
+
+        // Première expédition
+        ShippingModel::create([
+            'userId'            => $GLOBALS['id'],
+            'documentId'        => self::$resId,
+            'documentType'      => 'resource',
+            'options'           => json_encode([
+                'shaping'  => ['color', 'duplexPrinting'],
+                'sendMode' => 'fast'
+            ]),
+            'fee'               => 2,
+            'recipientEntityId' => 13,
+            'accountId'         => 'toto',
+            'recipients'        => json_encode([['', 'Company 1', 'Contact 1']]),
+            'actionId'          => 1,
+            'sendingId'         => $sameSendingId
+        ]);
+
+        // Deuxième expédition avec le même sending_id mais des données différentes
+        ShippingModel::create([
+            'userId'            => $GLOBALS['id'],
+            'documentId'        => self::$resId,
+            'documentType'      => 'resource',
+            'options'           => json_encode([
+                'shaping'  => ['blackAndWhite'],
+                'sendMode' => 'slow'
+            ]),
+            'fee'               => 5,
+            'recipientEntityId' => 14,
+            'accountId'         => 'toto2',
+            'recipients'        => json_encode([['', 'Company 2', 'Contact 2']]),
+            'actionId'          => 2,
+            'sendingId'         => $sameSendingId
+        ]);
+
+        // Troisième expédition avec un sending_id différent (mais toujours de type resource)
+        $differentSendingId = 'different-sending-id';
+        ShippingModel::create([
+            'userId'            => $GLOBALS['id'],
+            'documentId'        => self::$resId,
+            'documentType'      => 'resource', // Utiliser resource au lieu de attachment
+            'options'           => json_encode([
+                'shaping'  => ['color']
+            ]),
+            'fee'               => 3,
+            'recipientEntityId' => 15,
+            'accountId'         => 'toto3',
+            'recipients'        => json_encode([['', 'Company 3', 'Contact 3']]),
+            'actionId'          => 3,
+            'sendingId'         => $differentSendingId
+        ]);
+
+        $controller = new ShippingController();
+        $request = $this->createRequest('GET');
+
+        $response = $controller->getMailevaShippingInfoByResId($request, new Response(), ['resId' => self::$resId]);
+        $this->assertSame(200, $response->getStatusCode());
+        $responseBody = json_decode((string)$response->getBody(), true);
+
+        // Vérifier que nous avons 2 expéditions (le duplicate a été ignoré)
+        $this->assertCount(2, $responseBody, "Le nombre d'expéditions retournées est incorrect");
+
+        $sendingIds = array_column($responseBody, 'sendingId');
+
+        // Vérifier que le premier sending_id dupliqué existe une seule fois
+        $this->assertCount(1, array_filter($sendingIds, function ($id) use ($sameSendingId) {
+            return $id === $sameSendingId;
+        }), "Le sending_id dupliqué doit apparaître une seule fois");
+
+        // Vérifier que le différent sending_id est présent
+        $this->assertContains($differentSendingId, $sendingIds, "Le sending_id différent doit être présent");
+
+        // Vérifier plus en détail l'expédition dupliquée
+        $duplicateShipping = null;
+        foreach ($responseBody as $shipping) {
+            if ($shipping['sendingId'] === $sameSendingId) {
+                $duplicateShipping = $shipping;
+                break;
+            }
+        }
+
+        $this->assertNotNull($duplicateShipping, "L'expédition avec ID en double n'a pas été trouvée");
+        $this->assertCount(1, $duplicateShipping['recipients'], "Recipients doit contenir un seul élément");
+        $this->assertSame('Company 1', $duplicateShipping['recipients'][0]['company']);
+        $this->assertSame('Contact 1', $duplicateShipping['recipients'][0]['contactLabel']);
+
+        // Nettoyage
+        ResModel::delete([
+            'where' => ['res_id in (?)'],
+            'data'  => [[self::$resId]]
+        ]);
 
         $GLOBALS['login'] = 'superadmin';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);

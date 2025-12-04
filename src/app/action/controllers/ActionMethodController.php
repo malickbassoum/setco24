@@ -16,16 +16,12 @@ use Action\models\ActionModel;
 use Action\models\BasketPersistenceModel;
 use Action\models\ResMarkAsReadModel;
 use Alfresco\controllers\AlfrescoController;
-use DateTime;
-use Exception;
-use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
-use MaarchCourrier\SignatureBook\Infrastructure\Repository\ResourceToSignRepository;
-use Multigest\controllers\MultigestController;
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use Basket\models\BasketModel;
 use Convert\controllers\ConvertPdfController;
 use Convert\models\AdrModel;
+use DateTime;
 use Docserver\controllers\DocserverController;
 use Docserver\models\DocserverModel;
 use Entity\controllers\ListInstanceController;
@@ -33,20 +29,36 @@ use Entity\models\EntityModel;
 use Entity\models\ListInstanceHistoryModel;
 use Entity\models\ListInstanceModel;
 use Entity\models\ListTemplateModel;
+use Exception;
+use ExportSeda\controllers\ExportSEDATrait;
 use ExternalSignatoryBook\controllers\MaarchParapheurController;
 use Folder\models\ResourceFolderModel;
 use History\controllers\HistoryController;
+use MaarchCourrier\Authorization\Domain\Problem\PrivilegeForbiddenProblem;
+use MaarchCourrier\Core\Domain\Entity\Problem\EntityDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\Core\Domain\Problem\ParameterArrayCanNotBeEmptyProblem;
+use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
+use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\DiffusionList\Infrastructure\Factory\AddUserEntityAsCopyActionFactory;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\MailevaShippingTrait;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\ContinueCircuitActionFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\InterruptCircuitActionFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\RejectVisaBackToPreviousActionFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow\ResetWorkflowInSignatureBookActionFactory;
+use MaarchCourrier\User\Domain\User;
 use MessageExchange\controllers\MessageExchangeReviewController;
+use Multigest\controllers\MultigestController;
 use Note\models\NoteEntityModel;
 use Note\models\NoteModel;
 use Parameter\models\ParameterModel;
 use RegisteredMail\controllers\RegisteredMailTrait;
-use ExportSeda\controllers\ExportSEDATrait;
 use Resource\controllers\ResController;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
 use Resource\models\ResourceContactModel;
 use Respect\Validation\Validator;
+use SignatureBook\controllers\SignatureBookController;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabaseModel;
@@ -54,21 +66,24 @@ use SrcCore\models\ValidatorModel;
 use Tag\models\ResourceTagModel;
 use Throwable;
 use User\models\UserModel;
-use SignatureBook\controllers\SignatureBookController;
 
 class ActionMethodController
 {
     use AcknowledgementReceiptTrait;
     use RegisteredMailTrait;
-    use ShippingTrait;
+    use MailevaShippingTrait;
     use ExternalSignatoryBookTrait;
     use ExportSEDATrait;
 
+    public const COMPONENTS_ACTIONS_REQUIRE_ALL_RESOURCES = [
+        'sendShippingAction' => 'sendMailevaShippingAction',
+    ];
     public const COMPONENTS_ACTIONS = [
         'confirmAction'                             => null,
         'closeMailAction'                           => 'closeMailAction',
         'closeMailWithAttachmentsOrNotesAction'     => 'closeMailWithAttachmentsOrNotesAction',
         'redirectAction'                            => 'redirect',
+        'addUserEntityAsCopyAction'                 => 'addUserEntityAsCopyAction',
         'closeAndIndexAction'                       => 'closeMailAction',
         'updateDepartureDateAction'                 => 'updateDepartureDateAction',
         'enabledBasketPersistenceAction'            => 'enabledBasketPersistenceAction',
@@ -78,7 +93,6 @@ class ActionMethodController
         'sendExternalNoteBookAction'                => 'sendExternalNoteBookAction',
         'createAcknowledgementReceiptsAction'       => 'createAcknowledgementReceipts',
         'updateAcknowledgementSendDateAction'       => 'updateAcknowledgementSendDateAction',
-        'sendShippingAction'                        => 'createMailevaShippings',
         'sendSignatureBookAction'                   => 'sendSignatureBook',
         'continueVisaCircuitAction'                 => 'continueVisaCircuit',
         'redirectInitiatorEntityAction'             => 'redirectInitiatorEntityAction',
@@ -124,14 +138,25 @@ class ActionMethodController
         );
         $action['parameters'] = json_decode($action['parameters'], true);
 
+        $closedActions = ActionModel::get([
+            'select' => ['distinct id_status'],
+            'where'  => ['component in (?)'],
+            'data'   => [['closeMailAction', 'closeMailWithAttachmentsOrNotesAction', 'closeAndIndexAction']]
+        ]);
+        $closedStatus = array_column($closedActions, 'id_status');
+
         if (empty($args['finishInScript'])) {
             $status = !empty($action['parameters']['successStatus'])
                 ? $action['parameters']['successStatus'] : $action['id_status'];
             if (!empty($status) && $status != '_NOSTATUS_') {
                 $set['status'] = $status;
+                $closingDate = in_array($status, $closedStatus) ? 'CURRENT_TIMESTAMP' : null;
+                $set['closing_date'] = $closingDate;
             }
         } elseif (!empty($action['id_status']) && $action['id_status'] != '_NOSTATUS_') {
             $set['status'] = $action['id_status'];
+            $closingDate = in_array($action, $closedStatus) ? 'CURRENT_TIMESTAMP' : null;
+            $set['closing_date'] = $closingDate;
         }
 
         ResModel::update([
@@ -398,22 +423,73 @@ class ActionMethodController
                 );
             }
         }
-
         $listInstances = array_merge($listInstances, $args['data']['listInstances']);
+
+        $alreadyInListinstances = [];
+        foreach ($listInstances as $instance) {
+            $alreadyInListinstances[] =
+                $instance['item_id'] . "_" . $instance['item_type'] . "_" . $instance['item_mode'];
+        }
+        if (!empty($args['action']['parameters']['keepDestForRedirection'])) {
+            $listInstancesDest = ListInstanceModel::get(
+                [
+                    'select' => ['*'],
+                    'where'  => ['res_id = ?', 'difflist_type = ?', 'item_mode = ?'],
+                    'data'   => [$args['resId'], 'entity_id', 'dest']
+                ]
+            );
+            if (!empty($listInstancesDest)) {
+                $listInstancesDest[0]['item_mode'] = 'cc';
+                if (
+                    !in_array(
+                        $listInstancesDest[0]['item_id'] . "_" . $listInstancesDest[0]['item_type'] . "_cc",
+                        $alreadyInListinstances
+                    )
+                ) {
+                    $listInstances[] = $listInstancesDest[0];
+                }
+            }
+        }
         $controller = ListInstanceController::updateListInstance([
             'data'      => [
                 [
                     'resId'         => $args['resId'],
                     'listInstances' => $listInstances,
-                    'destination'   => $args['data']['destination']
+                    'destination'   => $args['data']['destination'] ?? null
                 ]
             ],
             'userId'    => $GLOBALS['id'],
             'fullRight' => true
         ]);
+
         if (!empty($controller['errors'])) {
             return ['errors' => [$controller['errors']]];
         }
+
+        return true;
+    }
+
+    /**
+     * @param array $args
+     * @return bool|array
+     * @throws ParameterArrayCanNotBeEmptyProblem
+     * @throws PrivilegeForbiddenProblem
+     * @throws ResourceDoesNotExistProblem
+     * @throws EntityDoesNotExistProblem
+     * @throws UserDoesNotExistProblem
+     * @throws Exception
+     */
+    public static function addUserEntityAsCopyAction(array $args): bool|array
+    {
+        ValidatorModel::notEmpty($args, ['resId', 'data']);
+        ValidatorModel::intVal($args, ['resId']);
+        ValidatorModel::arrayType($args, ['data']);
+
+        $addUserToCopy = AddUserEntityAsCopyActionFactory::create();
+        $addUserToCopy->execute(
+            $args['resId'],
+            $args['data']
+        );
 
         return true;
     }
@@ -592,14 +668,23 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
-        $continueCircuitAction = ContinueCircuitActionFactory::create();
-        if (empty($args['data']['cookieSession'])) {
-            $args['data']['cookieSession'] = $_COOKIE['PHPSSID'] ?? null;
-        }
-        try {
-            $continueCircuitAction->execute($args['resId'], $args['data'], $args['note']);
-        } catch (Throwable $th) {
-            return ['errors' => [$th->getMessage()]];
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled()) {
+            $continueCircuitAction = ContinueCircuitActionFactory::create();
+            if (empty($args['data']['cookieSession'])) {
+                $args['data']['cookieSession'] = $_COOKIE['PHPSSID'] ?? null;
+            }
+            $basketOwner = (new User())
+                ->setId($args['userId']);
+
+            $continueCircuitAction->execute(
+                $args['resId'],
+                $args['data'],
+                $args['note'],
+                $basketOwner,
+                $args['basketId'],
+                $args['groupId']
+            );
         }
 
         $listInstance = ListInstanceModel::get([
@@ -616,14 +701,6 @@ class ActionMethodController
         $set = ['process_date' => 'CURRENT_TIMESTAMP'];
         if ($listInstance[0]['item_id'] != $GLOBALS['id']) {
             $set['delegate'] = $GLOBALS['id'];
-        }
-
-        if ($listInstance[0]['requested_signature']) {
-            // Test si la pièce est signée
-            $resourceRepository = new ResourceToSignRepository();
-            if ($resourceRepository->isResourceSigned($args['resId'])) {
-                $set['signatory'] = "true";
-            }
         }
 
         ListInstanceModel::update([
@@ -703,7 +780,7 @@ class ActionMethodController
 
     /**
      * @param array $args
-     * @return array[]
+     * @return array
      * @throws Exception
      */
     public static function sendExternalNoteBookAction(array $args): array
@@ -761,7 +838,7 @@ class ActionMethodController
 
     /**
      * @param array $args
-     * @return array[]|true
+     * @return array|true
      * @throws Exception
      */
     public static function rejectVisaBackToPrevious(array $args): bool|array
@@ -777,58 +854,76 @@ class ActionMethodController
             'limit'   => 1
         ]);
 
-        $listInstancesIdsToReset = [];
         if (empty($listInstances[0])) {
-            $hasCircuit = ListInstanceModel::get(
-                [
-                    'select' => [1],
-                    'where'  => ['res_id = ?', 'difflist_type = ?'],
-                    'data'   => [$args['resId'], 'VISA_CIRCUIT']
-                ]
-            );
+            $hasCircuit = ListInstanceModel::get([
+                'select' => [1],
+                'where'  => ['res_id = ?', 'difflist_type = ?'],
+                'data'   => [$args['resId'], 'VISA_CIRCUIT']
+            ]);
             if (!empty($hasCircuit)) {
                 return ['errors' => ['Workflow has ended']];
             } else {
                 return ['errors' => ['No workflow defined']];
             }
-        } else {
-            $hasPrevious = ListInstanceModel::get([
-                'select'  => ['listinstance_id', 'item_id'],
-                'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is not null'],
-                'data'    => [$args['resId'], 'VISA_CIRCUIT'],
-                'orderBy' => ['listinstance_id desc'],
-            ]);
-            if (empty($hasPrevious)) {
-                return ['errors' => ['Workflow not yet started']];
+        }
+
+        $hasPrevious = ListInstanceModel::get([
+            'select'  => ['listinstance_id', 'item_id'],
+            'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is not null'],
+            'data'    => [$args['resId'], 'VISA_CIRCUIT'],
+            'orderBy' => ['listinstance_id desc'],
+        ]);
+        if (empty($hasPrevious)) {
+            return ['errors' => ['Workflow not yet started']];
+        }
+
+        $validFound = false;
+        $listInstancesIdsToReset = [];
+
+        foreach ($hasPrevious as $previous) {
+            $user = UserModel::getById(['id' => $previous['item_id'], 'select' => ['status']]);
+            $listInstancesIdsToReset[] = $previous['listinstance_id'];
+            if (!empty($user) && !in_array($user['status'], ['SPD', 'DEL'])) {
+                $validFound = true;
+                break;
             }
-            $validFound = false;
-            foreach ($hasPrevious as $previous) {
-                $user = UserModel::getById(['id' => $previous['item_id'], 'select' => ['status']]);
-                $listInstancesIdsToReset[] = $previous['listinstance_id'];
-                if (!empty($user) && !in_array($user['status'], ['SPD', 'DEL'])) {
-                    $validFound = true;
-                    break;
-                }
-            }
-            if (!$validFound) {
-                return ['errors' => ['No available previous user to return to']];
+        }
+        if (!$validFound) {
+            return ['errors' => ['No available previous user to return to']];
+        }
+
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled()) {
+            $rejectVisaBackToPreviousAction = RejectVisaBackToPreviousActionFactory::create();
+            try {
+                $basketOwner = (new User())
+                    ->setId($args['userId']);
+                $rejectVisaBackToPreviousAction->execute(
+                    $args['resId'],
+                    $basketOwner,
+                    $args['basketId'],
+                    $args['groupId'],
+                    $args['data']
+                );
+            } catch (Throwable $th) {
+                return ['errors' => [$th->getMessage()]];
             }
         }
 
-        if (!empty($listInstancesIdsToReset)) {
-            ListInstanceModel::update([
-                'set'   => ['process_date' => null, 'process_comment' => null, 'delegate' => null],
-                'where' => ['listinstance_id in (?)'],
-                'data'  => [$listInstancesIdsToReset]
-            ]);
-        }
+        // Here $listInstancesIdsToReset has at least one element
+        // If not the error 'Workflow not yet started' will trigger before
+        ListInstanceModel::update([
+            'set'   => ['process_date' => null, 'process_comment' => null, 'delegate' => null],
+            'where' => ['listinstance_id in (?)'],
+            'data'  => [$listInstancesIdsToReset]
+        ]);
 
         return true;
     }
 
     /**
      * @param array $args
-     * @return array[]|true
+     * @return array|true
      * @throws Exception
      */
     public static function resetVisa(array $args): bool|array
@@ -836,33 +931,12 @@ class ActionMethodController
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
 
-        $inCircuit = ListInstanceModel::get([
-            'select'  => [1],
-            'where'   => ['res_id = ?', 'difflist_type = ?', 'process_date is null'],
-            'data'    => [$args['resId'], 'VISA_CIRCUIT'],
-            'orderBy' => ['listinstance_id'],
-            'limit'   => 1
-        ]);
-        if (empty($inCircuit[0])) {
-            $hasCircuit = ListInstanceModel::get(
-                [
-                    'select' => [1],
-                    'where'  => ['res_id = ?', 'difflist_type = ?'],
-                    'data'   => [$args['resId'], 'VISA_CIRCUIT']
-                ]
-            );
-            if (!empty($hasCircuit)) {
-                return ['errors' => ['Workflow has ended']];
-            } else {
-                return ['errors' => ['No workflow defined']];
-            }
+        try {
+            $resetWorkflowInSignatureBook = (new ResetWorkflowInSignatureBookActionFactory())->create();
+            $resetWorkflowInSignatureBook->reset($args['resId']);
+        } catch (Throwable $th) {
+            return ['errors' => [$th->getMessage()]];
         }
-
-        ListInstanceModel::update([
-            'set'   => ['process_date' => null, 'process_comment' => null],
-            'where' => ['res_id = ?', 'difflist_type = ?'],
-            'data'  => [$args['resId'], 'VISA_CIRCUIT']
-        ]);
 
         return true;
     }
@@ -876,6 +950,25 @@ class ActionMethodController
     {
         ValidatorModel::notEmpty($args, ['resId']);
         ValidatorModel::intVal($args, ['resId']);
+
+        $env = new Environment();
+        if ($env->isNewInternalParapheurEnabled()) {
+            $interruptCircuitAction = InterruptCircuitActionFactory::create();
+            try {
+                $basketOwner = (new User())
+                    ->setId($args['userId']);
+                $interruptCircuitAction->execute(
+                    $args['resId'],
+                    $args['note'],
+                    $basketOwner,
+                    $args['basketId'],
+                    $args['groupId'],
+                    $args['data']
+                );
+            } catch (Throwable $th) {
+                return ['errors' => [$th->getMessage()]];
+            }
+        }
 
         $listInstances = ListInstanceModel::get([
             'select'  => ['listinstance_id', 'item_id'],
@@ -969,7 +1062,7 @@ class ActionMethodController
 
     /**
      * @param array $args
-     * @return array[]|true
+     * @return array|true
      * @throws Exception
      */
     public static function sendToParallelOpinion(array $args): array|bool
@@ -1087,7 +1180,7 @@ class ActionMethodController
 
     /**
      * @param array $args
-     * @return array[]|true
+     * @return array|true
      * @throws Exception
      */
     public static function continueOpinionCircuit(array $args): bool|array
@@ -1334,7 +1427,7 @@ class ActionMethodController
 
     /**
      * @param array $args
-     * @return array|array[]
+     * @return array
      * @throws Exception
      */
     public static function sendResourceAlfresco(array $args): array

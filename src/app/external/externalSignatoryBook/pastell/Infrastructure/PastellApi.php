@@ -73,7 +73,7 @@ class PastellApi implements PastellApiInterface
         } else {
             $return = [];
             foreach ($response['response'] as $entite) {
-                $return = ['entityId' => $entite['id_e']];
+                $return[] = $entite['id_e'];
             }
         }
         return $return;
@@ -421,7 +421,6 @@ class PastellApi implements PastellApiInterface
     /**
      * @param PastellConfig $config
      * @param string $idFolder
-     *
      * @return object
      * @throws Exception
      */

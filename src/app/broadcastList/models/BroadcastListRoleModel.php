@@ -14,12 +14,17 @@
 
 namespace BroadcastList\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 class BroadcastListRoleModel
 {
-    public static function getRoles()
+    /**
+     * @return array
+     * @throws Exception
+     */
+    public static function getRoles(): array
     {
         $roles = [];
         $tmpRoles = DatabaseModel::select([
@@ -38,7 +43,13 @@ class BroadcastListRoleModel
         return $roles;
     }
 
-    public static function getRoleByRoleId(array $args)
+    /**
+     * @param array $args
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function getRoleByRoleId(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id']);
         ValidatorModel::intVal($args, ['id']);

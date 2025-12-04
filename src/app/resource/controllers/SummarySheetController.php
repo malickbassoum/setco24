@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -283,8 +283,8 @@ class SummarySheetController
                     $admissionDate = empty($admissionDate) ? '<i>' . _UNDEFINED . '</i>' : "<b>{$admissionDate}</b>";
                 }
 
-                $creationdate = TextFormatModel::formatDate($resource['creation_date'], 'd-m-Y');
-                $creationdate = empty($creationdate) ? '<i>' . _UNDEFINED . '</i>' : "<b>{$creationdate}</b>";
+                $creationDate = TextFormatModel::formatDate($resource['creation_date'], 'd-m-Y');
+                $creationDate = empty($creationDate) ? '<i>' . _UNDEFINED . '</i>' : "<b>{$creationDate}</b>";
 
                 $docDate = null;
                 if (in_array('documentDate', $fieldsIdentifier)) {
@@ -318,13 +318,13 @@ class SummarySheetController
                 $pdf->MultiCell(
                     $widthMultiCell,
                     15,
-                    _CREATED . " : {$creationdate}",
+                    _CREATED . " : {$creationDate}",
                     0,
                     'L',
                     false,
                     0,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     true
@@ -340,8 +340,8 @@ class SummarySheetController
                         'L',
                         false,
                         1,
-                        '',
-                        '',
+                        null,
+                        null,
                         true,
                         0,
                         true
@@ -359,8 +359,8 @@ class SummarySheetController
                         'L',
                         false,
                         1,
-                        '',
-                        '',
+                        null,
+                        null,
                         true,
                         0,
                         true
@@ -375,8 +375,8 @@ class SummarySheetController
                     'L',
                     false,
                     1,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     true
@@ -390,8 +390,8 @@ class SummarySheetController
                     'L',
                     false,
                     0,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     true
@@ -446,6 +446,10 @@ class SummarySheetController
                     }
                 }
 
+                $customFields = [];
+                $customFieldsRawValues = [];
+                $customFieldsRawTypes = [];
+
                 if (!empty($customFieldsIds)) {
                     // get the label of the custom fields
                     $customFields = CustomFieldModel::get([
@@ -479,8 +483,8 @@ class SummarySheetController
                     'L',
                     false,
                     0,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     true
@@ -494,8 +498,8 @@ class SummarySheetController
                     'L',
                     false,
                     1,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     true
@@ -509,8 +513,8 @@ class SummarySheetController
                     'L',
                     false,
                     0,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     true
@@ -523,8 +527,8 @@ class SummarySheetController
                     'L',
                     false,
                     1,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     true
@@ -541,8 +545,8 @@ class SummarySheetController
                         'L',
                         false,
                         $nextLine,
-                        '',
-                        '',
+                        null,
+                        null,
                         true,
                         0,
                         true
@@ -558,8 +562,8 @@ class SummarySheetController
                         'L',
                         false,
                         $nextLine,
-                        '',
-                        '',
+                        null,
+                        null,
                         true,
                         0,
                         true
@@ -635,8 +639,8 @@ class SummarySheetController
                             'L',
                             false,
                             1,
-                            '',
-                            '',
+                            null,
+                            null,
                             true,
                             0,
                             true,
@@ -682,8 +686,8 @@ class SummarySheetController
                         'L',
                         false,
                         0,
-                        '',
-                        '',
+                        null,
+                        null,
                         true,
                         0,
                         true
@@ -698,8 +702,8 @@ class SummarySheetController
                         'L',
                         false,
                         1,
-                        '',
-                        '',
+                        null,
+                        null,
                         true,
                         0,
                         true
@@ -719,8 +723,8 @@ class SummarySheetController
                             'L',
                             false,
                             $nextLine,
-                            '',
-                            '',
+                            null,
+                            null,
                             true,
                             0,
                             true
@@ -737,8 +741,8 @@ class SummarySheetController
                             'L',
                             false,
                             $nextLine,
-                            '',
-                            '',
+                            null,
+                            null,
                             true,
                             0,
                             true
@@ -754,8 +758,8 @@ class SummarySheetController
                             'L',
                             false,
                             $nextLine,
-                            '',
-                            '',
+                            null,
+                            null,
                             true,
                             0,
                             true
@@ -771,8 +775,8 @@ class SummarySheetController
                             'L',
                             false,
                             $nextLine,
-                            '',
-                            '',
+                            null,
+                            null,
                             true,
                             0,
                             true
@@ -789,8 +793,8 @@ class SummarySheetController
                             'L',
                             false,
                             $nextLine,
-                            '',
-                            '',
+                            null,
+                            null,
                             true,
                             0,
                             true
@@ -808,8 +812,8 @@ class SummarySheetController
                             'L',
                             false,
                             $nextLine,
-                            '',
-                            '',
+                            null,
+                            null,
                             true,
                             0,
                             true
@@ -832,6 +836,9 @@ class SummarySheetController
                         ['where' => ['mode = ?'], 'data' => ['technical'], 'orderBy' => ['label']]
                     );
                     $customFieldsIds = array_column($customFields, 'id');
+
+                    $customFieldsRawValues = [];
+                    $customFieldsRawTypes = [];
 
                     if (!empty($customFieldsIds)) {
                         $customFieldsRawValues = array_column($customFields, 'values', 'id');
@@ -920,8 +927,8 @@ class SummarySheetController
                                 'L',
                                 false,
                                 $nextLine,
-                                '',
-                                '',
+                                null,
+                                null,
                                 true,
                                 0,
                                 true
@@ -1019,8 +1026,8 @@ class SummarySheetController
                                 'L',
                                 false,
                                 0,
-                                '',
-                                '',
+                                null,
+                                null,
                                 true,
                                 0,
                                 true
@@ -1033,8 +1040,8 @@ class SummarySheetController
                                 'L',
                                 false,
                                 $nextLine,
-                                '',
-                                '',
+                                null,
+                                null,
                                 true,
                                 0,
                                 true
@@ -1055,8 +1062,8 @@ class SummarySheetController
                             'L',
                             false,
                             $nextLine,
-                            '',
-                            '',
+                            null,
+                            null,
                             true,
                             0,
                             true
@@ -1065,13 +1072,13 @@ class SummarySheetController
                         $pdf->MultiCell(
                             $widthMultiCell,
                             40,
-                            empty($correspondent) ? '' : $correspondent,
-                            empty($correspondent) ? 0 : 1,
+                            $correspondent,
+                            1,
                             'L',
                             false,
                             $nextLine,
-                            '',
-                            '',
+                            null,
+                            null,
                             true,
                             0,
                             true
@@ -1087,8 +1094,8 @@ class SummarySheetController
                             'L',
                             false,
                             0,
-                            '',
-                            '',
+                            null,
+                            null,
                             true,
                             0,
                             true
@@ -1185,8 +1192,8 @@ class SummarySheetController
                     'C',
                     false,
                     0,
-                    '',
-                    '',
+                    null,
+                    null,
                     true,
                     0,
                     false,
@@ -1215,8 +1222,8 @@ class SummarySheetController
                         'C',
                         false,
                         0,
-                        '',
-                        '',
+                        null,
+                        null,
                         true,
                         0,
                         false,
@@ -1307,8 +1314,8 @@ class SummarySheetController
                             'L',
                             false,
                             0,
-                            '',
-                            '',
+                            null,
+                            null,
                             true,
                             0,
                             false,
@@ -1473,7 +1480,7 @@ class SummarySheetController
                     $parameter['param_value_string'],
                     0,
                     1,
-                    0,
+                    false,
                     true,
                     'C',
                     true
@@ -1660,6 +1667,7 @@ class SummarySheetController
                     if (($pdf->GetY() + 37 + count($historyList) * 20) > $bottomHeight) {
                         $pdf->AddPage();
                     }
+
                     $pdf->SetFont('', 'B', 10);
                     $pdf->Cell(0, 15, $unit['label'], 0, 2, 'L', false);
                     $pdf->SetY($pdf->GetY() + 2);
@@ -1680,6 +1688,7 @@ class SummarySheetController
     /**
      * @param array $args
      * @return array
+     * @throws Exception
      */
     public static function prepareData(array $args): array
     {

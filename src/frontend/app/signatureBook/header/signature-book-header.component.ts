@@ -14,7 +14,7 @@ import { Router } from "@angular/router";
 export class SignatureBookHeaderComponent {
 
     @Input() canGoToPrevious: boolean = false;
-    @Input() canGoToNext: boolean  =false;
+    @Input() canGoToNext: boolean = false;
 
     @Input() resId: number = null;
     @Input() userId: number = null;
@@ -24,13 +24,19 @@ export class SignatureBookHeaderComponent {
     @Output() setNextPrevEvent = new EventEmitter<void>();
     @Output() toggleResListDrawer = new EventEmitter<void>();
 
-    constructor (
+    constructor(
         public signatureBookService: SignatureBookService,
         public actionService: ActionsService,
         public translate: TranslateService,
         private notification: NotificationService,
         private router: Router
-    ) { }
+    ) {
+    }
+
+    async toggleCurrentResource(state: boolean) {
+        await this.signatureBookService.toggleSelection(state, this.userId, this.groupId, this.basketId, this.resId);
+        this.signatureBookService.isCurrentResourceSelected = state;
+    }
 
     goToResource(event: string = 'next' || 'previous'): void {
         this.actionService.goToResource(this.signatureBookService.resourcesListIds, this.userId, this.groupId, this.basketId).subscribe(((resourcesToProcess: number[]) => {
@@ -62,6 +68,7 @@ export class SignatureBookHeaderComponent {
     backToBasket(): void {
         const path = '/basketList/users/' + this.userId + '/groups/' + this.groupId + '/baskets/' + this.basketId;
         this.router.navigate([path]);
+        this.signatureBookService.canCheckInconsistentPlugin = true;
     }
 
     goToHome(): void {

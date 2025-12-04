@@ -121,7 +121,7 @@ export class BasketListComponent implements OnInit, OnDestroy {
                 this[result.content]();
             }
         });
-        this.subscription2 = this.actionService.catchAction().subscribe((message: any) => {
+        this.subscription2 = this.actionService.catchAction().subscribe(() => {
             this.refreshDaoAfterAction();
         });
     }
@@ -203,7 +203,19 @@ export class BasketListComponent implements OnInit, OnDestroy {
                     return data.resources;
                 }),
                 catchError((err: any) => {
-                    this.notify.handleErrors(err);
+                    /**
+                     * Display the error message: Basket out of your perimeter
+                     * if and only if the error contains the message Basket out of permimeter
+                     * and it's the same user logging in.
+                     */
+                    if (err.error.errors.includes('Basket out of perimeter')) {
+                        const url: string = err.url.split('/');
+                        if (url[url.indexOf('users') + 1] === this.headerService.user.id.toString()) {
+                            this.notify.handleSoftErrors(this.translate.instant('lang.basketOutOfPerimeter'));
+                        }
+                    } else {
+                        this.notify.handleErrors(err);
+                    }
                     this.router.navigate(['/home']);
                     this.isLoadingResults = false;
                     return of(false);
@@ -398,11 +410,7 @@ export class BasketListComponent implements OnInit, OnDestroy {
                 key.label = key.displayLabel === undefined ? this.translate.instant('lang.' + key.value) : key.displayLabel;
             });
 
-            if (this.selectedRes.indexOf(element['resId']) === -1) {
-                element['checked'] = false;
-            } else {
-                element['checked'] = true;
-            }
+            element['checked'] = this.selectedRes.indexOf(element['resId']) !== -1;
         });
         return data;
     }
@@ -493,7 +501,7 @@ export class BasketListComponent implements OnInit, OnDestroy {
                 const file = new Blob([data], { type: 'application/pdf' });
                 const fileURL = URL.createObjectURL(file);
                 const newWindow = window.open();
-                newWindow.document.write(`<iframe style="width: 100%;height: 100%;margin: 0;padding: 0;" src="${fileURL}" frameborder="0" allowfullscreen></iframe>`);
+                newWindow.document.write(`<iframe style="width: 100%;height: 100%;margin: 0;padding: 0;" src="${fileURL}" allowfullscreen></iframe>`);
                 newWindow.document.title = row.chrono;
             }),
             catchError((err: any) => {

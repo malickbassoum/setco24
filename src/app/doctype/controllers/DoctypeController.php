@@ -27,7 +27,9 @@ class DoctypeController
     /**
      * @param Request $request
      * @param Response $response
+     *
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -43,17 +45,17 @@ class DoctypeController
     /**
      * @param Request $request
      * @param Response $response
-     * @param array $aArgs
+     * @param array $args
      * @return Response
      * @throws Exception
      */
-    public function getById(Request $request, Response $response, array $aArgs): Response
+    public function getById(Request $request, Response $response, array $args): Response
     {
-        if (!Validator::intVal()->validate($aArgs['id']) || !Validator::notEmpty()->validate($aArgs['id'])) {
+        if (!Validator::intVal()->validate($args['id']) || !Validator::notEmpty()->validate($args['id'])) {
             return $response->withStatus(500)->withJson(['errors' => 'wrong format for id']);
         }
 
-        $obj['doctype'] = DoctypeModel::getById(['id' => $aArgs['id']]);
+        $obj['doctype'] = DoctypeModel::getById(['id' => $args['id']]);
 
         if (!empty($obj['doctype'])) {
             if ($obj['doctype']['enabled'] == 'Y') {
@@ -144,18 +146,18 @@ class DoctypeController
     /**
      * @param Request $request
      * @param Response $response
-     * @param $aArgs
+     * @param array $args
      * @return Response
      * @throws Exception
      */
-    public function update(Request $request, Response $response, $aArgs): Response
+    public function update(Request $request, Response $response, array $args): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_architecture', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
         $data = $request->getParsedBody();
-        $data['type_id'] = $aArgs['id'];
+        $data['type_id'] = $args['id'];
 
         $errors = DoctypeController::control($data, 'update');
         if (!empty($errors)) {
@@ -211,30 +213,30 @@ class DoctypeController
     /**
      * @param Request $request
      * @param Response $response
-     * @param $aArgs
+     * @param array $args
      * @return Response
      * @throws Exception
      */
-    public function delete(Request $request, Response $response, $aArgs): Response
+    public function delete(Request $request, Response $response, array $args): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_architecture', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
-        if (!Validator::intVal()->validate($aArgs['id'])) {
+        if (!Validator::intVal()->validate($args['id'])) {
             return $response->withStatus(500)->withJson(['errors' => 'Id is not a numeric']);
         }
 
         $count = ResModel::get([
             'select' => ['count(1)'],
             'where'  => ['type_id = ?'],
-            'data'   => [$aArgs['id']]
+            'data'   => [$args['id']]
         ]);
 
         $doctypeTree = null;
         $doctypes = null;
         if ($count[0]['count'] == 0) {
-            DoctypeController::deleteAllDoctypeData(['type_id' => $aArgs['id']]);
+            DoctypeController::deleteAllDoctypeData(['type_id' => $args['id']]);
             $deleted = 0;
             $doctypeTree = FirstLevelController::getTreeFunction();
         } else {
@@ -245,7 +247,7 @@ class DoctypeController
                 'order_by' => ['description asc']
             ]);
             foreach ($doctypes as $key => $value) {
-                if ($value['type_id'] == $aArgs['id']) {
+                if ($value['type_id'] == $args['id']) {
                     $doctypes[$key]['disabled'] = true;
                 }
             }
@@ -261,18 +263,18 @@ class DoctypeController
     /**
      * @param Request $request
      * @param Response $response
-     * @param $aArgs
+     * @param array $args
      * @return Response
      * @throws Exception
      */
-    public function deleteRedirect(Request $request, Response $response, $aArgs): Response
+    public function deleteRedirect(Request $request, Response $response, array $args): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_architecture', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
         $data = $request->getParsedBody();
-        $data['type_id'] = $aArgs['id'];
+        $data['type_id'] = $args['id'];
 
         if (!Validator::intVal()->validate($data['type_id'])) {
             return $response
@@ -316,15 +318,15 @@ class DoctypeController
     }
 
     /**
-     * @param array $aArgs
+     * @param array $args
      * @return void
      * @throws Exception
      */
-    protected function deleteAllDoctypeData(array $aArgs = []): void
+    protected function deleteAllDoctypeData(array $args = []): void
     {
-        $doctypeInfo = DoctypeModel::getById(['id' => $aArgs['type_id']]);
+        $doctypeInfo = DoctypeModel::getById(['id' => $args['type_id']]);
         if (!empty($doctypeInfo)) {
-            DoctypeModel::delete(['type_id' => $aArgs['type_id']]);
+            DoctypeModel::delete(['type_id' => $args['type_id']]);
 
             HistoryController::add([
                 'tableName' => 'doctypes',
@@ -337,61 +339,63 @@ class DoctypeController
     }
 
     /**
-     * @param $aArgs
-     * @param $mode
+     * @param array $args
+     * @param string $mode
+     *
      * @return array
+     * @throws Exception
      */
-    protected static function control($aArgs, $mode): array
+    protected static function control(array $args, string $mode): array
     {
         $errors = [];
 
         if ($mode == 'update') {
-            if (!Validator::intVal()->validate($aArgs['type_id'])) {
+            if (!Validator::intVal()->validate($args['type_id'])) {
                 $errors[] = 'type_id is not a numeric';
             } else {
-                $obj = DoctypeModel::getById(['id' => $aArgs['type_id']]);
+                $obj = DoctypeModel::getById(['id' => $args['type_id']]);
             }
 
             if (empty($obj)) {
-                $errors[] = 'Id ' . $aArgs['type_id'] . ' does not exists';
+                $errors[] = 'Id ' . $args['type_id'] . ' does not exists';
             }
         }
 
         if (
-            !Validator::notEmpty()->validate($aArgs['description']) ||
-            !Validator::length(1, 255)->validate($aArgs['description'])
+            !Validator::notEmpty()->validate($args['description']) ||
+            !Validator::length(1, 255)->validate($args['description'])
         ) {
             $errors[] = 'Invalid description';
         }
 
         if (
-            !Validator::notEmpty()->validate($aArgs['doctypes_second_level_id']) ||
-            !Validator::intVal()->validate($aArgs['doctypes_second_level_id'])
+            !Validator::notEmpty()->validate($args['doctypes_second_level_id']) ||
+            !Validator::intVal()->validate($args['doctypes_second_level_id'])
         ) {
             $errors[] = 'Invalid doctypes_second_level_id value';
         }
         if (
-            !Validator::notEmpty()->validate($aArgs['process_delay']) &&
-            (!Validator::intVal()->validate($aArgs['process_delay']) || $aArgs['process_delay'] < 0)
+            !Validator::notEmpty()->validate($args['process_delay']) &&
+            (!Validator::intVal()->validate($args['process_delay']) || $args['process_delay'] < 0)
         ) {
             $errors[] = 'Invalid process_delay value';
         }
         if (
-            !Validator::notEmpty()->validate($aArgs['delay1']) &&
-            (!Validator::intVal()->validate($aArgs['delay1']) || $aArgs['delay1'] < 0)
+            !Validator::notEmpty()->validate($args['delay1']) &&
+            (!Validator::intVal()->validate($args['delay1']) || $args['delay1'] < 0)
         ) {
             $errors[] = 'Invalid delay1 value';
         }
         if (
-            !Validator::notEmpty()->validate($aArgs['delay2']) &&
-            (!Validator::intVal()->validate($aArgs['delay2']) || $aArgs['delay2'] < 0)
+            !Validator::notEmpty()->validate($args['delay2']) &&
+            (!Validator::intVal()->validate($args['delay2']) || $args['delay2'] < 0)
         ) {
             $errors[] = 'Invalid delay2 value';
         }
         if (
-            Validator::notEmpty()->validate($aArgs['duration_current_use'] ?? null) &&
-            (!Validator::intVal()->validate($aArgs['duration_current_use'] ?? null) ||
-                ($aArgs['duration_current_use'] ?? 0) < 0)
+            Validator::notEmpty()->validate($args['duration_current_use'] ?? null) &&
+            (!Validator::intVal()->validate($args['duration_current_use'] ?? null) ||
+                ($args['duration_current_use'] ?? 0) < 0)
         ) {
             $errors[] = 'Invalid duration_current_use value';
         }

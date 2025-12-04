@@ -20,6 +20,7 @@ use Docserver\controllers\DocserverController;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Exception;
+use Imagick;
 use ImagickException;
 use Parameter\models\ParameterModel;
 use Resource\controllers\StoreController;
@@ -30,8 +31,9 @@ use SrcCore\models\ValidatorModel;
 class ConvertThumbnailController
 {
     /**
-     * @param string $filePath
+     * @param  string  $filePath
      * @return array
+     * @throws Exception
      */
     public static function convertInThumbnail(string $filePath): array
     {
@@ -66,9 +68,10 @@ class ConvertThumbnailController
     }
 
     /**
-     * @param string $fileContent
-     * @param string $extension
+     * @param  string  $fileContent
+     * @param  string  $extension
      * @return array|string[]
+     * @throws Exception
      */
     public static function convertFromFileContent(string $fileContent, string $extension): array
     {
@@ -301,6 +304,10 @@ class ConvertThumbnailController
             ]);
         }
 
+        if (empty($convertedDocument)) {
+            return ['errors' => '[ConvertThumbnail] Converted document does not exist'];
+        }
+
         $docserver = DocserverModel::getByDocserverId([
             'docserverId' => $convertedDocument['docserver_id'],
             'select'      => ['path_template', 'docserver_type_id']
@@ -317,7 +324,7 @@ class ConvertThumbnailController
         $filename = pathinfo($pathToDocument, PATHINFO_FILENAME);
         $tmpPath = CoreConfigModel::getTmpPath();
 
-        $img = new \Imagick();
+        $img = new Imagick();
         $img->pingImage($pathToDocument);
         $pageCount = $img->getNumberImages();
         if ($pageCount < $args['page']) {

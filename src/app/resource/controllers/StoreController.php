@@ -19,13 +19,18 @@ use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use ContentManagement\controllers\MergeController;
 use CustomField\models\CustomFieldModel;
+use DateTime;
 use Docserver\controllers\DocserverController;
 use Entity\models\EntityModel;
 use Exception;
 use IndexingModel\models\IndexingModelFieldModel;
 use IndexingModel\models\IndexingModelModel;
+use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\DocumentStorage\Infrastructure\Service\PdfFileNormalizationService;
+use MaarchCourrier\SignatureBook\Infrastructure\Service\CheckDocumentSignatureFieldService;
 use Resource\models\ChronoModel;
 use Resource\models\ResModel;
+use Resource\models\ResourceContactModel;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
@@ -52,8 +57,29 @@ class StoreController
                 $data = StoreController::prepareUpdateResourceStorage($args);
             }
 
+            $fileContent = '';
             if (!empty($args['encodedFile'])) {
                 $fileContent = base64_decode(str_replace(['-', '_'], ['+', '/'], $args['encodedFile']));
+
+                //Check if electronic certificat is applied on main resource only for PDF
+                if ($args['format'] == 'pdf') {
+                    $checkSignatureService = new CheckDocumentSignatureFieldService();
+                    $environnement = new Environment();
+                    $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields(
+                        $args['encodedFile']
+                    );
+
+                    $data['external_state']['hasDigitalSignature'] = $hasElectronicCertificate;
+
+                    if (isset($data['external_state']) && is_array($data['external_state'])) {
+                        $data['external_state'] = json_encode($data['external_state']);
+                    }
+
+                    if (!$hasElectronicCertificate && $environnement->isPdfNormalizationEnabled()) {
+                        $pdfFileNormalizationService = new PdfFileNormalizationService();
+                        $fileContent = $pdfFileNormalizationService->normalize($fileContent);
+                    }
+                }
 
                 if (
                     empty($args['resId']) && in_array($args['format'], MergeController::OFFICE_EXTENSIONS) &&
@@ -109,16 +135,17 @@ class StoreController
 
     /**
      * @param array $args
-     * @return int|mixed|string[]
+     * @param array|null $queryParams
+     * @return int|array
      */
-    public static function storeAttachment(array $args): mixed
+    public static function storeAttachment(array $args, ?array $queryParams = null): array|int
     {
         try {
             if (empty($args['id'])) {
                 $resId = DatabaseModel::getNextSequenceValue(['sequenceId' => 'res_attachment_res_id_seq']);
                 $data = $args;
                 $data['resId'] = $resId;
-                $data = StoreController::prepareAttachmentStorage($data);
+                $data = StoreController::prepareAttachmentStorage($data, $queryParams);
             } else {
                 $resId = $args['id'];
                 $data = StoreController::prepareUpdateAttachmentStorage($args);
@@ -126,6 +153,26 @@ class StoreController
 
             if (!empty($args['encodedFile'])) {
                 $fileContent = base64_decode(str_replace(['-', '_'], ['+', '/'], $args['encodedFile']));
+
+                //Check if electronic certificat is applied on attachment for PDF
+                if ($args['format'] == 'pdf') {
+                    $checkSignatureService = new CheckDocumentSignatureFieldService();
+                    $environnement = new Environment();
+                    $hasElectronicCertificate = $checkSignatureService->checkDocumentSignatureFields(
+                        $args['encodedFile']
+                    );
+
+                    $data['external_state']['hasDigitalSignature'] = $hasElectronicCertificate;
+
+                    if (isset($data['external_state']) && is_array($data['external_state'])) {
+                        $data['external_state'] = json_encode($data['external_state']);
+                    }
+
+                    if (!$hasElectronicCertificate && $environnement->isPdfNormalizationEnabled()) {
+                        $pdfFileNormalizationService = new PdfFileNormalizationService();
+                        $fileContent = $pdfFileNormalizationService->normalize($fileContent);
+                    }
+                }
 
                 if (
                     empty($args['id']) && in_array($args['format'], MergeController::OFFICE_EXTENSIONS) &&
@@ -200,6 +247,7 @@ class StoreController
     /**
      * @param array $args
      * @return array
+     * @throws Exception
      */
     public static function setDisabledAndEmptyMandatoryFields(array $args): array
     {
@@ -297,7 +345,7 @@ class StoreController
             foreach ($args['customFields'] as $key => $value) {
                 $customField = CustomFieldModel::getById(['id' => $key, 'select' => ['type']]);
                 if ($customField['type'] == 'date' && !empty($value)) {
-                    $date = new \DateTime($value);
+                    $date = new DateTime($value);
                     $value = $date->format('Y-m-d');
                     $args['customFields'][$key] = $value;
                 } elseif (in_array($customField['type'], ['banAutocomplete', 'contact', 'date'])) {
@@ -337,7 +385,8 @@ class StoreController
             'integrations'       => json_encode($integrations),
             'linked_resources'   => !empty($args['linkedResources']) ? json_encode($args['linkedResources']) : '[]',
             'external_id'        => $externalId,
-            'creation_date'      => 'CURRENT_TIMESTAMP'
+            'creation_date'      => 'CURRENT_TIMESTAMP',
+            'template_id'        => $args['templateId'] ?? null
         ];
 
         return $preparedData;
@@ -466,7 +515,7 @@ class StoreController
             foreach ($args['customFields'] as $key => $value) {
                 $customField = CustomFieldModel::getById(['id' => $key, 'select' => ['type']]);
                 if ($customField['type'] == 'date' && !empty($value)) {
-                    $date = new \DateTime($value);
+                    $date = new DateTime($value);
                     $value = $date->format('Y-m-d');
                     $args['customFields'][$key] = $value;
                 } elseif (in_array($customField['type'], ['banAutocomplete', 'contact', 'date'])) {
@@ -492,19 +541,53 @@ class StoreController
             }
             $preparedData['custom_fields'] = json_encode($args['customFields']);
         }
+        if (!empty($args['templateId'])) {
+            $preparedData['template_id'] = $args['templateId'];
+        }
+
+        if (isset($args['isAnnotated'])) {
+            $preparedData['is_annotated'] = !$args['isAnnotated'] ? 'false' : 'true';
+        }
 
         return $preparedData;
     }
 
     /**
      * @param array $args
+     * @param array|null $queryParams
      * @return array
      * @throws Exception
      */
-    public static function prepareAttachmentStorage(array $args): array
+    public static function prepareAttachmentStorage(array $args, ?array $queryParams = null): array
     {
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'chrono', 'signable']]);
         $attachmentsTypes = array_column($attachmentsTypes, null, 'type_id');
+
+        $resContactsOrUsers = ResourceContactModel::get([
+            'select'  => ['item_id', 'type'],
+            'where'   => ['res_id = ?', 'type in (?)', 'mode in (?)'],
+            'data'    => [$args['resIdMaster'], ['contact', 'user'], ['sender', 'recipient']],
+            'orderBy' => ['id ASC']
+        ]);
+        if (
+            !empty($resContactsOrUsers) &&
+            empty($args['recipientId'] ?? null) &&
+            empty($args['recipientType'] ?? null)
+        ) {
+            if (count($resContactsOrUsers) == 1) {
+                $args['recipientId'] = $resContactsOrUsers[0]['item_id'];
+                $args['recipientType'] = $resContactsOrUsers[0]['type'];
+                $args['status'] = 'A_TRA';
+            } else {
+                $contacts = array_filter($resContactsOrUsers, function ($contact) {
+                    return $contact['type'] == 'contact';
+                });
+                if (count($contacts) >= 2) {
+                    $args['status'] = 'SEND_MASS';
+                }
+            }
+        }
+
         if ($attachmentsTypes[$args['type']]['chrono'] && empty($args['chrono'])) {
             $resource = ResModel::getById(['select' => ['destination', 'type_id'], 'resId' => $args['resIdMaster']]);
             $args['chrono'] = ChronoModel::getChrono(
@@ -528,10 +611,11 @@ class StoreController
         }
 
         $relation = 1;
+        $templateId = $args['templateId'] ?? null;
         if (!empty($args['originId'])) {
             $relations = AttachmentModel::get(
                 [
-                    'select'  => ['relation', 'in_signature_book'],
+                    'select'  => ['relation', 'in_signature_book', 'template_id'],
                     'where'   => ['(origin_id = ? or res_id = ?)'],
                     'data'    => [$args['originId'], $args['originId']],
                     'orderBy' => ['relation DESC'],
@@ -547,7 +631,15 @@ class StoreController
                 ]
             );
             $shouldBeInSignatureBook = $relations[0]['in_signature_book'];
+
+            //Récupération templateId version précédente si argument withTemplate = true
+            if (!empty($queryParams) && $queryParams['withTemplate'] === 'true') {
+                $templateId = $relations[0]['template_id'];
+            } elseif (!empty($queryParams) && $queryParams['withTemplate'] === 'false') {
+                $templateId = null;
+            }
         }
+
         $typist = $GLOBALS['id'];
         if (!empty($args['typist']) && is_numeric($args['typist'])) {
             $typist = $args['typist'];
@@ -559,7 +651,7 @@ class StoreController
         }
 
         $inSignatureBook = $args['inSignatureBook'] ?? $shouldBeInSignatureBook;
-        $preparedData = [
+        return [
             'res_id'                   => $args['resId'] ?? null,
             'title'                    => $args['title'] ?? null,
             'identifier'               => $args['chrono'] ?? null,
@@ -579,10 +671,11 @@ class StoreController
             'creation_date'            => 'CURRENT_TIMESTAMP',
             'signatory_user_serial_id' => !empty($args['signatory_user_serial_id'])
                 ? $args['signatory_user_serial_id']
-                : null
+                : null,
+            'template_id'              => $templateId,
+            'signature_positions'      => json_encode($args['signature_positions'] ?? []),
+            'is_annotated'             => ($args['is_annotated'] ?? false) ? 'true' : 'false'
         ];
-
-        return $preparedData;
     }
 
     /**
@@ -609,19 +702,34 @@ class StoreController
             );
         }
 
-        $preparedData = [
-            'title'             => $args['title'] ?? null,
-            'recipient_id'      => $args['recipientId'] ?? null,
-            'recipient_type'    => $args['recipientType'] ?? null,
-            'attachment_type'   => $args['type'],
-            'validation_date'   => $args['validationDate'] ?? null,
-            'effective_date'    => $args['effectiveDate'] ?? null,
-            'modified_by'       => $GLOBALS['id'],
-            'modification_date' => 'CURRENT_TIMESTAMP'
-        ];
+        if (!empty($args['onlyDocument'])) {
+            $preparedData = [
+                'modified_by'       => $GLOBALS['id'],
+                'modification_date' => 'CURRENT_TIMESTAMP'
+            ];
+        } else {
+            $preparedData = [
+                'title'             => $args['title'] ?? null,
+                'recipient_id'      => $args['recipientId'] ?? null,
+                'recipient_type'    => $args['recipientType'] ?? null,
+                'attachment_type'   => $args['type'],
+                'validation_date'   => $args['validationDate'] ?? null,
+                'effective_date'    => $args['effectiveDate'] ?? null,
+                'modified_by'       => $GLOBALS['id'],
+                'modification_date' => 'CURRENT_TIMESTAMP'
+            ];
+
+            if (!empty($args['inSignatureBook'])) {
+                $preparedData['in_signature_book'] = 'true';
+            }
+        }
 
         if (!empty($chrono)) {
             $preparedData['identifier'] = $chrono;
+        }
+
+        if (isset($args['isAnnotated'])) {
+            $preparedData['is_annotated'] = !$args['isAnnotated'] ? 'false' : 'true';
         }
 
         return $preparedData;

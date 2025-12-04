@@ -36,12 +36,12 @@ use User\models\UserModel;
 class IParapheurController
 {
     /**
-     * @param $xmlPostString
-     * @param $config
+     * @param string $xmlPostString
+     * @param array $config
      * @return array
      * @throws Exception
      */
-    public static function returnCurl($xmlPostString, $config): array
+    public static function returnCurl(string $xmlPostString, array $config): array
     {
         $option = [
             CURLOPT_SSLCERT        => $config['data']['certPath'],
@@ -63,11 +63,11 @@ class IParapheurController
     }
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return array|array[]|string[]
      * @throws Exception
      */
-    public static function sendDatas($aArgs): array
+    public static function sendDatas(array $aArgs): array
     {
         $config = $aArgs['config'];
         $signatory = DatabaseModel::select([
@@ -77,6 +77,7 @@ class IParapheurController
             'data'   => [$aArgs['resIdMaster'], 'sign']
         ])[0];
 
+        $user = null;
         if (!empty($signatory['item_id'])) {
             $user = UserModel::getById(['id' => $signatory['item_id'], 'select' => ['user_id']]);
         }
@@ -95,11 +96,11 @@ class IParapheurController
     }
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return array|array[]|string[]
      * @throws Exception
      */
-    public static function upload($aArgs): array
+    public static function upload(array $aArgs): array
     {
         $sousType = $aArgs['sousType'];
 
@@ -242,11 +243,11 @@ class IParapheurController
     }
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return array|string[]
      * @throws Exception
      */
-    public static function uploadFile($aArgs): array
+    public static function uploadFile(array $aArgs): array
     {
         $dossierId = $aArgs['dossierId'];
 
@@ -281,6 +282,8 @@ class IParapheurController
 
         $b64Attachment = base64_encode(file_get_contents($attachmentFilePath));
 
+        $annexesXmlPostString = '';
+
         if (!empty($aArgs['annexes']['letterbox'][0]['filePath'])) {
             $annexLetterboxMimeType = mime_content_type($aArgs['annexes']['letterbox'][0]['filePath']);
             if ($annexLetterboxMimeType) {
@@ -308,15 +311,18 @@ class IParapheurController
             }
         }
         $xmlPostString = '<?xml version="1.0" encoding="utf-8"?>
-                            <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0" xmlns:xm="http://www.w3.org/2005/05/xmlmime">
+                            <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"' .
+            ' xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0" xmlns:xm="http://www.w3.org/2005/05/xmlmime">
                                <soapenv:Header/>
                                <soapenv:Body>
                                   <ns:CreerDossierRequest>
-                                     <ns:TypeTechnique>' . $aArgs['config']['data']['defaultType'] . '</ns:TypeTechnique>
+                                     <ns:TypeTechnique>' . $aArgs['config']['data']['defaultType'] .
+            '</ns:TypeTechnique>
                                      <ns:SousType>' . $aArgs['sousType'] . '</ns:SousType>
                                      <ns:DossierID>' . $dossierId . '</ns:DossierID>
                                      <ns:DossierTitre>' . $dossierTitre . '_' . $dossierId . '</ns:DossierTitre>
-                                     <ns:DocumentPrincipal xm:contentType="application/pdf">' . $b64Attachment . '</ns:DocumentPrincipal>
+                                     <ns:DocumentPrincipal xm:contentType="application/pdf">' . $b64Attachment .
+            '</ns:DocumentPrincipal>
                                      <ns:DocumentsSupplementaires></ns:DocumentsSupplementaires>
                                      <ns:DocumentsAnnexes>' . $annexesXmlPostString . '</ns:DocumentsAnnexes>
                                      <ns:MetaData>
@@ -353,14 +359,15 @@ class IParapheurController
     }
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return array|string[]
      * @throws Exception
      */
-    public static function download($aArgs): array
+    public static function download(array $aArgs): array
     {
         $xmlPostString = '<?xml version="1.0" encoding="utf-8"?>
-            <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
+            <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"' .
+            ' xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
                <soapenv:Header/>
                <soapenv:Body>
                   <ns:GetDossierRequest>' . $aArgs['documentId'] . '</ns:GetDossierRequest>
@@ -388,18 +395,22 @@ class IParapheurController
     }
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return mixed
      * @throws Exception
      */
-    public static function retrieveSignedMails($aArgs): mixed
+    public static function retrieveSignedMails(array $aArgs): mixed
     {
         $version = $aArgs['version'];
         $aArgs['idsToRetrieve']['error'] = [$version => []];
         foreach ($aArgs['idsToRetrieve'][$version] as $resId => $value) {
+            $externalId = json_decode($value['external_id'], true);
+            $value['external_id'] = $externalId['signatureBookId'];
+
             if (!empty($value['external_id'])) {
                 $xmlPostString = '<?xml version="1.0" encoding="utf-8"?>
-                <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
+                <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"' .
+                    ' xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
                     <soapenv:Header/> 
                     <soapenv:Body> 
                         <ns:GetHistoDossierRequest>' . $value['external_id'] . '</ns:GetHistoDossierRequest> 
@@ -536,21 +547,22 @@ class IParapheurController
     }
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return array|string[]|true
      * @throws Exception
      */
-    public static function getType($aArgs): array|bool
+    public static function getType(array $aArgs): array|bool
     {
         $xmlPostString = '<?xml version="1.0" encoding="utf-8"?>
-           <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
+           <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"' .
+            ' xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
                <soapenv:Header/>
                <soapenv:Body>
                   <ns:GetListeTypesRequest></ns:GetListeTypesRequest>
                </soapenv:Body>
             </soapenv:Envelope>';
 
-        $curlReturn = $curlReturn = IParapheurController::returnCurl($xmlPostString, $aArgs['config']);
+        $curlReturn = IParapheurController::returnCurl($xmlPostString, $aArgs['config']);
 
         if (!empty($curlReturn['error'])) {
             return ['error' => $curlReturn['error']];
@@ -575,21 +587,23 @@ class IParapheurController
     }
 
     /**
-     * @param $aArgs
+     * @param array $aArgs
      * @return array|mixed
      * @throws Exception
      */
-    public static function getSousType($aArgs): mixed
+    public static function getSousType(array $aArgs): mixed
     {
         $xmlPostString = '<?xml version="1.0" encoding="utf-8"?>
-           <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
+           <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"' .
+            ' xmlns:ns="http://www.adullact.org/spring-ws/iparapheur/1.0">
                <soapenv:Header/>
                <soapenv:Body>
-                  <ns:GetListeSousTypesRequest>' . $aArgs['config']['data']['defaultType'] . '</ns:GetListeSousTypesRequest>
+                  <ns:GetListeSousTypesRequest>' . $aArgs['config']['data']['defaultType'] .
+            '</ns:GetListeSousTypesRequest>
                </soapenv:Body>
             </soapenv:Envelope>';
 
-        $curlReturn = $curlReturn = IParapheurController::returnCurl($xmlPostString, $aArgs['config']);
+        $curlReturn = IParapheurController::returnCurl($xmlPostString, $aArgs['config']);
 
         if (!empty($curlReturn['error'])) {
             return ['error' => $curlReturn['error']];

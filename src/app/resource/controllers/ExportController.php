@@ -380,7 +380,7 @@ class ExportController
                         $copies = ExportController::getCopies(['chunkedResIds' => $aArgs['chunkedResIds']]);
                         $csvContent[] = empty($copies[$resource['res_id']]) ? '' : $copies[$resource['res_id']];
                     } elseif ($value['value'] == 'getDetailLink') {
-                        $csvContent[] = trim(UrlController::getCoreUrl(), '/') .
+                        $csvContent[] = UrlController::getCoreUrl() .
                             '/dist/index.html#/resources/' . $resource['res_id'];
                     } elseif ($value['value'] == 'getParentFolder') {
                         $csvContent[] = ExportController::getParentFolderLabel(['res_id' => $resource['res_id']]);

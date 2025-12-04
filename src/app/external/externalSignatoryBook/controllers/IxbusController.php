@@ -20,16 +20,16 @@ use Convert\controllers\ConvertPdfController;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Exception;
+use finfo;
 use History\controllers\HistoryController;
 use ExternalSignatoryBook\Infrastructure\DocumentLinkFactory;
+use MaarchCourrier\ExternalSignatureBook\Domain\Ixbus\Port\IxbusCommonConfigInterface;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Factory\IxbusRetrieveConfigFactory;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CurlModel;
 use SrcCore\models\TextFormatModel;
-use Slim\Psr7\Request;
-use SrcCore\http\Response;
-use SrcCore\models\CoreConfigModel;
 use SrcCore\models\ValidatorModel;
 use User\models\UserModel;
 use Throwable;
@@ -53,106 +53,12 @@ class IxbusController
     ];
 
     /**
-     * @param $config
-     *
-     * @return array
-     * @throws Exception
-     */
-    public static function getInitializeDatas($config): array
-    {
-        $curlResponse = CurlModel::exec([
-            'url'     => rtrim($config['data']['url'], '/') . '/api/parapheur/v1/nature',
-            'headers' => ['IXBUS_API:' . $config['data']['tokenAPI']],
-            'method'  => 'GET'
-        ]);
-
-        if (!empty($curlResponse['response']['error'])) {
-            return ['error' => $curlResponse['message']];
-        }
-
-        foreach ($curlResponse['response']['payload'] as $key => $value) {
-            unset($curlResponse['response']['payload'][$key]['motClefs']);
-        }
-        return ['natures' => $curlResponse['response']['payload']];
-    }
-
-    /**
-     * @param Request $request
-     * @param Response $response
      * @param array $args
      *
-     * @return Response
-     * @throws Exception
-     */
-    public function getNatureDetails(Request $request, Response $response, array $args): Response
-    {
-        $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
-        if (empty($loadedXml)) {
-            return $response->withStatus(500)->withJson([
-                'errors' => 'remote signatory book: no configuration file found'
-            ]);
-        }
-        $config = ['id' => (string)$loadedXml->signatoryBookEnabled];
-        if ($config['id'] != 'ixbus') {
-            return $response->withStatus(400)->withJson(['errors' => 'ixbus is disabled']);
-        }
-        foreach ($loadedXml->signatoryBook as $value) {
-            if ($value->id == $config['id']) {
-                $config['data'] = (array)$value;
-                break;
-            }
-        }
-        if (empty($config['data']['url'])) {
-            return $response->withStatus(500)->withJson(['errors' => 'no ixbus url configured']);
-        }
-
-        $curlResponse = CurlModel::exec([
-            'method'  => 'GET',
-            'url'     => rtrim($config['data']['url'], '/') . '/api/parapheur/v1/circuit/' . $args['natureId'],
-            'headers' => ['IXBUS_API:' . $config['data']['tokenAPI']]
-        ]);
-
-        if (empty($curlResponse['response']['payload']) || !empty($curlResponse['response']['error'])) {
-            return $response->withStatus(500)->withJson([
-                'errors' => $curlResponse['message'] ?? "HTTP {$curlResponse['code']} while contacting ixbus"
-            ]);
-        }
-
-        foreach ($curlResponse['response']['payload'] as $key => $value) {
-            unset($curlResponse['response']['payload'][$key]['etapes']);
-            unset($curlResponse['response']['payload'][$key]['options']);
-        }
-
-        $return = ['messageModels' => $curlResponse['response']['payload']];
-
-        $curlResponse = CurlModel::exec([
-            'url'     => rtrim(
-                $config['data']['url'],
-                '/'
-            ) . '/api/parapheur/v1/nature/' . $args['natureId'] .
-                '/redacteur',
-            'headers' => ['IXBUS_API:' . $config['data']['tokenAPI']],
-            'method'  => 'GET'
-        ]);
-
-        if (empty($curlResponse['response']['payload']) || !empty($curlResponse['response']['error'])) {
-            return $response->withStatus(500)->withJson([
-                'errors' => $curlResponse['message'] ?? "HTTP {$curlResponse['code']} while contacting ixbus"
-            ]);
-        }
-
-        $return['users'] = $curlResponse['response']['payload'];
-
-        return $response->withJson($return);
-    }
-
-    /**
-     * @param $args
-     *
      * @return array
      * @throws Exception
      */
-    public static function sendDatas($args): array
+    public static function sendDatas(array $args): array
     {
         $mainResource = ResModel::getById([
             'resId'  => $args['resIdMaster'],
@@ -250,7 +156,7 @@ class IxbusController
             }
         }
 
-        $attachmentToFreeze = [];
+        $documentsToFreeze = [];
 
         if (empty($mainResource['process_limit_date'])) {
             $processLimitDate = date('Y-m-d', strtotime(date("Y-m-d") . ' + 14 days'));
@@ -287,6 +193,9 @@ class IxbusController
             'dateLimite' => $processLimitDate,
         ];
 
+        $instanceId = $args['instanceId'] ?? null;
+        $config = IxbusRetrieveConfigFactory::create()->getByInstance($instanceId);
+
         foreach ($attachments as $value) {
             $resId = $value['res_id'];
             $collId = 'attachments_coll';
@@ -298,7 +207,7 @@ class IxbusController
                 'fingerprint'  => $value['fingerprint']
             ];
 
-            if (!empty($args['config']['optionSendOfficeDocument'] ?? null)) {
+            if (!$config->isOptionSendOfficeDocument()) {
                 $adrInfo = ConvertPdfController::getConvertedPdfById(['resId' => $resId, 'collId' => $collId]);
             }
 
@@ -320,7 +229,7 @@ class IxbusController
 
             $bodyData['nom'] = str_replace(["\r\n", "\n", "\r"], " ", $value['title']);
 
-            $createdFile = IxBusController::createFolder(['config' => $args['config'], 'body' => $bodyData]);
+            $createdFile = IxbusController::createFolder($config, $bodyData);
             if (!empty($createdFile['error'])) {
                 return ['error' => $createdFile['message']];
             }
@@ -329,42 +238,43 @@ class IxbusController
             $fileExtension = strtolower(pathinfo($adrInfo['filename'], PATHINFO_EXTENSION));
             $fileExtensionLength = strlen($fileExtension);
 
-            $addedFile = IxBusController::addFileToFolder([
-                'config'   => $args['config'],
-                'folderId' => $folderId,
-                'filePath' => $filePath,
-                'fileName' => TextFormatModel::formatFilename([
-                        'filename'  => $value['title'],
-                        'maxLength' => 250 - $fileExtensionLength
-                    ]) . ".$fileExtension",
-                'fileType' => 'principal'
-            ]);
+            $addedFile = IxbusController::addFileToFolder(
+                $config,
+                [
+                    'folderId' => $folderId,
+                    'filePath' => $filePath,
+                    'fileName' => TextFormatModel::formatFilename([
+                            'filename'  => $value['title'],
+                            'maxLength' => 250 - $fileExtensionLength
+                        ]) . ".$fileExtension",
+                    'fileType' => 'principal'
+                ]
+            );
             if (!empty($addedFile['error'])) {
                 return ['error' => $addedFile['error']];
             }
 
             foreach ($annexes as $annexeFile) {
-                $addedFile = IxBusController::addFileToFolder([
-                    'config'   => $args['config'],
-                    'folderId' => $folderId,
-                    'filePath' => $annexeFile['filePath'],
-                    'fileName' => $annexeFile['fileName'],
-                    'fileType' => 'annexe'
-                ]);
+                $addedFile = IxbusController::addFileToFolder(
+                    $config,
+                    [
+                        'folderId' => $folderId,
+                        'filePath' => $annexeFile['filePath'],
+                        'fileName' => $annexeFile['fileName'],
+                        'fileType' => 'annexe'
+                    ]
+                );
                 if (!empty($addedFile['error'])) {
                     return ['error' => $addedFile['error']];
                 }
             }
 
-            $transmittedFolder = IxBusController::transmitFolder([
-                'config'   => $args['config'],
-                'folderId' => $folderId
-            ]);
+            $transmittedFolder = IxbusController::transmitFolder($config, $folderId);
             if (!empty($transmittedFolder['error'])) {
                 return ['error' => $transmittedFolder['error']];
             }
 
-            $attachmentToFreeze[$collId][$resId] = $folderId;
+            $documentsToFreeze[$collId][$resId] = $folderId;
         }
 
         // Send main document if in signature book
@@ -381,7 +291,7 @@ class IxbusController
                 'fingerprint'  => $mainResource['fingerprint']
             ];
 
-            if (!empty($args['config']['optionSendOfficeDocument'] ?? null)) {
+            if (!$config->isOptionSendOfficeDocument()) {
                 $adrInfo = ConvertPdfController::getConvertedPdfById(['resId' => $resId, 'collId' => $collId]);
             }
 
@@ -410,19 +320,21 @@ class IxbusController
                     'maxLength' => 250 - $fileExtensionLength
                 ]) . ".$fileExtension";
 
-            $createdFile = IxBusController::createFolder(['config' => $args['config'], 'body' => $bodyData]);
+            $createdFile = IxbusController::createFolder($config, $bodyData);
             if (!empty($createdFile['error'])) {
                 return ['error' => $createdFile['message']];
             }
             $folderId = $createdFile['folderId'];
 
-            $addedFile = IxBusController::addFileToFolder([
-                'config'   => $args['config'],
-                'folderId' => $folderId,
-                'filePath' => $filePath,
-                'fileName' => $fileName,
-                'fileType' => 'principal'
-            ]);
+            $addedFile = IxbusController::addFileToFolder(
+                $config,
+                [
+                    'folderId' => $folderId,
+                    'filePath' => $filePath,
+                    'fileName' => $fileName,
+                    'fileType' => 'principal'
+                ]
+            );
             if (!empty($addedFile['error'])) {
                 return ['error' => $addedFile['error']];
             }
@@ -432,45 +344,78 @@ class IxbusController
             });
 
             foreach ($annexes as $annexeFile) {
-                $addedFile = IxBusController::addFileToFolder([
-                    'config'   => $args['config'],
-                    'folderId' => $folderId,
-                    'filePath' => $annexeFile['filePath'],
-                    'fileName' => $annexeFile['fileName'],
-                    'fileType' => 'annexe'
-                ]);
+                $addedFile = IxbusController::addFileToFolder(
+                    $config,
+                    [
+                        'folderId' => $folderId,
+                        'filePath' => $annexeFile['filePath'],
+                        'fileName' => $annexeFile['fileName'],
+                        'fileType' => 'annexe'
+                    ]
+                );
                 if (!empty($addedFile['error'])) {
                     return ['error' => $addedFile['error']];
                 }
             }
 
-            $transmittedFolder = IxBusController::transmitFolder([
-                'config'   => $args['config'],
-                'folderId' => $folderId
-            ]);
+            $transmittedFolder = IxbusController::transmitFolder($config, $folderId);
             if (!empty($transmittedFolder['error'])) {
                 return ['error' => $transmittedFolder['error']];
             }
 
-            $attachmentToFreeze[$collId][$resId] = $folderId;
+            $documentsToFreeze[$collId][$resId] = $folderId;
         }
 
-        return ['sended' => $attachmentToFreeze];
+        //add ixbus instance to each document send
+        //instance is added in external_state
+        if (!empty($instanceId)) {
+            if (!empty($documentsToFreeze['letterbox_coll'])) {
+                ResModel::update([
+                    'postSet' =>
+                        [
+                            'external_id' => "jsonb_set(
+                            external_id, '{signatureBookIxbusInstanceId}',
+                             '\"$instanceId\"'::text::jsonb
+                            )"
+                        ],
+                    'where'   => ['res_id = ?'],
+                    'data'    => [$mainResource['res_id']]
+                ]);
+            }
+            if (!empty($documentsToFreeze['attachments_coll'])) {
+                foreach ($documentsToFreeze['attachments_coll'] as $resId => $externalId) {
+                    AttachmentModel::update([
+                        'postSet' =>
+                            [
+                                'external_id' => "jsonb_set(
+                            external_id, '{signatureBookIxbusInstanceId}',
+                             '\"$instanceId\"'::text::jsonb
+                            )"
+                            ],
+                        'where'   => ['res_id = ?'],
+                        'data'    => [$resId]
+                    ]);
+                }
+            }
+        }
+
+        return ['sended' => $documentsToFreeze];
     }
 
     /**
-     * @param array $args
+     * @param IxbusCommonConfigInterface $config
+     * @param array $body
      *
      * @return array
      * @throws Exception
      */
-    public static function createFolder(array $args): array
+    public static function createFolder(IxbusCommonConfigInterface $config, array $body): array
     {
         $curlResponse = CurlModel::exec([
-            'url'     => rtrim($args['config']['data']['url'], '/') . '/api/parapheur/v1/dossier',
-            'headers' => ['content-type:application/json', 'IXBUS_API:' . $args['config']['data']['tokenAPI']],
+            'url'     => rtrim($config->getUrl(), '/') . '/api/parapheur/v1/dossier',
+            'headers' => ['content-type:application/json', 'IXBUS_API:' . $config->getTokenAPI()],
             'method'  => 'POST',
-            'body'    => json_encode($args['body'])
+            'body'    => json_encode($body)
         ]);
         if (!empty($curlResponse['response']['error'])) {
             return ['error' => $curlResponse['response']['message']];
@@ -480,17 +425,18 @@ class IxbusController
     }
 
     /**
+     * @param IxbusCommonConfigInterface $config
      * @param array $args
      *
      * @return array
      * @throws Exception
      */
-    public static function addFileToFolder(array $args): array
+    public static function addFileToFolder(IxbusCommonConfigInterface $config, array $args): array
     {
         $curlResponse = CurlModel::exec([
-            'url'           => rtrim($args['config']['data']['url'], '/') . '/api/parapheur/v1/document/' .
+            'url'           => rtrim($config->getUrl(), '/') . '/api/parapheur/v1/document/' .
                 $args['folderId'],
-            'headers'       => ['IXBUS_API:' . $args['config']['data']['tokenAPI']],
+            'headers'       => ['IXBUS_API:' . $config->getTokenAPI()],
             'customRequest' => 'POST',
             'method'        => 'CUSTOM',
             'body'          => [
@@ -509,17 +455,17 @@ class IxbusController
     }
 
     /**
-     * @param array $args
+     * @param IxbusCommonConfigInterface $config
+     * @param string $folderId
      *
      * @return array
      * @throws Exception
      */
-    public static function transmitFolder(array $args): array
+    public static function transmitFolder(IxbusCommonConfigInterface $config, string $folderId): array
     {
         $curlResponse = CurlModel::exec([
-            'url'     => rtrim($args['config']['data']['url'], '/') . '/api/parapheur/v1/dossier/' .
-                $args['folderId'] . '/transmettre',
-            'headers' => ['IXBUS_API:' . $args['config']['data']['tokenAPI']],
+            'url'     => rtrim($config->getUrl(), '/') . "/api/parapheur/v1/dossier/$folderId/transmettre",
+            'headers' => ['IXBUS_API:' . $config->getTokenAPI()],
             'method'  => 'POST',
             'body'    => '{}'
         ]);
@@ -531,19 +477,22 @@ class IxbusController
     }
 
     /**
-     * @param $args
+     * @param array $idsToRetrieve
+     * @param string $version
      *
      * @return array
      * @throws Exception
      */
-    public static function retrieveSignedMails($args): array
+    public static function retrieveSignedMails(array $idsToRetrieve, string $version): array
     {
-        $version = $args['version'];
-        foreach ($args['idsToRetrieve'][$version] as $resId => $value) {
-            $folderData = IxbusController::getDossier([
-                'config'   => $args['config'],
-                'folderId' => $value['external_id']
-            ]);
+        foreach ($idsToRetrieve[$version] as $resId => $value) {
+            $externalId = json_decode($value['external_id'], true);
+            $signatureBookId = (string)$externalId['signatureBookId'];
+
+            $instanceId = $externalId['signatureBookIxbusInstanceId'] ?? null;
+            $config = IxbusRetrieveConfigFactory::create()->getByInstance($instanceId);
+
+            $folderData = IxbusController::getDossier($config, $signatureBookId);
 
             if (!empty($folderData['error'])) {
                 LogsController::add([
@@ -566,10 +515,10 @@ class IxbusController
                     try {
                         $type = $version == 'resLetterbox' ? 'resource' : 'attachment';
                         $title = $version == 'resLetterbox' ? $value['subject'] : $value['title'];
-                        $documentLink->removeExternalLink($value['res_id'], $title, $type, $value['external_id']);
+                        $documentLink->removeExternalLink($value['res_id'], $title, $type, $signatureBookId);
                     } catch (Throwable $th) {
                         $info = "[SCRIPT] Failed to remove document link: MaarchCourrier docId {$value['res_id']}, "
-                            . "document type $type, parapheur docId {$value['external_id']}";
+                            . "document type $type, parapheur docId $signatureBookId";
                         LogsController::add([
                             'isTech'    => true,
                             'moduleId'  => $GLOBALS['moduleId'],
@@ -581,32 +530,99 @@ class IxbusController
                     }
                 }
 
-                unset($args['idsToRetrieve'][$version][$resId]);
+                unset($idsToRetrieve[$version][$resId]);
                 continue;
             }
 
             if (in_array($folderData['data']['etat'], ['Refusé', 'Terminé'])) {
-                $args['idsToRetrieve'][$version][$resId]['status'] = $folderData['data']['etat'] ==
+                $idsToRetrieve[$version][$resId]['status'] = $folderData['data']['etat'] ==
                 'Refusé' ? 'refused' : 'validated';
-                $signedDocument = IxbusController::getDocument([
-                    'config'     => $args['config'],
-                    'documentId' => $folderData['data']['documents']['principal']['identifiant']
-                ]);
-                $args['idsToRetrieve'][$version][$resId]['format'] = 'pdf';
-                $args['idsToRetrieve'][$version][$resId]['encodedFile'] = $signedDocument['encodedDocument'];
+                $signedDocument = IxbusController::getDocument(
+                    $config,
+                    $folderData['data']['documents']['principal']['identifiant']
+                );
+
+                // Validation du contenu encodé
+                if (empty($signedDocument['encodedDocument'])) {
+                    LogsController::add([
+                        'isTech'    => true,
+                        'moduleId'  => $GLOBALS['moduleId'],
+                        'level'     => 'ERROR',
+                        'tableName' => $GLOBALS['batchName'],
+                        'eventType' => 'script',
+                        'eventId'   => "[ixbus api] Empty encoded document for resId: {$resId}"
+                    ]);
+                    unset($idsToRetrieve[$version][$resId]);
+                    continue;
+                }
+
+                if ($idsToRetrieve[$version][$resId]['status'] == 'validated') {
+                    $idsToRetrieve[$version][$resId]['format'] = 'pdf';
+                } else {
+                    // Document refusé : détecter le format réel retourné par Ixbus
+                    $decodedContent = base64_decode($signedDocument['encodedDocument'], true);
+
+                    if ($decodedContent === false) {
+                        logsController::add([
+                            'isTech'    => true,
+                            'moduleId'  => $GLOBALS['moduleId'],
+                            'level'     => 'ERROR',
+                            'tableName' => $GLOBALS['batchName'],
+                            'eventType' => 'script',
+                            'eventId'   => "[ixbus api] Failed to decode document for resId: {$resId}"
+                        ]);
+                        unset($idsToRetrieve[$version][$resId]);
+                        continue;
+                    }
+
+                    // Détection du type MIME réel
+                    $finfo = new finfo(FILEINFO_MIME_TYPE);
+                    $detectedMimeType = $finfo->buffer($decodedContent);
+
+                    // Récupérer tous les formats autorisés depuis extensions.xml
+                    $allowedFiles = StoreController::getAllowedFiles();
+
+                    // Trouver l'extension correspondant au MIME type détecté
+                    $detectedFormat = null;
+                    foreach ($allowedFiles as $allowedFile) {
+                        if (strtolower($allowedFile['mimeType']) == strtolower($detectedMimeType)) {
+                            $detectedFormat = strtolower($allowedFile['extension']);
+                            break;
+                        }
+                    }
+
+                    if ($detectedFormat === null) {
+                        LogsController::add([
+                            'isTech'    => true,
+                            'moduleId'  => $GLOBALS['moduleId'],
+                            'level'     => 'WARNING',
+                            'tableName' => $GLOBALS['batchName'],
+                            'eventType' => 'script',
+                            'eventId'   => "[ixbus api] Unknown MIME type detected: 
+                            {$detectedMimeType} for resId: {$resId}, using original format: {$value['format']}"
+                        ]);
+                        // Utiliser le format d'origine comme fallback
+                        unset($idsToRetrieve[$version][$resId]);
+                        continue;
+                    }
+
+                    $idsToRetrieve[$version][$resId]['format'] = $detectedFormat;
+                }
+
+                $idsToRetrieve[$version][$resId]['encodedFile'] = $signedDocument['encodedDocument'];
                 if (!empty($folderData['data']['detailEtat'])) {
-                    $args['idsToRetrieve'][$version][$resId]['notes'][] = [
+                    $idsToRetrieve[$version][$resId]['notes'][] = [
                         'content' => $folderData['data']['detailEtat']
                     ];
                 }
 
                 if (is_array($folderData['data']['etapes']) && !empty($folderData['data']['etapes'])) {
-                    $args['idsToRetrieve'][$version][$resId]['typist'] = null;
-                    $args['idsToRetrieve'][$version][$resId]['signatory_user_serial_id'] = null;
+                    $idsToRetrieve[$version][$resId]['typist'] = null;
+                    $idsToRetrieve[$version][$resId]['signatory_user_serial_id'] = null;
 
                     $lastStep = count($folderData['data']['etapes']) - 1;
-                    $prenom = $folderData['data']['etapes'][$lastStep]['utilisateurRealisation']['prenom'];
-                    $nom = $folderData['data']['etapes'][$lastStep]['utilisateurRealisation']['nom'];
+                    $prenom = $folderData['data']['etapes'][$lastStep]['utilisateurRealisation']['prenom'] ?? 'inconnu';
+                    $nom = $folderData['data']['etapes'][$lastStep]['utilisateurRealisation']['nom'] ?? 'inconnu';
                     $signatoryUser = "$prenom $nom";
 
                     IxbusController::updateDocumentExternalStateSignatoryUser([
@@ -616,39 +632,37 @@ class IxbusController
                     ]);
                 }
             } else {
-                if (!empty($folderData['error'])) {
-                    LogsController::add([
-                        'isTech'    => true,
-                        'moduleId'  => $GLOBALS['moduleId'],
-                        'level'     => 'ERROR',
-                        'tableName' => $GLOBALS['batchName'],
-                        'eventType' => 'script',
-                        'eventId'   => "[Ixbus api] {$folderData['error']}"
-                    ]);
+                LogsController::add([
+                    'isTech'    => true,
+                    'moduleId'  => $GLOBALS['moduleId'],
+                    'level'     => 'ERROR',
+                    'tableName' => $GLOBALS['batchName'],
+                    'eventType' => 'script',
+                    'eventId'   => "[Ixbus api] {$folderData['error']}"
+                ]);
 
-                    $userId = UserModel::get([
-                        'select' => ['id'],
-                        'where'  => ['mode = ? OR mode = ?'],
-                        'data'   => ['root_visible', 'root_invisible'],
-                        'limit'  => 1
-                    ])[0]['id'];
+                $userId = UserModel::get([
+                    'select' => ['id'],
+                    'where'  => ['mode = ? OR mode = ?'],
+                    'data'   => ['root_visible', 'root_invisible'],
+                    'limit'  => 1
+                ])[0]['id'];
 
-                    HistoryController::add([
-                        'tableName' => 'res_letterbox',
-                        'recordId'  => $value['res_id_master'] ?? $value['res_id'],
-                        'eventType' => 'ACTION#1',
-                        'eventId'   => '1',
-                        'userId'    => $userId,
-                        'info'      => "[Ixbus api] {$folderData['error']}"
-                    ]);
-                }
+                HistoryController::add([
+                    'tableName' => 'res_letterbox',
+                    'recordId'  => $value['res_id_master'] ?? $value['res_id'],
+                    'eventType' => 'ACTION#1',
+                    'eventId'   => '1',
+                    'userId'    => $userId,
+                    'info'      => "[Ixbus api] {$folderData['error']}"
+                ]);
 
-                unset($args['idsToRetrieve'][$version][$resId]);
+                unset($idsToRetrieve[$version][$resId]);
             }
         }
 
         // retourner seulement les mails récupérés (validés ou refusé)
-        return $args['idsToRetrieve'];
+        return $idsToRetrieve;
     }
 
     /**
@@ -685,17 +699,17 @@ class IxbusController
     }
 
     /**
-     * @param $args
+     * @param IxbusCommonConfigInterface $config
+     * @param string $folderId
      *
      * @return array
      * @throws Exception
      */
-    public static function getDossier($args): array
+    public static function getDossier(IxbusCommonConfigInterface $config, string $folderId): array
     {
         $curlResponse = CurlModel::exec([
-            'url'     => rtrim($args['config']['data']['url'], '/') . '/api/parapheur/v1/dossier/' .
-                $args['folderId'],
-            'headers' => ['content-type:application/json', 'IXBUS_API:' . $args['config']['data']['tokenAPI']],
+            'url'     => rtrim($config->getUrl(), '/') . "/api/parapheur/v1/dossier/$folderId",
+            'headers' => ['content-type:application/json', 'IXBUS_API:' . $config->getTokenAPI()],
             'method'  => 'GET'
         ]);
         if (!empty($curlResponse['response']['error'])) {
@@ -706,20 +720,20 @@ class IxbusController
     }
 
     /**
-     * @param $args
+     * @param IxbusCommonConfigInterface $config
+     * @param string $documentId
      *
      * @return array
      * @throws Exception
      */
-    public static function getDocument($args): array
+    public static function getDocument(IxbusCommonConfigInterface $config, string $documentId): array
     {
         $curlResponse = CurlModel::exec([
-            'url'     => rtrim($args['config']['data']['url'], '/') . '/api/parapheur/v1/document/contenu/' .
-                $args['documentId'],
+            'url'     => rtrim($config->getUrl(), '/') . "/api/parapheur/v1/document/contenu/$documentId",
             'headers' => [
                 'Accept: application/zip',
                 'content-type:application/json',
-                'IXBUS_API:' . $args['config']['data']['tokenAPI']
+                'IXBUS_API:' . $config->getTokenAPI()
             ],
             'method'  => 'GET'
         ]);

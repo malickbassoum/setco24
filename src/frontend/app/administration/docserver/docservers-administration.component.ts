@@ -114,7 +114,7 @@ export class DocserversAdministrationComponent implements OnInit {
     }
 
     delete(docserver: any, i: number) {
-        const title: string = docserver.actual_size_number === 0 ? this.translate.instant('lang.delete') + ' ?' : this.translate.instant('lang.docserverdeleteWarning');
+        const title: string = docserver.actual_size_number === 0 ? this.translate.instant('lang.delete') + ' ?' : this.translate.instant('lang.docserverDeleteWarning');
         const dialogRef = this.dialog.open(ConfirmComponent, {
             panelClass: 'maarch-modal',
             autoFocus: false,

@@ -32,6 +32,6 @@ class InternalServerProblem extends Problem
             ];
         }
 
-        parent::__construct('Internal server error', 500, $context);
+        parent::__construct(_INTERNAL_SERVER_ERROR, 500, $context);
     }
 }

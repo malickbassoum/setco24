@@ -15,6 +15,7 @@
 namespace MessageExchange\controllers;
 
 use Entity\models\EntityModel;
+use Exception;
 use Group\controllers\PrivilegeController;
 use Parameter\models\ParameterModel;
 use Slim\Psr7\Request;
@@ -23,7 +24,14 @@ use SrcCore\models\CoreConfigModel;
 
 class AnnuaryController
 {
-    public static function updateEntityToOrganization(Request $request, Response $response, array $args)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     * @return Response
+     * @throws Exception
+     */
+    public static function updateEntityToOrganization(Request $request, Response $response, array $args): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'manage_entities', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -36,7 +44,10 @@ class AnnuaryController
 
         $siret = ParameterModel::getById(['id' => 'siret', 'select' => ['param_value_string']]);
         if (empty($siret['param_value_string'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Parameter siret does not exist', 'lang' => 'invalidToken']);
+            return $response->withStatus(400)->withJson([
+                'errors' => 'Parameter siret does not exist',
+                'lang'   => 'invalidToken'
+            ]);
         }
 
         $entitySiret = "{$siret['param_value_string']}/{$entity['entity_id']}";
@@ -71,11 +82,13 @@ class AnnuaryController
 
             $authenticated = @ldap_bind($ldap, $annuary['login'], $annuary['password']);
             if (!$authenticated) {
-                return $response->withStatus(400)->withJson(['errors' => 'Ldap authentication failed : ' . ldap_error($ldap)]);
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Ldap authentication failed : ' . ldap_error($ldap)
+                ]);
             }
 
             $entries = ldap_get_entries($ldap, $search);
-            if ($entries['count'] == 0) {
+            if ((int)$entries['count'] == 0) {
                 $info = [];
                 $info['ou'] = $organization;
                 $info['destinationIndicator'] = $siret['param_value_string'];
@@ -89,25 +102,48 @@ class AnnuaryController
 
                 $added = @ldap_add($ldap, "ou={$organization},{$annuary['baseDN']}", $info);
                 if (!$added) {
-                    return $response->withStatus(400)->withJson(['errors' => 'Ldap add failed : ' . ldap_error($ldap)]);
+                    return $response->withStatus(400)->withJson([
+                        'errors' => 'Ldap add failed : ' . ldap_error($ldap)
+                    ]);
                 }
             }
 
-            $search = @ldap_search($ldap, "ou={$organization},{$annuary['baseDN']}", "(initials={$entity['entity_id']})", ['dn']);
+            $search = @ldap_search(
+                $ldap,
+                "ou={$organization},{$annuary['baseDN']}",
+                "(initials={$entity['entity_id']})",
+                ['dn']
+            );
             if ($search === false) {
-                return $response->withStatus(400)->withJson(['errors' => 'Ldap search failed : ' . ldap_error($ldap)]);
+                return $response->withStatus(400)->withJson([
+                    'errors' => 'Ldap search failed : ' . ldap_error($ldap)
+                ]);
             }
             $entries = ldap_get_entries($ldap, $search);
 
-            if ($entries['count'] > 0) {
-                $renamed = @ldap_rename($ldap, $entries[0]['dn'], "cn={$entity['entity_label']}", "ou={$organization},{$annuary['baseDN']}", true);
+            if ((int)$entries['count'] > 0) {
+                $renamed = @ldap_rename(
+                    $ldap,
+                    $entries[0]['dn'],
+                    "cn={$entity['entity_label']}",
+                    "ou={$organization},{$annuary['baseDN']}",
+                    true
+                );
                 if (!$renamed) {
-                    return $response->withStatus(400)->withJson(['errors' => 'Ldap rename failed : ' . ldap_error($ldap)]);
+                    return $response->withStatus(400)->withJson([
+                        'errors' => 'Ldap rename failed : ' . ldap_error($ldap)
+                    ]);
                 }
 
-                $replaced = @ldap_mod_replace($ldap, "cn={$entity['entity_label']},ou={$organization},{$annuary['baseDN']}", ['sn' => $entity['entity_label']]);
+                $replaced = @ldap_mod_replace(
+                    $ldap,
+                    "cn={$entity['entity_label']},ou={$organization},{$annuary['baseDN']}",
+                    ['sn' => $entity['entity_label']]
+                );
                 if (!$replaced) {
-                    return $response->withStatus(400)->withJson(['errors' => 'Ldap replace failed : ' . ldap_error($ldap)]);
+                    return $response->withStatus(400)->withJson([
+                        'errors' => 'Ldap replace failed : ' . ldap_error($ldap)
+                    ]);
                 }
             } else {
                 $info = [];
@@ -116,9 +152,16 @@ class AnnuaryController
                 $info['initials'] = $entity['entity_id'];
                 $info['objectclass'] = ['top', 'inetOrgPerson'];
 
-                $added = @ldap_add($ldap, "cn={$entity['entity_label']},ou={$organization},{$annuary['baseDN']}", $info);
+                $added = @ldap_add(
+                    $ldap,
+                    "cn={$entity['entity_label']},ou={$organization},{$annuary['baseDN']}",
+                    $info
+                );
+
                 if (!$added) {
-                    return $response->withStatus(400)->withJson(['errors' => 'Ldap add failed : ' . ldap_error($ldap)]);
+                    return $response->withStatus(400)->withJson([
+                        'errors' => 'Ldap add failed : ' . ldap_error($ldap)
+                    ]);
                 }
             }
 
@@ -128,6 +171,11 @@ class AnnuaryController
         return $response->withJson(['entitySiret' => $entitySiret, 'synchronized' => !empty($authenticated)]);
     }
 
+    /**
+     * @param array $args
+     * @return array
+     * @throws Exception
+     */
     public static function deleteEntityToOrganization(array $args): array
     {
         $control = AnnuaryController::getAnnuaries();
@@ -146,12 +194,17 @@ class AnnuaryController
             ldap_set_option($ldap, LDAP_OPT_REFERRALS, 0);
             ldap_set_option($ldap, LDAP_OPT_NETWORK_TIMEOUT, 5);
 
-            $search = @ldap_search($ldap, "ou={$organization},{$annuary['baseDN']}", "(initials={$args['entityId']})", ['dn']);
+            $search = @ldap_search(
+                $ldap,
+                "ou={$organization},{$annuary['baseDN']}",
+                "(initials={$args['entityId']})",
+                ['dn']
+            );
             if ($search === false) {
                 continue;
             }
             $entries = ldap_get_entries($ldap, $search);
-            if ($entries['count'] == 0) {
+            if ((int)$entries['count'] == 0) {
                 return ['success' => 'Entity does not exist in annuary'];
             }
 
@@ -170,6 +223,10 @@ class AnnuaryController
         return ['deleted' => !empty($deleted)];
     }
 
+    /**
+     * @return array
+     * @throws Exception
+     */
     public static function getAnnuaries(): array
     {
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'config/m2m_config.xml']);
@@ -214,9 +271,18 @@ class AnnuaryController
             return ['errors' => 'No communication means found'];
         }
 
-        return ['annuaries' => $annuaries, 'organization' => $organization, 'communicationMeans' => $communicationMeans];
+        return [
+            'annuaries'          => $annuaries,
+            'organization'       => $organization,
+            'communicationMeans' => $communicationMeans
+        ];
     }
 
+    /**
+     * @param array $args
+     * @return array
+     * @throws Exception
+     */
     public static function addContact(array $args): array
     {
         $control = AnnuaryController::getAnnuaries();
@@ -251,11 +317,17 @@ class AnnuaryController
             $search = @ldap_search($ldap, "{$annuary['baseDN']}", "(destinationIndicator={$siret})", ['ou']);
             $entries = ldap_get_entries($ldap, $search);
 
-            if ($entries['count'] > 0) {
+            if ((int)$entries['count'] > 0) {
                 $organization = $entries[0]['ou'][0];
-                $search = @ldap_search($ldap, "ou={$entries[0]['ou'][0]},{$annuary['baseDN']}", "(initials={$entityId})", ['ou', 'entryUUID']);
+                $search = @ldap_search(
+                    $ldap,
+                    "ou={$entries[0]['ou'][0]},{$annuary['baseDN']}",
+                    "(initials={$entityId})",
+                    ['ou', 'entryUUID']
+                );
+
                 $entries = ldap_get_entries($ldap, $search);
-                if ($entries['count'] > 0) {
+                if ((int)$entries['count'] > 0) {
                     return ['entryUUID' => $entries[0]['entryuuid'][0]];
                 }
             } else {
@@ -286,7 +358,12 @@ class AnnuaryController
                 return ['errors' => _M2M_LDAP_ADD_FAILED . ' : ' . ldap_error($ldap)];
             }
 
-            $search = @ldap_search($ldap, "ou={$organization},{$annuary['baseDN']}", "(initials={$entityId})", ['entryUUID']);
+            $search = @ldap_search(
+                $ldap,
+                "ou={$organization},{$annuary['baseDN']}",
+                "(initials={$entityId})",
+                ['entryUUID']
+            );
             $entries = ldap_get_entries($ldap, $search);
             return ['entryUUID' => $entries[0]['entryuuid'][0]];
         }
@@ -294,6 +371,10 @@ class AnnuaryController
         return ['errors' => _NO_M2M_ANNUARY_AVAILABLE];
     }
 
+    /**
+     * @param array $args
+     * @return bool
+     */
     public static function isSiretNumber(array $args): bool
     {
         if (strlen($args['siret']) != 14) {
@@ -328,6 +409,11 @@ class AnnuaryController
         }
     }
 
+    /**
+     * @param array $args
+     * @return array|string[]
+     * @throws Exception
+     */
     public static function getByUui(array $args): array
     {
         $control = AnnuaryController::getAnnuaries();
@@ -345,20 +431,34 @@ class AnnuaryController
             ldap_set_option($ldap, LDAP_OPT_REFERRALS, 0);
             ldap_set_option($ldap, LDAP_OPT_NETWORK_TIMEOUT, 10);
 
-            $search = @ldap_search($ldap, "{$annuary['baseDN']}", "(entryUUID={$args['contactUuid']})", ['dn', 'initials', 'entryDN']);
+            $search = @ldap_search(
+                $ldap,
+                "{$annuary['baseDN']}",
+                "(entryUUID={$args['contactUuid']})",
+                ['dn', 'initials', 'entryDN']
+            );
             if ($search === false) {
                 continue;
             }
             $entries = ldap_get_entries($ldap, $search);
-            if ($entries['count'] > 0) {
+            if ((int)$entries['count'] > 0) {
                 $departmentDestinationIndicator = $entries[0]['initials'][0];
                 $entryDn = $entries[0]['entrydn'][0];
                 $pathDn = explode(',', $entryDn);
                 $parentOu = $pathDn[1];
-                $search = @ldap_search($ldap, "{$annuary['baseDN']}", "({$parentOu})", ['dn', 'destinationIndicator', 'postOfficeBox', 'labeledURI']);
+                $search = @ldap_search(
+                    $ldap,
+                    "{$annuary['baseDN']}",
+                    "({$parentOu})",
+                    ['dn', 'destinationIndicator', 'postOfficeBox', 'labeledURI']
+                );
                 $entries = ldap_get_entries($ldap, $search);
 
-                return ['mail' => $entries[0]['postofficebox'][0], 'url' => $entries[0]['labeleduri'][0], 'businessId' => $entries[0]['destinationindicator'][0] . '/' . $departmentDestinationIndicator];
+                return [
+                    'mail'       => $entries[0]['postofficebox'][0],
+                    'url'        => $entries[0]['labeleduri'][0],
+                    'businessId' => $entries[0]['destinationindicator'][0] . '/' . $departmentDestinationIndicator
+                ];
             }
 
             break;

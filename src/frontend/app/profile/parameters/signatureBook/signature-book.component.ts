@@ -41,7 +41,7 @@ export class MySignatureBookComponent {
         };
     }
 
-    clickOnUploader(id: string) {
+    clickOnUploader(id: string): void {
         $('#' + id).click();
     }
 
@@ -49,7 +49,7 @@ export class MySignatureBookComponent {
         this.zone.run(() => this.resfreshUpload(b64Content));
     }
 
-    resfreshUpload(b64Content: any) {
+    resfreshUpload(b64Content: any): void {
         if (this.signatureModel.size <= 2000000) {
             this.signatureModel.base64 = b64Content.replace(/^data:.*?;base64,/, '');
             this.signatureModel.base64ForJs = b64Content;
@@ -64,7 +64,7 @@ export class MySignatureBookComponent {
         }
     }
 
-    uploadSignatureTrigger(fileInput: any) {
+    uploadSignatureTrigger(fileInput: any): void {
         if (fileInput.target.files && fileInput.target.files[0]) {
             const reader = new FileReader();
 
@@ -85,29 +85,53 @@ export class MySignatureBookComponent {
         }
     }
 
-    dndUploadSignature(event: any) {
-        if (event.mouseEvent.dataTransfer.files && event.mouseEvent.dataTransfer.files[0]) {
-            const reader = new FileReader();
+    /**
+     * Handles the dragover event triggered when a draggable element is dragged over the target element.
+     * Prevents the default behavior and stops propagation of the event to higher-level elements.
+     * Additionally, modifies the state to visually indicate that the element is a valid drop target.
+     *
+     * @param {DragEvent} event - The dragover event object containing details about the dragged content and target element.
+     * @return {void} Does not return a value.
+     */
+    onDragOver(event: DragEvent): void {
+        event.preventDefault();
+        event.stopPropagation();
+        this.highlightMe = true;
+    }
 
-            this.signatureModel.name = event.mouseEvent.dataTransfer.files[0].name;
-            this.signatureModel.size = event.mouseEvent.dataTransfer.files[0].size;
-            this.signatureModel.type = event.mouseEvent.dataTransfer.files[0].type;
+    /**
+     * Handles the drag-and-drop upload of a digital signature file.
+     *
+     * @param {DragEvent} event The drag event containing the dropped files.
+     * @return {void} No return value.
+     */
+    dndUploadSignature(event: DragEvent): void {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]) {
+            const reader = new FileReader();
+            this.signatureModel.name = event.dataTransfer.files[0].name;
+            this.signatureModel.size = event.dataTransfer.files[0].size;
+            this.signatureModel.type = event.dataTransfer.files[0].type;
+
             if (this.signatureModel.label == '') {
                 this.signatureModel.label = this.signatureModel.name;
             }
 
-            reader.readAsDataURL(event.mouseEvent.dataTransfer.files[0]);
-
+            reader.readAsDataURL(event.dataTransfer.files[0]);
             reader.onload = (value: any) => {
                 window['angularProfileComponent'].componentAfterUpload(value.target.result);
                 this.submitSignature();
             };
         }
+
+        this.highlightMe = false;
     }
 
     submitSignature() {
-        this.http.post('../rest/users/' + this.headerService.user.id + '/signatures', this.signatureModel)
-            .subscribe((data: any) => {
+        this.http.post('../rest/users/' + this.headerService.user.id + '/signatures', this.signatureModel).pipe(
+            tap((data: any) => {
                 this.userSignatures = data.signatures;
                 this.signatureModel = {
                     base64: '',
@@ -118,9 +142,12 @@ export class MySignatureBookComponent {
                     label: '',
                 };
                 this.notify.success(this.translate.instant('lang.signatureAdded'));
-            }, (err) => {
-                this.notify.error(err.error.errors);
-            });
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     updateSignature(signature: any) {

@@ -45,7 +45,7 @@
                                         <input matInput placeholder="{{'lang.label' | translate}}" [(ngModel)]="item.label"
                                             (click)="$event.stopPropagation();">
                                     </mat-form-field>
-                                    <button *ngIf="item.unit == 'freeField'" mat-icon-button color="warn"
+                                    <button *ngIf="item.unit === 'freeField'" mat-icon-button color="warn"
                                             title="{{'lang.deleteUnit' | translate}}"
                                             (click)="removeCustomUnit(i)">
                                         <mat-icon fontSet="fas" fontIcon="fa-minus" style=""></mat-icon>

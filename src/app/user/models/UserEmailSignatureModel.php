@@ -14,12 +14,19 @@
 
 namespace User\models;
 
+use Exception;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 
 class UserEmailSignatureModel
 {
-    public static function getById(array $args)
+    /**
+     * @param  array  $args
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function getById(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id']);
         ValidatorModel::intVal($args, ['id']);
@@ -38,7 +45,13 @@ class UserEmailSignatureModel
         return $signature[0];
     }
 
-    public static function create(array $args)
+    /**
+     * @param  array  $args
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function create(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['userId', 'title', 'htmlBody']);
         ValidatorModel::stringType($args, ['title', 'htmlBody']);
@@ -56,7 +69,13 @@ class UserEmailSignatureModel
         return true;
     }
 
-    public static function update(array $args)
+    /**
+     * @param  array  $args
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['id', 'title', 'htmlBody']);
         ValidatorModel::stringType($args, ['title', 'htmlBody']);
@@ -75,7 +94,13 @@ class UserEmailSignatureModel
         return true;
     }
 
-    public static function delete(array $args)
+    /**
+     * @param  array  $args
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['id', 'userId']);
         ValidatorModel::intVal($args, ['id', 'userId']);
@@ -89,7 +114,13 @@ class UserEmailSignatureModel
         return true;
     }
 
-    public static function getByUserId(array $args)
+    /**
+     * @param  array  $args
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function getByUserId(array $args): array
     {
         ValidatorModel::notEmpty($args, ['userId']);
         ValidatorModel::intVal($args, ['userId']);

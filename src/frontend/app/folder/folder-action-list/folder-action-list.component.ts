@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
@@ -7,7 +7,7 @@ import { MatLegacyMenuTrigger as MatMenuTrigger } from '@angular/material/legacy
 
 import { Router } from '@angular/router';
 import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
-import { filter, exhaustMap, tap, map, catchError } from 'rxjs/operators';
+import { filter, exhaustMap, tap, catchError } from 'rxjs/operators';
 import { HeaderService } from '@service/header.service';
 import { FoldersService } from '../folders.service';
 import { of } from 'rxjs';
@@ -18,7 +18,7 @@ import { PrivilegeService } from '@service/privileges.service';
     templateUrl: 'folder-action-list.component.html',
     styleUrls: ['folder-action-list.component.scss'],
 })
-export class FolderActionListComponent implements OnInit {
+export class FolderActionListComponent {
 
     @ViewChild(MatMenuTrigger, { static: false }) contextMenu: MatMenuTrigger;
 
@@ -64,8 +64,6 @@ export class FolderActionListComponent implements OnInit {
         public privilegeService: PrivilegeService,
     ) { }
 
-    ngOnInit(): void { }
-
     open(x: number, y: number, row: any) {
 
         // Adjust the menu anchor position
@@ -102,7 +100,7 @@ export class FolderActionListComponent implements OnInit {
         this.dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
             exhaustMap(() => this.http.request('DELETE', '../rest/folders/' + this.currentFolderInfo.id + '/resources', { body: { resources: this.selectedRes } })),
-            tap((data: any) => {
+            tap(() => {
                 this.notify.success(this.translate.instant('lang.removedFromFolder'));
                 this.refreshFolders();
                 this.foldersService.getPinnedFolders();

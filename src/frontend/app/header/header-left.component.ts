@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HeaderService } from '@service/header.service';
 import { MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
@@ -9,7 +9,7 @@ import { MatSidenav } from '@angular/material/sidenav';
     styleUrls: ['header-left.component.scss'],
     templateUrl: 'header-left.component.html',
 })
-export class HeaderLeftComponent implements OnInit {
+export class HeaderLeftComponent {
 
     @Input() snavLeft: MatSidenav;
 
@@ -20,6 +20,4 @@ export class HeaderLeftComponent implements OnInit {
         public translate: TranslateService,
         public headerService: HeaderService
     ) { }
-
-    ngOnInit(): void { }
 }

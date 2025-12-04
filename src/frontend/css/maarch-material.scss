@@ -98,7 +98,7 @@ $theme: mat.define-light-theme(
   font-size: 15px;
   font-weight: bolder;
   margin: 20px;
-
+  cursor: pointer;
 }
 
 .dndFileHighlighted {
@@ -117,4 +117,12 @@ $theme: mat.define-light-theme(
 
 .dndDragging {
   border: 1px dashed var(--maarch-color-default);
+}
+
+.mat-date-range-input-wrapper {
+  flex: 1;
+}
+
+.mat-date-range-input-separator {
+  margin-right: 50px !important;
 }

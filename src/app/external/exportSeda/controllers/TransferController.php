@@ -15,14 +15,17 @@
 namespace ExportSeda\controllers;
 
 use Configuration\models\ConfigurationModel;
+use Exception;
 
 class TransferController
 {
-    public static function transfer($target, $messageId, $type = null)
+    /**
+     * @throws Exception
+     */
+    public static function transfer(string $target, int|string $messageId, mixed $type = null): bool|array
     {
         $config = ConfigurationModel::getByPrivilege(['privilege' => 'admin_export_seda']);
         $config = !empty($config['value']) ? json_decode($config['value'], true) : [];
-        $adapter        = '';
         $res['status']  = 0;
         $res['content'] = '';
 
@@ -97,7 +100,7 @@ class TransferController
                 $res['content'] = $data;
             }
             curl_close($curl);
-        } catch (\Exception $e) {
+        } catch (Exception) {
             return false;
         }
 

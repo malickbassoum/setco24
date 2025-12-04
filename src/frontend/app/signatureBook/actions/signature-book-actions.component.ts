@@ -4,12 +4,11 @@ import { Router } from '@angular/router';
 import { ActionsService } from '@appRoot/actions/actions.service';
 import { FunctionsService } from '@service/functions.service';
 import { NotificationService } from '@service/notification/notification.service';
-import { Subscription, catchError, of, tap } from 'rxjs';
+import { Subscription, catchError, of, tap, firstValueFrom } from 'rxjs';
 import { SignatureBookService } from '../signature-book.service';
 import { UserStampInterface } from '@models/user-stamp.model';
 import { Attachment } from "@models/attachment.model";
-import { BasketGroupListActionInterface } from '@appRoot/administration/basket/list/list-administration.component';
-import { Action } from '@models/actions.model';
+import { ActionInterface } from '@models/actions.model';
 
 @Component({
     selector: 'app-maarch-sb-actions',
@@ -30,13 +29,13 @@ export class SignatureBookActionsComponent implements OnInit {
 
     loading: boolean = true;
 
-    basketGroupActions: Action[] = [];
+    basketGroupActions: ActionInterface[] = [];
 
-    refusalActions: Action[] = [];
-    validationActions: Action[] = [];
+    refusalActions: ActionInterface[] = [];
+    validationActions: ActionInterface[] = [];
 
-    selectedValidationAction: Action;
-    selectedRefusalAction: Action;
+    selectedValidationAction: ActionInterface;
+    selectedRefusalAction: ActionInterface;
 
     constructor(
         public http: HttpClient,
@@ -45,80 +44,67 @@ export class SignatureBookActionsComponent implements OnInit {
         private notify: NotificationService,
         private actionsService: ActionsService,
         private router: Router
-    ) {
-        /*this.subscription = this.actionsService
-            .catchActionWithData()
-            .pipe(
-                tap((res: MessageActionInterface) => {
-                    if (res.id === 'documentToCreate') {
-                        const indexDocument = res.data.resIndex;
-                        delete res.data.resIndex;
-                        this.signatureBookService.docsToSign[indexDocument].stamps = res.data.stamps;
-                    }
-                })
-            )
-            .subscribe();*/
-    }
+    ) { }
 
     async ngOnInit(): Promise<void> {
-        await this.loadActions()
-            .then(() => {
-                const validationActionsIds: number[] = this.signatureBookService.basketGroupActions
-                    .filter((action: BasketGroupListActionInterface) => action.type === 'valid')
-                    .map((action: BasketGroupListActionInterface) => action.id);
-
-                const refusalActionsIds: number[] = this.signatureBookService.basketGroupActions
-                    .filter((action: BasketGroupListActionInterface) => action.type === 'reject')
-                    .map((action: BasketGroupListActionInterface) => action.id);
-
-                validationActionsIds.forEach((actionId: number) => {
-                    this.validationActions.push(this.basketGroupActions.find((action: Action) => action.id === actionId));
-                });
-
-                refusalActionsIds.forEach((actionId: number) => {
-                    this.refusalActions.push(this.basketGroupActions.find((action: Action) => action.id === actionId));
-                });
-
-                this.selectedValidationAction = this.validationActions[0];
-                this.selectedRefusalAction = this.refusalActions[0];
-
-                this.loading = false;
-            })
-            .catch((err: any) => {
-                this.notify.handleSoftErrors(err);
-                this.loading = false;
-            });
-
+        this.loading = true;
+        try {
+            await this.getBasketGroupActions();
+        } finally {
+            this.loading = false;
+        }
     }
 
-    loadActions(): Promise<Action[]> {
-        return new Promise((resolve) => {
-            this.actionsService
-                .getActions(this.userId, this.groupId, this.basketId, this.resId)
-                .pipe(
-                    tap((actions: Action[]) => {
-                        this.basketGroupActions = actions;
-                        resolve(this.basketGroupActions);
-                    }),
-                    catchError((err: any) => {
-                        this.notify.handleSoftErrors(err.error.errors);
-                        resolve([]);
-                        return of(false);
-                    })
-                )
-                .subscribe();
-        });
+    async getBasketGroupActions(): Promise<void> {
+        try {
+            await this.loadActions();
+
+            const basketGroupActionsMap = new Map(
+                this.basketGroupActions.map(action => [action.id, action])
+            );
+
+            const { validations, refusals } = this.signatureBookService.basketGroupActions
+                .reduce((acc, action) => {
+                    const fullAction = basketGroupActionsMap.get(action.id);
+                    if (fullAction) {
+                        acc[action.type === 'valid' ? 'validations' : 'refusals'].push(fullAction);
+                    }
+                    return acc;
+                }, { validations: [] as ActionInterface[], refusals: [] as ActionInterface[] });
+
+            this.validationActions = validations;
+            this.refusalActions = refusals;
+            this.selectedValidationAction = validations[0] ?? null;
+            this.selectedRefusalAction = refusals[0] ?? null;
+
+        } catch (err: any) {
+            this.notify.handleSoftErrors(err);
+        }
+    }
+
+    async loadActions(): Promise<ActionInterface[]> {
+        try {
+            const actions = await firstValueFrom(
+                this.actionsService.getActions(this.userId, this.groupId, this.basketId, this.resId)
+            );
+            this.basketGroupActions = actions;
+            return actions;
+        } catch (err: any) {
+            this.notify.handleSoftErrors(err);
+            this.basketGroupActions = [];
+            return [];
+        }
     }
 
     openSignaturesList(): void {
         this.openPanelSignatures.emit(true);
     }
 
-    async processAction(action: any): Promise<void> {
+    async processAction(action: ActionInterface): Promise<void> {
         let resIds: number[] = [this.resId];
         resIds = resIds.concat(this.signatureBookService.selectedResources.map((resource: Attachment) => resource.resIdMaster));
         // Get docs to sign attached to the current resource by default if the selection is empty
-        const docsToSign: Attachment[] = this.signatureBookService.selectedResourceCount === 0 ? this.signatureBookService.docsToSign : this.signatureBookService.getAllDocsToSign();
+        const docsToSign: Attachment[] = this.signatureBookService.getDocsToSign();
         this.http
             .get(`../rest/resources/${this.resId}?light=true`)
             .pipe(
@@ -155,5 +141,20 @@ export class SignatureBookActionsComponent implements OnInit {
             id: 'selectedStamp',
             data: userStamp,
         });
+    }
+
+    canShowStamps(): boolean {
+        const selectedDocAttachment = this.signatureBookService.selectedDocToSign.attachment;
+
+        if (!selectedDocAttachment) {
+            return true;
+        }
+
+        const hasDigitalSignature = selectedDocAttachment.hasDigitalSignature ?? false;
+        if (!hasDigitalSignature) {
+            return true;
+        } else {
+            return this.signatureBookService.currentWorkflowRole !== 'visa';
+        }
     }
 }

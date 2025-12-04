@@ -1,5 +1,7 @@
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from "@angular/core/testing"
-import { SendExternalSignatoryBookActionComponent } from "@appRoot/actions/send-external-signatory-book-action/send-external-signatory-book-action.component";
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from "@angular/core/testing"
+import {
+    SendExternalSignatoryBookActionComponent
+} from "@appRoot/actions/send-external-signatory-book-action/send-external-signatory-book-action.component";
 import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { TranslateLoader, TranslateModule, TranslateService, TranslateStore } from "@ngx-translate/core";
 import { Observable, of } from "rxjs";
@@ -11,8 +13,14 @@ import { DatePipe } from "@angular/common";
 import { AdministrationService } from '@appRoot/administration/administration.service';
 import { FoldersService } from '@appRoot/folder/folders.service';
 import { PrivilegeService } from '@service/privileges.service';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogModule as MatDialogModule , MatLegacyDialogRef as MatDialogRef } from "@angular/material/legacy-dialog";
-import { ExternalSignatoryBookManagerService } from "@service//externalSignatoryBook/external-signatory-book-manager.service";
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogModule as MatDialogModule,
+    MatLegacyDialogRef as MatDialogRef
+} from "@angular/material/legacy-dialog";
+import {
+    ExternalSignatoryBookManagerService
+} from "@service//externalSignatoryBook/external-signatory-book-manager.service";
 import { AuthService } from "@service//auth.service";
 import { IParaphComponent } from "@appRoot/actions/send-external-signatory-book-action/i-paraph/i-paraph.component";
 import { AttachmentsListComponent } from "@appRoot/attachments/attachments-list.component";
@@ -72,7 +80,11 @@ describe('SendExternalSignatoryBookActionComponent', () => {
     });
 
     beforeEach(fakeAsync(() => {
-        TestBed.inject(AuthService).externalSignatoryBook = { id: 'iParapheur', from: 'pastell', integratedWorkflow: false };
+        TestBed.inject(AuthService).externalSignatoryBook = {
+            id: 'iParapheur',
+            from: 'pastell',
+            integratedWorkflow: false
+        };
         fixture = TestBed.createComponent(SendExternalSignatoryBookActionComponent); // Initialize AttachmentsListComponent
         component = fixture.componentInstance;
         expect(component).toBeTruthy();
@@ -80,26 +92,37 @@ describe('SendExternalSignatoryBookActionComponent', () => {
             action: {
                 component: 'sendExternalSignatoryBookAction',
                 id: 527,
-                label: 'Envoyer au parapheur externe'
+                label: 'Envoyer au parapheur externe',
+                categories: ['incoming'],
+                categoryUse: ['incoming'],
+                default: false
             },
             additionalInfo: {
                 canGoToNextRes: false,
                 inLocalStorage: false,
-                showToggle: false
+                showToggle: false,
+                inSignatureBook: false,
             },
-            basketId: '26',
-            groupId: '2',
+            basketId: 26,
+            groupId: 2,
             indexActionRoute: '../rest/indexing/groups/2/actions/527',
             processActionRoute: '../rest/resourcesList/users/19/groups/2/baskets/26/actions/527',
             resIds: [100],
-            resource: { resId: 100, chrono: 'MAARCH/2023A/1', subject: 'Courrier de test', integrations: { inSignatureBook: true } },
-            usrId: '19'
+            resource: {
+                ...component.data.resource,
+                resId: 100, chrono: 'MAARCH/2023A/1', subject: 'Courrier de test', integrations: { inSignatureBook: true }
+            },
+            userId: 19
         };
     }));
 
     describe('Load external signatory book id and set attachments', () => {
         it('Set attachments and show integrationTarget filter', fakeAsync(() => {
-            spyOn(component.externalSignatoryBook, 'checkExternalSignatureBook').and.returnValue(Promise.resolve({ availableResources: [], additionalsInfos: { attachments: [], noAttachment: [] }, errors: [] }));
+            spyOn(component.externalSignatoryBook, 'checkExternalSignatureBook').and.returnValue(Promise.resolve({
+                availableResources: [],
+                additionalsInfos: { attachments: [], noAttachment: [] },
+                errors: []
+            }));
 
             component.attachmentsList = TestBed.inject(AttachmentsListComponent);
 
@@ -115,7 +138,11 @@ describe('SendExternalSignatoryBookActionComponent', () => {
     });
 
     it('Check if filters are loaded and currentIntegrationTarget equal to inSignatureBook', fakeAsync(() => {
-        spyOn(component.externalSignatoryBook, 'checkExternalSignatureBook').and.returnValue(Promise.resolve({ availableResources: [], additionalsInfos: { attachments: [], noAttachment: [] }, errors: [] }));
+        spyOn(component.externalSignatoryBook, 'checkExternalSignatureBook').and.returnValue(Promise.resolve({
+            availableResources: [],
+            additionalsInfos: { attachments: [], noAttachment: [] },
+            errors: []
+        }));
 
         component.attachmentsList = TestBed.inject(AttachmentsListComponent);
         component.attachmentsList.isModal = true;
@@ -142,7 +169,7 @@ describe('SendExternalSignatoryBookActionComponent', () => {
             fixture.detectChanges();
             tick(300);
 
-            // Check if filter selected by default is : inSignatureBook 
+            // Check if filter selected by default is : inSignatureBook
             const matButtonToggleChecked = matButtonToggleGroup.querySelector('mat-button-toggle[ng-reflect-checked = true]');
             expect(matButtonToggleChecked.getAttribute('title')).toEqual(component.translate.instant('lang.attachInSignatureBookDesc'))
             flush();
@@ -151,34 +178,6 @@ describe('SendExternalSignatoryBookActionComponent', () => {
 });
 
 function loadAttachments(component: SendExternalSignatoryBookActionComponent, fixture: ComponentFixture<SendExternalSignatoryBookActionComponent>) {
-    const attachmentsTypesMock: any =  {
-        response_project: {
-            id: 3,
-            typeId: 'response_project',
-            label: 'Projet de réponse',
-            visible: true,
-            emailLink: true,
-            signable: true,
-            signedByDefault: false,
-            icon: 'R',
-            chrono: true,
-            versionEnabled: true,
-            newVersionDefault: true
-        },
-        simple_attachment: {
-            id: 4,
-            typeId: 'simple_attachment',
-            label: 'Pièce jointe',
-            visible: true,
-            emailLink: true,
-            signable: false,
-            signedByDefault: false,
-            icon: 'PJ',
-            chrono: true,
-            versionEnabled: false,
-            newVersionDefault: false
-        }
-    };
 
     const filterAttachTypesMock: any[] = [
         {
@@ -242,7 +241,7 @@ function loadAttachments(component: SendExternalSignatoryBookActionComponent, fi
         }
     ];
 
-    component.attachmentsList.attachmentTypes = attachmentsTypesMock;
+    component.attachmentsList.attachmentTypes = setAttachmentTypes();
     component.attachmentsList.attachments = attachmentsMock;
     component.attachmentsList.attachmentsClone = component.attachmentsList.attachments;
     component.attachmentsList.filterAttachTypes = filterAttachTypesMock;
@@ -251,4 +250,59 @@ function loadAttachments(component: SendExternalSignatoryBookActionComponent, fi
     fixture.detectChanges();
     tick(300);
     flush();
+}
+
+function setAttachmentTypes() {
+    return [
+        {
+            "typeId": "signed_response",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "acknowledgement_record_management",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "reply_record_management",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "shipping_deposit_proof",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "shipping_acknowledgement_of_receipt",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "simple_attachment",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "incoming_mail_attachment",
+            "signable": false,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "outgoing_mail",
+            "signable": true,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "response_project",
+            "signable": true,
+            "signedByDefault": false
+        },
+        {
+            "typeId": "signed_by_default",
+            "signable": true,
+            "signedByDefault": true
+        }
+    ];
 }

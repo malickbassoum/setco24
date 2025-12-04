@@ -34,7 +34,7 @@ abstract class Problem extends Exception implements JsonSerializable
 
     private array $context;
 
-    public function __construct(string $detail, int $status, array $context = [])
+    public function __construct(string $detail, int $status, array $context = [], ?string $lang = null)
     {
         parent::__construct($detail, $status);
 
@@ -48,6 +48,7 @@ abstract class Problem extends Exception implements JsonSerializable
 
         $this->status = $status;
         $this->context = $context;
+        $this->lang = $lang;
     }
 
     public function getType(): string
@@ -88,9 +89,12 @@ abstract class Problem extends Exception implements JsonSerializable
             'detail'  => $this->detail,
             'errors'  => $this->errors,
             'status'  => $this->status,
-            'lang'    => $this->lang,
             'context' => $this->context
         ];
+
+        if ($this->lang !== null) {
+            $json['lang'] = $this->lang;
+        }
 
         if ($debug) {
             $json += [

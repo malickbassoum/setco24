@@ -14,8 +14,9 @@
 
 namespace Convert\scripts;
 
-// phpcs:ignore
+// phpcs:disable
 require 'vendor/autoload.php';
+// phpcs:enable
 
 use Attachment\models\AttachmentModel;
 use ContentManagement\controllers\OnlyOfficeController;
@@ -24,24 +25,33 @@ use Convert\models\AdrModel;
 use Docserver\controllers\DocserverController;
 use Docserver\models\DocserverModel;
 use Exception;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use Resource\models\ResModel;
 use SrcCore\controllers\LogsController;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabasePDO;
 use User\models\UserModel;
 
-// phpcs:ignore
-ConvertPdfScript::launchConvert($argv);
+
+// phpcs:disable
+try {
+    ConvertPdfScript::launchConvert($argv);
+} catch (Exception $e) {
+    echo "[ConvertPdfScript][Exception] {$e->getMessage()}";
+}
+// phpcs:enable
 
 class ConvertPdfScript
 {
     /**
-     * @param $args
-     * @return array|void
+     * @param array $args
+     *
+     * @return array
      */
-    public static function initalize($args)
+    public static function initialize(array $args): array
     {
         $customId = null;
+        $coreUrl = '';
 
         $cmd = array_search('--customId', $args);
         if ($cmd > 0) {
@@ -166,7 +176,14 @@ class ConvertPdfScript
             }
             if (!$converted) {
                 ConvertPdfController::addBom($fullFilename);
-                $command = "timeout 30 unoconv -f pdf " . escapeshellarg($fullFilename);
+                $isLegacyConversionEnable = (new Environment())->isLegacyConversionEnabled();
+
+                if ($isLegacyConversionEnable) {
+                    $command = "timeout 30 unoconv -f pdf " . escapeshellarg($fullFilename);
+                } else {
+                    //The soffice command is LibreOffice, trust.
+                    $command = "soffice --headless --convert-to pdf --outdir $tmpPath " . escapeshellarg($fullFilename);
+                }
                 exec('export HOME=' . $tmpPath . ' && ' . $command, $output, $return);
             }
 
@@ -218,7 +235,7 @@ class ConvertPdfScript
      */
     public static function launchConvert(array $args): void
     {
-        $args = ConvertPdfScript::initalize($args);
+        $args = ConvertPdfScript::initialize($args);
 
         DatabasePDO::reset();
         new DatabasePDO(['customId' => $args['customId']]);

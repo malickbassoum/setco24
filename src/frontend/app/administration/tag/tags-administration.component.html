@@ -47,7 +47,7 @@
                         </div>
                     </div>
                 </mat-card>
-                <div style="height:90%;overflow:auto;position:absolute;width:100%;">
+                <div class="tags-administration-container">
                     <mat-table id="contact-list" #tableContactListSort="matSort" [dataSource]="adminService.getDataSource()" matSort matSortDisableClear style="width:100%;">
                         <ng-container matColumnDef="label">
                             <mat-header-cell *matHeaderCellDef mat-sort-header>{{'lang.label' | translate}}</mat-header-cell>

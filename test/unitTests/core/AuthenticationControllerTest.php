@@ -1,7 +1,7 @@
 <?php
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  * @brief   AuthenticationControllerTest
  * @author  dev <dev@maarch.org>
@@ -13,6 +13,14 @@ namespace MaarchCourrier\Tests\core;
 use Exception;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use GuzzleHttp\Exception\GuzzleException;
+use MaarchCourrier\Authentication\Application\ApiAuthentication;
+use MaarchCourrier\Authentication\Infrastructure\AuthenticateService;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
+use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\Core\Infrastructure\TokenService;
+use MaarchCourrier\User\Infrastructure\Repository\ApiTokenRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use SrcCore\controllers\AuthenticationController;
 use SrcCore\controllers\PasswordController;
 use SrcCore\http\Response;
@@ -27,20 +35,29 @@ class AuthenticationControllerTest extends CourrierTestCase
      * @return void
      * @throws Exception
      */
-    public function testAuthentication()
+    public function testAuthentication(): void
     {
         $_SERVER['PHP_AUTH_USER'] = 'superadmin';
         $_SERVER['PHP_AUTH_PW'] = 'superadmin';
-        $response = AuthenticationController::authentication();
 
-        $this->assertNotEmpty($response);
-        $this->assertSame(23, $response);
+        $user = (new ApiAuthentication(
+            new Environment(),
+            new UserRepository(),
+            new AuthenticateService(),
+            new TokenService(),
+            new ApiTokenRepository(new UserRepository())
+        ))->execute();
+
+        $this->assertNotEmpty($user);
+        $this->assertInstanceOf(UserInterface::class, $user);
+        $this->assertSame(23, $user->getId());
     }
 
     /**
      * @throws Exception
+     * @throws GuzzleException
      */
-    public function testAuthenticate()
+    public function testAuthenticate(): void
     {
         $authenticationController = new AuthenticationController();
 
@@ -93,7 +110,7 @@ class AuthenticationControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testIsRouteAvailable()
+    public function testIsRouteAvailable(): void
     {
         $response = AuthenticationController::isRouteAvailable(
             ['userId' => 23, 'currentRoute' => '/actions', 'currentMethod' => 'POST']
@@ -104,7 +121,7 @@ class AuthenticationControllerTest extends CourrierTestCase
     /**
      * @throws Exception
      */
-    public function testHandleFailedAuthentication()
+    public function testHandleFailedAuthentication(): void
     {
         $passwordController = new PasswordController();
 
@@ -166,8 +183,9 @@ class AuthenticationControllerTest extends CourrierTestCase
 
     /**
      * @throws Exception
+     * @throws GuzzleException
      */
-    public function testAuthenticateWithExternalIdInToken()
+    public function testAuthenticateWithExternalIdInToken(): void
     {
         $authenticationController = new AuthenticationController();
 

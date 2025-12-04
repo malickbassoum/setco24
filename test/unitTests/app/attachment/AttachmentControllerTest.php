@@ -1,25 +1,32 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 namespace MaarchCourrier\Tests\app\attachment;
 
 use Attachment\controllers\AttachmentController;
 use Attachment\controllers\AttachmentTypeController;
 use Attachment\models\AttachmentModel;
+use Exception;
 use SrcCore\http\Response;
 use MaarchCourrier\Tests\CourrierTestCase;
+use User\models\UserModel;
 
 class AttachmentControllerTest extends CourrierTestCase
 {
-    private static $originalAttachmentId = null;
-    private static $versionAttachmentId = null;
+    private static ?int $originalAttachmentId = null;
+    private static ?int $versionAttachmentId = null;
+    private static ?int $originalResponseProjectId = null;
+    private static ?int $signedAttachmentId = null;
 
+    /**
+     * @throws Exception
+     */
     public function testCreate()
     {
         $attachmentController = new AttachmentController();
@@ -29,23 +36,23 @@ class AttachmentControllerTest extends CourrierTestCase
         $encodedFile = base64_encode($fileContent);
 
         $args = [
-            'title'         => 'Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.',
-            'type'          => 'response_project',
-            'chrono'        => 'MAARCH/2019D/24',
-            'resIdMaster'   => 100,
-            'encodedFile'   => $encodedFile,
-            'format'        => 'txt',
+            'title'       => 'Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.',
+            'type'        => 'response_project',
+            'chrono'      => 'MAARCH/2019D/24',
+            'resIdMaster' => 100,
+            'encodedFile' => $encodedFile,
+            'format'      => 'txt',
         ];
 
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $attachmentController->create($fullRequest, new Response());
+        $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
         self::$originalAttachmentId = $responseBody->id;
         $this->assertIsInt(self::$originalAttachmentId);
 
         // CHECK ERROR EMPTY TYPE
-        $argsFail   = $args;
+        $argsFail = $args;
         unset($argsFail['type']);
         $fullRequest = $this->createRequestWithBody('POST', $argsFail);
 
@@ -77,23 +84,61 @@ class AttachmentControllerTest extends CourrierTestCase
 
         // Create version
         $args = [
-            'title'         => 'Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.',
-            'type'          => 'response_project',
-            'chrono'        => 'MAARCH/2019D/24',
-            'resIdMaster'   => 100,
-            'encodedFile'   => $encodedFile,
-            'format'        => 'txt',
-            'originId'      => self::$originalAttachmentId
+            'title'       => 'Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.',
+            'type'        => 'response_project',
+            'chrono'      => 'MAARCH/2019D/24',
+            'resIdMaster' => 100,
+            'encodedFile' => $encodedFile,
+            'format'      => 'txt',
+            'originId'    => self::$originalAttachmentId
         ];
 
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $attachmentController->create($fullRequest, new Response());
+        $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
         self::$versionAttachmentId = $responseBody->id;
         $this->assertIsInt(self::$versionAttachmentId);
+
+        $args = [
+            'title'       => 'Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.',
+            'type'        => 'response_project',
+            'chrono'      => 'MAARCH/2024D/24',
+            'resIdMaster' => 100,
+            'encodedFile' => $encodedFile,
+            'format'      => 'txt',
+        ];
+
+        $fullRequest = $this->createRequestWithBody('POST', $args);
+
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        self::$originalResponseProjectId = $responseBody->id;
+        $this->assertIsInt(self::$originalResponseProjectId);
+
+        // Create signed version
+        $args = [
+            'title'       => 'Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.',
+            'type'        => 'signed_response',
+            'chrono'      => 'MAARCH/2024D/24',
+            'resIdMaster' => 100,
+            'encodedFile' => $encodedFile,
+            'format'      => 'txt',
+            'originId'    => self::$originalResponseProjectId,
+            'status'      => 'TRA'
+        ];
+
+        $fullRequest = $this->createRequestWithBody('POST', $args);
+
+        $response = $attachmentController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody());
+        self::$signedAttachmentId = $responseBody->id;
+        $this->assertIsInt(self::$signedAttachmentId);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetById()
     {
         $attachmentController = new AttachmentController();
@@ -105,13 +150,16 @@ class AttachmentControllerTest extends CourrierTestCase
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertIsArray($responseBody);
 
-        $this->assertSame('Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.', $responseBody['title']);
+        $this->assertSame(
+            'Nulle pierre ne peut être polie sans friction, nul homme ne peut parfaire son expérience sans épreuve.',
+            $responseBody['title']
+        );
         $this->assertSame('response_project', $responseBody['type']);
         $this->assertSame('A_TRA', $responseBody['status']);
         $this->assertSame(2, $responseBody['relation']);
 
         $GLOBALS['login'] = 'bbain';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
         $response = $attachmentController->getById($request, new Response(), ['id' => self::$versionAttachmentId]);
@@ -119,10 +167,13 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame('Attachment out of perimeter', $responseBody['errors']);
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testUpdate()
     {
         $attachmentController = new AttachmentController();
@@ -139,26 +190,33 @@ class AttachmentControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
-        $response     = $attachmentController->update($fullRequest, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->update($fullRequest, new Response(), ['id' => self::$versionAttachmentId]);
         $this->assertSame(204, $response->getStatusCode());
 
         // CHECK ERROR EMPTY TYPE
-        $argsFail   = $args;
+        $argsFail = $args;
         unset($argsFail['type']);
         $fullRequest = $this->createRequestWithBody('PUT', $argsFail);
 
-        $response     = $attachmentController->update($fullRequest, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->update($fullRequest, new Response(), ['id' => self::$versionAttachmentId]);
         $this->assertSame(400, $response->getStatusCode());
         $response = json_decode((string)$response->getBody(), true);
 
         $this->assertSame('Body type is empty or not a string', $response['errors']);
 
-        $response     = $attachmentController->update($fullRequest, new Response(), ['id' => self::$originalAttachmentId]);
+        $response = $attachmentController->update($fullRequest, new Response(), ['id' => self::$originalAttachmentId]);
         $responseBody = json_decode((string)$response->getBody(), true);
-        $this->assertSame('Attachment does not exist', $responseBody['errors']);
+        $this->assertSame(
+            'Only attachment with status "A_TRA", "TRA" or "SEND_MASS" can be edited. Current status is OBS',
+            $responseBody['errors']
+        );
         $this->assertSame(400, $response->getStatusCode());
 
-        $response     = $attachmentController->update($fullRequest, new Response(), ['id' => self::$versionAttachmentId * 1000]);
+        $response = $attachmentController->update(
+            $fullRequest,
+            new Response(),
+            ['id' => self::$versionAttachmentId * 1000]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Attachment does not exist', $responseBody['errors']);
         $this->assertSame(400, $response->getStatusCode());
@@ -170,7 +228,7 @@ class AttachmentControllerTest extends CourrierTestCase
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
-        $response     = $attachmentController->update($fullRequest, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->update($fullRequest, new Response(), ['id' => self::$versionAttachmentId]);
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body format is empty or not a string', $responseBody['errors']);
         $this->assertSame(400, $response->getStatusCode());
@@ -178,7 +236,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $body = [];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
 
-        $response     = $attachmentController->update($fullRequest, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->update($fullRequest, new Response(), ['id' => self::$versionAttachmentId]);
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body is not set or empty', $responseBody['errors']);
         $this->assertSame(400, $response->getStatusCode());
@@ -186,13 +244,13 @@ class AttachmentControllerTest extends CourrierTestCase
         $body = ['type' => 'this_type_does_not_exist'];
         $fullRequest = $this->createRequestWithBody('PUT', $body);
 
-        $response     = $attachmentController->update($fullRequest, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->update($fullRequest, new Response(), ['id' => self::$versionAttachmentId]);
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body type does not exist', $responseBody['errors']);
         $this->assertSame(400, $response->getStatusCode());
 
         $GLOBALS['login'] = 'bbain';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
         $request = $this->createRequest('PUT');
@@ -201,7 +259,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame('Attachment out of perimeter', $responseBody['errors']);
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
         //  READ
@@ -215,6 +273,9 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(2, $res['relation']);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetByResId()
     {
         $attachmentController = new AttachmentController();
@@ -232,8 +293,11 @@ class AttachmentControllerTest extends CourrierTestCase
 
         foreach ($response['attachments'] as $value) {
             if ($value['resId'] == self::$versionAttachmentId) {
-                $userInfo = \User\models\UserModel::getByLogin(['login' => 'superadmin', 'select' => ['id']]);
-                $this->assertSame('La plus chétive cabane renferme plus de vertus que les palais des rois.', $value['title']);
+                $userInfo = UserModel::getByLogin(['login' => 'superadmin', 'select' => ['id']]);
+                $this->assertSame(
+                    'La plus chétive cabane renferme plus de vertus que les palais des rois.',
+                    $value['title']
+                );
                 $this->assertSame('response_project', $value['type']);
                 $this->assertSame('A_TRA', $value['status']);
                 $this->assertSame($userInfo['id'], (int)$value['typist']);
@@ -256,7 +320,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(400, $response->getStatusCode());
 
         $GLOBALS['login'] = 'ddur';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
         $response = $attachmentController->getByResId($request, new Response(), ['resId' => 123940595]);
@@ -265,17 +329,24 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(403, $response->getStatusCode());
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetThumbnailContent()
     {
         $attachmentController = new AttachmentController();
 
         $request = $this->createRequest('GET');
 
-        $response = $attachmentController->getThumbnailContent($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->getThumbnailContent(
+            $request,
+            new Response(),
+            ['id' => self::$versionAttachmentId]
+        );
         $headers = $response->getHeaders();
 
         $this->assertSame('inline; filename=maarch.png', $headers['Content-Disposition'][0]);
@@ -293,27 +364,38 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(400, $response->getStatusCode());
 
         $GLOBALS['login'] = 'bblier';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $attachmentController->getThumbnailContent($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->getThumbnailContent(
+            $request,
+            new Response(),
+            ['id' => self::$versionAttachmentId]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
         $this->assertSame(403, $response->getStatusCode());
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetThumbnailContentByPage()
     {
         $attachmentController = new AttachmentController();
 
         $request = $this->createRequest('GET');
 
-        $response = $attachmentController->getThumbnailContentByPage($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->getThumbnailContentByPage(
+            $request,
+            new Response(),
+            ['id' => self::$versionAttachmentId]
+        );
         $responseBody = json_decode($response->getBody(), true);
         $this->assertNotEmpty($responseBody['fileContent']);
         $this->assertSame(1, $responseBody['pageCount']);
@@ -325,34 +407,52 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame('Document does not exist', $responseBody['errors']);
         $this->assertSame(400, $response->getStatusCode());
 
-        $response = $attachmentController->getThumbnailContentByPage($request, new Response(), ['id' => 'not_an_integer']);
+        $response = $attachmentController->getThumbnailContentByPage(
+            $request,
+            new Response(),
+            ['id' => 'not_an_integer']
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('id param is not an integer', $responseBody['errors']);
         $this->assertSame(400, $response->getStatusCode());
 
         $GLOBALS['login'] = 'bblier';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $attachmentController->getThumbnailContentByPage($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->getThumbnailContentByPage(
+            $request,
+            new Response(),
+            ['id' => self::$versionAttachmentId]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
         $this->assertSame(403, $response->getStatusCode());
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetOriginalFileContent()
     {
         $attachmentController = new AttachmentController();
 
         $request = $this->createRequest('GET');
 
-        $response = $attachmentController->getOriginalFileContent($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->getOriginalFileContent(
+            $request,
+            new Response(),
+            ['id' => self::$versionAttachmentId]
+        );
         $headers = $response->getHeaders();
-        $this->assertSame('attachment; filename=La plus chétive cabane renferme plus de vertus que les palais des rois._V2.txt', $headers['Content-Disposition'][0]);
+        $this->assertSame(
+            'attachment; filename=La plus chétive cabane renferme plus de vertus que les palais des rois._V2.txt',
+            $headers['Content-Disposition'][0]
+        );
         $this->assertSame('text/plain', $headers['Content-Type'][0]);
         $this->assertSame(200, $response->getStatusCode());
 
@@ -360,12 +460,19 @@ class AttachmentControllerTest extends CourrierTestCase
             "mode" => "base64"
         ];
         $fullRequest = $request->withQueryParams($queryParams);
-        $response = $attachmentController->getOriginalFileContent($fullRequest, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->getOriginalFileContent(
+            $fullRequest,
+            new Response(),
+            ['id' => self::$versionAttachmentId]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertNotEmpty($responseBody['encodedDocument']);
         $this->assertSame('txt', $responseBody['extension']);
         $this->assertSame('text/plain', $responseBody['mimeType']);
-        $this->assertSame('La plus chétive cabane renferme plus de vertus que les palais des rois._V2.txt', $responseBody['filename']);
+        $this->assertSame(
+            'La plus chétive cabane renferme plus de vertus que les palais des rois._V2.txt',
+            $responseBody['filename']
+        );
         $this->assertSame(200, $response->getStatusCode());
 
         // ERROR
@@ -380,19 +487,26 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(400, $response->getStatusCode());
 
         $GLOBALS['login'] = 'bblier';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $attachmentController->getOriginalFileContent($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->getOriginalFileContent(
+            $request,
+            new Response(),
+            ['id' => self::$versionAttachmentId]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
         $this->assertSame(403, $response->getStatusCode());
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetFileContent()
     {
         $attachmentController = new AttachmentController();
@@ -404,7 +518,11 @@ class AttachmentControllerTest extends CourrierTestCase
             "mode" => "base64"
         ];
         $fullRequest = $request->withQueryParams($aArgs);
-        $response = $attachmentController->getFileContent($fullRequest, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->getFileContent(
+            $fullRequest,
+            new Response(),
+            ['id' => self::$versionAttachmentId]
+        );
         $response = json_decode((string)$response->getBody(), true);
         $this->assertSame('txt', $response['originalFormat']);
         $this->assertNotEmpty($response['encodedDocument']);
@@ -421,19 +539,24 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(400, $response->getStatusCode());
 
         $GLOBALS['login'] = 'bblier';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $attachmentController->getFileContent($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->getFileContent(
+            $request, new Response(), ['id' => self::$versionAttachmentId]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
         $this->assertSame(403, $response->getStatusCode());
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetByChrono()
     {
         $attachmentController = new AttachmentController();
@@ -450,7 +573,10 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertIsInt($response['resId']);
         $this->assertIsInt($response['resIdMaster']);
         $this->assertSame('A_TRA', $response['status']);
-        $this->assertSame('La plus chétive cabane renferme plus de vertus que les palais des rois.', $response['title']);
+        $this->assertSame(
+            'La plus chétive cabane renferme plus de vertus que les palais des rois.',
+            $response['title']
+        );
 
         //Error
         $fullRequest = $request->withQueryParams([]);
@@ -468,7 +594,7 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame('Attachment does not exist', $response['errors']);
 
         $GLOBALS['login'] = 'bblier';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
         $queryParams = [
@@ -481,19 +607,27 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(403, $response->getStatusCode());
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testEncodedDocument()
     {
         $attachmentController = new AttachmentController();
 
         // GET
-        $response = $attachmentController::getEncodedDocument(['id' => self::$versionAttachmentId, 'original' => false]);
+        $response = $attachmentController::getEncodedDocument(
+            ['id' => self::$versionAttachmentId, 'original' => false]
+        );
         $this->assertNotEmpty($response['encodedDocument']);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testMailing()
     {
         $attachmentController = new AttachmentController();
@@ -501,7 +635,9 @@ class AttachmentControllerTest extends CourrierTestCase
         $request = $this->createRequest('GET');
 
         // ERROR
-        $response = $attachmentController->getMailingById($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->getMailingById(
+            $request, new Response(), ['id' => self::$versionAttachmentId]
+        );
         $response = json_decode((string)$response->getBody(), true);
         $this->assertSame('Attachment is not candidate to mailing', $response['errors']);
 
@@ -510,19 +646,18 @@ class AttachmentControllerTest extends CourrierTestCase
         $encodedFile = base64_encode($fileContent);
 
         $args = [
-            'title'         => 'Sujet de Mailing',
-            'type'          => 'response_project',
-            'chrono'        => 'MAARCH/2019D/38',
-            'resIdMaster'   => 100,
-            'encodedFile'   => $encodedFile,
-            'format'        => 'docx',
-            'status'        => 'SEND_MASS'
+            'title'       => 'Sujet de Mailing',
+            'type'        => 'response_project',
+            'chrono'      => 'MAARCH/2019D/38',
+            'resIdMaster' => 100,
+            'encodedFile' => $encodedFile,
+            'format'      => 'docx',
+            'status'      => 'SEND_MASS'
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $attachmentController->create($fullRequest, new Response());
+        $response = $attachmentController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody());
-
         $mailingId = $responseBody->id;
         $this->assertIsInt($mailingId);
 
@@ -531,13 +666,20 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame(204, $response->getStatusCode());
     }
 
+    /**
+     * @throws Exception
+     */
     public function testSetInSignatureBook()
     {
         $attachmentController = new AttachmentController();
 
         $request = $this->createRequest('PUT');
 
-        $response = $attachmentController->setInSignatureBook($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->setInSignatureBook(
+            $request,
+            new Response(),
+            ['id' => self::$versionAttachmentId]
+        );
         $response = json_decode((string)$response->getBody(), true);
         $this->assertSame('success', $response['success']);
 
@@ -547,25 +689,36 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame('Attachment not found', $response['errors']);
 
         $GLOBALS['login'] = 'bbain';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $attachmentController->setInSignatureBook($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->setInSignatureBook(
+            $request,
+            new Response(),
+            ['id' => self::$versionAttachmentId]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testSetInSendAttachment()
     {
         $attachmentController = new AttachmentController();
 
         $request = $this->createRequest('PUT');
 
-        $response = $attachmentController->setInSendAttachment($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->setInSendAttachment(
+            $request,
+            new Response(),
+            ['id' => self::$versionAttachmentId]
+        );
         $response = json_decode((string)$response->getBody(), true);
         $this->assertSame('success', $response['success']);
 
@@ -575,18 +728,25 @@ class AttachmentControllerTest extends CourrierTestCase
         $this->assertSame('Attachment not found', $response['errors']);
 
         $GLOBALS['login'] = 'bbain';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response = $attachmentController->setInSendAttachment($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->setInSendAttachment(
+            $request,
+            new Response(),
+            ['id' => self::$versionAttachmentId]
+        );
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
 
         $GLOBALS['login'] = 'superadmin';
-        $userInfo = \User\models\UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetAttachmentTypes()
     {
         $attachmentController = new AttachmentTypeController();
@@ -608,6 +768,44 @@ class AttachmentControllerTest extends CourrierTestCase
         }
     }
 
+    /**
+     * @throws Exception
+     */
+    public function testSetInSendSignedAttachment()
+    {
+        $attachmentController = new AttachmentController();
+
+        $request = $this->createRequest('PUT');
+
+        $response = $attachmentController->setInSendAttachment(
+            $request,
+            new Response(),
+            ['id' => self::$originalResponseProjectId]
+        );
+
+        $response = json_decode((string)$response->getBody(), true);
+        $this->assertSame('success', $response['success']);
+
+        $GLOBALS['login'] = 'bbain';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+
+        $response = $attachmentController->setInSendAttachment(
+            $request,
+            new Response(),
+            ['id' => self::$signedAttachmentId]
+        );
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame('Document out of perimeter', $responseBody['errors']);
+
+        $GLOBALS['login'] = 'superadmin';
+        $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
+        $GLOBALS['id'] = $userInfo['id'];
+    }
+
+    /**
+     * @throws Exception
+     */
     public function testDelete()
     {
         $attachmentController = new AttachmentController();
@@ -615,14 +813,20 @@ class AttachmentControllerTest extends CourrierTestCase
         //  DELETE
         $request = $this->createRequest('DELETE');
 
-        $response     = $attachmentController->delete($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $response = $attachmentController->delete($request, new Response(), ['id' => self::$versionAttachmentId]);
+        $this->assertSame(204, $response->getStatusCode());
+
+        $response = $attachmentController->delete($request, new Response(), ['id' => self::$signedAttachmentId]);
+        $this->assertSame(204, $response->getStatusCode());
+
+        $response = $attachmentController->delete($request, new Response(), ['id' => self::$originalResponseProjectId]);
         $this->assertSame(204, $response->getStatusCode());
 
         //  DELETE
         $request = $this->createRequest('DELETE');
 
         $response = $attachmentController->delete($request, new Response(), ['id' => self::$versionAttachmentId]);
-        $res      = json_decode((string)$response->getBody(), true);
+        $res = json_decode((string)$response->getBody(), true);
         $this->assertSame(400, $response->getStatusCode());
 
         $this->assertSame('Attachment does not exist', $res['errors']);

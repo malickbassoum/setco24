@@ -1,19 +1,23 @@
-import { Component, OnInit, Inject, ViewChild } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
-import { catchError, tap, finalize, exhaustMap, filter } from 'rxjs/operators';
+import { catchError, exhaustMap, filter, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
-import { MatLegacyDialog as MatDialog, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialog as MatDialog,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { AppService } from '@service/app.service';
-import { SortPipe } from '../../../plugins/sorting.pipe';
-import { UntypedFormControl, Validators, UntypedFormGroup } from '@angular/forms';
+import { SortPipe } from '@plugins/sorting.pipe';
+import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { DocumentViewerComponent } from '../../viewer/document-viewer.component';
 import { PrivilegeService } from '@service/privileges.service';
 import { HeaderService } from '@service/header.service';
-import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { FunctionsService } from '@service/functions.service';
-import { ActivatedRoute } from '@angular/router';
+import { Router } from "@angular/router";
 
 @Component({
     selector: 'app-attachment-page',
@@ -25,7 +29,7 @@ import { ActivatedRoute } from '@angular/router';
     providers: [SortPipe],
 })
 
-export class AttachmentPageComponent implements OnInit {
+export class AttachmentPageComponent implements OnInit, OnDestroy {
 
     @ViewChild('appAttachmentViewer', { static: false }) appAttachmentViewer: DocumentViewerComponent;
 
@@ -51,6 +55,16 @@ export class AttachmentPageComponent implements OnInit {
 
     selectedIndex: number = 1;
 
+    newVersionWithTemplate: boolean = false;
+
+    groupId: number = null;
+    basketId: number = null;
+
+    resId: number = null;
+
+    isAnnotated: boolean = false;
+    lastUnannotatedVersionFormat: string = null;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -63,7 +77,7 @@ export class AttachmentPageComponent implements OnInit {
         public functions: FunctionsService,
         private notify: NotificationService,
         private sortPipe: SortPipe,
-        private route: ActivatedRoute
+        private router: Router
     ) {
     }
 
@@ -78,6 +92,12 @@ export class AttachmentPageComponent implements OnInit {
         }
 
         this.loading = false;
+    }
+
+    ngOnDestroy() {
+        if (!['process/users', '/resources'].some(path => this.router.url.includes(path))) {
+            this.headerService.resetBase64AndResId();
+        }
     }
 
     loadAttachmentTypes() {
@@ -104,7 +124,11 @@ export class AttachmentPageComponent implements OnInit {
 
     loadAttachment() {
         return new Promise((resolve) => {
-            this.http.get(`../rest/attachments/${this.data.resId}`).pipe(
+            let queryParams: string = '';
+            if (this.data.isFromInternalParaph) {
+                queryParams = `groupId=${this.data.groupId}&basketId=${this.data.basketId}`;
+            }
+            this.http.get(`../rest/attachments/${this.data.resId}?${queryParams}`).pipe(
                 tap((data: any) => {
                     let contact: any = null;
                     const isAttachmentUpdateAllowed = data.canUpdate;
@@ -131,10 +155,19 @@ export class AttachmentPageComponent implements OnInit {
 
                     this.sendMassMode = data.status === 'SEND_MASS';
 
+                    this.isAnnotated = data.isAnnotated ?? false;
+                    this.lastUnannotatedVersionFormat = data.lastUnannotatedVersionFormat;
+
                     this.attachment = {
                         typist: new UntypedFormControl({ value: data.typist, disabled: true }, [Validators.required]),
-                        typistLabel: new UntypedFormControl({ value: data.typistLabel, disabled: true }, [Validators.required]),
-                        creationDate: new UntypedFormControl({ value: data.creationDate, disabled: true }, [Validators.required]),
+                        typistLabel: new UntypedFormControl({
+                            value: data.typistLabel,
+                            disabled: true
+                        }, [Validators.required]),
+                        creationDate: new UntypedFormControl({
+                            value: data.creationDate,
+                            disabled: true
+                        }, [Validators.required]),
                         modificationDate: new UntypedFormControl({ value: data.modificationDate, disabled: true }),
                         modifiedBy: new UntypedFormControl({ value: data.modifiedBy, disabled: true }),
                         signatory: new UntypedFormControl({ value: data.signatory, disabled: true }),
@@ -143,17 +176,34 @@ export class AttachmentPageComponent implements OnInit {
                         resId: new UntypedFormControl({ value: this.data.resId, disabled: true }, [Validators.required]),
                         chrono: new UntypedFormControl({ value: data.chrono, disabled: true }),
                         originId: new UntypedFormControl({ value: data.originId, disabled: true }),
-                        resIdMaster: new UntypedFormControl({ value: data.resIdMaster, disabled: true }, [Validators.required]),
+                        resIdMaster: new UntypedFormControl({
+                            value: data.resIdMaster,
+                            disabled: true
+                        }, [Validators.required]),
                         status: new UntypedFormControl({ value: data.status, disabled: true }, [Validators.required]),
                         relation: new UntypedFormControl({ value: data.relation, disabled: true }, [Validators.required]),
-                        title: new UntypedFormControl({ value: data.title, disabled: !this.editMode }, [Validators.required]),
+                        title: new UntypedFormControl({
+                            value: data.title,
+                            disabled: !this.editMode
+                        }, [Validators.required]),
                         recipient: new UntypedFormControl({ value: contact, disabled: !this.editMode }),
-                        type: new UntypedFormControl({ value: data.type, disabled: !this.editMode }, [Validators.required]),
-                        validationDate: new UntypedFormControl({ value: data.validationDate !== null ? new Date(data.validationDate) : null, disabled: !this.editMode }),
+                        type: new UntypedFormControl({
+                            value: data.type,
+                            disabled: !this.editMode
+                        }, [Validators.required]),
+                        validationDate: new UntypedFormControl({
+                            value: data.validationDate !== null ? new Date(data.validationDate) : null,
+                            disabled: !this.editMode
+                        }),
                         signedResponse: new UntypedFormControl({ value: data.signedResponse, disabled: false }),
-                        encodedFile: new UntypedFormControl({ value: '_CURRENT_FILE', disabled: !this.editMode }, [Validators.required]),
+                        encodedFile: new UntypedFormControl({
+                            value: '_CURRENT_FILE',
+                            disabled: !this.editMode
+                        }, [Validators.required]),
                         format: new UntypedFormControl({ value: data.format, disabled: true }, [Validators.required])
                     };
+
+                    this.headerService.setResIdMaster(this.attachment.resIdMaster.value);
 
                     this.versions = data.versions;
 
@@ -218,8 +268,9 @@ export class AttachmentPageComponent implements OnInit {
                 }
             }),
             filter(() => !this.functions.empty(this.attachment.encodedFile.value)),
-            exhaustMap(() => this.http.post('../rest/attachments', this.getAttachmentValues(true, mode))),
+            exhaustMap(() => this.http.post(`../rest/attachments?withTemplate=${this.newVersionWithTemplate}`, this.getAttachmentValues(true, mode))),
             tap(async (data: any) => {
+                this.resId = data.id;
                 if (this.sendMassMode && mode === 'mailing') {
                     await this.generateMailling(data.id);
                     this.notify.success(this.translate.instant('lang.attachmentGenerated'));
@@ -347,6 +398,10 @@ export class AttachmentPageComponent implements OnInit {
             this.appAttachmentViewer.setDatas(datas);
             // this.setNewVersion();
         }
+
+        if (this.newVersion && ['isFileEdited', 'isNewVersionUploaded', 'isEditorClosed', 'cleanFile'].indexOf(ev) > -1) {
+            this.newVersionWithTemplate = ev === 'isFileEdited';
+        }
     }
 
     getAttachType(attachType: any) {
@@ -356,7 +411,15 @@ export class AttachmentPageComponent implements OnInit {
 
     setNewVersion() {
         if (!this.newVersion) {
-            const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.createNewVersion'), msg: this.translate.instant('lang.confirmAction') } });
+            const dialogRef = this.dialog.open(ConfirmComponent, {
+                panelClass: 'maarch-modal',
+                autoFocus: false,
+                disableClose: true,
+                data: {
+                    title: this.translate.instant('lang.createNewVersion'),
+                    msg: this.translate.instant('lang.confirmAction')
+                }
+            });
 
             dialogRef.afterClosed().pipe(
                 filter((data: string) => data === 'ok'),
@@ -373,7 +436,15 @@ export class AttachmentPageComponent implements OnInit {
     }
 
     deleteSignedVersion() {
-        const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.deleteSignedVersion'), msg: this.translate.instant('lang.confirmAction') } });
+        const dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: {
+                title: this.translate.instant('lang.deleteSignedVersion'),
+                msg: this.translate.instant('lang.confirmAction')
+            }
+        });
 
         dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
@@ -424,7 +495,15 @@ export class AttachmentPageComponent implements OnInit {
     closeModal() {
 
         if (this.appAttachmentViewer.isEditingTemplate()) {
-            const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.close'), msg: this.translate.instant('lang.editingDocumentMsg') } });
+            const dialogRef = this.dialog.open(ConfirmComponent, {
+                panelClass: 'maarch-modal',
+                autoFocus: false,
+                disableClose: true,
+                data: {
+                    title: this.translate.instant('lang.close'),
+                    msg: this.translate.instant('lang.editingDocumentMsg')
+                }
+            });
 
             dialogRef.afterClosed().pipe(
                 filter((data: string) => data === 'ok'),

@@ -15,10 +15,14 @@
 namespace ExternalSignatoryBook\Infrastructure;
 
 use Attachment\models\AttachmentModel;
+use Exception;
 use ExternalSignatoryBook\Domain\Ports\AttachmentRepositoryInterface;
 
 class AttachmentRepository implements AttachmentRepositoryInterface
 {
+    /**
+     * @throws Exception
+     */
     public function removeExternalLink(int $id, string $externalId): void
     {
         AttachmentModel::removeExternalLink(['resId' => $id, 'externalId' => $externalId]);

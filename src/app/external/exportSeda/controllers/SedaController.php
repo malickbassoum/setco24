@@ -115,11 +115,6 @@ class SedaController
                 return ['errors' => 'Fingerprints do not match'];
             }
 
-            $fileContent = file_exists($pathToDocument);
-            if ($fileContent === false) {
-                return ['errors' => 'Document not found on docserver'];
-            }
-
             $return['archiveUnits'][0] = [
                 'id'               => 'letterbox_' . $args['resource']['res_id'],
                 'label'            => $args['resource']['subject'],

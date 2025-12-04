@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Application\Webhook\UseCase;
 
+use MaarchCourrier\MainResource\Domain\MainResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\RetrieveSignedResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\StoreSignedResource;
 use MaarchCourrier\SignatureBook\Application\Webhook\UseCase\WebhookCall;
@@ -21,14 +22,16 @@ use MaarchCourrier\SignatureBook\Application\Webhook\WebhookValidation;
 use MaarchCourrier\SignatureBook\Domain\Problem\AttachmentOutOfPerimeterProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\NoEncodedContentRetrievedProblem;
-use MaarchCourrier\SignatureBook\Domain\Problem\ResourceAlreadySignProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ResourceIdEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ResourceIdMasterNotCorrespondingProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\RetrieveDocumentUrlEmptyProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\StoreResourceProblem;
+use MaarchCourrier\Tests\Unit\Attachment\Mock\AttachmentRepositoryMock;
+use MaarchCourrier\Tests\Unit\MainResource\Mock\MainResourceRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Action\MaarchParapheurSignatureServiceMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\CurrentUserInformationsMock;
-use MaarchCourrier\Tests\Unit\SignatureBook\Mock\UserRepositoryMock;
+use MaarchCourrier\Tests\Unit\User\Mock\CurrentUserInformationsMock;
+use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Repository\VisaWorkflowRepositoryMock;
+use MaarchCourrier\Tests\Unit\User\Mock\UserRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\ResourceToSignRepositoryMock;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\SignatureHistoryServiceSpy;
 use MaarchCourrier\Tests\Unit\SignatureBook\Mock\Webhook\StoreSignedResourceServiceMock;
@@ -49,11 +52,11 @@ class WebhookCallTest extends TestCase
             'message'     => '',
             'updatedDate' => null
         ],
-        'payload'   => [
-            'idParapheur'   => 30
+        'payload'        => [
+            'idParapheur' => 30
         ],
         'token'          => 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJyZXNfaWQiOjE1OSwidXNlcklkIjoxMH0.olM35fZrHlsYXTRceohEqijjIOqCNolVSbw0v5eKW78',
-        'retrieveDocUri' => "http://10.1.5.12/maarch-parapheur-api/rest/documents/11/content?mode=base64&type=esign"
+        'retrieveDocUri' => "https://192.168.1.151/maarch-parapheur-api/rest/documents/11/content?mode=base64&type=esign"
     ];
 
     private array $decodedToken = [
@@ -65,18 +68,28 @@ class WebhookCallTest extends TestCase
     {
         $currentUserInformations = new CurrentUserInformationsMock();
         $resourceToSignRepository = new ResourceToSignRepositoryMock();
+        $attachmentRepository = new AttachmentRepositoryMock();
+        $mainResourceRepository = new MainResourceRepositoryMock();
+        $visaWorkflowRepository = new VisaWorkflowRepositoryMock();
         $storeSignedResourceService = new StoreSignedResourceServiceMock();
         $this->historyService = new SignatureHistoryServiceSpy();
         $userRepository = new UserRepositoryMock();
         $maarchParapheurSignatureService = new MaarchParapheurSignatureServiceMock();
 
+        $mainResourceRepository->mainResource = (new MainResource());
         $webhookValidation = new WebhookValidation(
-            $resourceToSignRepository, $userRepository, $currentUserInformations
+            $attachmentRepository, $mainResourceRepository, $userRepository, $currentUserInformations
         );
         $retrieveSignedResource = new RetrieveSignedResource(
             $currentUserInformations, $maarchParapheurSignatureService
         );
-        $storeSignedResource = new StoreSignedResource($resourceToSignRepository, $storeSignedResourceService);
+        $storeSignedResource = new StoreSignedResource(
+            $resourceToSignRepository,
+            $storeSignedResourceService,
+            $attachmentRepository,
+            $mainResourceRepository,
+            $visaWorkflowRepository
+        );
 
         $this->webhookCall = new WebhookCall(
             $webhookValidation,
@@ -89,7 +102,6 @@ class WebhookCallTest extends TestCase
     /**
      * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
-     * @throws ResourceAlreadySignProblem
      * @throws ResourceIdEmptyProblem
      * @throws ResourceIdMasterNotCorrespondingProblem
      * @throws RetrieveDocumentUrlEmptyProblem
@@ -97,7 +109,7 @@ class WebhookCallTest extends TestCase
      * @throws UserDoesNotExistProblem
      * @throws NoEncodedContentRetrievedProblem
      */
-    public function testWebhookCallSuccess(): void
+    public function testWebhookCallSuccessIfSignatureParametersAreNotSet(): void
     {
         $return = $this->webhookCall->execute($this->bodySentByMP, $this->decodedToken);
         $this->assertTrue($this->historyService->addedInHistoryValidation);
@@ -107,8 +119,27 @@ class WebhookCallTest extends TestCase
     /**
      * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
+     * @throws ResourceIdEmptyProblem
+     * @throws ResourceIdMasterNotCorrespondingProblem
+     * @throws RetrieveDocumentUrlEmptyProblem
+     * @throws StoreResourceProblem
+     * @throws UserDoesNotExistProblem
      * @throws NoEncodedContentRetrievedProblem
-     * @throws ResourceAlreadySignProblem
+     */
+    public function testWebhookCallSuccessIfSignatureParametersAreSet(): void
+    {
+        $this->bodySentByMP['signatureState']['hasDigitalSignature'] = true;
+        $this->bodySentByMP['signatureState']['hasStampSignature'] = true;
+
+        $return = $this->webhookCall->execute($this->bodySentByMP, $this->decodedToken);
+        $this->assertTrue($this->historyService->addedInHistoryValidation);
+        $this->assertIsInt($return);
+    }
+
+    /**
+     * @throws AttachmentOutOfPerimeterProblem
+     * @throws CurrentTokenIsNotFoundProblem
+     * @throws NoEncodedContentRetrievedProblem
      * @throws ResourceIdEmptyProblem
      * @throws ResourceIdMasterNotCorrespondingProblem
      * @throws RetrieveDocumentUrlEmptyProblem
@@ -125,7 +156,8 @@ class WebhookCallTest extends TestCase
         $this->assertIsArray($return);
         $this->assertSame(
             $return['message'],
-            'Status of signature is ' . $this->bodySentByMP['signatureState']['state'] . " : " . $this->bodySentByMP['signatureState']['message']
+            'Status of signature is ' .
+            $this->bodySentByMP['signatureState']['state'] . " : " . $this->bodySentByMP['signatureState']['message']
         );
     }
 
@@ -133,7 +165,6 @@ class WebhookCallTest extends TestCase
      * @throws AttachmentOutOfPerimeterProblem
      * @throws CurrentTokenIsNotFoundProblem
      * @throws NoEncodedContentRetrievedProblem
-     * @throws ResourceAlreadySignProblem
      * @throws ResourceIdEmptyProblem
      * @throws ResourceIdMasterNotCorrespondingProblem
      * @throws RetrieveDocumentUrlEmptyProblem
@@ -150,7 +181,8 @@ class WebhookCallTest extends TestCase
         $this->assertIsArray($return);
         $this->assertSame(
             $return['message'],
-            'Status of signature is ' . $this->bodySentByMP['signatureState']['state'] . " : " . $this->bodySentByMP['signatureState']['error']
+            'Status of signature is ' .
+            $this->bodySentByMP['signatureState']['state'] . " : " . $this->bodySentByMP['signatureState']['error']
         );
     }
 }

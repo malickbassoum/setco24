@@ -22,7 +22,7 @@ export class FolderPinnedComponent implements OnInit, OnDestroy {
         public foldersService: FoldersService
     ) {
         // Event after process action
-        this.subscription = this.foldersService.catchEvent().subscribe((result: any) => {
+        this.subscription = this.foldersService.catchEvent().subscribe(() => {
         });
     }
 

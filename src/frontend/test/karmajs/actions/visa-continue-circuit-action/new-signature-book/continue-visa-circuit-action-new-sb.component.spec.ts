@@ -1,19 +1,27 @@
 import { DatePipe } from "@angular/common";
 import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from "@angular/core/testing";
+import { ComponentFixture, discardPeriodicTasks, fakeAsync, flush, TestBed, tick } from "@angular/core/testing";
 import { BrowserModule } from "@angular/platform-browser";
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { RouterTestingModule } from "@angular/router/testing";
-import { ContinueVisaCircuitActionNewSbComponent } from "@appRoot/actions/visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component";
+import {
+    ContinueVisaCircuitActionNewSbComponent
+} from "@appRoot/actions/visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component";
 import { AdministrationService } from "@appRoot/administration/administration.service";
 import { SharedModule } from "@appRoot/app-common.module";
 import { AttachmentsListComponent } from "@appRoot/attachments/attachments-list.component";
 import { FoldersService } from "@appRoot/folder/folders.service";
 import { TranslateLoader, TranslateModule, TranslateService, TranslateStore } from "@ngx-translate/core";
-import { ExternalSignatoryBookManagerService } from "@service/externalSignatoryBook/external-signatory-book-manager.service";
+import {
+    ExternalSignatoryBookManagerService
+} from "@service/externalSignatoryBook/external-signatory-book-manager.service";
 import { PrivilegeService } from "@service/privileges.service";
 import { Observable, of } from "rxjs";
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogModule as MatDialogModule , MatLegacyDialogRef as MatDialogRef } from "@angular/material/legacy-dialog";
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogModule as MatDialogModule,
+    MatLegacyDialogRef as MatDialogRef
+} from "@angular/material/legacy-dialog";
 import * as langFrJson from '@langs/lang-fr.json';
 import { FiltersListService } from "@service/filtersList.service";
 import { ChangeDetectorRef } from "@angular/core";
@@ -94,7 +102,7 @@ describe('ContinueVisaCircuitActionNewSbComponent', (() => {
             component.checkSignatureBook();
 
             // Expect the HTTP request
-            const req = httpTestingController.expectOne(`../rest/resourcesList/users/${component.data.userId}/groups/${component.data.groupId}/baskets/${component.data.basketId}/actions/${component.data.action.id}/checkContinueVisaCircuit`);
+            const req = httpTestingController.expectOne(`../rest/resourcesList/users/${component.data.userId}/groups/${component.data.groupId}/baskets/${component.data.basketId}/actions/${component.data.action.id}/checkContinueVisaCircuit?applyStampEnabled=${component.parameters.stampSelection}`);
             expect(req.request.method).toBe('POST');
             expect(req.request.body).toEqual({ resources: component.data.resIds });
 
@@ -112,15 +120,16 @@ describe('ContinueVisaCircuitActionNewSbComponent', (() => {
             };
             req.flush(mockResponse);
 
-            spyOn(component, 'checkSignatureBook').and.returnValue(Promise.resolve({ resourcesInformations: {
-                warning: [
-                    {
-                        "alt_identifier": "MAARCH/2023A/47",
-                        "res_id": 146,
-                        "reason": "userHasntSigned"
-                    }
-                ]
-            } }));
+            spyOn(component, 'checkSignatureBook').and.returnValue(Promise.resolve(true));
+            spyOn(component.signatureBookService, 'getUserSignatures').and.returnValue(Promise.resolve([]));
+            spyOn(component.signatureBookService, 'getTimestampConfig').and.returnValue(Promise.resolve({
+                using: 'timestampServer',
+                autoApply: false,
+                enabled: true
+            }));
+
+            spyOn(component, 'canShowDigitalCertificate').and.returnValue(true);
+            spyOn(component, 'canShowTimestamp').and.returnValue(true);
 
             // Ensure async operations are completed
             flush();
@@ -140,6 +149,7 @@ describe('ContinueVisaCircuitActionNewSbComponent', (() => {
             expect(component.parameters.digitalCertificate).toBeTrue();
 
             fixture.detectChanges();
+            tick();
 
             // Verify DOM updates
             const nativeElement = fixture.nativeElement;
@@ -152,24 +162,44 @@ describe('ContinueVisaCircuitActionNewSbComponent', (() => {
             toggleVisaWorkflowBtn.click();
 
             expect(container.length).toEqual(1);
-            expect(containerTitle.innerHTML.trim()).toEqual('4 document(s) à signer');
+            expect(containerTitle.innerHTML.trim()).toEqual('4 document(s) à viser/signer');
             expect(containerContent.length).toEqual(4);
             expect(emptyStampWarn.length).toEqual(2);
             expect(nativeElement.querySelector('.visa-workflow-sidenav')).toBeDefined();
             expect(nativeElement.querySelector('.show-hide-workflow').querySelector('span').innerHTML.trim()).toEqual('Voir le circuit de visa');
 
+            const timestampCheckbox = nativeElement.querySelector('mat-checkbox[name="timestamp"]');
+            const digitalCertificate = nativeElement.querySelector('mat-checkbox[name="digitalCertificate"]');
+
+            expect(timestampCheckbox).toBeDefined();
+            expect(digitalCertificate).toBeDefined();
+
+            expect(Boolean(timestampCheckbox.attributes['ng-reflect-checked'].value)).toBeTrue();
+
+            digitalCertificate.click();
+
+            fixture.detectChanges();
+            tick(300);
+
+            flush();
+            discardPeriodicTasks();
+
+            expect(Boolean(timestampCheckbox.attributes['ng-reflect-checked'].value)).toBeTrue();
+            expect(Boolean(digitalCertificate.attributes['ng-reflect-disabled'].value)).toBeTrue();
         }));
     }));
 }));
 
 function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
     component.data = {
+        ...component.data,
         userId: 19,
         groupId: 2,
         basketId: 16,
-        action: { id: 410, label: 'Valider et poursuivre le circuit de visa' },
+        action: { ...component.data.action, id: 410, label: 'Valider et poursuivre le circuit de visa' },
         resIds: [146],
         resource: {
+            ...component.data.resource,
             chrono: 'MAARCH/2023D/4',
             docsToSign: [
                 {
@@ -181,17 +211,30 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "type": "response_project",
                     "typeLabel": "Projet de réponse",
                     "isConverted": true,
-                    "canModify": false,
+                    "canUpdate": false,
+                    "canConvert": true,
                     "canDelete": false,
+                    "resourceUrn": `rest/attachment/56/content\``,
+                    "isAttachment": true,
+                    "externalDocumentId": null,
+                    "fileInformation": {
+                        typistId: 19,
+                        typistLabel: "Barbara BAIN",
+                        creationDate: "22-04-2025",
+                        format: "docx",
+                        version: 1
+                    },
+                    "hasDigitalSignature": false,
+                    "visaWorkflow": [],
+                    "isAnnotated": false,
                     "stamps": [
                         {
-                            "encodedImage": "iVBORw0KGgoBBBNSUhEUgAAAVAAAABKCAYAAADt0gyQAAAgAElEQVR4nOydd5RUVbq3687M1euMcyeq11HHUUFAx...",
+                            "base64Image": "iVBORw0KGgoBBBNSUhEUgAAAVAAAABKCAYAAADt0gyQAAAgAElEQVR4nOydd5RUVbq3687M1euMcyeq11HHUUFAx...",
                             "width": 36,
                             "height": 9,
                             "positionX": 19.430252100840338,
                             "positionY": 38.192399049881224,
-                            "page": 2,
-                            "type": "PNG"
+                            "page": 2
                         }
                     ]
                 },
@@ -204,8 +247,22 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "type": "response_project",
                     "typeLabel": "Projet de réponse",
                     "isConverted": true,
-                    "canModify": false,
+                    "canUpdate": false,
+                    "canConvert": true,
+                    "resourceUrn": `rest/attachment/57/content\``,
+                    "isAttachment": true,
+                    "externalDocumentId": null,
+                    "fileInformation": {
+                        typistId: 19,
+                        typistLabel: "Barbara BAIN",
+                        creationDate: "22-04-2025",
+                        format: "docx",
+                        version: 1
+                    },
+                    "visaWorkflow": [],
+                    "isAnnotated": false,
                     "canDelete": false,
+                    "hasDigitalSignature": false,
                     "stamps": []
                 },
                 {
@@ -217,8 +274,22 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "type": "response_project",
                     "typeLabel": "Projet de réponse",
                     "isConverted": true,
-                    "canModify": false,
+                    "canUpdate": false,
+                    "canConvert": true,
+                    "resourceUrn": `rest/attachment/59/content\``,
+                    "isAttachment": true,
+                    "externalDocumentId": null,
+                    "fileInformation": {
+                        typistId: 19,
+                        typistLabel: "Barbara BAIN",
+                        creationDate: "22-04-2025",
+                        format: "docx",
+                        version: 1
+                    },
+                    "visaWorkflow": [],
+                    "isAnnotated": false,
                     "canDelete": false,
+                    "hasDigitalSignature": false,
                     "stamps": []
                 },
                 {
@@ -230,17 +301,30 @@ function setDatas(component: ContinueVisaCircuitActionNewSbComponent): void {
                     "type": "response_project",
                     "typeLabel": "Projet de réponse",
                     "isConverted": true,
-                    "canModify": false,
+                    "canConvert": true,
+                    "resourceUrn": `rest/attachment/58/content\``,
+                    "isAttachment": true,
+                    "externalDocumentId": null,
+                    "fileInformation": {
+                        typistId: 19,
+                        typistLabel: "Barbara BAIN",
+                        creationDate: "22-04-2025",
+                        format: "docx",
+                        version: 1
+                    },
+                    "visaWorkflow": [],
+                    "isAnnotated": false,
+                    "canUpdate": false,
                     "canDelete": false,
+                    "hasDigitalSignature": false,
                     "stamps": [
                         {
-                            "encodedImage": "iVBORw0KGgoAAAANSUhEUgAAAVAAAABKCAYAAADt0gyQAAAgAElEQVR4nOydd5RUVbq3687M1euMcyeq11HHUUFAx...",
+                            "base64Image": "iVBORw0KGgoAAAANSUhEUgAAAVAAAABKCAYAAADt0gyQAAAgAElEQVR4nOydd5RUVbq3687M1euMcyeq11HHUUFAx...",
                             "width": 56.470588235294116,
                             "height": 8.788598574821853,
                             "positionX": 19.430252100840338,
                             "positionY": 38.192399049881224,
-                            "page": 1,
-                            "type": "PNG"
+                            "page": 1
                         }
                     ]
                 }

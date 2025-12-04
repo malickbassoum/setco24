@@ -45,10 +45,10 @@ abstract class GroupModelAbstract
 
     /**
      * @param array $aArgs
-     * @return mixed
+     * @return array
      * @throws Exception
      */
-    public static function getById(array $aArgs): mixed
+    public static function getById(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['id']);
         ValidatorModel::intVal($aArgs, ['id']);
@@ -60,15 +60,19 @@ abstract class GroupModelAbstract
             'data'   => [$aArgs['id']]
         ]);
 
+        if (empty($aGroups[0])) {
+            return [];
+        }
+
         return $aGroups[0];
     }
 
     /**
      * @param array $aArgs
-     * @return mixed
+     * @return ?array
      * @throws Exception
      */
-    public static function getByGroupId(array $aArgs): mixed
+    public static function getByGroupId(array $aArgs): ?array
     {
         ValidatorModel::notEmpty($aArgs, ['groupId']);
         ValidatorModel::stringType($aArgs, ['groupId']);
@@ -289,10 +293,10 @@ abstract class GroupModelAbstract
 
     /**
      * @param array $aArgs
-     * @return mixed
+     * @return array
      * @throws Exception
      */
-    public static function getSecurityByGroupId(array $aArgs = []): mixed
+    public static function getSecurityByGroupId(array $aArgs = []): array
     {
         ValidatorModel::notEmpty($aArgs, ['groupId']);
         ValidatorModel::stringType($aArgs, ['groupId']);
@@ -304,6 +308,9 @@ abstract class GroupModelAbstract
             'data'   => [$aArgs['groupId']]
         ]);
 
+        if (empty($aData[0])) {
+            return [];
+        }
         return $aData[0];
     }
 }

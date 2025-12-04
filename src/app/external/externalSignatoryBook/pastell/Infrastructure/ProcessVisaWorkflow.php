@@ -14,6 +14,7 @@
 
 namespace ExternalSignatoryBook\pastell\Infrastructure;
 
+use Exception;
 use ExternalSignatoryBook\controllers\IParapheurController;
 use ExternalSignatoryBook\pastell\Domain\ProcessVisaWorkflowInterface;
 
@@ -23,6 +24,7 @@ class ProcessVisaWorkflow implements ProcessVisaWorkflowInterface
      * @param int $resIdMaster
      * @param bool $processSignatory
      * @return void
+     * @throws Exception
      */
     public function processVisaWorkflow(int $resIdMaster, bool $processSignatory): void
     {

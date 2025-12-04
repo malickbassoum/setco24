@@ -16,6 +16,7 @@ namespace Attachment\controllers;
 
 use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
+use Exception;
 use Group\controllers\PrivilegeController;
 use Respect\Validation\Validator;
 use Slim\Psr7\Request;
@@ -38,7 +39,14 @@ class AttachmentTypeController
         'shipping_acknowledgement_of_receipt'
     ];
 
-    public function get(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     *
+     * @return Response
+     * @throws Exception
+     */
+    public function get(Request $request, Response $response): Response
     {
         $rawAttachmentsTypes = AttachmentTypeModel::get([
             'select' => ['*'],
@@ -59,14 +67,23 @@ class AttachmentTypeController
                 'icon'              => $rawAttachmentsType['icon'],
                 'chrono'            => $rawAttachmentsType['chrono'],
                 'versionEnabled'    => $rawAttachmentsType['version_enabled'],
-                'newVersionDefault' => $rawAttachmentsType['new_version_default']
+                'newVersionDefault' => $rawAttachmentsType['new_version_default'],
+                'inSignatureBook'   => $rawAttachmentsType['in_signatory_book_default'],
             ];
         }
 
         return $response->withJson(['attachmentsTypes' => $attachmentsTypes]);
     }
 
-    public function getById(Request $request, Response $response, array $args)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     *
+     * @return Response
+     * @throws Exception
+     */
+    public function getById(Request $request, Response $response, array $args): Response
     {
         $attachmentType = AttachmentTypeModel::getById(['select' => ['*'], 'id' => $args['id']]);
         if (empty($attachmentType)) {
@@ -84,13 +101,21 @@ class AttachmentTypeController
             'icon'              => $attachmentType['icon'],
             'chrono'            => $attachmentType['chrono'],
             'versionEnabled'    => $attachmentType['version_enabled'],
-            'newVersionDefault' => $attachmentType['new_version_default']
+            'newVersionDefault' => $attachmentType['new_version_default'],
+            'inSignatureBook'   => $attachmentType['in_signatory_book_default']
         ];
 
         return $response->withJson($attachmentType);
     }
 
-    public function create(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     *
+     * @return Response
+     * @throws Exception
+     */
+    public function create(Request $request, Response $response): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_attachments', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -114,22 +139,31 @@ class AttachmentTypeController
         }
 
         $id = AttachmentTypeModel::create([
-            'type_id'               => $body['typeId'],
-            'label'                 => $body['label'],
-            'visible'               => empty($body['visible']) ? 'false' : 'true',
-            'email_link'            => empty($body['emailLink']) ? 'false' : 'true',
-            'signable'              => empty($body['signable']) ? 'false' : 'true',
-            'signed_by_default'     => empty($body['signedByDefault']) ? 'false' : 'true',
-            'chrono'                => empty($body['chrono']) ? 'false' : 'true',
-            'icon'                  => $body['icon'] ?? null,
-            'version_enabled'       => empty($body['versionEnabled']) ? 'false' : 'true',
-            'new_version_default'   => empty($body['newVersionDefault']) ? 'false' : 'true'
+            'type_id'                   => $body['typeId'],
+            'label'                     => $body['label'],
+            'visible'                   => empty($body['visible']) ? 'false' : 'true',
+            'email_link'                => empty($body['emailLink']) ? 'false' : 'true',
+            'signable'                  => empty($body['signable']) ? 'false' : 'true',
+            'signed_by_default'         => empty($body['signedByDefault']) ? 'false' : 'true',
+            'chrono'                    => empty($body['chrono']) ? 'false' : 'true',
+            'icon'                      => $body['icon'] ?? null,
+            'version_enabled'           => empty($body['versionEnabled']) ? 'false' : 'true',
+            'new_version_default'       => empty($body['newVersionDefault']) ? 'false' : 'true',
+            'in_signatory_book_default' => empty($body['inSignatureBook']) ? 'false' : 'true'
         ]);
 
         return $response->withJson(['id' => $id]);
     }
 
-    public function update(Request $request, Response $response, array $args)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     *
+     * @return Response
+     * @throws Exception
+     */
+    public function update(Request $request, Response $response, array $args): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_attachments', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -176,7 +210,9 @@ class AttachmentTypeController
         if (isset($body['icon'])) {
             $set['icon'] = $body['icon'];
         }
-
+        if (isset($body['inSignatureBook'])) {
+            $set['in_signatory_book_default'] = empty($body['inSignatureBook']) ? 'false' : 'true';
+        }
         if (
             $set['visible'] == 'true' &&
             in_array($attachmentType['type_id'], AttachmentTypeController::UNLISTED_ATTACHMENT_TYPES)
@@ -200,7 +236,15 @@ class AttachmentTypeController
         return $response->withStatus(204);
     }
 
-    public function delete(Request $request, Response $response, array $args)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
+     *
+     * @return Response
+     * @throws Exception
+     */
+    public function delete(Request $request, Response $response, array $args): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_attachments', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);

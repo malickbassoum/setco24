@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Location } from '@angular/common';
 import { TranslateService } from '@ngx-translate/core';
 import { HeaderService } from '@service/header.service';
@@ -13,7 +13,7 @@ import { FunctionsService } from '@service/functions.service';
     styleUrls: ['header-panel.component.scss'],
     templateUrl: 'header-panel.component.html',
 })
-export class HeaderPanelComponent implements OnInit {
+export class HeaderPanelComponent {
 
     @Input() navButton: any = null;
     @Input() snavLeft: MatSidenav;
@@ -29,8 +29,6 @@ export class HeaderPanelComponent implements OnInit {
         private router: Router,
         private _location: Location
     ) { }
-
-    ngOnInit(): void { }
 
     goTo() {
         if (this.headerService.sideBarButton.route === '__GOBACK') {
@@ -49,7 +47,6 @@ export class HeaderPanelComponent implements OnInit {
         } else {
             this.router.navigate([this.headerService.sideBarButton.route]);
         }
-
     }
 
     goToHome() {

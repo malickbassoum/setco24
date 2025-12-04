@@ -1,19 +1,19 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-
-*
-* @brief   FirstLevelController
-*
-* @author  dev <dev@maarch.org>
-* @ingroup core
-*/
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ * @brief   FirstLevelController
+ *
+ * @author  dev <dev@maarch.org>
+ * @ingroup core
+ */
 
 namespace Doctype\controllers;
 
+use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use Respect\Validation\Validator;
@@ -25,26 +25,37 @@ use SrcCore\http\Response;
 
 class FirstLevelController
 {
-    public function getTree(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public function getTree(Request $request, Response $response): Response
     {
         return $response->withJson(['structure' => FirstLevelController::getTreeFunction()]);
     }
 
-    public static function getTreeFunction()
+    /**
+     * @return array
+     * @throws Exception
+     */
+    public static function getTreeFunction(): array
     {
         $firstLevels = FirstLevelModel::get([
-            'where'    => ['enabled = ?'],
-            'data'     => ['Y'],
-            'orderBy'  => ['doctypes_first_level_label asc']]);
+            'where'   => ['enabled = ?'],
+            'data'    => ['Y'],
+            'orderBy' => ['doctypes_first_level_label asc']
+        ]);
         $secondLevels = SecondLevelModel::get([
-            'where'    => ['enabled = ?'],
-            'data'     => ['Y'],
-            'orderBy'  => ['doctypes_second_level_label asc']
+            'where'   => ['enabled = ?'],
+            'data'    => ['Y'],
+            'orderBy' => ['doctypes_second_level_label asc']
         ]);
         $docTypes = DoctypeModel::get([
-            'where'    => ['enabled = ?'],
-            'data'     => ['Y'],
-            'orderBy'  => ['description asc']
+            'where'   => ['enabled = ?'],
+            'data'    => ['Y'],
+            'orderBy' => ['description asc']
         ]);
 
         $structure = [];
@@ -53,26 +64,33 @@ class FirstLevelController
             $firstLevelValue['text'] = $firstLevelValue['doctypes_first_level_label'];
             $firstLevelValue['parent'] = '#';
             $firstLevelValue['state']['opened'] = true;
-            array_push($structure, $firstLevelValue);
+            $structure[] = $firstLevelValue;
         }
         foreach ($secondLevels as $secondLevelValue) {
             $secondLevelValue['id'] = 'secondlevel_' . $secondLevelValue['doctypes_second_level_id'];
             $secondLevelValue['text'] = $secondLevelValue['doctypes_second_level_label'];
             $secondLevelValue['parent'] = 'firstlevel_' . $secondLevelValue['doctypes_first_level_id'];
-            array_push($structure, $secondLevelValue);
+            $structure[] = $secondLevelValue;
         }
         foreach ($docTypes as $doctypeValue) {
             $doctypeValue['id'] = $doctypeValue['type_id'];
             $doctypeValue['text'] = $doctypeValue['description'];
             $doctypeValue['parent'] = 'secondlevel_' . $doctypeValue['doctypes_second_level_id'];
             $doctypeValue['icon'] = 'fa fa-copy';
-            array_push($structure, $doctypeValue);
+            $structure[] = $doctypeValue;
         }
 
         return $structure;
     }
 
-    public function getById(Request $request, Response $response, $aArgs)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
+     * @return Response
+     * @throws Exception
+     */
+    public function getById(Request $request, Response $response, array $aArgs): Response
     {
         if (!Validator::notEmpty()->validate($aArgs['id']) || !Validator::intVal()->validate($aArgs['id'])) {
             return $response->withStatus(500)->withJson(['errors' => 'wrong format for id']);
@@ -86,40 +104,45 @@ class FirstLevelController
             'where'  => ['doctypes_first_level_id = ?', 'enabled = ?'],
             'data'   => [$aArgs['id'], 'Y']
         ]);
-        $obj['firstLevel']['hasChildren'] = empty($hasChildren) ? false : true;
+        $obj['firstLevel']['hasChildren'] = !empty($hasChildren);
 
-
-        if (!empty($obj)) {
-            if ($obj['firstLevel']['enabled'] == 'Y') {
-                $obj['firstLevel']['enabled'] = true;
-            } else {
-                $obj['firstLevel']['enabled'] = false;
-            }
-        }
+        $obj['firstLevel']['enabled'] = $obj['firstLevel']['enabled'] == 'Y';
 
         return $response->withJson($obj);
     }
 
-    public function initDoctypes(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public function initDoctypes(Request $request, Response $response): Response
     {
         $obj['firstLevel'] = FirstLevelModel::get([
-            'select'    => ['doctypes_first_level_id', 'doctypes_first_level_label'],
-            'where'     => ['enabled = ?'],
-            'data'      => ['Y'],
-            'order_by'  => ['doctypes_first_level_id asc']
+            'select'   => ['doctypes_first_level_id', 'doctypes_first_level_label'],
+            'where'    => ['enabled = ?'],
+            'data'     => ['Y'],
+            'order_by' => ['doctypes_first_level_id asc']
         ]);
         $obj['secondLevel'] = SecondLevelModel::get([
-            'select'    => ['doctypes_second_level_id', 'doctypes_second_level_label'],
-            'where'     => ['enabled = ?'],
-            'data'      => ['Y'],
-            'order_by'  => ['doctypes_second_level_label asc']
+            'select'   => ['doctypes_second_level_id', 'doctypes_second_level_label'],
+            'where'    => ['enabled = ?'],
+            'data'     => ['Y'],
+            'order_by' => ['doctypes_second_level_label asc']
         ]);
         $obj['indexes'] = [];
 
         return $response->withJson($obj);
     }
 
-    public function create(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public function create(Request $request, Response $response): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_architecture', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -138,19 +161,26 @@ class FirstLevelController
 
         HistoryController::add([
             'tableName' => 'doctypes_first_level',
-            'recordId' => $firstLevelId,
+            'recordId'  => $firstLevelId,
             'eventType' => 'ADD',
-            'eventId' => 'structureadd',
-            'info' => _DOCTYPE_FIRSTLEVEL_ADDED . ' : ' . $data['doctypes_first_level_label'],
+            'eventId'   => 'structureadd',
+            'info'      => _DOCTYPE_FIRSTLEVEL_ADDED . ' : ' . $data['doctypes_first_level_label'],
         ]);
 
         return $response->withJson([
             'firstLevelId' => $firstLevelId,
-            'doctypeTree' => FirstLevelController::getTreeFunction()
+            'doctypeTree'  => FirstLevelController::getTreeFunction()
         ]);
     }
 
-    public function update(Request $request, Response $response, $aArgs)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
+     * @return Response
+     * @throws Exception
+     */
+    public function update(Request $request, Response $response, array $aArgs): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_architecture', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -172,19 +202,26 @@ class FirstLevelController
 
         HistoryController::add([
             'tableName' => 'doctypes_first_level',
-            'recordId' => $obj['doctypes_first_level_id'],
+            'recordId'  => $obj['doctypes_first_level_id'],
             'eventType' => 'UP',
-            'eventId' => 'structureup',
-            'info' => _DOCTYPE_FIRSTLEVEL_UPDATED . ' : ' . $obj['doctypes_first_level_label'],
+            'eventId'   => 'structureup',
+            'info'      => _DOCTYPE_FIRSTLEVEL_UPDATED . ' : ' . $obj['doctypes_first_level_label'],
         ]);
 
         return $response->withJson([
             'firstLevelId' => $obj,
-            'doctypeTree' => FirstLevelController::getTreeFunction()
+            'doctypeTree'  => FirstLevelController::getTreeFunction()
         ]);
     }
 
-    public function delete(Request $request, Response $response, array $aArgs)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
+     * @return Response
+     * @throws Exception
+     */
+    public function delete(Request $request, Response $response, array $aArgs): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_architecture', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -200,20 +237,26 @@ class FirstLevelController
         $firstLevel = FirstLevelModel::getById(['id' => $aArgs['id']]);
 
         HistoryController::add([
-            'tableName'     => 'doctypes_first_level',
-            'recordId'      => $aArgs['id'],
-            'eventType'     => 'DEL',
-            'eventId'       => 'structuredel',
-            'info'          => _DOCTYPE_FIRSTLEVEL_DELETED . ' : ' . $firstLevel['doctypes_first_level_label'],
+            'tableName' => 'doctypes_first_level',
+            'recordId'  => $aArgs['id'],
+            'eventType' => 'DEL',
+            'eventId'   => 'structuredel',
+            'info'      => _DOCTYPE_FIRSTLEVEL_DELETED . ' : ' . $firstLevel['doctypes_first_level_label'],
         ]);
 
         return $response->withJson([
             'firstLevelDeleted' => $firstLevel,
-            'doctypeTree' => FirstLevelController::getTreeFunction()
+            'doctypeTree'       => FirstLevelController::getTreeFunction()
         ]);
     }
 
-    protected function control($aArgs, $mode)
+    /**
+     * @param array $aArgs
+     * @param string $mode
+     * @return array
+     * @throws Exception
+     */
+    protected function control(array $aArgs, string $mode): array
     {
         $errors = [];
 
@@ -247,10 +290,14 @@ class FirstLevelController
         return $errors;
     }
 
-    protected function manageValue($request)
+    /**
+     * @param array $request
+     * @return array
+     */
+    protected function manageValue(array $request): array
     {
         foreach ($request as $key => $value) {
-            if (in_array($key, ['enabled'])) {
+            if ($key == 'enabled') {
                 if (empty($value)) {
                     $request[$key] = 'N';
                 } else {

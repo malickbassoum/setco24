@@ -19,6 +19,7 @@ use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookGroupServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
+use MaarchCourrier\SignatureBook\Domain\Privilege\DownloadProofFilePrivilege;
 use MaarchCourrier\SignatureBook\Domain\Privilege\SignDocumentPrivilege;
 use MaarchCourrier\SignatureBook\Domain\Privilege\VisaDocumentPrivilege;
 use MaarchCourrier\SignatureBook\Domain\Problem\GetSignatureBookGroupPrivilegesFailedProblem;
@@ -57,28 +58,43 @@ class RemovePrivilegeGroupInSignatoryBook
                 throw new GetSignatureBookGroupPrivilegesFailedProblem($groupPrivileges);
             }
             if (in_array('indexation', $groupPrivileges) || in_array('manage_documents', $groupPrivileges)) {
-                $hasPrivilege = false;
-                $privileges = [];
+                $privilegesToRemove = [];
                 if ($privilege instanceof SignDocumentPrivilege) {
-                    $privileges = [
+                    $privilegesToRemove = [
                         'indexation',
                         'manage_documents',
                     ];
-                    $hasPrivilege = $this->privilegeChecker->hasGroupPrivilege($group, new VisaDocumentPrivilege());
+                    if ($this->privilegeChecker->hasGroupPrivilege($group, new VisaDocumentPrivilege())) {
+                        $privilegesToRemove = array_diff($privilegesToRemove, ['indexation', 'manage_documents']);
+                    } elseif ($this->privilegeChecker->hasGroupPrivilege($group, new DownloadProofFilePrivilege())) {
+                        $privilegesToRemove = array_diff($privilegesToRemove, ['manage_documents']);
+                    }
                 } elseif ($privilege instanceof VisaDocumentPrivilege) {
-                    $privileges = [
+                    $privilegesToRemove = [
                         'indexation',
                         'manage_documents',
                     ];
-                    $hasPrivilege = $this->privilegeChecker->hasGroupPrivilege($group, new SignDocumentPrivilege());
+                    if ($this->privilegeChecker->hasGroupPrivilege($group, new SignDocumentPrivilege())) {
+                        $privilegesToRemove = array_diff($privilegesToRemove, ['indexation', 'manage_documents']);
+                    } elseif ($this->privilegeChecker->hasGroupPrivilege($group, new DownloadProofFilePrivilege())) {
+                        $privilegesToRemove = array_diff($privilegesToRemove, ['manage_documents']);
+                    }
+                } elseif ($privilege instanceof DownloadProofFilePrivilege) {
+                    $privilegesToRemove = [
+                        'manage_documents',
+                    ];
+                    if (
+                        $this->privilegeChecker->hasGroupPrivilege($group, new SignDocumentPrivilege()) ||
+                        $this->privilegeChecker->hasGroupPrivilege($group, new VisaDocumentPrivilege())
+                    ) {
+                        $privilegesToRemove = array_diff($privilegesToRemove, ['manage_documents']);
+                    }
                 }
-                if (!$hasPrivilege) {
-                    foreach ($privileges as $privilege) {
-                        $isPrivilegeUpdated =
-                            $this->signatureBookGroupService->updatePrivilege($group, $privilege, false);
-                        if (!empty($isPrivilegeUpdated['errors'])) {
-                            throw new GroupUpdatePrivilegeInSignatureBookFailedProblem($isPrivilegeUpdated);
-                        }
+                foreach ($privilegesToRemove as $privilege) {
+                    $isPrivilegeUpdated =
+                        $this->signatureBookGroupService->updatePrivilege($group, $privilege, false);
+                    if (!empty($isPrivilegeUpdated['errors'])) {
+                        throw new GroupUpdatePrivilegeInSignatureBookFailedProblem($isPrivilegeUpdated);
                     }
                 }
             }

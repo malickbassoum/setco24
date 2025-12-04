@@ -1,42 +1,49 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 /**
-* @brief Notifications Events Model
-* @author dev@maarch.org
-*/
+ * @brief Notifications Events Model
+ * @author dev@maarch.org
+ */
 
 namespace Notification\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 abstract class NotificationsEventsModelAbstract
 {
-    public static function get(array $args = [])
+    /**
+     * @throws Exception
+     */
+    public static function get(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($args, ['limit']);
 
         $groups = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['notif_event_stack'],
-            'where'     => $args['where'] ?? [],
-            'data'      => $args['data'] ?? [],
-            'order_by'  => $args['orderBy'] ?? [],
-            'limit'     => $args['limit'] ?? 0
+            'select'   => empty($args['select']) ? ['*'] : $args['select'],
+            'table'    => ['notif_event_stack'],
+            'where'    => $args['where'] ?? [],
+            'data'     => $args['data'] ?? [],
+            'order_by' => $args['orderBy'] ?? [],
+            'limit'    => $args['limit'] ?? 0
         ]);
 
         return $groups;
     }
 
-    public static function create(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function create(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['notification_sid', 'table_name', 'record_id', 'user_id', 'event_info']);
         ValidatorModel::stringType($aArgs, ['table_name', 'event_info']);
@@ -53,7 +60,10 @@ abstract class NotificationsEventsModelAbstract
         return $aReturn;
     }
 
-    public static function getById(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function getById(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['notificationSid']);
 
@@ -71,7 +81,10 @@ abstract class NotificationsEventsModelAbstract
         return $aNotification[0];
     }
 
-    public static function update(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);

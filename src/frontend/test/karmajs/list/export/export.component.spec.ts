@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from "@angular/core/testing"
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from "@angular/core/testing"
 import { ExportComponent } from "@appRoot/list/export/export.component";
 import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
 import { TranslateLoader, TranslateModule, TranslateService, TranslateStore } from "@ngx-translate/core";
@@ -11,7 +11,11 @@ import { PrivilegeService } from '@service/privileges.service';
 import { DatePipe } from "@angular/common";
 import { FoldersService } from '@appRoot/folder/folders.service';
 import * as langFrJson from '@langs/lang-fr.json';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from "@angular/material/legacy-dialog";
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogRef as MatDialogRef
+} from "@angular/material/legacy-dialog";
+import { HttpHeaders } from "@angular/common/http";
 
 
 class FakeLoader implements TranslateLoader {
@@ -92,9 +96,10 @@ describe('ExportComponent', () => {
             expect(exportBtn.disabled).toBeTruthy();
         }));
 
-        xit('select some elements and check export button status', fakeAsync(() => {
+        it('select some elements and export as CSV', fakeAsync(() => {
+            // Setup for CSV export
             component.exportModel.resources = [101, 102];
-            component.exportModel.format = 'pdf';
+            component.exportModel.format = 'csv';
 
             fixture.detectChanges();
             tick(100);
@@ -103,11 +108,13 @@ describe('ExportComponent', () => {
             const availableElements = nativeElement.querySelector('#availableElements').querySelectorAll('.columns');
             const exportBtn = nativeElement.querySelector('button[name=export]');
 
+            // Select elements
             availableElements[0].querySelector('i').click();
             availableElements[3].querySelector('i').click();
 
             fixture.detectChanges();
             tick(100);
+
             expect(exportBtn.disabled).toBeFalsy();
 
             exportBtn.click();
@@ -115,37 +122,23 @@ describe('ExportComponent', () => {
             fixture.detectChanges();
             tick(300);
 
-            // Create empty pdf
-            const createEmptyPdf = () => {
-                return '%PDF-1.4\n%%EOF\n';
-            };
-  
-            // Generate blob
-            const pdfContent = createEmptyPdf();
-            const desiredSize = 50;
-  
-            // Create ArrayBuffer with desiredSize
-            const buffer = new ArrayBuffer(desiredSize);
-  
-            // Create Unit8Array from ArrayBuffer and fill with 0
-            const uintArray = new Uint8Array(buffer);
-            uintArray.fill(0);
-  
-            // Set pdf in Uint8Array
-            const pdfUintArray = new TextEncoder().encode(pdfContent);
-            uintArray.set(pdfUintArray);
-  
-            // Create Blob from Uint8Array
-            const blob = new Blob([uintArray], { type: 'application/pdf' });
-  
+            // Create CSV blob
+            const csvContent = 'id,object,date\n101,Document 1,2023-01-01\n102,Document 2,2023-01-02';
+            const csvBlob = new Blob([csvContent], { type: 'text/csv' });
+
             const req = httpTestingController.expectOne('../rest/resourcesList/exports');
             expect(req.request.method).toEqual('PUT');
             expect(req.request.body).toEqual(component.exportModel);
             expect(req.request.responseType).toEqual('blob');
-            req.flush(blob);
 
-            fixture.detectChanges();
-            tick(300);
+            req.flush(csvBlob, {
+                status: 200,
+                statusText: 'OK',
+                headers: new HttpHeaders({ 'Content-Type': 'text/csv' })
+            });
+
+            flush();
+            tick();
         }));
     });
 });

@@ -19,7 +19,6 @@ class UrlController
 {
     private static function getPath(): string
     {
-
         if (!empty($_SERVER['HTTP_X_FORWARDED_SCRIPT_NAME'])) {
             $baseUri = $_SERVER['HTTP_X_FORWARDED_SCRIPT_NAME'];
         } else {
@@ -83,6 +82,6 @@ class UrlController
 
         $url .= UrlController::getPath();
 
-        return $url;
+        return trim($url, '/');
     }
 }

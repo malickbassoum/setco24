@@ -1,17 +1,17 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-
-* @brief   SecondLevelController
-* @author  dev <dev@maarch.org>
-* @ingroup core
-*/
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
+ * This file is part of Maarch software.
+ * @brief   SecondLevelController
+ * @author  dev <dev@maarch.org>
+ * @ingroup core
+ */
 
 namespace Doctype\controllers;
 
+use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use Respect\Validation\Validator;
@@ -23,7 +23,14 @@ use SrcCore\http\Response;
 
 class SecondLevelController
 {
-    public function getById(Request $request, Response $response, array $aArgs)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
+     * @return Response
+     * @throws Exception
+     */
+    public function getById(Request $request, Response $response, array $aArgs): Response
     {
         if (!Validator::notEmpty()->validate($aArgs['id']) || !Validator::intVal()->validate($aArgs['id'])) {
             return $response->withStatus(500)->withJson(['errors' => 'wrong format for id']);
@@ -37,27 +44,27 @@ class SecondLevelController
             'where'  => ['doctypes_second_level_id = ?'],
             'data'   => [$aArgs['id']]
         ]);
-        $doctype['secondLevel']['hasChildren'] = empty($hasChildren) ? false : true;
+        $doctype['secondLevel']['hasChildren'] = !empty($hasChildren);
 
-        if (!empty($doctype['secondLevel'])) {
-            if ($doctype['secondLevel']['enabled'] == 'Y') {
-                $doctype['secondLevel']['enabled'] = true;
-            } else {
-                $doctype['secondLevel']['enabled'] = false;
-            }
-        }
+        $doctype['secondLevel']['enabled'] = $doctype['secondLevel']['enabled'] == 'Y';
 
         $doctype['firstLevel'] = FirstLevelModel::get([
-            'select'    => ['doctypes_first_level_id', 'doctypes_first_level_label'],
-            'where'     => ['enabled = ?'],
-            'data'      => ['Y'],
-            'order_by'  => ['doctypes_first_level_id asc']
+            'select'   => ['doctypes_first_level_id', 'doctypes_first_level_label'],
+            'where'    => ['enabled = ?'],
+            'data'     => ['Y'],
+            'order_by' => ['doctypes_first_level_id asc']
         ]);
 
         return $response->withJson($doctype);
     }
 
-    public function create(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public function create(Request $request, Response $response): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_architecture', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -83,23 +90,30 @@ class SecondLevelController
 
         return $response->withJson(
             [
-            'secondLevelId' => $secondLevelId,
-            'doctypeTree'   => FirstLevelController::getTreeFunction(),
+                'secondLevelId' => $secondLevelId,
+                'doctypeTree'   => FirstLevelController::getTreeFunction(),
             ]
         );
     }
 
-    public function update(Request $request, Response $response, $aArgs)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
+     * @return Response
+     * @throws Exception
+     */
+    public function update(Request $request, Response $response, array $aArgs): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_architecture', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
-        $data                             = $request->getParsedBody();
+        $data = $request->getParsedBody();
         $data['doctypes_second_level_id'] = $aArgs['id'];
         unset($data['hasChildren']);
 
-        $data   = $this->manageValue($data);
+        $data = $this->manageValue($data);
         $errors = $this->control($data, 'update');
 
         if (!empty($errors)) {
@@ -122,7 +136,14 @@ class SecondLevelController
         ]);
     }
 
-    public function delete(Request $request, Response $response, $aArgs)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
+     * @return Response
+     * @throws Exception
+     */
+    public function delete(Request $request, Response $response, array $aArgs): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_architecture', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -150,7 +171,13 @@ class SecondLevelController
         ]);
     }
 
-    protected function control($aArgs, $mode)
+    /**
+     * @param array $aArgs
+     * @param string $mode
+     * @return array
+     * @throws Exception
+     */
+    protected function control(array $aArgs, string $mode): array
     {
         $errors = [];
 
@@ -191,10 +218,14 @@ class SecondLevelController
         return $errors;
     }
 
-    protected function manageValue($request)
+    /**
+     * @param array $request
+     * @return array
+     */
+    protected function manageValue(array $request): array
     {
         foreach ($request as $key => $value) {
-            if (in_array($key, ['enabled'])) {
+            if ($key == 'enabled') {
                 if (empty($value)) {
                     $request[$key] = 'N';
                 } else {

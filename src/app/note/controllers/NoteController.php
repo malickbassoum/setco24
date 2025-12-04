@@ -266,7 +266,7 @@ class NoteController
      * @param Request $request
      * @param Response $response
      * @param array $args
-     * @return mixed
+     * @return Response
      * @throws Exception
      */
     public function delete(Request $request, Response $response, array $args): Response
@@ -378,10 +378,24 @@ class NoteController
                 ]);
             }
         } else {
-            $templates = TemplateModel::getByTarget([
-                'template_target' => 'notes',
-                'select'          => ['template_label', 'template_content']
-            ]);
+            $currentUserEntities = UserModel::getEntitiesById(
+                ['id' => $GLOBALS['id'], 'select' => ['entities.entity_id']]
+            );
+            if (!empty($currentUserEntities)) {
+                $currentUserEntities = array_column($currentUserEntities, 'entity_id');
+
+                $templates = TemplateModel::getWithAssociation([
+                    'select'  => ['DISTINCT(templates.template_id), template_label', 'template_content'],
+                    'where'   => ['template_target = ?', 'value_field IN (?)'],
+                    'data'    => ['notes', $currentUserEntities],
+                    'orderBy' => ['template_label']
+                ]);
+            } else {
+                $templates = TemplateModel::getByTarget([
+                    'template_target' => 'notes',
+                    'select'          => ['template_label', 'template_content']
+                ]);
+            }
         }
 
         return $response->withJson(['templates' => $templates]);

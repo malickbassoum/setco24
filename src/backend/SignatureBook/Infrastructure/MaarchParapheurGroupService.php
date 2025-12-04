@@ -62,7 +62,7 @@ class MaarchParapheurGroupService implements SignatureBookGroupServiceInterface
         if ($response['code'] === 200) {
             return $response['response']['id'];
         } else {
-            return $response['errors'] ??
+            return $response['response'] ??
                 ['errors' => 'Error occurred during the creation of the Maarch Parapheur group.'];
         }
     }
@@ -96,7 +96,7 @@ class MaarchParapheurGroupService implements SignatureBookGroupServiceInterface
         if ($response['code'] === 204) {
             return true;
         } else {
-            return $response['errors'] ??
+            return $response['response'] ??
                 ['errors' => 'Error occurred during the update of the Maarch Parapheur group.'];
         }
     }
@@ -125,7 +125,7 @@ class MaarchParapheurGroupService implements SignatureBookGroupServiceInterface
         if ($response['code'] <= 204) {
             return true;
         } else {
-            return $response['errors'] ??
+            return $response['response'] ??
                 ['errors' => 'Error occurred during the deletion of the Maarch Parapheur group.'];
         }
     }
@@ -148,7 +148,7 @@ class MaarchParapheurGroupService implements SignatureBookGroupServiceInterface
         ]);
 
         if ($response['code'] !== 200) {
-            return $response['errors'] ?? ['errors' => 'Error occurred while retrieving group information.'];
+            return $response['response'] ?? ['errors' => 'Error occurred while retrieving group information.'];
         } else {
             $result = $response['response']['group']['privileges'];
 
@@ -189,8 +189,36 @@ class MaarchParapheurGroupService implements SignatureBookGroupServiceInterface
         if ($response['code'] <= 204) {
             return true;
         } else {
-            return $response['errors'] ??
+            return $response['response'] ??
                 ['errors' => 'Error occurred during the update of the group privilege in Maarch Parapheur.'];
         }
+    }
+
+    /**
+     * @param GroupInterface $group
+     * @return array|false
+     * @throws Exception
+     */
+    public function getUsersFromGroup(GroupInterface $group): array|false
+    {
+        $externalId = $group->getExternalId();
+        $response = CurlModel::exec([
+            'url'       => rtrim($this->config->getUrl(), '/') . '/rest/groups/' . $externalId['internalParapheur'],
+            'basicAuth' => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
+            'method'    => 'GET',
+            'headers'   => [
+                'content-type: application/json',
+                'Accept: application/json',
+            ],
+        ]);
+
+        if ($response['code'] === 200) {
+            return $response['response']['group']['users'];
+        }
+
+        return false;
     }
 }

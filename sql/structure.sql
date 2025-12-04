@@ -1,5 +1,5 @@
 ------------
--- STRUCTURE 22.xx.0
+-- STRUCTURE 24
 -- (Launch the application to update structure to this current tag)
 ------------
 
@@ -238,6 +238,8 @@ CREATE TABLE users
   external_id jsonb DEFAULT '{}',
   feature_tour jsonb NOT NULL DEFAULT '[]',
   absence jsonb,
+  signature_substitutes jsonb DEFAULT '[]',
+  long_time_token jsonb DEFAULT '[]',
   CONSTRAINT users_pkey PRIMARY KEY (user_id),
   CONSTRAINT users_id_key UNIQUE (id)
 )
@@ -286,6 +288,9 @@ CREATE TABLE res_attachments
   fulltext_result character varying(10) DEFAULT NULL::character varying,
   external_id jsonb DEFAULT '{}',
   external_state jsonb DEFAULT '{}',
+  template_id INTEGER DEFAULT NULL,
+  signature_positions jsonb default '[]',
+  is_annotated boolean DEFAULT FALSE NOT NULL,
   CONSTRAINT res_attachments_pkey PRIMARY KEY (res_id)
 )
 WITH (OIDS=FALSE);
@@ -736,12 +741,14 @@ CREATE TABLE templates
   template_comment character varying(255) DEFAULT NULL::character varying,
   template_content text,
   template_type character varying(32) NOT NULL DEFAULT 'HTML'::character varying,
+  docserver_id character varying(255),
   template_path character varying(255),
   template_file_name character varying(255),
   template_style character varying(255),
   template_datasource character varying(32),
   template_target character varying(255),
   template_attachment_type character varying(255) DEFAULT NULL::character varying,
+  signature_positions jsonb DEFAULT '[]',
   subject character varying(255),
   options jsonb DEFAULT '{}',
   CONSTRAINT templates_pkey PRIMARY KEY (template_id)
@@ -787,6 +794,7 @@ CREATE TABLE contacts
     external_id jsonb DEFAULT '{}',
     sector CHARACTER VARYING(256),
     lad_indexation BOOLEAN DEFAULT FALSE NOT NULL,
+    is_confidential BOOLEAN DEFAULT FALSE NOT NULL,
     CONSTRAINT contacts_pkey PRIMARY KEY (id)
 )
 WITH (OIDS=FALSE);
@@ -799,6 +807,7 @@ CREATE TABLE contacts_parameters
     filling boolean NOT NULL DEFAULT FALSE,
     searchable boolean NOT NULL DEFAULT FALSE,
     displayable boolean NOT NULL DEFAULT FALSE,
+    confidential boolean NOT NULL DEFAULT FALSE,
     CONSTRAINT contacts_parameters_pkey PRIMARY KEY (id)
 )
 WITH (OIDS=FALSE);
@@ -956,6 +965,9 @@ CREATE TABLE res_letterbox
   linked_resources jsonb NOT NULL DEFAULT '[]',
   retention_frozen boolean DEFAULT FALSE NOT NULL,
   binding boolean,
+  template_id INTEGER DEFAULT NULL,
+  signature_positions jsonb default '[]',
+  is_annotated boolean DEFAULT FALSE NOT NULL,
   CONSTRAINT res_letterbox_pkey PRIMARY KEY  (res_id)
 )
 WITH (OIDS=FALSE);
@@ -970,6 +982,7 @@ CREATE TABLE adr_letterbox
   path character varying(255) NOT NULL,
   filename character varying(255) NOT NULL,
   fingerprint character varying(255) DEFAULT NULL,
+  is_annotated boolean DEFAULT FALSE NOT NULL,
   CONSTRAINT adr_letterbox_pkey PRIMARY KEY (id),
   CONSTRAINT adr_letterbox_unique_key UNIQUE (res_id, type, version)
 )
@@ -993,6 +1006,7 @@ CREATE TABLE user_signatures
   signature_path character varying(255) DEFAULT NULL::character varying,
   signature_file_name character varying(255) DEFAULT NULL::character varying,
   fingerprint character varying(255) DEFAULT NULL::character varying,
+  docserver_id character varying(255) DEFAULT NULL::character varying,
   CONSTRAINT user_signatures_pkey PRIMARY KEY (id)
 )
 WITH (OIDS=FALSE);
@@ -1100,6 +1114,7 @@ history jsonb DEFAULT '[]',
 attachments jsonb DEFAULT '[]',
 sending_id character varying(64),
 action_id INTEGER,
+maileva_template_id INTEGER DEFAULT NULL,
 CONSTRAINT shippings_pkey PRIMARY KEY (id)
 )
 WITH (OIDS=FALSE);
@@ -1566,6 +1581,7 @@ CREATE TABLE attachment_types
     chrono BOOLEAN NOT NULL,
     version_enabled BOOLEAN NOT NULL,
     new_version_default BOOLEAN NOT NULL,
+    in_signatory_book_default BOOLEAN NOT NULL DEFAULT FALSE,
     CONSTRAINT attachment_types_pkey PRIMARY KEY (id),
     CONSTRAINT attachment_types_unique_key UNIQUE (type_id)
 )

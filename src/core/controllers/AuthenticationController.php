@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  */
 
@@ -21,7 +21,13 @@ use Email\controllers\EmailController;
 use Exception;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use GuzzleHttp\Exception\GuzzleException;
 use History\controllers\HistoryController;
+use League\OAuth2\Client\Token\AccessToken;
+use MaarchCourrier\Authentication\Infrastructure\ProConnect\ProConnectAuthenticationFactory;
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\ExternalSignatureBook\Application\Goodflag\GoodflagRetrieveConfiguration;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use Parameter\models\ParameterModel;
 use phpCAS;
 use Respect\Validation\Validator;
@@ -30,7 +36,6 @@ use Slim\Psr7\Request;
 use SrcCore\http\Response;
 use SrcCore\models\AuthenticationModel;
 use SrcCore\models\CoreConfigModel;
-use SrcCore\models\CurlModel;
 use SrcCore\models\PasswordModel;
 use SrcCore\models\ValidatorModel;
 use stdClass;
@@ -62,7 +67,8 @@ class AuthenticationController
         'GET/languages/{lang}',
         'GET/languages',
         'POST/administration/shippings/{id}/notifications',
-        'POST/signatureBook/webhook'
+        'POST/signatureBook/webhook',
+        'POST/goodflag/webhook'
     ];
 
     /**
@@ -82,7 +88,6 @@ class AuthenticationController
         $appName = CoreConfigModel::getApplicationName();
         $configFile = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
         $maarchUrl = $configFile['config']['maarchUrl'] ?? '';
-        $plugins = $configFile['config']['plugins'] ?? [];
 
         $parameter = ParameterModel::getById(['id' => 'loginpage_message', 'select' => ['param_value_string']]);
 
@@ -97,7 +102,7 @@ class AuthenticationController
             $uri = (string)$casConfiguration->WEB_CAS_CONTEXT;
             $authUri = "https://{$hostname}:{$port}{$uri}/login?service=" .
                 UrlController::getCoreUrl() .
-                'dist/index.html#/login';
+                '/dist/index.html#/login';
         } elseif ($loggingMethod['id'] == 'keycloak') {
             $keycloakConfig = CoreConfigModel::getKeycloakConfiguration();
             $provider = new Keycloak($keycloakConfig);
@@ -114,11 +119,7 @@ class AuthenticationController
                 ? json_decode($ssoConfiguration['value'], true)
                 : null;
             $authUri = $ssoConfiguration['url'] ?? null;
-        } elseif ($loggingMethod['id'] == 'openam') {
-            $configuration = CoreConfigModel::getJsonLoaded(['path' => 'config/openAM.json']);
-            $authUri = $configuration['connectionUrl'] ?? null;
         }
-
 
         $emailConfiguration = ConfigurationModel::getByPrivilege(
             [
@@ -136,16 +137,26 @@ class AuthenticationController
         if (!empty($loadedXml)) {
             if (!empty((string)$loadedXml->signatoryBookEnabled)) {
                 $externalSignatoryBook['id'] = (string)$loadedXml->signatoryBookEnabled;
-                if ($externalSignatoryBook['id'] == 'maarchParapheur') {
+                if ($externalSignatoryBook['id'] == 'maarchParapheur' || $externalSignatoryBook['id'] == 'goodflag') {
                     $externalSignatoryBook['integratedWorkflow'] = true;
+
+                    if ($externalSignatoryBook['id'] == 'goodflag') {
+                        $goodflagRetrieveConfiguration = (new GoodflagRetrieveConfiguration(
+                            new ConfigurationRepository(),
+                            new ExternalSignatureBookConfigService()
+                        ))->retrieveAccountConfiguration();
+
+                        $externalSignatoryBook['optionOtp'] =
+                            $goodflagRetrieveConfiguration->getOptions()['optionOtp'] ?? false;
+                    }
                 } else {
                     foreach ($loadedXml->signatoryBook as $value) {
                         if ((string)$value->id === $externalSignatoryBook['id']) {
                             $externalSignatoryBook['integratedWorkflow'] =
                                 filter_var(
-                                    (string)$value->integratedWorkflow,
+                                    (string)($value->integratedWorkflow ?? ''),
                                     FILTER_VALIDATE_BOOLEAN
-                                ) ?? false;
+                                );
                             break;
                         }
                     }
@@ -171,12 +182,36 @@ class AuthenticationController
             'maarchUrl'             => $maarchUrl,
             'externalSignatoryBook' => $externalSignatoryBook,
             'idleTime'              => $idleTime,
-            'migrating'             => VersionUpdateController::isMigrating(),
-            'plugins'               => $plugins
+            'migrating'             => VersionUpdateController::isMigrating()
         ];
 
         if (!empty($keycloakState)) {
             $return['keycloakState'] = $keycloakState;
+        }
+
+        $proconnectInformations = ConfigurationModel::getByPrivilege(
+            [
+                'privilege' => 'admin_proconnect',
+                'select'    => ['value']
+            ]
+        );
+        if (!empty($proconnectInformations['value'])) {
+            $proconnectConfiguration = json_decode($proconnectInformations['value'], true);
+            if ($proconnectConfiguration['enabled']) {
+                $urlProconnect = $proconnectConfiguration['url'];
+                $parsedUrl = parse_url($urlProconnect);
+                $return['proconnect'] = [
+                    'enabled'      => $proconnectConfiguration['enabled'],
+                    'url'          => isset($parsedUrl['scheme']) ?
+                        $proconnectConfiguration['url'] :
+                        'https://' . $proconnectConfiguration['url'],
+                    'scope'        => 'openid given_name usual_name email',
+                    'clientId'     => PasswordController::decrypt([
+                        'encryptedData' => $proconnectConfiguration['clientId']
+                    ]),
+                    'redirect_uri' => CoreConfigModel::getApplicationUrl() . "/dist/index.html"
+                ];
+            }
         }
 
         return $response->withJson($return);
@@ -204,7 +239,7 @@ class AuthenticationController
         $url = null;
         if (!empty($jsonFile[0]['path'])) {
             $coreUrl = UrlController::getCoreUrl();
-            $url = $coreUrl . $jsonFile[0]['path'] . "/dist/index.html";
+            $url = $coreUrl . "/" . $jsonFile[0]['path'] . "/dist/index.html";
         } elseif (!empty($jsonFile[0]['uri'])) {
             $url = $jsonFile[0]['uri'] . "/dist/index.html";
         }
@@ -213,79 +248,8 @@ class AuthenticationController
     }
 
     /**
-     * @param array $authorizationHeaders
-     * @return mixed|null
-     * @throws Exception
-     */
-    public static function authentication(array $authorizationHeaders = []): mixed
-    {
-        $userId = null;
-
-        $canBasicAuth = true;
-        $loginMethod = CoreConfigModel::getLoggingMethod();
-        if ($loginMethod['id'] != 'standard' && !empty($_SERVER['PHP_AUTH_USER']) && !empty($_SERVER['PHP_AUTH_PW'])) {
-            $rawUser = UserModel::getByLogin(['select' => ['mode'], 'login' => $_SERVER['PHP_AUTH_USER']]);
-            if (!empty($rawUser) && $rawUser['mode'] != 'rest') {
-                $canBasicAuth = false;
-            }
-        }
-
-        if (
-            !empty($_SERVER['PHP_AUTH_USER'])
-            && !empty($_SERVER['PHP_AUTH_PW'])
-            && $canBasicAuth
-        ) {
-            if (
-                AuthenticationModel::authentication(
-                    [
-                        'login'    => $_SERVER['PHP_AUTH_USER'],
-                        'password' => $_SERVER['PHP_AUTH_PW']
-                    ]
-                )
-            ) {
-                $user = UserModel::getByLogin(['select' => ['id', 'mode'], 'login' => $_SERVER['PHP_AUTH_USER']]);
-                $userId = $user['id'];
-            }
-        } elseif (!empty($authorizationHeaders)) {
-            $token = null;
-            foreach ($authorizationHeaders as $authorizationHeader) {
-                if (str_starts_with($authorizationHeader, 'Bearer')) {
-                    $token = str_replace('Bearer ', '', $authorizationHeader);
-                }
-            }
-
-            $headers = new stdClass();
-            $headers->headers = ['HS256'];
-            $encryptKey = CoreConfigModel::getEncryptKey();
-            $key = new Key($encryptKey, 'HS256');
-            if (!empty($token)) {
-                try {
-                    $jwt = (array)JWT::decode($token, $key, $headers);
-                } catch (Exception) {
-                    return null;
-                }
-                $jwt['user'] = (array)$jwt['user'];
-                if (!empty($jwt) && !empty($jwt['user']['id'])) {
-                    $userId = $jwt['user']['id'];
-                }
-                $GLOBALS['token'] = $token;
-            }
-        }
-
-        if (!empty($userId)) {
-            UserModel::update([
-                'set'   => ['reset_token' => null],
-                'where' => ['id = ?'],
-                'data'  => [$userId]
-            ]);
-        }
-
-        return $userId;
-    }
-
-    /**
      * @param array $args
-     * @return array|true[]
+     * @return array
      * @throws Exception
      */
     public static function isRouteAvailable(array $args): array
@@ -323,7 +287,8 @@ class AuthenticationController
                     '/currentUser/profile',
                     '/header',
                     '/passwordRules',
-                    '/users/{id}/password'
+                    '/users/{id}/password',
+                    '/groups/{id}/details'
                 ]
             )
         ) {
@@ -417,14 +382,19 @@ class AuthenticationController
      * @param Request $request
      * @param Response $response
      * @return Response
-     * @throws Exception
+     * @throws Exception|GuzzleException
      */
     public function authenticate(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
 
+        $proConnectAuthentication = false;
+        if (!empty($body['mode']) && $body['mode'] == 'proconnect') {
+            $proConnectAuthentication = true;
+        }
+
         $loggingMethod = CoreConfigModel::getLoggingMethod();
-        if (in_array($loggingMethod['id'], ['standard', 'ldap'])) {
+        if (in_array($loggingMethod['id'], ['standard', 'ldap']) && !$proConnectAuthentication) {
             if (
                 !Validator::stringType()->notEmpty()->validate($body['login'] ?? null)
                 || !Validator::stringType()->notEmpty()->validate($body['password'])
@@ -433,7 +403,9 @@ class AuthenticationController
             }
         }
 
-        if ($loggingMethod['id'] == 'standard') {
+        $ssoIdentity = null;
+
+        if ($loggingMethod['id'] == 'standard' && !$proConnectAuthentication) {
             $login = strtolower($body['login']);
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication Failed']);
@@ -474,34 +446,30 @@ class AuthenticationController
                 return $response->withStatus(401)->withJson(['errors' => $authenticated['errors']]);
             }
             $login = strtolower($authenticated['login']);
+            $ssoIdentity = $authenticated['sso_identity'] ?? $authenticated['login'];
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication Failed']);
             }
         } elseif ($loggingMethod['id'] == 'keycloak') {
             $queryParams = $request->getQueryParams();
-            $authenticated = AuthenticationController::keycloakConnection(['code' => $queryParams['code']]);
+            $authenticated = AuthenticationController::keycloakConnection(['code' => $queryParams['code'] ?? '']);
             if (!empty($authenticated['errors'])) {
                 return $response->withStatus(401)->withJson(['errors' => $authenticated['errors']]);
             }
             $login = $authenticated['login'];
+            $ssoIdentity = $authenticated['sso_identity'] ?? $authenticated['login'];
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
             }
+            session_start();
+            $_SESSION['keycloak_identity'] = $ssoIdentity;
         } elseif ($loggingMethod['id'] == 'sso') {
             $authenticated = AuthenticationController::ssoConnection();
             if (!empty($authenticated['errors'])) {
                 return $response->withStatus(401)->withJson(['errors' => $authenticated['errors']]);
             }
             $login = strtolower($authenticated['login']);
-            if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
-                return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
-            }
-        } elseif ($loggingMethod['id'] == 'openam') {
-            $authenticated = AuthenticationController::openAMConnection();
-            if (!empty($authenticated['errors'])) {
-                return $response->withStatus(401)->withJson(['errors' => $authenticated['errors']]);
-            }
-            $login = strtolower($authenticated['login']);
+            $ssoIdentity = $authenticated['sso_identity'] ?? $authenticated['login'];
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
             }
@@ -511,8 +479,27 @@ class AuthenticationController
                 return $response->withStatus(401)->withJson(['errors' => $authenticated['errors']]);
             }
             $login = strtolower($authenticated['login']);
+            $ssoIdentity = $authenticated['sso_identity'] ?? $authenticated['login'];
             if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
                 return $response->withStatus(403)->withJson(['errors' => 'Authentication unauthorized']);
+            }
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
+            $_SESSION['azure_saml_identity'] = $ssoIdentity;
+        } elseif ($proConnectAuthentication) {
+            $authorizationCode = $body['code'];
+            $nonce = $body['nonce'];
+
+            $proConnectAuthenticationAction = ProConnectAuthenticationFactory::create();
+
+            $user = $proConnectAuthenticationAction->execute($authorizationCode, $nonce);
+            if (!empty($user)) {
+                $login = $user->getLogin();
+                if (!AuthenticationController::isUserAuthorized(['login' => $login])) {
+                    return $response->withStatus(403)->withJson(['errors' => 'Authentication Failed']);
+                }
+                $proConnectIdToken = $proConnectAuthenticationAction->getIdToken();
             }
         } else {
             return $response->withStatus(403)->withJson(['errors' => 'Logging method unauthorized']);
@@ -524,6 +511,10 @@ class AuthenticationController
         $GLOBALS['id'] = $user['id'];
         $GLOBALS['login'] = $user['user_id'];
 
+        if ($ssoIdentity !== null) {
+            $GLOBALS['sso_identity'] = $ssoIdentity;
+        }
+
         $user['refresh_token'] = json_decode($user['refresh_token'], true);
         foreach ($user['refresh_token'] as $key => $refreshToken) {
             $headers = new stdClass();
@@ -532,7 +523,7 @@ class AuthenticationController
             $jwtKey = new Key($encryptKey, 'HS256');
             try {
                 JWT::decode($refreshToken, $jwtKey, $headers);
-            } catch (Exception $e) {
+            } catch (Exception) {
                 unset($user['refresh_token'][$key]);
             }
         }
@@ -556,6 +547,9 @@ class AuthenticationController
 
         $response = $response->withHeader('Token', AuthenticationController::getJWT());
         $response = $response->withHeader('Refresh-Token', $refreshToken);
+        if ($proConnectAuthentication) {
+            $response = $response->withHeader('Proconnect-idToken', $proConnectIdToken);
+        }
 
         HistoryController::add([
             'tableName' => 'users',
@@ -588,6 +582,9 @@ class AuthenticationController
             $logoutUrl = $disconnection['logoutUrl'];
         } elseif ($loggingMethod['id'] == 'azure_saml') {
             $disconnection = AuthenticationController::azureSamlDisconnection();
+            $logoutUrl = $disconnection['logoutUrl'];
+        } elseif ($loggingMethod['id'] == 'sso') {
+            $disconnection = AuthenticationController::ssoDisconnection();
             $logoutUrl = $disconnection['logoutUrl'];
         }
 
@@ -715,29 +712,36 @@ class AuthenticationController
         if (!in_array($version, ['CAS_VERSION_2_0', 'CAS_VERSION_3_0'])) {
             return ['errors' => 'Cas version not supported'];
         }
-        $logConfig = LogsController::getLogConfig();
-        $logTypeInfo = LogsController::getLogType('logTechnique');
-        $logger = LogsController::initMonologLogger($logConfig, $logTypeInfo);
+        if (!phpCAS::isInitialized()) {
+            $logConfig = LogsController::getLogConfig();
+            $logTypeInfo = LogsController::getLogType('logTechnique');
+            $logger = LogsController::initMonologLogger(
+                $logConfig,
+                $logTypeInfo,
+                false,
+                CoreConfigModel::getCustomId()
+            );
 
-        phpCAS::setLogger($logger);
+            phpCAS::setLogger($logger);
 
-        if (!empty($logTypeInfo['errors'])) {
-            return ['errors' => 'Cas configuration missing : ' . $logTypeInfo['errors']];
+            if (!empty($logTypeInfo['errors'])) {
+                return ['errors' => 'Cas configuration missing : ' . $logTypeInfo['errors']];
+            }
+
+            if ($logTypeInfo['level'] == 'DEBUG') {
+                phpCAS::setVerbose(true);
+            }
+
+            phpCAS::client(constant($version), $hostname, (int)$port, $uri, $maarchUrl, $version != 'CAS_VERSION_3_0');
+
+            if (!empty($certificate)) {
+                phpCAS::setCasServerCACert($certificate);
+            } else {
+                phpCAS::setNoCasServerValidation();
+            }
+            phpCAS::setFixedServiceURL(UrlController::getCoreUrl() . '/dist/index.html');
+            phpCAS::setNoClearTicketsFromUrl();
         }
-
-        if ($logTypeInfo['level'] == 'DEBUG') {
-            phpCAS::setVerbose(true);
-        }
-
-        phpCAS::client(constant($version), $hostname, (int)$port, $uri, $maarchUrl, $version != 'CAS_VERSION_3_0');
-
-        if (!empty($certificate)) {
-            phpCAS::setCasServerCACert($certificate);
-        } else {
-            phpCAS::setNoCasServerValidation();
-        }
-        phpCAS::setFixedServiceURL(UrlController::getCoreUrl() . 'dist/index.html');
-        phpCAS::setNoClearTicketsFromUrl();
         if (!phpCAS::isAuthenticated()) {
             return ['errors' => 'Cas authentication failed'];
         }
@@ -758,21 +762,19 @@ class AuthenticationController
      */
     private static function casDisconnection(): array
     {
-        $configFile = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
-        $maarchUrl = $configFile['config']['maarchUrl'] ?? '';
-
         $casConfiguration = CoreConfigModel::getXmlLoaded(['path' => 'config/cas_config.xml']);
 
-        $version = (string)$casConfiguration->CAS_VERSION;
-        $hostname = (string)$casConfiguration->WEB_CAS_URL;
-        $port = (string)$casConfiguration->WEB_CAS_PORT;
-        $uri = (string)$casConfiguration->WEB_CAS_CONTEXT;
         $certificate = (string)$casConfiguration->PATH_CERTIFICATE;
 
 
         $logConfig = LogsController::getLogConfig();
         $logTypeInfo = LogsController::getLogType('logTechnique');
-        $logger = LogsController::initMonologLogger($logConfig, $logTypeInfo);
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            CoreConfigModel::getCustomId()
+        );
         phpCAS::setLogger($logger);
 
         if (!empty($logTypeInfo['errors'])) {
@@ -783,14 +785,13 @@ class AuthenticationController
             phpCAS::setVerbose(true);
         }
 
-        phpCAS::client(constant($version), $hostname, (int)$port, $uri, $maarchUrl, $version != 'CAS_VERSION_3_0');
 
         if (!empty($certificate)) {
             phpCAS::setCasServerCACert($certificate);
         } else {
             phpCAS::setNoCasServerValidation();
         }
-        phpCAS::setFixedServiceURL(UrlController::getCoreUrl() . 'dist/index.html');
+        phpCAS::setFixedServiceURL(UrlController::getCoreUrl() . '/dist/index.html');
         phpCAS::setNoClearTicketsFromUrl();
         $logoutUrl = phpCAS::getServerLogoutURL();
 
@@ -798,7 +799,8 @@ class AuthenticationController
     }
 
     /**
-     * @return array|string[]
+     * @return array
+     * @throws Exception
      */
     private static function ssoConnection(): array
     {
@@ -813,11 +815,12 @@ class AuthenticationController
             return ['errors' => 'Sso configuration missing : no login mapping'];
         }
 
-        if (in_array(strtoupper($mapping['login']), ['REMOTE_USER', 'PHP_AUTH_USER'])) {
-            $login = $_SERVER[strtoupper($mapping['login'])] ?? null;
+        if (!empty($_SERVER['HTTP_' . strtoupper($mapping['login'])])) {
+            $login = $_SERVER['HTTP_' . strtoupper($mapping['login'])];
         } else {
-            $login = $_SERVER['HTTP_' . strtoupper($mapping['login'])] ?? null;
+            $login = $_SERVER[$mapping['login']] ?? null;
         }
+
         if (empty($login)) {
             $headers = [];
             $apacheHeaders = apache_request_headers();
@@ -832,13 +835,70 @@ class AuthenticationController
             return ['errors' => 'Authentication Failed : login not present in header'];
         }
 
-        return ['login' => $login];
+        // Récupération de l'identité SSO pour la correspondance JWT
+        $ssoIdentity = $login; // Par défaut, utilise le login
+
+        // Si un mapping spécifique pour l'identité SSO existe dans la configuration
+        if (!empty($mapping['sso_identity'])) {
+            if (!empty($_SERVER['HTTP_' . strtoupper($mapping['sso_identity'])])) {
+                $ssoIdentity = $_SERVER['HTTP_' . strtoupper($mapping['sso_identity'])];
+            } else {
+                $ssoIdentity = $_SERVER[$mapping['sso_identity']] ?? null;
+            }
+
+            if (empty($ssoIdentity)) {
+                $ssoIdentity = $headers[strtoupper($mapping['sso_identity'])] ?? $login;
+            }
+        }
+
+        return [
+            'login'        => $login,
+            'sso_identity' => $ssoIdentity
+        ];
+    }
+
+    /**
+     * @throws Exception
+     */
+    private static function ssoDisconnection(): array
+    {
+        $ssoConfiguration = ConfigurationModel::getByPrivilege(['privilege' => 'admin_sso', 'select' => ['value']]);
+        if (empty($ssoConfiguration['value'])) {
+            return ['errors' => 'Sso configuration missing'];
+        }
+
+        $ssoConfiguration = json_decode($ssoConfiguration['value'], true);
+        $logoutUrl = $ssoConfiguration['ssoLogoutUrl'];
+
+        $logoutUrl = empty($logoutUrl) ? null : $ssoConfiguration['ssoLogoutUrl'];
+
+        if (!empty($logoutUrl) && session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
+
+        // Delete user refresh-tokens
+        if (!empty($GLOBALS['id'])) {
+            UserModel::update([
+                'set'   => [
+                    'refresh_token' => json_encode([])
+                ],
+                'where' => ['id = ?'],
+                'data'  => [$GLOBALS['id']]
+            ]);
+        }
+
+        if (!empty($_COOKIE['mod_auth_openidc_session'])) {
+            setcookie('mod_auth_openidc_session', '', time() - 3600, '/', '', true, true);
+            unset($_COOKIE['mod_auth_openidc_session']);
+        }
+
+        return ['logoutUrl' => $logoutUrl];
     }
 
     /**
      * @param array $args
      * @return array|string[]
-     * @throws Exception
+     * @throws Exception|GuzzleException
      */
     private static function keycloakConnection(array $args): array
     {
@@ -860,11 +920,12 @@ class AuthenticationController
 
         try {
             $token = $provider->getAccessToken('authorization_code', ['code' => $args['code']]);
-        } catch (Exception $e) {
+        } catch (Exception) {
             return ['errors' => 'Authentication Failed'];
         }
 
         try {
+            $token = new AccessToken($token->jsonSerialize());
             $user = $provider->getResourceOwner($token);
 
             $login = $user->getUsername();
@@ -910,42 +971,8 @@ class AuthenticationController
 
         $url = $provider->getLogoutUrl(['client_id' => $keycloakConfig['clientId'], 'refresh_token' => $accessToken]);
 
+        session_destroy();
         return ['logoutUrl' => $url];
-    }
-
-    /**
-     * @return array|string[]
-     * @throws Exception
-     */
-    private static function openAMConnection(): array
-    {
-        $configuration = CoreConfigModel::getJsonLoaded(['path' => 'config/openAM.json']);
-
-        if (
-            empty($configuration['attributeUrl'])
-            || empty($configuration['cookieName'])
-            || empty($configuration['attributeName'])
-        ) {
-            return ['errors' => 'OpenAM configuration missing'];
-        }
-
-        if (empty($_COOKIE[$configuration['cookieName']])) {
-            return ['errors' => 'Authentication Failed : User cookie is not set'];
-        }
-        $curlResponse = CurlModel::exec([
-            'url'    => "{$configuration['attributeUrl']}
-            ?subjectid={$_COOKIE[$configuration['cookieName']]}
-            &attributenames={$configuration['attributeName']}",
-            'method' => 'GET',
-        ]);
-
-        $login = $curlResponse['response']['attributes'][0]['values'][0] ?? null;
-
-        if (empty($login)) {
-            return ['errors' => 'Authentication Failed : login not present in response'];
-        }
-
-        return ['login' => $login];
     }
 
     /**
@@ -961,7 +988,7 @@ class AuthenticationController
         require_once($libDir . 'simplesamlphp/lib/_autoload.php');
         $as = new Simple('default-sp');
         $as->requireAuth([
-            'ReturnTo'        => UrlController::getCoreUrl(),
+            'ReturnTo'        => UrlController::getCoreUrl() . '/',
             'skipRedirection' => true
         ]);
 
@@ -988,6 +1015,7 @@ class AuthenticationController
         $as = new Simple('default-sp');
         $url = $as->getLogoutURL();
 
+        session_destroy();
         return ['logoutUrl' => $url];
     }
 
@@ -1011,7 +1039,7 @@ class AuthenticationController
         $key = new Key($encryptKey, 'HS256');
         try {
             $jwt = JWT::decode($queryParams['refreshToken'], $key, $headers);
-        } catch (Exception $e) {
+        } catch (Exception) {
             return $response->withStatus(401)->withJson(['errors' => 'Authentication Failed']);
         }
 
@@ -1078,6 +1106,9 @@ class AuthenticationController
             'user' => $user
         ];
 
+        if (!empty($GLOBALS['sso_identity'])) {
+            $token['sso_identity'] = $GLOBALS['sso_identity'];
+        }
         return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');
     }
 
@@ -1101,6 +1132,9 @@ class AuthenticationController
             ]
         ];
 
+        if (!empty($GLOBALS['sso_identity'])) {
+            $token['sso_identity'] = $GLOBALS['sso_identity'];
+        }
         return JWT::encode($token, CoreConfigModel::getEncryptKey(), 'HS256');
     }
 
@@ -1141,7 +1175,7 @@ class AuthenticationController
             ]
         );
 
-        $url = UrlController::getCoreUrl() . 'dist/index.html#/reset-password?token=' . $resetToken;
+        $url = UrlController::getCoreUrl() . '/dist/index.html#/reset-password?token=' . $resetToken;
 
         $configuration = ConfigurationModel::getByPrivilege(
             [

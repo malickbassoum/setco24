@@ -3,7 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { LatinisePipe } from 'ngx-pipes';
 import { HeaderService } from './header.service';
 import { DatePipe } from '@angular/common';
-import { environment } from '../environments/environment';
+import { environment } from '@environments/environment';
 
 @Injectable({
     providedIn: 'root',
@@ -14,7 +14,8 @@ export class FunctionsService {
         private headerService: HeaderService,
         private latinisePipe: LatinisePipe,
         private datePipe: DatePipe
-    ) {}
+    ) {
+    }
 
     empty(value: any): boolean {
         if (value === null || value === undefined) {
@@ -222,5 +223,166 @@ export class FunctionsService {
             };
             reader.readAsDataURL(blob);
         });
+    }
+
+    /**
+     * Converts a Base64-encoded string to a Blob object.
+     *
+     * @param {string} base64 - The Base64-encoded image string, including the data type.
+     * @returns {Blob} A Blob object representing the image data.
+     */
+    base64ToBlob(base64: string): Blob {
+        // Decode the Base64 string to get the binary data.
+        const byteString = atob(base64.split(',')[1]);
+
+        // Extract the MIME type from the Base64 string.
+        const mimeString = base64.split(',')[0].split(':')[1].split(';')[0];
+
+        // Create an ArrayBuffer to hold the binary data.
+        const ab = new ArrayBuffer(byteString.length);
+        const ia = new Uint8Array(ab);
+
+        // Populate the Uint8Array with the binary data.
+        for (let i = 0; i < byteString.length; i++) {
+            ia[i] = byteString.charCodeAt(i);
+        }
+
+        // Return a Blob constructed from the ArrayBuffer and the MIME type.
+        return new Blob([ab], { type: mimeString });
+    }
+
+    /**
+     * Retrieves the dimensions of an image from a Base64-encoded string.
+     *
+     * @param {string} base64Img - The Base64-encoded image string, including the data type.
+     * @returns {Promise<{ height: number; width: number }>} A promise that resolves with the image's dimensions.
+     */
+    getImageSizeFromBlob(base64Img: string): Promise<{ height: number; width: number }> {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+
+            // Convert the Base64 image to a Blob object.
+            const blob = this.base64ToBlob(base64Img);
+
+            // Create a URL for the Blob object.
+            const url = URL.createObjectURL(blob);
+
+            // Set up the onload event handler for the image.
+            img.onload = function () {
+                // Resolve the promise with the image dimensions, adjusting from pixels to points.
+                resolve({
+                    height: (img.height / 96) * 72, // Convert from pixels (96 DPI) to points (72 points per inch).
+                    width: (img.width / 96) * 72 // Convert from pixels (96 DPI) to points (72 points per inch).
+                });
+                URL.revokeObjectURL(url); // Free memory by revoking the Blob URL.
+            };
+
+            // Set up the onerror event handler for the image.
+            img.onerror = () => reject(new Error('Error loading image'));
+
+            // Set the source of the image to the Blob URL.
+            img.src = url;
+        });
+    }
+
+    /**
+     * Safely parses a JSON string and returns the corresponding object.
+     * If the input is already an object, it is returned as-is.
+     * If the input is undefined, null, or invalid JSON, it returns `null`.
+     *
+     * @param json - A JSON string to parse, or a pre-parsed object.
+     * @returns The parsed object if the input is valid JSON, or `null` otherwise.
+     */
+    safeParseJson(json: string | object): object | null {
+        if (typeof json === 'object') {
+            return json;
+        }
+
+        try {
+            return json ? JSON.parse(json) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    /**
+     * Formats a given URL by ensuring it uses the HTTPS protocol.
+     * If the URL starts with "http://", it will replace it with "https://".
+     * If the URL is already using "https://", it remains unchanged.
+     * Leading and trailing whitespace in the URL will be trimmed.
+     *
+     * @param {string} url - The URL to format.
+     * @return {string} The formatted URL with "https://" protocol or an empty string if the input is invalid.
+     */
+    formatUrlWithHttpsProtocol(url: string): string {
+        const trimmedUrl = url.trim();
+        if (!trimmedUrl) {
+            return '';
+        }
+
+        const httpsProtocol: string = 'https://';
+        if (trimmedUrl.startsWith(httpsProtocol)) {
+            return trimmedUrl;
+        }
+
+        const urlWithoutHttp: string = trimmedUrl.replace(/^http:\/\//i, '');
+        return `${httpsProtocol}${urlWithoutHttp}`;
+    }
+
+    /**
+     * Generates a random Base64 URL-safe string of the specified length.
+     *
+     * @param {number} length - The length of the random string to be generated.
+     * @return {string} A random Base64 URL-safe encoded string.
+     */
+    generateRandomBase64String(length: number): string {
+        const array: Uint8Array = new Uint8Array(length);
+        crypto.getRandomValues(array);
+        return btoa(String.fromCharCode(...array))
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
+            .replace(/=/g, '');
+    }
+
+    /**
+     * Converts RGB color values to a hexadecimal color string.
+     *
+     * @param {number} r - The red component of the color, ranging from 0 to 255.
+     * @param {number} g - The green component of the color, ranging from 0 to 255.
+     * @param {number} b - The blue component of the color, ranging from 0 to 255.
+     * @return {string} The hexadecimal color representation in the format '#RRGGBB'.
+     */
+    rgbToHex(r: number, g: number, b: number): string {
+        const componentToHex = (c: number): string => {
+            const hex: string = c.toString(16);
+            return hex.length === 1 ? "0" + hex : hex;
+        };
+        return "#" + componentToHex(r) + componentToHex(g) + componentToHex(b);
+    }
+
+    /**
+     * Converts a hexadecimal color string to an RGB object.
+     *
+     * @param {string} hex - The hexadecimal color string to convert. It should be in the format `#RRGGBB` or `RRGGBB`.
+     * @return {{ r: number, g: number, b: number } | null} An object containing the red, green, and blue values of the color,
+     * or null if the input is not a valid hexadecimal color string.
+     */
+    hexToRgb(hex: string): [r: number, g: number, b: number] | null {
+        const result: RegExpExecArray = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+        return result ?
+            [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)]
+            : null;
+    }
+
+    booleanToYesNo(value: boolean): string {
+        return value ? this.translate.instant('lang.yes') : this.translate.instant('lang.no');
+    }
+
+    msToDays(ms: number): number {
+        return ms / (1000 * 60 * 60 * 24);
+    }
+
+    daysToms(days: number): number {
+        return days * 24 * 60 * 60 * 1000;
     }
 }

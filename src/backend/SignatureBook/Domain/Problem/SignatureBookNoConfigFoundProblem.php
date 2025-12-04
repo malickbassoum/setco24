@@ -20,6 +20,6 @@ class SignatureBookNoConfigFoundProblem extends Problem
 {
     public function __construct()
     {
-        parent::__construct('No configuration file found', 400);
+        parent::__construct(_NO_CONFIGURATION_FILE_FOUND, 400);
     }
 }

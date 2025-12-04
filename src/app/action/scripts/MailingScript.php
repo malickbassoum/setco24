@@ -14,8 +14,9 @@
 
 namespace ExportSeda\controllers;
 
-// phpcs:ignore
+// phpcs:disable
 require 'vendor/autoload.php';
+// phpcs:enable
 
 use Action\controllers\ExternalSignatoryBookTrait;
 use Attachment\controllers\AttachmentController;
@@ -23,23 +24,29 @@ use Attachment\models\AttachmentModel;
 use Exception;
 use Resource\models\ResModel;
 use SrcCore\controllers\LogsController;
+use SrcCore\models\CoreConfigModel;
 use SrcCore\models\DatabasePDO;
 use User\models\UserModel;
 
 // ARGS
 // --encodedData : All data encoded in base64
 
-// phpcs:ignore
-MailingScript::initialize($argv);
+// phpcs:disable
+try {
+    MailingScript::initialize($argv);
+} catch (Exception $e) {
+    echo "[MailingScript][Exception] {$e->getMessage()}";
+}
+// phpcs:enable
 
 class MailingScript
 {
     /**
-     * @param $args
+     * @param array $args
      * @return void
      * @throws Exception
      */
-    public static function initialize($args): void
+    public static function initialize(array $args): void
     {
         if (array_search('--encodedData', $args) > 0) {
             $cmd = array_search('--encodedData', $args);
@@ -50,7 +57,7 @@ class MailingScript
             DatabasePDO::reset();
             new DatabasePDO(['customId' => $data['customId']]);
             $GLOBALS['customId'] = $data['customId'];
-            $language = \SrcCore\models\CoreConfigModel::getLanguage();
+            $language = CoreConfigModel::getLanguage();
 
             if (file_exists("custom/{$GLOBALS['customId']}/src/core/lang/lang-{$language}.php")) {
                 require_once("custom/{$GLOBALS['customId']}/src/core/lang/lang-{$language}.php");

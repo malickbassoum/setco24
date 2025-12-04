@@ -73,10 +73,10 @@
                                 [class.hide-for-mobile]="appService.getViewMode()">{{'lang.status' | translate}}</mat-header-cell>
                             <mat-cell *matCellDef="let element" matTooltip="{{'lang.view' | translate}}" style="flex:1;"
                                 [class.hide-for-mobile]="appService.getViewMode()">
-                                <span *ngIf="element.is_enabled == 'Y'" class="label primary">
+                                <span *ngIf="element.is_enabled === 'Y'" class="label primary">
                                     {{'lang.active' | translate}}
                                 </span>
-                                <span *ngIf="element.is_enabled == 'N'" class="label warn">
+                                <span *ngIf="element.is_enabled === 'N'" class="label warn">
                                     {{'lang.suspended' | translate}}
                                 </span>
                             </mat-cell>
@@ -185,7 +185,7 @@
             <h3 mat-subheader>{{'lang.activeCron' | translate}}</h3>
             <mat-chip-list #chipList class="mat-chip-list-stacked">
                 <span *ngFor="let notif of crontab;let i = index">
-                    <mat-chip color="primary" *ngIf="notif.state == 'normal'"
+                    <mat-chip color="primary" *ngIf="notif.state === 'normal'"
                         style="margin:5px;border-radius:0px;display:flex;" selectable="false" removable="true"
                         (removed)="deleteCron(i)">
                         {{notif.description}}

@@ -15,12 +15,19 @@
 namespace MaarchCourrier\SignatureBook\Infrastructure;
 
 use Docserver\controllers\DocserverController;
+use Exception;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\StoreSignedResourceServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\SignedResource;
 use Resource\controllers\StoreController;
 
 class StoreSignedResourceService implements StoreSignedResourceServiceInterface
 {
+    /**
+     * @param SignedResource $signedResource
+     * @return array
+     * @throws Exception
+     */
     public function storeResource(SignedResource $signedResource): array
     {
         return DocserverController::storeResourceOnDocServer([
@@ -31,22 +38,37 @@ class StoreSignedResourceService implements StoreSignedResourceServiceInterface
         ]);
     }
 
-    public function storeAttachement(SignedResource $signedResource, array $attachment): int|array
-    {
+    public function storeAttachement(
+        SignedResource $signedResource,
+        AttachmentInterface $attachment,
+        bool $storeSignedVersion
+    ): int|array {
+        $type = $attachment->getType()->getType();
+        if ($storeSignedVersion) {
+            $type = 'signed_response';
+        }
+
+        $originId = $signedResource->getResIdSigned();
+        if (!empty($attachment->getOriginId())) {
+            $originId = $attachment->getOriginId();
+        }
+
         $data = [
-            'title'                    => $attachment['title'],
+            'title'                    => $attachment->getTitle(),
             'encodedFile'              => $signedResource->getEncodedContent(),
-            'status'                   => 'TRA',
+            'status'                   => ($storeSignedVersion) ? 'TRA' : 'FRZ',
             'format'                   => 'pdf',
-            'typist'                   => $attachment['typist'],
-            'resIdMaster'              => $attachment['res_id_master'],
-            'chrono'                   => $attachment['identifier'],
-            'type'                     => 'signed_response',
-            'originId'                 => $signedResource->getResIdSigned(),
-            'recipientId'              => $attachment['recipient_id'],
-            'recipientType'            => $attachment['recipient_type'],
+            'typist'                   => $attachment->getTypist()->getId(),
+            'resIdMaster'              => $attachment->getMainResource()->getResId(),
+            'chrono'                   => $attachment->getChrono(),
+            'type'                     => $type,
+            'originId'                 => $originId,
+            'recipientId'              => !empty($attachment->getRecipient()) ?
+                $attachment->getRecipient()->getId() : null,
+            'recipientType'            => $attachment->getRecipientType(),
             'inSignatureBook'          => true,
-            'signatory_user_serial_id' => $signedResource->getUserSerialId()
+            'signatory_user_serial_id' => $signedResource->getUserSerialId(),
+            'signature_positions'      => $attachment->getSignaturePositions()
         ];
 
         $id = StoreController::storeAttachment($data);

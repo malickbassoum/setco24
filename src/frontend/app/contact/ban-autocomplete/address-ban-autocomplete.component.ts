@@ -5,7 +5,7 @@ import { NotificationService } from '@service/notification/notification.service'
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { UntypedFormControl } from '@angular/forms';
 import { Observable, of } from 'rxjs';
-import { debounceTime, filter, distinctUntilChanged, tap, switchMap, exhaustMap, catchError } from 'rxjs/operators';
+import { debounceTime, filter, distinctUntilChanged, tap, switchMap, catchError } from 'rxjs/operators';
 import { FunctionsService } from '@service/functions.service';
 
 @Component({
@@ -22,8 +22,8 @@ export class AddressBanAutocompleteComponent implements OnInit {
     /**
      * FormControl used when autocomplete is used in form and must be catched in a form control.
      */
-    @Input('control') controlAutocomplete: UntypedFormControl;
-    @Input('admin') adminMode: boolean;
+    @Input() controlAutocomplete: UntypedFormControl;
+    @Input() adminMode: boolean;
 
     @Output() afterAddressBanSelected = new EventEmitter<any>();
     @Output() removeAddressBanEvent = new EventEmitter<any>();

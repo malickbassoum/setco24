@@ -14,27 +14,39 @@
 
 namespace Basket\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 class GroupBasketRedirectModel
 {
-    public static function get(array $aArgs)
+    /**
+     * @param array $aArgs
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function get(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['select']);
-        ValidatorModel::arrayType($aArgs, ['select', 'where', 'data']);
+        ValidatorModel::arrayType($aArgs, ['select', 'where', 'data', 'orderBy']);
 
-        $aRedirects = DatabaseModel::select([
-            'select'    => $aArgs['select'],
-            'table'     => ['groupbasket_redirect'],
-            'where'     => $aArgs['where'],
-            'data'      => $aArgs['data']
+        return DatabaseModel::select([
+            'select'   => $aArgs['select'],
+            'table'    => ['groupbasket_redirect'],
+            'where'    => $aArgs['where'],
+            'data'     => $aArgs['data'],
+            'order_by' => empty($aArgs['orderBy']) ? [] : $aArgs['orderBy']
         ]);
-
-        return $aRedirects;
     }
 
-    public static function create(array $aArgs)
+    /**
+     * @param array $aArgs
+     *
+     * @return true
+     * @throws Exception
+     */
+    public static function create(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['id', 'groupId', 'actionId', 'redirectMode']);
         ValidatorModel::stringType($aArgs, ['id', 'groupId', 'entityId', 'keyword', 'redirectMode']);
@@ -55,7 +67,13 @@ class GroupBasketRedirectModel
         return true;
     }
 
-    public static function update(array $aArgs)
+    /**
+     * @param array $aArgs
+     *
+     * @return true
+     * @throws Exception
+     */
+    public static function update(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['set', 'where', 'data']);
         ValidatorModel::arrayType($aArgs, ['set', 'where', 'data']);
@@ -70,7 +88,13 @@ class GroupBasketRedirectModel
         return true;
     }
 
-    public static function delete(array $args)
+    /**
+     * @param array $args
+     *
+     * @return true
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);

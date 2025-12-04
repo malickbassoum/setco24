@@ -1,18 +1,25 @@
-import { Component, OnInit, Input, Inject, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
-import { catchError, tap, filter, distinctUntilChanged, take } from 'rxjs/operators';
+import { catchError, distinctUntilChanged, filter, take, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
-import { MatLegacyDialog as MatDialog, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialog as MatDialog,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { AppService } from '@service/app.service';
 import { DocumentViewerComponent } from '../../viewer/document-viewer.component';
-import { SortPipe } from '../../../plugins/sorting.pipe';
+import { SortPipe } from '@plugins/sorting.pipe';
 import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
-import { ConfirmComponent } from '../../../plugins/modal/confirm.component';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { FunctionsService } from '@service/functions.service';
 import { ContactService } from '@service/contact.service';
 import { ContactAutocompleteComponent } from '../../contact/autocomplete/contact-autocomplete.component';
+import { HeaderService } from "@service/header.service";
+import { Router } from "@angular/router";
+import { ActionsService } from "@appRoot/actions/actions.service";
 
 @Component({
     templateUrl: 'attachment-create.component.html',
@@ -23,7 +30,7 @@ import { ContactAutocompleteComponent } from '../../contact/autocomplete/contact
     providers: [SortPipe, ContactService],
 })
 
-export class AttachmentCreateComponent implements OnInit {
+export class AttachmentCreateComponent implements OnInit, OnDestroy {
 
     @Input() resId: number = null;
 
@@ -57,8 +64,12 @@ export class AttachmentCreateComponent implements OnInit {
     selectedContact = new UntypedFormControl();
 
     loadingContact: boolean = false;
+    isSavingAttachment: boolean = false;
 
     defaultType: any = null;
+
+    attachmentDetails: { resId: number, type: string, signable: boolean }[] = [];
+    
 
     constructor(
         public translate: TranslateService,
@@ -70,7 +81,11 @@ export class AttachmentCreateComponent implements OnInit {
         private sortPipe: SortPipe,
         public dialog: MatDialog,
         public functions: FunctionsService,
-        private contactService: ContactService) {
+        private contactService: ContactService,
+        private headerService: HeaderService,
+        private router: Router,
+        public actionService: ActionsService
+    ) {
     }
 
     async ngOnInit(): Promise<void> {
@@ -80,7 +95,6 @@ export class AttachmentCreateComponent implements OnInit {
         await this.loadResource();
 
         this.loading = false;
-
         setTimeout(() => {
             if (this.sendMassMode) {
                 this.appDocumentViewer.toArray()[0].setDatas({ inMailing: true });
@@ -88,6 +102,12 @@ export class AttachmentCreateComponent implements OnInit {
                 this.appDocumentViewer.toArray()[0].setDatas({ inMailing: false });
             }
         }, 0);
+    }
+
+    ngOnDestroy() {
+        if (!['process/users', '/resources'].some(path => this.router.url.includes(path))) {
+            this.headerService.resetBase64AndResId();
+        }
     }
 
     loadAttachmentTypes() {
@@ -125,12 +145,18 @@ export class AttachmentCreateComponent implements OnInit {
                     if (data.categoryId === 'outgoing') {
                         if (!this.functions.empty(data.recipients) && data.recipients.length > 0) {
                             await this.getCorrespondents('recipients');
-                            contact = !this.functions.empty(this.resourceContacts) ? [{ id: this.resourceContacts[0].id, type: this.resourceContacts[0].type }] : '';
+                            contact = !this.functions.empty(this.resourceContacts) ? [{
+                                id: this.resourceContacts[0].id,
+                                type: this.resourceContacts[0].type
+                            }] : '';
                         }
                     } else {
                         if (!this.functions.empty(data.senders) && data.senders.length > 0) {
                             await this.getCorrespondents('senders');
-                            contact = !this.functions.empty(this.resourceContacts) ? [{ id: this.resourceContacts[0].id, type: this.resourceContacts[0].type }] : '';
+                            contact = !this.functions.empty(this.resourceContacts) ? [{
+                                id: this.resourceContacts[0].id,
+                                type: this.resourceContacts[0].type
+                            }] : '';
                         }
                     }
 
@@ -141,7 +167,8 @@ export class AttachmentCreateComponent implements OnInit {
                         type: new UntypedFormControl({ value: this.defaultType, disabled: false }, [Validators.required]),
                         validationDate: new UntypedFormControl({ value: '', disabled: false }),
                         format: new UntypedFormControl({ value: '', disabled: false }, [Validators.required]),
-                        encodedFile: new UntypedFormControl({ value: '', disabled: false }, [Validators.required])
+                        encodedFile: new UntypedFormControl({ value: '', disabled: false }, [Validators.required]),
+                        templateId: new UntypedFormControl({ value: null, disabled: false })
                     });
                     setTimeout(() => {
                         this.getAttachType(this.defaultType, 0);
@@ -271,7 +298,7 @@ export class AttachmentCreateComponent implements OnInit {
 
     formatAttachments() {
         const formattedAttachments: any[] = [];
-        this.attachments.forEach((element, index: number) => {
+        this.attachments.forEach((element) => {
             formattedAttachments.push({
                 resIdMaster: this.data.resIdMaster,
                 type: element.type.value,
@@ -280,7 +307,9 @@ export class AttachmentCreateComponent implements OnInit {
                 recipientType: element.recipient.value.length > 0 ? element.recipient.value[0].type : null,
                 validationDate: element.validationDate.value !== '' ? element.validationDate.value : null,
                 encodedFile: element.encodedFile.value,
-                format: element.format.value
+                format: element.format.value,
+                templateId: element.templateId.value,
+                inSignatureBook: this.attachmentsTypes.find((type) => type.id === element.type.value).inSignatureBook
             });
         });
 
@@ -288,11 +317,14 @@ export class AttachmentCreateComponent implements OnInit {
     }
 
     onSubmit(mode: string = 'default') {
+        this.isSavingAttachment = true;
+        const templateId: number = this.appDocumentViewer.toArray()[this.indexTab].templateId;
         this.appDocumentViewer.toArray()[this.indexTab].getFile().pipe(
             distinctUntilChanged(),
             tap((data) => {
                 this.attachments[this.indexTab].encodedFile.setValue(data.content);
                 this.attachments[this.indexTab].format.setValue(data.format);
+                this.attachments[this.indexTab].templateId.setValue(templateId);
             }),
             tap(async () => {
                 if (this.isValid()) {
@@ -316,6 +348,12 @@ export class AttachmentCreateComponent implements OnInit {
                     this.sendingData = false;
                     this.notify.error(this.translate.instant('lang.mustCompleteAllAttachments'));
                 }
+                this.isSavingAttachment = false;
+            }),
+            catchError((err) => {
+                this.notify.handleSoftErrors(err);
+                this.isSavingAttachment = false;
+                return of(false);
             })
         ).subscribe();
     }
@@ -330,6 +368,15 @@ export class AttachmentCreateComponent implements OnInit {
         return new Promise((resolve) => {
             this.http.post('../rest/attachments', attachment).pipe(
                 tap((data: any) => {
+                    if (this.data.isFromInternalParaph) {
+                        this.attachmentDetails.push({
+                            resId: data.id,
+                            type: attachment.type,
+                            signable: this.attachmentsTypes.filter((type: {
+                                typeId: string
+                            }) => type.typeId === attachment.type)[0].signable
+                        });
+                    }
                     resolve(data.id);
                 }),
                 catchError((err: any) => {
@@ -380,7 +427,7 @@ export class AttachmentCreateComponent implements OnInit {
 
     isDocLoading() {
         let state = false;
-        this.appDocumentViewer.toArray().forEach((app, index: number) => {
+        this.appDocumentViewer.toArray().forEach((app: DocumentViewerComponent) => {
             if (app.isEditingTemplate()) {
                 state = true;
             }
@@ -390,7 +437,7 @@ export class AttachmentCreateComponent implements OnInit {
 
     canValidatePj() {
         let state = false;
-        this.appDocumentViewer.toArray().forEach((app, index: number) => {
+        this.appDocumentViewer.toArray().forEach((app: DocumentViewerComponent) => {
             if (app.isEditingTemplate() && app.editor.async) {
                 state = true;
             }
@@ -433,11 +480,17 @@ export class AttachmentCreateComponent implements OnInit {
     newPj() {
         this.attachments.push({
             title: new UntypedFormControl({ value: this.resourceSubject, disabled: false }, [Validators.required]),
-            recipient: new UntypedFormControl({ value: !this.functions.empty(this.resourceContacts[this.attachments.length]) ? [{ id: this.resourceContacts[this.attachments.length].id, type: this.resourceContacts[this.attachments.length].type }] : null, disabled: false }),
+            recipient: new UntypedFormControl({
+                value: !this.functions.empty(this.resourceContacts[this.attachments.length]) ? [{
+                    id: this.resourceContacts[this.attachments.length].id,
+                    type: this.resourceContacts[this.attachments.length].type
+                }] : null, disabled: false
+            }),
             type: new UntypedFormControl({ value: 'response_project', disabled: false }, [Validators.required]),
             validationDate: new UntypedFormControl({ value: null, disabled: false }),
             encodedFile: new UntypedFormControl({ value: '', disabled: false }, [Validators.required]),
-            format: new UntypedFormControl({ value: '', disabled: false }, [Validators.required])
+            format: new UntypedFormControl({ value: '', disabled: false }, [Validators.required]),
+            templateId: new UntypedFormControl({ value: null, disabled: false }),
         });
         this.attachFormGroup.push(new UntypedFormGroup(this.attachments[this.attachments.length - 1]));
         setTimeout(() => {
@@ -461,7 +514,15 @@ export class AttachmentCreateComponent implements OnInit {
     }
 
     removePj(i: number) {
-        const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.delete') + ' : ' + this.translate.instant('lang.attachmentShort') + ' n°' + (i + 1), msg: this.translate.instant('lang.confirmAction') } });
+        const dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: {
+                title: this.translate.instant('lang.delete') + ' : ' + this.translate.instant('lang.attachmentShort') + ' n°' + (i + 1),
+                msg: this.translate.instant('lang.confirmAction')
+            }
+        });
 
         dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),

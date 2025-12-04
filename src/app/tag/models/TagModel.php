@@ -14,17 +14,24 @@
 
 namespace Tag\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 class TagModel
 {
-    public static function get(array $args = [])
+    /**
+     * @param  array  $args
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function get(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($args, ['limit']);
 
-        $tags = DatabaseModel::select([
+        return DatabaseModel::select([
             'select'    => empty($args['select']) ? ['*'] : $args['select'],
             'table'     => ['tags'],
             'where'     => empty($args['where']) ? [] : $args['where'],
@@ -33,11 +40,15 @@ class TagModel
             'groupBy'   => empty($args['groupBy']) ? [] : $args['groupBy'],
             'limit'     => empty($args['limit']) ? 0 : $args['limit']
         ]);
-
-        return $tags;
     }
 
-    public static function getById(array $args)
+    /**
+     * @param  array  $args
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function getById(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id']);
         ValidatorModel::intVal($args, ['id']);
@@ -57,7 +68,13 @@ class TagModel
         return $tag[0];
     }
 
-    public static function create(array $args)
+    /**
+     * @param  array  $args
+     *
+     * @return int
+     * @throws Exception
+     */
+    public static function create(array $args): int
     {
         ValidatorModel::notEmpty($args, ['label']);
         ValidatorModel::stringType($args, ['label']);
@@ -79,7 +96,13 @@ class TagModel
         return $nextSequenceId;
     }
 
-    public static function delete(array $args)
+    /**
+     * @param  array  $args
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);
@@ -93,7 +116,13 @@ class TagModel
         return true;
     }
 
-    public static function update(array $args)
+    /**
+     * @param  array  $args
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where']);
         ValidatorModel::arrayType($args, ['set', 'where', 'data']);

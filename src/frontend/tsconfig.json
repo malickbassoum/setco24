@@ -32,6 +32,12 @@
       ],
       "@langs/*": [
         "../lang/*"
+      ],
+      "@directives/*": [
+        "./directives/*"
+      ],
+      "@environments/*": [
+        "./environments/*"
       ]
     }
   },

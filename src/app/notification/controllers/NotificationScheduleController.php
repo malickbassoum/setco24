@@ -49,6 +49,7 @@ class NotificationScheduleController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function create(Request $request, Response $response): Response
     {
@@ -125,10 +126,10 @@ class NotificationScheduleController
     }
 
     /**
-     * @param $crontabToSave
+     * @param array $crontabToSave
      * @return bool
      */
-    protected static function checkCrontab($crontabToSave): bool
+    protected static function checkCrontab(array $crontabToSave): bool
     {
         $customId = CoreConfigModel::getCustomId();
         $crontabBeforeSave = NotificationScheduleModel::getCrontab();

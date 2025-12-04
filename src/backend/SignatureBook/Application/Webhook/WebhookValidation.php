@@ -16,9 +16,10 @@ namespace MaarchCourrier\SignatureBook\Application\Webhook;
 
 use DateTime;
 use Exception;
+use MaarchCourrier\Core\Domain\Attachment\Port\AttachmentRepositoryInterface;
+use MaarchCourrier\Core\Domain\MainResource\Port\MainResourceRepositoryInterface;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserRepositoryInterface;
-use MaarchCourrier\SignatureBook\Domain\Port\ResourceToSignRepositoryInterface;
 use MaarchCourrier\SignatureBook\Domain\Problem\AttachmentOutOfPerimeterProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\CurrentTokenIsNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\IdParapheurIsMissingProblem;
@@ -31,12 +32,14 @@ use MaarchCourrier\Core\Domain\User\Problem\UserDoesNotExistProblem;
 class WebhookValidation
 {
     /**
-     * @param ResourceToSignRepositoryInterface $resourceToSignRepository
-     * @param UserRepositoryInterface $userRepository
-     * @param CurrentUserInterface $currentUser
+     * @param  AttachmentRepositoryInterface  $attachmentRepository
+     * @param  MainResourceRepositoryInterface  $mainResourceRepository
+     * @param  UserRepositoryInterface  $userRepository
+     * @param  CurrentUserInterface  $currentUser
      */
     public function __construct(
-        private readonly ResourceToSignRepositoryInterface $resourceToSignRepository,
+        private readonly AttachmentRepositoryInterface $attachmentRepository,
+        private readonly MainResourceRepositoryInterface $mainResourceRepository,
         private readonly UserRepositoryInterface $userRepository,
         private readonly CurrentUserInterface $currentUser
     ) {
@@ -100,23 +103,31 @@ class WebhookValidation
             $signedResource->setSignatureDate(new DateTime($body['signatureState']['updatedDate']));
         }
 
+        $externalState = [];
+        if (array_key_exists('hasDigitalSignature', $body['signatureState'])) {
+            $externalState['hasDigitalSignature'] = ($body['signatureState']['hasDigitalSignature'] === 'true');
+        }
+
+        if (array_key_exists('hasStampSignature', $body['signatureState'])) {
+            $externalState['hasStampSignature'] = ($body['signatureState']['hasStampSignature'] === 'true');
+        }
+
+        $signedResource->setExternalState($externalState);
+
         if (isset($decodedToken['resIdMaster'])) {
+            $attachment = $this->attachmentRepository->getAttachmentByResId($decodedToken['resId']);
+            if (empty($attachment)) {
+                throw new AttachmentOutOfPerimeterProblem();
+            }
+
+            $mainResource = $this->mainResourceRepository->getMainResourceByResId($decodedToken['resIdMaster']);
             if (
-                !$this->resourceToSignRepository->checkConcordanceResIdAndResIdMaster(
-                    $decodedToken['resId'],
-                    $decodedToken['resIdMaster']
-                )
+                !$this->attachmentRepository->checkConcordanceResIdAndResIdMaster($attachment, $mainResource)
             ) {
                 throw new ResourceIdMasterNotCorrespondingProblem(
                     $decodedToken['resId'],
                     $decodedToken['resIdMaster']
                 );
-            }
-
-            $infosAttachment = $this->resourceToSignRepository->getAttachmentInformations($decodedToken['resId']);
-
-            if (empty($infosAttachment)) {
-                throw new AttachmentOutOfPerimeterProblem();
             }
 
             $signedResource->setResIdMaster($decodedToken['resIdMaster']);

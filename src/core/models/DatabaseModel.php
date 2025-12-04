@@ -30,7 +30,8 @@ class DatabaseModel
         ValidatorModel::notEmpty($args, ['id', 'value']);
         ValidatorModel::stringType($args, ['id']);
 
-        $query = "CREATE SEQUENCE \"{$args['id']}\" INCREMENT 1 MINVALUE 1
+        $sequenceId = strtolower($args['id']);
+        $query = "CREATE SEQUENCE \"{$sequenceId}\" INCREMENT 1 MINVALUE 1
          MAXVALUE 9223372036854775807 START {$args['value']} CACHE 1";
 
         $db = new DatabasePDO();
@@ -49,14 +50,20 @@ class DatabaseModel
         ValidatorModel::notEmpty($args, ['id', 'value']);
         ValidatorModel::stringType($args, ['id']);
         ValidatorModel::intType($args, ['value']);
+        ValidatorModel::boolType($args, ['isCalled']);
 
-        $query = "SELECT setval('\"" . $args['id'] . "\"', {$args['value']})";
+        if (isset($args['isCalled']) && $args['isCalled'] === false) {
+            $query = "SELECT setval('\"" . $args['id'] . "\"', {$args['value']}, false)";
+        } else {
+            $query = "SELECT setval('\"" . $args['id'] . "\"', {$args['value']})";
+        }
 
         $db = new DatabasePDO();
         $stmt = $db->query($query);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row['setval'];
     }
+
 
     /**
      * Database delete an existing sequence
@@ -87,7 +94,8 @@ class DatabaseModel
         ValidatorModel::notEmpty($args, ['chronoIdName', 'chronoSeqName']);
         ValidatorModel::stringType($args, ['chronoIdName', 'chronoSeqName']);
 
-        $query = "SELECT increase_chrono('{$args['chronoSeqName']}' ,'{$args['chronoIdName']}')";
+        $sequenceId = strtolower($args['chronoSeqName']);
+        $query = "SELECT increase_chrono('{$sequenceId}' ,'{$args['chronoIdName']}')";
 
         $db = new DatabasePDO();
         $stmt = $db->query($query);
@@ -300,7 +308,7 @@ class DatabaseModel
         $dataSet = [];
         if (!empty($args['set'])) {
             foreach ($args['set'] as $key => $value) {
-                if ($value == 'SYSDATE' || (!empty($value) && strpos($value, 'CURRENT_TIMESTAMP') !== false)) {
+                if ($value == 'SYSDATE' || (!empty($value) && str_contains($value, 'CURRENT_TIMESTAMP'))) {
                     $querySet[] = "{$key} = {$value}";
                 } else {
                     $querySet[] = "{$key} = ?";
@@ -415,6 +423,59 @@ class DatabaseModel
 
         $db = new DatabasePDO();
         $stmt = $db->query($query, [$args['table']]);
+
+        $rowset = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $rowset[] = $row;
+        }
+
+        return $rowset;
+    }
+
+    /**
+     * @throws Exception
+     */
+    public static function selectRecursive(array $args): array
+    {
+        ValidatorModel::notEmpty($args, ['select', 'table', 'recursiveKey', 'where', 'data']);
+        ValidatorModel::arrayType($args, ['select', 'where', 'data']);
+        ValidatorModel::stringType($args, ['table', 'recursiveKey']);
+
+        $select = implode(', ', $args['select']);
+        $where = implode(' AND ', $args['where']);
+
+        $orderBy = '';
+        if (!empty($args['order_by'])) {
+            ValidatorModel::arrayType($args, ['order_by']);
+            $orderBy = ' ORDER BY ' . implode(', ', $args['order_by']);
+        }
+
+        $limit = '';
+        if (!empty($args['limit'])) {
+            ValidatorModel::intType($args, ['limit']);
+            $limit = " LIMIT {$args['limit']}";
+        }
+
+        $query = "WITH RECURSIVE recursive_data AS (
+        
+        SELECT {$select}
+        FROM {$args['table']}
+        WHERE {$where}
+
+        UNION ALL
+
+        SELECT " . implode(', ', array_map(function ($col) {
+                return "t.$col";
+}, $args['select'])) . "
+        FROM {$args['table']} t
+        INNER JOIN recursive_data rd ON {$args['recursiveKey']}
+    )
+    SELECT {$select}
+    FROM recursive_data
+    {$orderBy}{$limit}";
+
+        $db = new DatabasePDO();
+        $stmt = $db->query($query, $args['data']);
 
         $rowset = [];
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {

@@ -19,6 +19,7 @@ import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { NotesListComponent } from '../notes/notes-list.component';
 import { FiltersListService } from '@service/filtersList.service';
 import { SignatureBookService } from "@appRoot/signatureBook/signature-book.service";
+import { ActionInterface } from '@models/actions.model';
 
 declare let $: any;
 
@@ -119,7 +120,21 @@ export class SignatureBookOldComponent implements OnInit, OnDestroy {
         private notify: NotificationService,
         private signatureBookService: SignatureBookService
     ) {
-        (<any>window).pdfWorkerSrc = 'pdfjs/pdf.worker.min.js';
+        /**
+         * The `pdf.worker.min.mjs` file is used instead of `pdf.worker.min.js` starting from
+         * version 4.x of `pdfjs-dist` to align with modern JavaScript module standards.
+         *
+         * The `.mjs` extension indicates that this file is an ES (ECMAScript) module,
+         * which is necessary for environments that support modules like modern browsers
+         * or bundlers like Webpack.
+         *
+         * Using `.mjs` allows `pdfjs-dist` to take advantage of native module loading,
+         * providing better optimization and compatibility with JavaScript’s module system.
+         *
+         * It is important to configure the `workerSrc` path to point to this `.mjs` file
+         * in projects using `pdfjs-dist` version 4.x and above.
+        **/
+        (<any>window).pdfWorkerSrc = 'pdfjs/pdf.worker.min.mjs';
 
         // Event after process action
         this.subscription = this.actionService.catchAction().subscribe(() => {
@@ -708,7 +723,7 @@ export class SignatureBookOldComponent implements OnInit, OnDestroy {
         this.http.get(`../rest/resources/${this.resId}?light=true`).pipe(
             tap((data: any) => {
                 const actionId = $('#signatureBookActions option:selected').val();
-                const selectedAction = this.signatureBook.actions.filter((action: any) => action.id == actionId)[0];
+                const selectedAction = this.signatureBook.actions.filter((action: ActionInterface) => action.id == actionId)[0];
                 this.actionService.launchAction(selectedAction, this.userId, this.groupId, this.basketId, [this.resId], data, false);
             }),
             catchError((err: any) => {

@@ -26,7 +26,10 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use ExternalSignatoryBook\Infrastructure\DocumentLinkFactory;
 use History\controllers\HistoryController;
-use Resource\controllers\ResController;
+use MaarchCourrier\ExternalSignatureBook\Application\Fast\FastHistoryStepMessageBuilder;
+use MaarchCourrier\History\Infrastructure\Repository\HistoryRepository;
+use MaarchCourrier\ExternalSignatureBook\Application\Fast\RetrieveConfig;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\ExternalSignatureBookConfigService;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
 use Respect\Validation\Validator;
@@ -93,7 +96,7 @@ class FastParapheurController
         }
 
         return $response->withJson([
-            'workflowTypes'  => $config['workflowTypes']['type'],
+            'workflowTypes'  => $config['workflowTypes'],
             'otpStatus'      => $optionOtp,
             'signatureModes' => $signatureModes['signatureModes']
         ]);
@@ -232,163 +235,6 @@ class FastParapheurController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
-     * @return Response
-     * @throws Exception
-     */
-    public function getWorkflow(Request $request, Response $response, array $args): Response
-    {
-        $queryParams = $request->getQueryParams();
-
-        if (!empty($queryParams['type']) && $queryParams['type'] == 'resource') {
-            if (!ResController::hasRightByResId(['resId' => [$args['id']], 'userId' => $GLOBALS['id']])) {
-                return $response->withStatus(400)->withJson(['errors' => 'Resource out of perimeter']);
-            }
-            $resource = ResModel::getById(['resId' => $args['id'], 'select' => ['external_id', 'external_state']]);
-            if (empty($resource)) {
-                return $response->withStatus(400)->withJson(['errors' => 'Resource does not exist']);
-            }
-            $resource['resourceType'] = 'letterbox_coll';
-        } else {
-            $resource = AttachmentModel::getById(
-                ['id' => $args['id'], 'select' => ['res_id_master', 'external_id', 'external_state']]
-            );
-            if (empty($resource)) {
-                return $response->withStatus(400)->withJson(['errors' => 'Attachment does not exist']);
-            }
-            if (
-                !ResController::hasRightByResId(['resId' => [$resource['res_id_master']], 'userId' => $GLOBALS['id']])
-            ) {
-                return $response->withStatus(400)->withJson(['errors' => 'Resource does not exist']);
-            }
-            $resource['resourceType'] = 'attachments_coll';
-        }
-
-        $externalId = json_decode($resource['external_id'], true);
-        if (empty($externalId['signatureBookId'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Resource is not linked to Fast Parapheur']);
-        }
-
-        $externalState = json_decode($resource['external_state'], true);
-        $fetchDate = new DateTimeImmutable($externalState['signatureBookWorkflow']['fetchDate']);
-        $timeAgo = new DateTimeImmutable('-30 minutes');
-
-        if (
-            !empty($externalState['signatureBookWorkflow']['fetchDate']) &&
-            $fetchDate->getTimestamp() >= $timeAgo->getTimestamp()
-        ) {
-            return $response->withJson($externalState['signatureBookWorkflow']['data']);
-        }
-
-        $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
-        if (empty($loadedXml)) {
-            return $response->withStatus(400)->withJson(
-                ['errors' => 'SignatoryBooks configuration file missing']
-            );
-        }
-
-        $fastParapheurBlock = $loadedXml->xpath('//signatoryBook[id=\'fastParapheur\']')[0] ?? null;
-        if (empty($fastParapheurBlock)) {
-            return $response->withStatus(500)->withJson(['errors' => 'invalid configuration for FastParapheur']);
-        }
-        $url = (string)$fastParapheurBlock->url;
-        $certPath = (string)$fastParapheurBlock->certPath;
-        $certPass = (string)$fastParapheurBlock->certPass;
-        $certType = (string)$fastParapheurBlock->certType;
-        $subscriberId = (string)$fastParapheurBlock->subscriberId;
-
-        $curlReturn = CurlModel::exec([
-            'url'     => $url . '/documents/v2/' . $externalId['signatureBookId'] . '/history',
-            'method'  => 'GET',
-            'options' => [
-                CURLOPT_SSLCERT       => $certPath,
-                CURLOPT_SSLCERTPASSWD => $certPass,
-                CURLOPT_SSLCERTTYPE   => $certType
-            ]
-        ]);
-
-        if ($curlReturn['code'] != 200) {
-            return $response->withStatus($curlReturn['code'])->withJson($curlReturn['errors']);
-        }
-
-        if (!empty($curlReturn)) {
-            $fastParapheurUsers = FastParapheurController::getUsers([
-                'config' => [
-                    'subscriberId' => $subscriberId,
-                    'url'          => $url,
-                    'certPath'     => $certPath,
-                    'certPass'     => $certPass,
-                    'certType'     => $certType
-                ]
-            ]);
-            $fastParapheurUsers = array_column($fastParapheurUsers, 'email', 'idToDisplay');
-        }
-
-        $externalWorkflow = [];
-        $order = 0;
-        $mode = null;
-        foreach ($curlReturn['response'] as $step) {
-            if (mb_stripos($step['stateName'], 'Préparé') === 0) {
-                continue;
-            }
-            if (empty($step['userFullname'])) {
-                $mode = mb_stripos($step['stateName'], 'visa') !== false ? 'visa' : 'sign';
-                continue;
-            }
-            $order++;
-            $user = UserModel::get([
-                'select' => [
-                    'id',
-                    'concat(firstname, \' \', lastname) as name',
-                ],
-                'where'  => ['external_id->>\'fastParapheur\' = ?'],
-                'data'   => [$fastParapheurUsers[$step['userFullname']]],
-                'limit'  => 1
-            ]);
-            if (empty($user)) {
-                $user = ['id' => null, 'name' => '-'];
-            } else {
-                $user = $user[0];
-            }
-            $processDate = new DateTimeImmutable($step['date']);
-            $externalWorkflow[] = [
-                'userId'       => $user['id'],
-                'userDisplay'  => $step['userFullname'] . ' (' . $user['name'] . ')',
-                'mode'         => $mode,
-                'order'        => $order,
-                'process_date' => $processDate->format('d-m-Y H:i')
-            ];
-        }
-
-        $currentDate = new DateTimeImmutable();
-        $externalState['signatureBookWorkflow']['fetchDate'] = $currentDate->format('c');
-        $externalState['signatureBookWorkflow']['data'] = $externalWorkflow;
-        if ($resource['resourceType'] == 'letterbox_coll') {
-            ResModel::update([
-                'where'   => ['res_id = ?'],
-                'data'    => [$args['id']],
-                'postSet' => [
-                    'external_state' => 'jsonb_set(external_state, \'{signatureBookWorkflow}\', \'' .
-                        json_encode($externalState['signatureBookWorkflow']) . '\'::jsonb)'
-                ]
-            ]);
-        } else {
-            AttachmentModel::update([
-                'where'   => ['res_id = ?'],
-                'data'    => [$args['id']],
-                'postSet' => [
-                    'external_state' => 'jsonb_set(external_state, \'{signatureBookWorkflow}\', \'' .
-                        json_encode($externalState['signatureBookWorkflow']) . '\'::jsonb)'
-                ]
-            ]);
-        }
-
-        return $response->withJson($externalWorkflow);
-    }
-
-    /**
      * @param array $args
      * @return array
      * @throws Exception
@@ -414,25 +260,26 @@ class FastParapheurController
         }
 
         foreach ($args['idsToRetrieve'][$version] as $resId => $value) {
-            if (empty($value['res_id_master'])) {
-                LogsController::add([
-                    'isTech'    => true,
-                    'moduleId'  => $GLOBALS['moduleId'],
-                    'level'     => 'INFO',
-                    'tableName' => $GLOBALS['batchName'],
-                    'eventType' => 'script',
-                    'eventId'   => "Retrieve main document resId: $resId"
-                ]);
-            } else {
-                LogsController::add([
-                    'isTech'    => true,
-                    'moduleId'  => $GLOBALS['moduleId'],
-                    'level'     => 'INFO',
-                    'tableName' => $GLOBALS['batchName'],
-                    'eventType' => 'script',
-                    'eventId'   => "Retrieve attachment resId: $resId"
-                ]);
+            $externalId = json_decode($value['external_id'], true);
+            $value['external_id'] = $externalId['signatureBookId'];
+            $eventIdInfo = empty($value['res_id_master']) ? "main document resId: $resId" : "attachment resId: $resId";
+
+            $isMainResource = true;
+            $docIdentifier = $value['alt_identifier'] ?? $resId . ' (res_letterbox)';
+            if ($version != 'resLetterbox') {
+                $isMainResource = false;
+                $docIdentifier = $value['identifier'] ?? $resId . ' (res_attachments)';
             }
+
+            LogsController::add([
+                'isTech'    => true,
+                'moduleId'  => $GLOBALS['moduleId'],
+                'level'     => 'INFO',
+                'tableName' => $GLOBALS['batchName'],
+                'eventType' => 'script',
+                'eventId'   => "Retrieve $eventIdInfo"
+            ]);
+
             if (empty(trim($value['external_id']))) {
                 $args['idsToRetrieve'][$version][$resId]['status'] = 'waiting';
                 continue;
@@ -564,7 +411,10 @@ class FastParapheurController
                 $lastFastWorkflowAction = FastParapheurController::getLastFastWorkflowAction(
                     $historyResponse['response'],
                     $knownWorkflow,
-                    $args['config']['data']
+                    $args['config']['data'],
+                    $args['idsToRetrieve'][$version][$resId],
+                    $isMainResource,
+                    $docIdentifier
                 );
                 if (empty($lastFastWorkflowAction)) {
                     $args['idsToRetrieve'][$version][$resId]['status'] = 'waiting';
@@ -579,14 +429,32 @@ class FastParapheurController
             $validatedVisaState = $args['config']['data']['validatedVisaState'] ?? null;
             $refusedState = $args['config']['data']['refusedState'] ?? null;
             $refusedVisaState = $args['config']['data']['refusedVisaState'] ?? null;
+            $historyMessageBuilder = new FastHistoryStepMessageBuilder(new HistoryRepository());
+
             // Loop on all steps of the documents (prepared, send to signature, signed etc...)
-            foreach ($historyResponse['response'] as $valueResponse) {
+            foreach ($historyResponse['response'] as $keyResponse => $valueResponse) {
                 $signatoryInfo = FastParapheurController::getSignatoryUserInfo([
                     'config'        => $args['config'],
                     'valueResponse' => $valueResponse,
                     'resId'         => $args['idsToRetrieve'][$version][$resId]['res_id_master'] ??
                         $args['idsToRetrieve'][$version][$resId]['res_id']
                 ]);
+
+                $buildHistoryMessage = $historyMessageBuilder->buildMessage(
+                    $isMainResource,
+                    $docIdentifier,
+                    $valueResponse['stateName'],
+                    new DateTimeImmutable($valueResponse['date'] ?? 'now'),
+                    $signatoryInfo['name'] ?? $valueResponse['userFullname'],
+                );
+
+                if (
+                    !isset($args['idsToRetrieve'][$version][$resId]['history']) ||
+                    !in_array($keyResponse, array_keys($args['idsToRetrieve'][$version][$resId]['history'])) &&
+                    $buildHistoryMessage !== null
+                ) {
+                    $args['idsToRetrieve'][$version][$resId]['history'][$keyResponse] = $buildHistoryMessage;
+                }
 
                 if (
                     $valueResponse['stateName'] == $validatedState ||
@@ -684,8 +552,7 @@ class FastParapheurController
                         $args['config']['data']['integratedWorkflow'] == 'false'
                     ) {
                         $args['idsToRetrieve'][$version][$resId]['notes'][] = [
-                            'content' => $signatoryInfo['lastname'] . ' ' . $signatoryInfo['firstname'] . ' : ' .
-                                $response
+                            'content' => $signatoryInfo['name'] . ' : ' . $response
                         ];
                     } elseif ($signatoryInfo['id']) {
                         $args['idsToRetrieve'][$version][$resId]['notes'][] = [
@@ -882,7 +749,7 @@ class FastParapheurController
             $args['config']['data']['integratedWorkflow'] == 'false'
         ) {
             $user = DatabaseModel::select([
-                'select'    => ['firstname', 'lastname', 'users.id'],
+                'select'    => ['users.id', "CONCAT(firstname, ' ', lastname) as name"],
                 'table'     => ['listinstance', 'users'],
                 'left_join' => ['listinstance.item_id = users.id'],
                 'where'     => ['res_id = ?', 'process_date is null', 'difflist_type = ?'],
@@ -1181,10 +1048,10 @@ class FastParapheurController
         $zip->addFile($attachmentFilePath, $attachmentFileName);
 
         if (!empty($args['annexes']['letterbox'][0]['filePath'])) {
-                $zip->addFile(
-                    $args['annexes']['letterbox'][0]['filePath'],
-                    'document_principal.' . $args['annexes']['letterbox'][0]['format']
-                ) ?? null;
+            $zip->addFile(
+                $args['annexes']['letterbox'][0]['filePath'],
+                'document_principal.' . $args['annexes']['letterbox'][0]['format']
+            );
         }
 
         if (isset($args['annexes']['attachments'])) {
@@ -1607,14 +1474,13 @@ class FastParapheurController
         bool $isOtpActive = false,
         string $comment = ""
     ): array {
-        ValidatorModel::notEmpty($mainResource, ['resId', 'subject', 'filePath', 'integrations']);
         ValidatorModel::intType($mainResource, ['resId']);
         ValidatorModel::stringType($mainResource, ['subject', 'filePath', 'integrations']);
         ValidatorModel::boolType($mainResource, ['signable']);
 
         $doc = [];
 
-        if (!$isOtpActive) {
+        if (!$isOtpActive && !empty($mainResource)) {
             if (!empty($summarySheetFilePath)) {
                 $appendices[] = [
                     'isFile'   => true,
@@ -1683,10 +1549,10 @@ class FastParapheurController
         }
 
         // Send main document if in signature book
-        $mainResource['integrations'] = json_decode($mainResource['integrations'], true);
+        $mainResource['integrations'] = json_decode($mainResource['integrations'] ?? '', true);
 
         if (
-            !empty($mainResource['integrations']['inSignatureBook']) &&
+            !empty($mainResource['integrations']['inSignatureBook'] ?? null) &&
             !empty($mainResource['filePath']) &&
             !empty($mainResource['signable'])
         ) {
@@ -1715,7 +1581,7 @@ class FastParapheurController
                 'comment'    => $comment
             ];
 
-            $externalState = json_decode($resource['external_state'] ?? '{}', true);
+            $externalState = json_decode($mainResource['external_state'] ?? '{}', true);
             $externalState['signatureBookWorkflow']['workflow'] = $workflowSteps;
             ResModel::update([
                 'where'   => ['res_id = ?'],
@@ -1747,9 +1613,12 @@ class FastParapheurController
                 'filename' => $args['document']['doc']['filename'],
                 'content'  => file_get_contents($args['document']['doc']['path'])
             ],
-            'annexes' => ['subvalues' => $args['document']['appendices']],
-            'circuit' => json_encode($args['circuit'], true)
+            'circuit' => json_encode($args['circuit'], JSON_PRETTY_PRINT)
         ];
+
+        if (!empty($args['document']['appendices'])) {
+            $multipartBody['annexes']['subvalues'] = $args['document']['appendices'];
+        }
 
         if (!empty($args['document']['pictograms'] ?? null)) {
             $multipartBody['pictograms'] = [
@@ -1775,6 +1644,17 @@ class FastParapheurController
             return ['code' => $curlReturn['code'], 'error' => $curlReturn['errors']];
         }
         if (!empty($curlReturn['response']['developerMessage'])) {
+            LogsController::add([
+                'isTech'    => true,
+                'level'     => 'ERROR',
+                'recordId'  => 'FastParapheurController',
+                'eventType' => 'documents ondemand',
+                'eventId'   => 'response',
+                'moduleId'  => json_encode([
+                    'response' => $curlReturn['response'],
+                    'errors'   => $curlReturn['errors']
+                ], JSON_PRETTY_PRINT),
+            ]);
             return ['code' => $curlReturn['code'], 'error' => $curlReturn['response']['userFriendlyMessage']];
         }
 
@@ -1953,31 +1833,53 @@ class FastParapheurController
     public static function prepareStampsSteps(array $steps): array
     {
         $stampsPositions = [];
+        $visaStampIndex = 0;
+        $signStampIndex = 0;
+        $previousResId = -1;
 
         foreach ($steps as $step) {
+            // Reset visa and sign stamp indexes foreach document
+            if ($previousResId !== $step['resId']) {
+                $visaStampIndex = 0;
+                $signStampIndex = 0;
+                $previousResId = $step['resId'];
+            }
+
+            // Determine type and role based on action
+            $type = '';
+            $role = '';
+            $validActionByRole = '';
+            $roleDate = '';
+            $stampIndex = 0;
+
+            if ($step['action'] === 'sign') {
+                $type = 'pictogramme-signature';
+                $role = 'SIGNATAIRE';
+                $validActionByRole = "Signé par: \${{$role}}";
+                $roleDate = 'DATE_SIGNATURE';
+                $stampIndex = $signStampIndex;
+                ++$signStampIndex;
+
+                if (!empty($step['externalInformations'])) {
+                    $validActionByRole = "Signé par: \${OTP_INFOS[firstname,lastname]}";
+                }
+            } elseif ($step['action'] === 'visa') {
+                $type = 'pictogramme-visa';
+                $role = 'VALIDEUR';
+                $validActionByRole = "Validé par: \${{$role}}";
+                $roleDate = 'DATE_VISA';
+                $stampIndex = $visaStampIndex;
+                ++$visaStampIndex;
+            }
+
+            // Check if signature positions are set
             if (
                 isset($step['signaturePositions'][0]['page']) &&
                 isset($step['signaturePositions'][0]['positionX']) &&
                 isset($step['signaturePositions'][0]['positionY'])
             ) {
-                $type = 'pictogramme-visa';
-                $role = 'VALIDEUR';
-                $validActionByRole = "Validé par: \${{$role}}";
-                $roleDate = 'DATE_VISA';
-
-                if ($step['action'] === 'sign') {
-                    $type = 'pictogramme-signature';
-                    $role = 'SIGNATAIRE';
-                    $validActionByRole = "Signé par: \${{$role}}";
-                    $roleDate = 'DATE_SIGNATURE';
-
-                    if (!empty($step['externalInformations'])) {
-                        $validActionByRole = "Signé par: \${OTP_INFOS[firstname,lastname]}";
-                    }
-                }
-
                 $stampsPositions[$step['resId']][$type][$step['sequence']] = [
-                    'index'     => ($step['sequence'] + 1), // the step to which the pictogram will be associated
+                    'index'     => ($stampIndex + 1), // the step to which the pictogram will be associated
                     'border'    => 'true',
                     'opacite'   => 'true',
                     'font-size' => '6',
@@ -2277,44 +2179,12 @@ class FastParapheurController
      */
     public static function getConfig(): array
     {
-        $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
-        if (empty($loadedXml)) {
-            return ['code' => 400, 'errors' => 'SignatoryBooks configuration file missing or empty'];
+        try {
+            $fastConfig = (new RetrieveConfig(new ExternalSignatureBookConfigService()))->get();
+        } catch (Exception $e) {
+            return ['code' => $e->getCode(), 'errors' => $e->getMessage()];
         }
-
-        $fastParapheurBlock = $loadedXml->xpath('//signatoryBook[id=\'fastParapheur\']')[0] ?? null;
-        if (empty($fastParapheurBlock)) {
-            return ['code' => 500, 'errors' => 'FastParapheur configuration is missing'];
-        }
-
-        $fastParapheurBlock = json_decode(json_encode($fastParapheurBlock), true);
-        if (empty($fastParapheurBlock)) {
-            return ['code' => 500, 'errors' => 'invalid configuration for FastParapheur'];
-        } elseif (!array_key_exists('workflowTypes', $fastParapheurBlock)) {
-            return ['code' => 500, 'errors' => 'workflowTypes not found for FastParapheur'];
-        } elseif (!array_key_exists('subscriberId', $fastParapheurBlock)) {
-            return ['code' => 500, 'errors' => 'subscriberId not found for FastParapheur'];
-        } elseif (!array_key_exists('url', $fastParapheurBlock)) {
-            return ['code' => 500, 'errors' => 'url not found for FastParapheur'];
-        } elseif (!array_key_exists('certPath', $fastParapheurBlock)) {
-            return ['code' => 500, 'errors' => 'certPath not found for FastParapheur'];
-        } elseif (!array_key_exists('certPass', $fastParapheurBlock)) {
-            return ['code' => 500, 'errors' => 'certPass not found for FastParapheur'];
-        } elseif (!array_key_exists('certType', $fastParapheurBlock)) {
-            return ['code' => 500, 'errors' => 'certType not found for FastParapheur'];
-        } elseif (!array_key_exists('validatedState', $fastParapheurBlock)) {
-            return ['code' => 500, 'errors' => 'validatedState not found for FastParapheur'];
-        } elseif (!array_key_exists('refusedState', $fastParapheurBlock)) {
-            return ['code' => 500, 'errors' => 'refusedState not found for FastParapheur'];
-        } elseif (!array_key_exists('optionOtp', $fastParapheurBlock)) {
-            $fastParapheurBlock['optionOtp'] = 'false';
-        }
-
-        if (!array_key_exists('integratedWorkflow', $fastParapheurBlock)) {
-            $fastParapheurBlock['integratedWorkflow'] = 'false';
-        }
-
-        return $fastParapheurBlock;
+        return $fastConfig->jsonSerialize();
     }
 
     /**
@@ -2430,15 +2300,15 @@ class FastParapheurController
             return ['code' => $config['code'], 'errors' => $config['errors']];
         }
 
-        if (empty($config['signatureModes']['mode'])) {
+        if (empty($config['signatureModes'])) {
             return ['code' => 400, 'errors' => "signatureModes not found in config file"];
         }
 
         //map sign to signature or others
-        $modes = $config['signatureModes']['mode'];
+        $modes = $config['signatureModes'];
         if (!empty($args['mapping'])) {
             $modes = [];
-            foreach ($config['signatureModes']['mode'] as $key => $value) {
+            foreach ($config['signatureModes'] as $value) {
                 $value['id'] = FastParapheurController::getSignatureModeById(['signatureModeId' => $value['id']]);
                 $modes[] = $value;
             }
@@ -2476,154 +2346,154 @@ class FastParapheurController
     }
 
     /**
-    STANDBY : We can't create tiles for FAST
-
-    public static function getResourcesCount(): int
-    {
-        $resourcesInFastParapheur = ResModel::get([
-            'select' => ['res_id', 'external_id->>\'signatureBookId\' as "signatureBookId"'],
-            'where'  => ['external_id->>\'signatureBookId\' is not null']
-        ]);
-
-        $attachmentsInFastParapheur = AttachmentModel::get([
-            'select' => ['res_id', 'external_id->>\'signatureBookId\' as "signatureBookId"'],
-            'where'  => ['external_id->>\'signatureBookId\' is not null']
-        ]);
-
-        $documentsInDataBase = array_merge($resourcesInFastParapheur, $attachmentsInFastParapheur);
-        $documentsInFastParapheur = FastParapheurController::getResources();
-        if (!empty($documentsInFastParapheur['errors'])) {
-            return ['code' => $documentsInFastParapheur['code'], 'errors' => $documentsInFastParapheur['errors']];
-        }
-
-        $resourcesNumber = 0;
-        foreach ($documentsInDataBase as $document) {
-            if (array_search($document['signatureBookId'], $documentsInFastParapheur['response'])) {
-                $resourcesNumber++;
-            }
-        }
-
-        return $resourcesNumber;
-    }
-
-    public static function getResourcesDetails(): array
-    {
-        $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
-        if (empty($loadedXml)) {
-            return ['errors' => 'configuration file missing'];
-        }
-
-        $fastParapheurBlock = $loadedXml->xpath('//signatoryBook[id=\'fastParapheur\']')[0] ?? null;
-        if (empty($fastParapheurBlock)) {
-            return ['errors' => 'invalid configuration for FastParapheur'];
-        }
-        $fastParapheurUrl = (string)$fastParapheurBlock->url;
-        $fastParapheurUrl = str_replace('/parapheur-ws/rest/v1', '', $fastParapheurUrl);
-
-        $resourcesInFastParapheur = ResModel::get([
-            'select'  => [
-                'external_id->>\'signatureBookId\' as "signatureBookId"',
-                'subject',
-                'creation_date',
-                'res_id',
-                'category_id'
-            ],
-            'where'   => ['external_id->>\'signatureBookId\' is not null'],
-            'orderBy' => ['creation_date DESC']
-        ]);
-
-        $attachmentsInFastParapheur = AttachmentModel::get([
-            'select'  => [
-                'external_id->>\'signatureBookId\' as "signatureBookId"',
-                'title as subject',
-                'res_id',
-                'creation_date'
-            ],
-            'where'   => ['external_id->>\'signatureBookId\' is not null'],
-            'orderBy' => ['creation_date DESC']
-        ]);
-        $correspondents = null;
-        $documentsInFastParapheur = FastParapheurController::getResources();
-        if (!empty($documentsInFastParapheur['errors'])) {
-            return ['code' => $documentsInFastParapheur['code'], 'errors' => $documentsInFastParapheur['errors']];
-        }
-
-        $documentsInDataBase = array_merge($resourcesInFastParapheur, $attachmentsInFastParapheur);
-        foreach ($documentsInDataBase as $document) {
-            if (!(array_search($document['signatureBookId'], $documentsInFastParapheur['response']))) {
-                unset($documentsInDataBase[array_search($document, $documentsInDataBase)]);
-            }
-        }
-        $documentsInDataBase = array_values(array_map(function ($doc) use ($fastParapheurUrl) {
-            if ($doc['category_id'] == 'outgoing') {
-                $correspondents = ContactController::getFormattedContacts(
-                    ['resId' => $doc['res_id'], 'mode' => 'recipient', 'onlyContact' => true]
-                );
-            } else {
-                $correspondents = ContactController::getFormattedContacts(
-                    ['resId' => $doc['res_id'], 'mode' => 'sender', 'onlyContact' => true]
-                );
-            }
-            return [
-                'subject'        => $doc['subject'],
-                'creationDate'   => $doc['creation_date'],
-                'correspondents' => $correspondents,
-                'resId'          => (int)$doc['signatureBookId'],
-                'url'            => $fastParapheurUrl . '/parapheur/showDoc.action?documentid=' .
-                    $doc['signatureBookId']
-            ];
-        }, $documentsInDataBase));
-
-        return $documentsInDataBase;
-    }
-
-    public static function getResources(): array
-    {
-        $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
-        if (empty($loadedXml)) {
-            return ['code' => 400, 'errors' => 'SignatoryBooks configuration file missing'];
-        }
-
-        $fastParapheurBlock = $loadedXml->xpath('//signatoryBook[id=\'fastParapheur\']')[0] ?? null;
-        if (empty($fastParapheurBlock)) {
-            return ['code' => 500, 'errors' => 'invalid configuration for FastParapheur'];
-        }
-        $url = (string)$fastParapheurBlock->url;
-        $certPath = (string)$fastParapheurBlock->certPath;
-        $certPass = (string)$fastParapheurBlock->certPass;
-        $certType = (string)$fastParapheurBlock->certType;
-        $subscriberId = (string)$fastParapheurBlock->subscriberId;
-
-        $curlReturn = CurlModel::exec([
-            'url'     => $url . '/documents/search',
-            'method'  => 'POST',
-            'headers' => [
-                'Accept: application/json',
-                'Content-Type: application/json'
-            ],
-            'options' => [
-                CURLOPT_SSLCERT       => $certPath,
-                CURLOPT_SSLCERTPASSWD => $certPass,
-                CURLOPT_SSLCERTTYPE   => $certType
-            ],
-            'body'    => json_encode([
-                'siren'   => $subscriberId,
-                'state'   => 'Prepared',
-                'circuit' => 'circuit-a-la-volee'
-            ])
-        ]);
-
-        if ($curlReturn['code'] == 404) {
-            return ['code' => 404, 'errors' => 'Erreur 404 : ' . $curlReturn['raw']];
-        } elseif (!empty($curlReturn['errors'])) {
-            return ['code' => $curlReturn['code'], 'errors' => $curlReturn['errors']];
-        } elseif (!empty($curlReturn['response']['developerMessage'])) {
-            return ['code' => $curlReturn['code'], 'errors' => $curlReturn['response']['developerMessage']];
-        }
-
-        return ['response' => $curlReturn['response']];
-    }
-    */
+     * STANDBY : We can't create tiles for FAST
+     *
+     * public static function getResourcesCount(): int
+     * {
+     * $resourcesInFastParapheur = ResModel::get([
+     * 'select' => ['res_id', 'external_id->>\'signatureBookId\' as "signatureBookId"'],
+     * 'where'  => ['external_id->>\'signatureBookId\' is not null']
+     * ]);
+     *
+     * $attachmentsInFastParapheur = AttachmentModel::get([
+     * 'select' => ['res_id', 'external_id->>\'signatureBookId\' as "signatureBookId"'],
+     * 'where'  => ['external_id->>\'signatureBookId\' is not null']
+     * ]);
+     *
+     * $documentsInDataBase = array_merge($resourcesInFastParapheur, $attachmentsInFastParapheur);
+     * $documentsInFastParapheur = FastParapheurController::getResources();
+     * if (!empty($documentsInFastParapheur['errors'])) {
+     * return ['code' => $documentsInFastParapheur['code'], 'errors' => $documentsInFastParapheur['errors']];
+     * }
+     *
+     * $resourcesNumber = 0;
+     * foreach ($documentsInDataBase as $document) {
+     * if (array_search($document['signatureBookId'], $documentsInFastParapheur['response'])) {
+     * $resourcesNumber++;
+     * }
+     * }
+     *
+     * return $resourcesNumber;
+     * }
+     *
+     * public static function getResourcesDetails(): array
+     * {
+     * $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
+     * if (empty($loadedXml)) {
+     * return ['errors' => 'configuration file missing'];
+     * }
+     *
+     * $fastParapheurBlock = $loadedXml->xpath('//signatoryBook[id=\'fastParapheur\']')[0] ?? null;
+     * if (empty($fastParapheurBlock)) {
+     * return ['errors' => 'invalid configuration for FastParapheur'];
+     * }
+     * $fastParapheurUrl = (string)$fastParapheurBlock->url;
+     * $fastParapheurUrl = str_replace('/parapheur-ws/rest/v1', '', $fastParapheurUrl);
+     *
+     * $resourcesInFastParapheur = ResModel::get([
+     * 'select'  => [
+     * 'external_id->>\'signatureBookId\' as "signatureBookId"',
+     * 'subject',
+     * 'creation_date',
+     * 'res_id',
+     * 'category_id'
+     * ],
+     * 'where'   => ['external_id->>\'signatureBookId\' is not null'],
+     * 'orderBy' => ['creation_date DESC']
+     * ]);
+     *
+     * $attachmentsInFastParapheur = AttachmentModel::get([
+     * 'select'  => [
+     * 'external_id->>\'signatureBookId\' as "signatureBookId"',
+     * 'title as subject',
+     * 'res_id',
+     * 'creation_date'
+     * ],
+     * 'where'   => ['external_id->>\'signatureBookId\' is not null'],
+     * 'orderBy' => ['creation_date DESC']
+     * ]);
+     * $correspondents = null;
+     * $documentsInFastParapheur = FastParapheurController::getResources();
+     * if (!empty($documentsInFastParapheur['errors'])) {
+     * return ['code' => $documentsInFastParapheur['code'], 'errors' => $documentsInFastParapheur['errors']];
+     * }
+     *
+     * $documentsInDataBase = array_merge($resourcesInFastParapheur, $attachmentsInFastParapheur);
+     * foreach ($documentsInDataBase as $document) {
+     * if (!(array_search($document['signatureBookId'], $documentsInFastParapheur['response']))) {
+     * unset($documentsInDataBase[array_search($document, $documentsInDataBase)]);
+     * }
+     * }
+     * $documentsInDataBase = array_values(array_map(function ($doc) use ($fastParapheurUrl) {
+     * if ($doc['category_id'] == 'outgoing') {
+     * $correspondents = ContactController::getFormattedContacts(
+     * ['resId' => $doc['res_id'], 'mode' => 'recipient', 'onlyContact' => true]
+     * );
+     * } else {
+     * $correspondents = ContactController::getFormattedContacts(
+     * ['resId' => $doc['res_id'], 'mode' => 'sender', 'onlyContact' => true]
+     * );
+     * }
+     * return [
+     * 'subject'        => $doc['subject'],
+     * 'creationDate'   => $doc['creation_date'],
+     * 'correspondents' => $correspondents,
+     * 'resId'          => (int)$doc['signatureBookId'],
+     * 'url'            => $fastParapheurUrl . '/parapheur/showDoc.action?documentid=' .
+     * $doc['signatureBookId']
+     * ];
+     * }, $documentsInDataBase));
+     *
+     * return $documentsInDataBase;
+     * }
+     *
+     * public static function getResources(): array
+     * {
+     * $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
+     * if (empty($loadedXml)) {
+     * return ['code' => 400, 'errors' => 'SignatoryBooks configuration file missing'];
+     * }
+     *
+     * $fastParapheurBlock = $loadedXml->xpath('//signatoryBook[id=\'fastParapheur\']')[0] ?? null;
+     * if (empty($fastParapheurBlock)) {
+     * return ['code' => 500, 'errors' => 'invalid configuration for FastParapheur'];
+     * }
+     * $url = (string)$fastParapheurBlock->url;
+     * $certPath = (string)$fastParapheurBlock->certPath;
+     * $certPass = (string)$fastParapheurBlock->certPass;
+     * $certType = (string)$fastParapheurBlock->certType;
+     * $subscriberId = (string)$fastParapheurBlock->subscriberId;
+     *
+     * $curlReturn = CurlModel::exec([
+     * 'url'     => $url . '/documents/search',
+     * 'method'  => 'POST',
+     * 'headers' => [
+     * 'Accept: application/json',
+     * 'Content-Type: application/json'
+     * ],
+     * 'options' => [
+     * CURLOPT_SSLCERT       => $certPath,
+     * CURLOPT_SSLCERTPASSWD => $certPass,
+     * CURLOPT_SSLCERTTYPE   => $certType
+     * ],
+     * 'body'    => json_encode([
+     * 'siren'   => $subscriberId,
+     * 'state'   => 'Prepared',
+     * 'circuit' => 'circuit-a-la-volee'
+     * ])
+     * ]);
+     *
+     * if ($curlReturn['code'] == 404) {
+     * return ['code' => 404, 'errors' => 'Erreur 404 : ' . $curlReturn['raw']];
+     * } elseif (!empty($curlReturn['errors'])) {
+     * return ['code' => $curlReturn['code'], 'errors' => $curlReturn['errors']];
+     * } elseif (!empty($curlReturn['response']['developerMessage'])) {
+     * return ['code' => $curlReturn['code'], 'errors' => $curlReturn['response']['developerMessage']];
+     * }
+     *
+     * return ['response' => $curlReturn['response']];
+     * }
+     */
 
     /**
      * @param array $documentHistory
@@ -2632,8 +2502,14 @@ class FastParapheurController
      * @return array
      * @throws Exception
      */
-    public static function getLastFastWorkflowAction(array $documentHistory, array $knownWorkflow, array $config): array
-    {
+    public static function getLastFastWorkflowAction(
+        array $documentHistory,
+        array $knownWorkflow,
+        array $config,
+        array &$returnedWorkflows,
+        bool $isMainResource,
+        string $docIdentifier
+    ): array {
         ValidatorModel::notEmpty($config, ['validatedState', 'validatedVisaState', 'refusedState', 'refusedVisaState']);
         ValidatorModel::stringType(
             $config,
@@ -2647,19 +2523,31 @@ class FastParapheurController
         $totalStepsInWorkflow = count($knownWorkflow);
         $current = 0;
         $lastStep = [];
+        $historyMessageBuilder = new FastHistoryStepMessageBuilder(new HistoryRepository());
 
-        foreach ($documentHistory as $historyStep) {
+        foreach ($documentHistory as $stepKey => $historyStep) {
             if (!empty($knownWorkflow[$current]['id'])) {
                 $historyStep['userFastId'] = $knownWorkflow[$current]['id'];
             }
+
+            $buildHistoryMessage = $historyMessageBuilder->buildMessage(
+                $isMainResource,
+                $docIdentifier,
+                $historyStep['stateName'],
+                new DateTimeImmutable($historyStep['date'] ?? 'now'),
+                $historyStep['userFullname']
+            );
+
+            if ($buildHistoryMessage !== null) {
+                $returnedWorkflows['history'][$stepKey] = $buildHistoryMessage;
+            }
+
             // If the document has been refused, then the workflow has ended and the last step is the refused step
             if (in_array($historyStep['stateName'], [$config['refusedState'], $config['refusedVisaState']])) {
                 $lastStep = $historyStep;
                 break;
-            }
-
-            // If the state is sign or an approved visa, the workflow is continuing
-            if (in_array($historyStep['stateName'], [$config['validatedState'], $config['validatedVisaState']])) {
+            } elseif (in_array($historyStep['stateName'], [$config['validatedState'], $config['validatedVisaState']])) {
+                // If the state is sign or an approved visa, the workflow is continuing
                 $current++;
 
                 // If we have as many steps in history as the workflow,

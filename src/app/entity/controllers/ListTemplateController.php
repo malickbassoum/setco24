@@ -21,6 +21,7 @@ use Exception;
 use ExternalSignatoryBook\controllers\MaarchParapheurController;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use Parameter\models\ParameterModel;
 use Resource\models\ResModel;
 use Respect\Validation\Validator;
@@ -34,9 +35,10 @@ use BroadcastList\models\BroadcastListRoleModel;
 class ListTemplateController
 {
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -49,9 +51,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -138,8 +140,8 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -269,9 +271,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -351,9 +353,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -414,9 +416,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -464,11 +466,13 @@ class ListTemplateController
                         $listTemplateItems[$itemKey]['isValid'] = false;
                     }
 
+                    $listTemplateItems[$itemKey]['status'] = $user['status'];
                     $listTemplateItems[$itemKey]['labelToDisplay'] = "{$user['firstname']} {$user['lastname']}";
                     if (empty($queryParams['maarchParapheur']) && empty($queryParams['fastParapheur'])) {
-                        $listTemplateItems[$itemKey]['descriptionToDisplay'] = UserModel::getPrimaryEntityById(
+                        $primaryEntity = UserModel::getPrimaryEntityById(
                             ['id' => $value['item_id'], 'select' => ['entity_label']]
-                        )['entity_label'];
+                        );
+                        $listTemplateItems[$itemKey]['descriptionToDisplay'] = $primaryEntity['entity_label'] ?? '';
                     } else {
                         $listTemplateItems[$itemKey]['descriptionToDisplay'] = '';
                     }
@@ -535,9 +539,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -591,9 +595,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -640,7 +644,9 @@ class ListTemplateController
             );
             foreach ($listTemplates as $listTemplate) {
                 $entity = EntityModel::getById(['select' => ['short_label'], 'id' => $listTemplate['entity_id']]);
-                $roles[$key]['usedIn'][] = $entity['short_label'];
+                if (!empty($entity)) {
+                    $roles[$key]['usedIn'][] = $entity['short_label'];
+                }
             }
         }
 
@@ -648,10 +654,11 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function updateTypeRoles(Request $request, Response $response, array $aArgs): Response
     {
@@ -716,9 +723,10 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getRoles(Request $request, Response $response): Response
     {
@@ -798,9 +806,10 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getAvailableCircuits(Request $request, Response $response): Response
     {
@@ -830,9 +839,9 @@ class ListTemplateController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -868,7 +877,9 @@ class ListTemplateController
             ['select' => ['*'], 'where' => ['list_template_id = ?'], 'data' => [$circuit['id']]]
         );
         foreach ($listTemplateItems as $key => $value) {
-            $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['firstname', 'lastname', 'status']]);
+            $user = UserModel::getById(
+                ['id' => $value['item_id'], 'select' => ['firstname', 'lastname', 'status', 'external_id', 'status']]
+            );
             $listTemplateItems[$key]['isValid'] = true;
             if (empty($user) || in_array($user['status'], ['SPD', 'DEL'])) {
                 $listTemplateItems[$key]['isValid'] = false;
@@ -897,6 +908,17 @@ class ListTemplateController
             }
             if ($circuit['type'] == 'visaCircuit') {
                 $listTemplateItems[$key]['currentRole'] = $value['item_mode'];
+                $listTemplateItems[$key]['status'] = $user ['status'];
+            }
+            $env = new Environment();
+            if ($env->isNewInternalParapheurEnabled()) {
+                $externalId = json_decode($user['external_id'], true);
+                if (isset($externalId['internalParapheur'])) {
+                    $externalId = $externalId['internalParapheur'];
+                    $listTemplateItems[$key]['externalId'] = $externalId;
+                } else {
+                    $listTemplateItems[$key]['externalId'] = null;
+                }
             }
         }
         $circuit['items'] = array_values($listTemplateItems);
@@ -905,7 +927,7 @@ class ListTemplateController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return string[]|true
      * @throws Exception
      */

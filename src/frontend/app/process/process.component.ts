@@ -1,36 +1,37 @@
-import { Component, OnInit, ViewChild, ViewContainerRef, TemplateRef, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { MatSidenav } from '@angular/material/sidenav';
 
-import { ActivatedRoute, Router, ParamMap } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { HeaderService } from '@service/header.service';
 import { FiltersListService } from '@service/filtersList.service';
 
 import { Overlay } from '@angular/cdk/overlay';
 import { AppService } from '@service/app.service';
-import { ActionsService } from '../actions/actions.service';
-import { tap, catchError, map, finalize, filter, take } from 'rxjs/operators';
-import { DocumentViewerComponent } from '../viewer/document-viewer.component';
-import { IndexingFormComponent } from '../indexation/indexing-form/indexing-form.component';
+import { ActionsService } from '@appRoot/actions/actions.service';
+import { catchError, filter, finalize, map, take, tap } from 'rxjs/operators';
+import { DocumentViewerComponent } from '@appRoot/viewer/document-viewer.component';
+import { IndexingFormComponent } from '@appRoot/indexation/indexing-form/indexing-form.component';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
-import { ContactResourceModalComponent } from '../contact/contact-resource/modal/contact-resource-modal.component';
-import { DiffusionsListComponent } from '../diffusions/diffusions-list.component';
+import { ContactResourceModalComponent } from '@appRoot/contact/contact-resource/modal/contact-resource-modal.component';
+import { DiffusionsListComponent } from '@appRoot/diffusions/diffusions-list.component';
 
 import { ContactService } from '@service/contact.service';
-import { VisaWorkflowComponent } from '../visa/visa-workflow.component';
+import { VisaWorkflowComponent } from '@appRoot/visa/visa-workflow.component';
 import { PrivilegeService } from '@service/privileges.service';
-import { AvisWorkflowComponent } from '../avis/avis-workflow.component';
+import { AvisWorkflowComponent } from '@appRoot//avis/avis-workflow.component';
 import { FunctionsService } from '@service/functions.service';
-import { PrintedFolderModalComponent } from '../printedFolder/printed-folder-modal.component';
+import { PrintedFolderModalComponent } from '@appRoot/printedFolder/printed-folder-modal.component';
 import { of, Subscription } from 'rxjs';
 import { TechnicalInformationComponent } from '@appRoot/indexation/technical-information/technical-information.component';
 import { NotesListComponent } from '@appRoot/notes/notes-list.component';
 import { AuthService } from '@service/auth.service';
 import { SessionStorageService } from '@service/session-storage.service';
-
+import { ActionInterface } from '@models/actions.model';
+import { MatDialogRef } from "@angular/material/dialog";
 
 @Component({
     templateUrl: 'process.component.html',
@@ -74,12 +75,12 @@ export class ProcessComponent implements OnInit, OnDestroy {
     currentGroupId: number = null;
 
 
-
-    selectedAction: any = {
+    selectedAction: ActionInterface = {
         id: 0,
         label: '',
         component: '',
         default: false,
+        categories: [],
         categoryUse: []
     };
 
@@ -88,7 +89,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
     prevCategory: string = '';
     currentCategory: string = '';
 
-    processTool: any[] = [
+    processTool: ProcessToolInterface[] = [
         {
             id: 'dashboard',
             icon: 'fas fa-columns',
@@ -171,7 +172,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     };
 
-    senderLightInfo: any = { 'displayName': null, 'fillingRate': null };
+    senderLightInfo: { displayName: string, filling?: string } = { displayName: null, filling: null };
     hasContact: boolean = false;
 
     resourceFollowed: boolean = false;
@@ -180,6 +181,9 @@ export class ProcessComponent implements OnInit, OnDestroy {
 
     canUpdate: boolean = true;
     canDelete: boolean = false;
+
+    isAnnotated: boolean = false;
+    lastUnannotatedVersionFormat: string = null;
 
     constructor(
         public translate: TranslateService,
@@ -235,7 +239,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
     }
 
 
-    checkAccesDocument(resId: number) {
+    checkAccesDocument(resId: number): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get(`../rest/resources/${resId}/isAllowed`).pipe(
                 tap((data: any) => {
@@ -256,8 +260,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         });
     }
 
-    async initProcessPage(params: any) {
-
+    async initProcessPage(params: any): Promise<void> {
         this.detailMode = false;
 
         this.currentUserId = params['userSerialId'];
@@ -292,15 +295,22 @@ export class ProcessComponent implements OnInit, OnDestroy {
         await this.getActions();
     }
 
-    getActions() {
+    getActions(): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.get(`../rest/resourcesList/users/${this.currentUserId}/groups/${this.currentGroupId}/baskets/${this.currentBasketId}/actions?resId=${this.currentResourceInformations.resId}`).pipe(
                 map((data: any) => {
-                    data.actions = data.actions.map((action: any) => ({
+                    data.actions = data.actions.map((action: {
+                        id: number,
+                        label: string,
+                        component: string,
+                        categories: string[],
+                        parameters: object
+                    }) => ({
                         id: action.id,
                         label: action.label,
                         component: action.component,
-                        categoryUse: action.categories
+                        categoryUse: action.categories,
+                        parameters: action.parameters
                     }));
                     return data;
                 }),
@@ -318,7 +328,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         });
     }
 
-    async initDetailPage(params: any) {
+    async initDetailPage(params: any): Promise<void> {
         this._activatedRoute.queryParamMap.subscribe((paramMap: ParamMap) => {
             this.isMailing = !this.functions.empty(paramMap.get('isMailing'));
             this.isFromSearch = !this.functions.empty(paramMap.get('fromSearch'));
@@ -328,7 +338,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         this.currentResourceInformations = {
             resId: params['detailResId'],
             mailtracking: false,
-            retentionFrozen : false
+            retentionFrozen: false
         };
         this.headerService.sideBarButton = {
             icon: 'fas fa-arrow-left',
@@ -348,11 +358,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    isActionEnded() {
-        return this.actionEnded;
-    }
-
-    loadResource(redirectDefautlTool: boolean = true) {
+    loadResource(redirectDefautlTool: boolean = true): void {
         if (!this.logoutTrigger) {
             this.http.get(`../rest/resources/${this.currentResourceInformations.resId}?light=true`).pipe(
                 tap((data: any) => {
@@ -362,6 +368,8 @@ export class ProcessComponent implements OnInit, OnDestroy {
                     this.resourceFollowed = data.followed;
                     this.resourceBinded = data.binding;
                     this.resourceFreezed = data.retentionFrozen;
+                    this.isAnnotated = data.isAnnotated ?? false;
+                    this.lastUnannotatedVersionFormat = data.lastUnannotatedVersionFormat;
                     if (this.currentResourceInformations.categoryId !== 'outgoing') {
                         this.loadSenders();
                     } else {
@@ -383,7 +391,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    setEditDataPrivilege() {
+    setEditDataPrivilege(): void {
         if (this.detailMode) {
             if (this.isFromSearch) {
                 this.http.get('../rest/search/configuration').pipe(
@@ -418,7 +426,10 @@ export class ProcessComponent implements OnInit, OnDestroy {
                         this.canEditData = data.listEventData.canUpdateData && this.functions.empty(this.currentResourceInformations.registeredMail_deposit_id);
                         this.canChangeModel = data.listEventData.canUpdateModel;
                         this.canGoToNextRes = !this.functions.empty(data.listEventData.canGoToNextRes) ? data.listEventData.canGoToNextRes : null;
-                        this.currentResourceInformations = { ... this.currentResourceInformations, canGoToNextRes: this.canGoToNextRes };
+                        this.currentResourceInformations = {
+                            ...this.currentResourceInformations,
+                            canGoToNextRes: this.canGoToNextRes
+                        };
                     }
                 }),
                 catchError((err: any) => {
@@ -429,7 +440,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    loadAvaibleIntegrations(integrationsData: any) {
+    loadAvaibleIntegrations(integrationsData: { inSignatureBook: boolean }): void {
         this.integrationsInfo['inSignatureBook'].enable = !this.functions.empty(integrationsData['inSignatureBook']) ? integrationsData['inSignatureBook'] : false;
 
         this.http.get('../rest/externalConnectionsEnabled').pipe(
@@ -449,8 +460,11 @@ export class ProcessComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    toggleIntegration(integrationId: string) {
-        this.http.put('../rest/resourcesList/integrations', { resources: [this.currentResourceInformations.resId], integrations: { [integrationId]: !this.currentResourceInformations.integrations[integrationId] } }).pipe(
+    toggleIntegration(integrationId: string): void {
+        this.http.put('../rest/resourcesList/integrations', {
+            resources: [this.currentResourceInformations.resId],
+            integrations: { [integrationId]: !this.currentResourceInformations.integrations[integrationId] }
+        }).pipe(
             tap(() => {
                 this.currentResourceInformations.integrations[integrationId] = !this.currentResourceInformations.integrations[integrationId];
                 this.notify.success(this.translate.instant('lang.actionDone'));
@@ -462,7 +476,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    loadBadges() {
+    loadBadges(): void {
         this.http.get(`../rest/resources/${this.currentResourceInformations.resId}/items`).pipe(
             tap((data: any) => {
                 this.processTool.forEach(element => {
@@ -476,8 +490,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    loadSenders() {
-
+    loadSenders(): void {
         if (this.currentResourceInformations.senders === undefined || this.currentResourceInformations.senders.length === 0) {
             this.hasContact = false;
             this.senderLightInfo = { 'displayName': this.translate.instant('lang.noSelectedContact'), 'filling': null };
@@ -489,7 +502,10 @@ export class ProcessComponent implements OnInit, OnDestroy {
                         const arrInfo = [];
                         if (this.empty(data.firstname) && this.empty(data.lastname)) {
                             if (!this.functions.empty(data.fillingRate)) {
-                                this.senderLightInfo = { 'displayName': data.company, 'filling': this.contactService.getFillingColor(data.fillingRate.thresholdLevel) };
+                                this.senderLightInfo = {
+                                    'displayName': data.company,
+                                    'filling': this.contactService.getFillingColor(data.fillingRate.thresholdLevel)
+                                };
                             } else {
                                 this.senderLightInfo = { 'displayName': data.company };
                             }
@@ -501,7 +517,10 @@ export class ProcessComponent implements OnInit, OnDestroy {
                                 arrInfo.push('(' + data.company + ')');
                             }
                             if (!this.functions.empty(data.fillingRate)) {
-                                this.senderLightInfo = { 'displayName': arrInfo.filter(info => info !== '').join(' '), 'filling': this.contactService.getFillingColor(data.fillingRate.thresholdLevel) };
+                                this.senderLightInfo = {
+                                    'displayName': arrInfo.filter(info => info !== '').join(' '),
+                                    'filling': this.contactService.getFillingColor(data.fillingRate.thresholdLevel)
+                                };
                             } else {
                                 this.senderLightInfo = { 'displayName': arrInfo.filter(info => info !== '').join(' ') };
                             }
@@ -524,12 +543,14 @@ export class ProcessComponent implements OnInit, OnDestroy {
             }
         } else if (this.currentResourceInformations.senders.length > 1) {
             this.hasContact = true;
-            this.senderLightInfo = { 'displayName': this.currentResourceInformations.senders.length + ' ' + this.translate.instant('lang.senders'), 'filling': null };
+            this.senderLightInfo = {
+                'displayName': this.currentResourceInformations.senders.length + ' ' + this.translate.instant('lang.senders'),
+                'filling': null
+            };
         }
     }
 
-    loadRecipients() {
-
+    loadRecipients(): void {
         if (this.currentResourceInformations.recipients === undefined || this.currentResourceInformations.recipients.length === 0) {
             this.hasContact = false;
             this.senderLightInfo = { 'displayName': this.translate.instant('lang.noSelectedContact'), 'filling': null };
@@ -541,7 +562,10 @@ export class ProcessComponent implements OnInit, OnDestroy {
                         const arrInfo = [];
                         if (this.empty(data.firstname) && this.empty(data.lastname)) {
                             if (!this.functions.empty(data.fillingRate)) {
-                                this.senderLightInfo = { 'displayName': data.company, 'filling': this.contactService.getFillingColor(data.fillingRate.thresholdLevel) };
+                                this.senderLightInfo = {
+                                    'displayName': data.company,
+                                    'filling': this.contactService.getFillingColor(data.fillingRate.thresholdLevel)
+                                };
                             } else {
                                 this.senderLightInfo = { 'displayName': data.company };
                             }
@@ -553,7 +577,10 @@ export class ProcessComponent implements OnInit, OnDestroy {
                                 arrInfo.push('(' + data.company + ')');
                             }
                             if (!this.functions.empty(data.fillingRate)) {
-                                this.senderLightInfo = { 'displayName': arrInfo.filter(info => info !== '').join(' '), 'filling': this.contactService.getFillingColor(data.fillingRate.thresholdLevel) };
+                                this.senderLightInfo = {
+                                    'displayName': arrInfo.filter(info => info !== '').join(' '),
+                                    'filling': this.contactService.getFillingColor(data.fillingRate.thresholdLevel)
+                                };
                             } else {
                                 this.senderLightInfo = { 'displayName': arrInfo.filter(info => info !== '').join(' ') };
                             }
@@ -576,11 +603,14 @@ export class ProcessComponent implements OnInit, OnDestroy {
             }
         } else if (this.currentResourceInformations.recipients.length > 1) {
             this.hasContact = true;
-            this.senderLightInfo = { 'displayName': this.currentResourceInformations.recipients.length + ' ' + this.translate.instant('lang.recipients'), 'filling': null };
+            this.senderLightInfo = {
+                'displayName': this.currentResourceInformations.recipients.length + ' ' + this.translate.instant('lang.recipients'),
+                'filling': null
+            };
         }
     }
 
-    onSubmit() {
+    onSubmit(): void {
         if (this.currentTool === 'info' || this.isModalOpen('info')) {
             this.processAction();
         } else {
@@ -607,23 +637,23 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    triggerProcessAction() {
+    triggerProcessAction(): void {
         if (this.autoAction) {
             this.processAction();
             this.autoAction = !this.autoAction;
         }
     }
 
-    async processAction() {
+    async processAction(): Promise<void> {
         if (this.indexingForm.isValidForm()) {
-            this.actionService.loading = true;
+            this.actionService.setLoading(true);
             if (this.isToolModified()) {
                 const dialogRef = this.openConfirmModification();
                 dialogRef.afterClosed().pipe(
                     tap((data: string) => {
                         if (data !== 'ok') {
                             this.refreshTool();
-                            this.actionService.loading = false;
+                            this.actionService.setLoading(false);
                         }
                     }),
                     tap(async (data: string) => {
@@ -637,7 +667,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
                     }),
                     catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
-                        this.actionService.loading = false;
+                        this.actionService.setLoading(false);
                         return of(false);
                     })
                 ).subscribe();
@@ -652,8 +682,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    showActionInCurrentCategory(action: any) {
-
+    showActionInCurrentCategory(action: any): boolean {
         if (this.selectedAction.categoryUse.indexOf(this.currentResourceInformations.categoryId) === -1) {
             const newAction = this.actionsList.filter(actionItem => actionItem.categoryUse.indexOf(this.currentResourceInformations.categoryId) > -1)[0];
             if (newAction !== undefined) {
@@ -664,6 +693,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
                     label: '',
                     component: '',
                     default: false,
+                    categories: [],
                     categoryUse: []
                 };
             }
@@ -671,19 +701,23 @@ export class ProcessComponent implements OnInit, OnDestroy {
         return action.categoryUse.indexOf(this.currentResourceInformations.categoryId) > -1;
     }
 
-    selectAction(action: any) {
+    selectAction(action: any): void {
         this.selectedAction = action;
     }
 
-    createModal() {
+    createModal(): void {
         this.modalModule.push(this.processTool.filter(module => module.id === this.currentTool)[0]);
     }
 
-    openTechnicalInfo() {
-        this.dialog.open(TechnicalInformationComponent, { panelClass: 'maarch-modal', autoFocus: false, data: { resId : this.currentResourceInformations.resId } });
+    openTechnicalInfo(): void {
+        this.dialog.open(TechnicalInformationComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            data: { resId: this.currentResourceInformations.resId }
+        });
     }
 
-    removeModal(index: number) {
+    removeModal(index: number): void {
         if (this.modalModule[index].id === 'info' && this.indexingForm.isResourceModified()) {
             const dialogRef = this.openConfirmModification();
 
@@ -711,11 +745,11 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    isModalOpen(tool = this.currentTool) {
+    isModalOpen(tool = this.currentTool): boolean {
         return this.modalModule.map(module => module.id).indexOf(tool) > -1;
     }
 
-    async ngOnDestroy() {
+    async ngOnDestroy(): Promise<void> {
         if (!this.detailMode && !this.logoutTrigger) {
             this.actionService.stopRefreshResourceLock();
             if (!this.actionService.actionEnded) {
@@ -726,9 +760,14 @@ export class ProcessComponent implements OnInit, OnDestroy {
         this.subscription.unsubscribe();
         // Remove the temporarily saved item in the session
         this.sessionStorage.remove('currentTool');
+
+        // reset base64 and resIdMaster
+        this.headerService.base64 = null;
+        this.headerService.resIdMaster = null;
+        this.appDocumentViewer.base64 = null;
     }
 
-    changeTab(tabId: string) {
+    changeTab(tabId: string): void {
         if (this.isToolModified() && !this.isModalOpen()) {
             const dialogRef = this.openConfirmModification();
 
@@ -736,7 +775,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
                 tap((data: string) => {
                     if (data !== 'ok') {
                         this.currentTool = tabId;
-                        this.currentResourceInformations.categoryId  = !this.functions.empty(this.prevCategory) ? this.prevCategory : this.currentResourceInformations.categoryId;
+                        this.currentResourceInformations.categoryId = !this.functions.empty(this.prevCategory) ? this.prevCategory : this.currentResourceInformations.categoryId;
                     }
                 }),
                 filter((data: string) => data === 'ok'),
@@ -761,18 +800,28 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    openConfirmModification() {
-        return this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.confirm'), msg: this.translate.instant('lang.saveModifiedData'), buttonValidate: this.translate.instant('lang.yes'), buttonCancel: this.translate.instant('lang.no') } });
+    openConfirmModification(): MatDialogRef<ConfirmComponent> {
+        return this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: {
+                title: this.translate.instant('lang.confirm'),
+                msg: this.translate.instant('lang.saveModifiedData'),
+                buttonValidate: this.translate.instant('lang.yes'),
+                buttonCancel: this.translate.instant('lang.no')
+            }
+        });
     }
 
-    confirmModification() {
+    confirmModification(): void {
         this.indexingForm.saveData();
         setTimeout(() => {
             this.loadResource(false);
         }, 400);
     }
 
-    async saveModificationBeforeClose() {
+    async saveModificationBeforeClose(): Promise<void> {
         if (this.isToolModified() && !this.isModalOpen()) {
             await this.saveTool();
         }
@@ -782,34 +831,41 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    refreshData() {
+    refreshData(): void {
         this.appDocumentViewer.loadRessource(this.currentResourceInformations.resId);
     }
 
-    refreshBadge(nbRres: any, id: string) {
+    refreshBadge(nbRres: any, id: string): void {
         this.processTool.filter(tool => tool.id === id)[0].count = nbRres;
     }
 
-    openContact() {
+    openContact(): void {
         if (this.hasContact) {
-            this.dialog.open(ContactResourceModalComponent, { panelClass: 'maarch-modal', data: { title: `${this.currentResourceInformations.chrono} - ${this.currentResourceInformations.subject}`, mode: this.currentResourceInformations.categoryId !== 'outgoing' ? 'senders' : 'recipients', resId: this.currentResourceInformations.resId } });
+            this.dialog.open(ContactResourceModalComponent, {
+                panelClass: 'maarch-modal',
+                data: {
+                    title: `${this.currentResourceInformations.chrono} - ${this.currentResourceInformations.subject}`,
+                    mode: this.currentResourceInformations.categoryId !== 'outgoing' ? 'senders' : 'recipients',
+                    resId: this.currentResourceInformations.resId
+                }
+            });
         }
     }
 
-    saveListinstance() {
+    saveListinstance(): void {
         this.appDiffusionsList.saveListinstance();
     }
 
-    saveVisaWorkflow() {
+    saveVisaWorkflow(): void {
         this.appVisaWorkflow.saveVisaWorkflow();
     }
 
-    isToolModified() {
+    isToolModified(): boolean {
         if (this.currentTool === 'info' && this.indexingForm !== undefined && this.indexingForm.isResourceModified()) {
             return true;
         } else if (this.currentTool === 'diffusionList' && this.appDiffusionsList !== undefined && this.appDiffusionsList.isModified()) {
             return true;
-        } else if (this.currentTool === 'visaCircuit' && this.appVisaWorkflow !== undefined && this.appVisaWorkflow.isModified()) {
+        } else if (this.currentTool === 'visaCircuit' && this.appVisaWorkflow !== undefined && this.appVisaWorkflow.isModified() && !this.appVisaWorkflow.workflowParametersNotValid()) {
             return true;
         } else if (this.currentTool === 'opinionCircuit' && this.appAvisWorkflow !== undefined && this.appAvisWorkflow.isModified()) {
             return true;
@@ -820,15 +876,15 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    refreshTool() {
-        const tmpTool = this.currentTool;
+    refreshTool(): void {
+        const tmpTool: string = this.currentTool;
         this.currentTool = '';
         setTimeout(() => {
             this.currentTool = tmpTool;
         }, 0);
     }
 
-    async saveTool() {
+    async saveTool(): Promise<void> {
         if (this.currentTool === 'info' && this.indexingForm !== undefined) {
             this.appDocumentViewer.getFile().pipe(
                 take(1),
@@ -839,7 +895,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
                         if (this.indexingForm.isValidForm()) {
                             this.currentResourceInformations.categoryId = !this.functions.empty(this.currentCategory) ? this.currentCategory : this.currentResourceInformations.categoryId;
                             this.prevCategory = this.currentResourceInformations.categoryId;
-                            this.actionService.loading = false;
+                            this.actionService.setLoading(false);
                         }
                         await this.indexingForm.saveData();
                         if (!this.detailMode) {
@@ -866,8 +922,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    empty(value: string) {
-
+    empty(value: string): boolean {
         if (value === null || value === undefined) {
             return true;
 
@@ -884,7 +939,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    toggleFollow() {
+    toggleFollow(): void {
         this.resourceFollowed = !this.resourceFollowed;
 
         if (this.resourceFollowed) {
@@ -906,9 +961,12 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    toggleFreezing() {
+    toggleFreezing(): void {
         this.resourceFreezed = !this.resourceFreezed;
-        this.http.put('../rest/archival/freezeRetentionRule', { resources: [this.currentResourceInformations.resId], freeze : this.resourceFreezed }).pipe(
+        this.http.put('../rest/archival/freezeRetentionRule', {
+            resources: [this.currentResourceInformations.resId],
+            freeze: this.resourceFreezed
+        }).pipe(
             tap(() => {
                 if (this.resourceFreezed) {
                     this.notify.success(this.translate.instant('lang.retentionRuleFrozen'));
@@ -925,9 +983,12 @@ export class ProcessComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    toggleBinding(value) {
+    toggleBinding(value): void {
         this.resourceBinded = value;
-        this.http.put('../rest/archival/binding', { resources: [this.currentResourceInformations.resId], binding : value }).pipe(
+        this.http.put('../rest/archival/binding', {
+            resources: [this.currentResourceInformations.resId],
+            binding: value
+        }).pipe(
             tap(() => {
                 if (value) {
                     this.notify.success(this.translate.instant('lang.bindingMail'));
@@ -947,7 +1008,7 @@ export class ProcessComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    isToolEnabled(id: string) {
+    isToolEnabled(id: string): boolean {
         if (id === 'history') {
             if (!this.privilegeService.hasCurrentUserPrivilege('view_full_history') && !this.privilegeService.hasCurrentUserPrivilege('view_doc_history')) {
                 return false;
@@ -959,11 +1020,14 @@ export class ProcessComponent implements OnInit, OnDestroy {
         }
     }
 
-    openPrintedFolderPrompt() {
-        this.dialog.open(PrintedFolderModalComponent, { panelClass: 'maarch-modal', data: { resId: [this.currentResourceInformations.resId], multiple: false } });
+    openPrintedFolderPrompt(): void {
+        this.dialog.open(PrintedFolderModalComponent, {
+            panelClass: 'maarch-modal',
+            data: { resId: [this.currentResourceInformations.resId], multiple: false }
+        });
     }
 
-    async unlockResource() {
+    async unlockResource(): Promise<void> {
         if (!this.detailMode && !this.logoutTrigger) {
             this.actionService.stopRefreshResourceLock();
             if (!this.actionService.actionEnded) {
@@ -974,24 +1038,24 @@ export class ProcessComponent implements OnInit, OnDestroy {
         this.subscription.unsubscribe();
     }
 
-    hasActions() {
+    hasActions(): boolean {
         return this.loading ? true : this.actionsList.filter(action => action.categoryUse.indexOf(this.currentResourceInformations.categoryId) > -1).length > 0;
     }
 
-    setValues(event: any) {
+    setValues(event: any): void {
         this.prevCategory = event.prevCategory;
         this.currentCategory = event.indexingModel.category;
     }
 
-    canLaunchAction() {
+    canLaunchAction(): void {
         const currentActions: any[] = this.actionsList.filter((action: any) => action.categoryUse.indexOf(this.currentResourceInformations.categoryId) > -1);
         if (currentActions.length > 0 && currentActions.find((action: any) => action.id === this.selectedAction.id) !== undefined) {
-            this.actionService.loading = true;
+            this.actionService.setLoading(true);
             this.actionService.launchAction(this.selectedAction, this.currentUserId, this.currentGroupId, this.currentBasketId, [this.currentResourceInformations.resId], this.currentResourceInformations, false);
         }
     }
 
-    loadAllResources() {
+    loadAllResources(): void {
         this.actionService.loadResources(this.currentUserId, this.currentGroupId, this.currentBasketId).pipe(
             tap((data: any) => {
                 this.canShowDivBrowsing = data.allResources.length > 1;
@@ -1009,9 +1073,8 @@ export class ProcessComponent implements OnInit, OnDestroy {
         ).subscribe();
     }
 
-    goToResource(event: string = 'next' || 'previous') {
+    goToResource(event: string = 'next' || 'previous'): void {
         this.sessionStorage.save('currentTool', this.currentTool);
-
         this.http.put(`../rest/resourcesList/users/${this.currentUserId}/groups/${this.currentGroupId}/baskets/${this.currentBasketId}/locked`, { resources: this.allResources }).pipe(
             tap((data: any) => {
                 const allResourcesUnlock: number[] = [...data.resourcesToProcess];
@@ -1039,4 +1102,12 @@ export class ProcessComponent implements OnInit, OnDestroy {
             })
         ).subscribe();
     }
+}
+
+interface ProcessToolInterface {
+    id: string;
+    icon: string;
+    label: string;
+    editMode?: boolean;
+    count: number;
 }
