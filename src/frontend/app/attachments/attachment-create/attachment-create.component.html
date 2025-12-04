@@ -70,7 +70,7 @@
                             <app-maarch-message [content]="'lang.mailingMsg' | translate: {nbContacts: getNbContacts()}"></app-maarch-message>
                         </div>
                         <div class="attachment-form-item" *ngIf="!sendMassMode">
-                            <app-contact-autocomplete *ngIf="!loadingContact" [control]="attachment['recipient']"
+                            <app-contact-autocomplete *ngIf="!loadingContact" [controlAutocomplete]="attachment['recipient']"
                                 style="width:100%;" [singleMode]="true"
                                 (retrieveDocumentEvent)="appDocumentViewer.saveDocService()">
                             </app-contact-autocomplete>
@@ -119,7 +119,7 @@
                     </div>
                 </div>
             </mat-tab>
-            <mat-tab disabled class="addPJ">
+            <mat-tab class="addPJ">
                 <ng-template mat-tab-label>
                     <span><button mat-icon-button [disabled]="sendMassMode || isDocLoading()" [title]="'lang.newAttachment' | translate"
                             (click)="$event.stopPropagation();newPj()">
@@ -131,10 +131,10 @@
     </mat-dialog-content>
     <div mat-dialog-actions class="actions">
         <button mat-raised-button color="primary" *ngIf="creationMode && !loading" (click)="onSubmit()"
-            [disabled]="canValidatePj()">{{'lang.validate' | translate}}</button>
+            [disabled]="canValidatePj() || isSavingAttachment">{{'lang.validate' | translate}}</button>
         <button mat-raised-button color="primary" *ngIf="sendMassMode && !loading" (click)="onSubmit('mailing')"
-            [disabled]="canValidatePj()">{{'lang.mailing' | translate}}</button>
-        <button mat-raised-button mat-button *ngIf="creationMode && !loading" [disabled]="canValidatePj()"
-            [mat-dialog-close]="">{{'lang.cancel' | translate}}</button>
+            [disabled]="canValidatePj() || isSavingAttachment">{{'lang.mailing' | translate}}</button>
+        <button mat-raised-button mat-button *ngIf="creationMode && !loading" [mat-dialog-close]=""
+            [disabled]="canValidatePj() || isSavingAttachment">{{'lang.cancel' | translate}}</button>
     </div>
 </div>

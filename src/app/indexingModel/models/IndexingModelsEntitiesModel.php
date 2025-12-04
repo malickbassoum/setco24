@@ -14,6 +14,7 @@
 
 namespace IndexingModel\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
@@ -21,7 +22,10 @@ class IndexingModelsEntitiesModel
 {
     public const ALL_ENTITIES = 'ALL_ENTITIES';
 
-    public static function create(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function create(array $args): int
     {
         ValidatorModel::notEmpty($args, ['model_id']);
         ValidatorModel::stringType($args, ['entity_id', 'keyword']);
@@ -43,34 +47,40 @@ class IndexingModelsEntitiesModel
         return $nextSequenceId;
     }
 
-    public static function get(array $args = [])
+    /**
+     * @throws Exception
+     */
+    public static function get(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($args, ['limit']);
 
         $models = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['indexing_models_entities'],
-            'where'     => empty($args['where']) ? [] : $args['where'],
-            'data'      => empty($args['data']) ? [] : $args['data'],
-            'order_by'  => empty($args['orderBy']) ? [] : $args['orderBy'],
-            'limit'     => empty($args['limit']) ? 0 : $args['limit']
+            'select'   => empty($args['select']) ? ['*'] : $args['select'],
+            'table'    => ['indexing_models_entities'],
+            'where'    => empty($args['where']) ? [] : $args['where'],
+            'data'     => empty($args['data']) ? [] : $args['data'],
+            'order_by' => empty($args['orderBy']) ? [] : $args['orderBy'],
+            'limit'    => empty($args['limit']) ? 0 : $args['limit']
         ]);
 
         return $models;
     }
 
-    public static function getById(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function getById(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id']);
         ValidatorModel::intVal($args, ['id']);
         ValidatorModel::arrayType($args, ['select']);
 
         $model = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['indexing_models_entities'],
-            'where'     => ['id = ?'],
-            'data'      => [$args['id']],
+            'select' => empty($args['select']) ? ['*'] : $args['select'],
+            'table'  => ['indexing_models_entities'],
+            'where'  => ['id = ?'],
+            'data'   => [$args['id']],
         ]);
 
         if (empty($model[0])) {
@@ -80,55 +90,67 @@ class IndexingModelsEntitiesModel
         return $model[0];
     }
 
-    public static function getByModelId(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function getByModelId(array $args): array
     {
         ValidatorModel::notEmpty($args, ['model_id']);
         ValidatorModel::intVal($args, ['model_id']);
         ValidatorModel::arrayType($args, ['select']);
 
         $model = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['indexing_models_entities'],
-            'where'     => ['model_id = ?'],
-            'data'      => [$args['model_id']],
+            'select' => empty($args['select']) ? ['*'] : $args['select'],
+            'table'  => ['indexing_models_entities'],
+            'where'  => ['model_id = ?'],
+            'data'   => [$args['model_id']],
         ]);
 
         return $model;
     }
 
-    public static function getByEntityId(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function getByEntityId(array $args): array
     {
         ValidatorModel::notEmpty($args, ['entity_id']);
         ValidatorModel::stringType($args, ['entity_id']);
         ValidatorModel::arrayType($args, ['select']);
 
         $model = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['indexing_models_entities'],
-            'where'     => ['entity_id = ?'],
-            'data'      => [$args['entity_id']],
+            'select' => empty($args['select']) ? ['*'] : $args['select'],
+            'table'  => ['indexing_models_entities'],
+            'where'  => ['entity_id = ?'],
+            'data'   => [$args['entity_id']],
         ]);
 
         return $model;
     }
 
-    public static function getByEntityIdOrKeyword(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function getByEntityIdOrKeyword(array $args): array
     {
         ValidatorModel::notEmpty($args, ['entity_id', 'keyword']);
         ValidatorModel::stringType($args, ['entity_id', 'keyword']);
         ValidatorModel::arrayType($args, ['select']);
 
         $model = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['indexing_models_entities'],
-            'where'     => ['entity_id = ? OR keyword = ?'],
-            'data'      => [$args['entity_id'], $args['keyword']],
+            'select' => empty($args['select']) ? ['*'] : $args['select'],
+            'table'  => ['indexing_models_entities'],
+            'where'  => ['entity_id = ? OR keyword = ?'],
+            'data'   => [$args['entity_id'], $args['keyword']],
         ]);
 
         return $model;
     }
 
-    public static function getModelIdsFromEntityWithKeyword(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function getModelIdsFromEntityWithKeyword(array $args): array
     {
         ValidatorModel::notEmpty($args, ['entity_id', 'keyword']);
         ValidatorModel::stringType($args, ['entity_id', 'keyword']);
@@ -147,7 +169,10 @@ class IndexingModelsEntitiesModel
         return $model;
     }
 
-    public static function update(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['set', 'where', 'data']);
         ValidatorModel::arrayType($args, ['set', 'where', 'data']);
@@ -162,7 +187,10 @@ class IndexingModelsEntitiesModel
         return true;
     }
 
-    public static function delete(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);

@@ -19,7 +19,7 @@ use Firebase\JWT\JWT;
 use MaarchCourrier\Core\Domain\Curl\CurlRequest;
 use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceInterface;
-use MaarchCourrier\SignatureBook\Domain\Problem\CurlRequestErrorProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookCurlRequestErrorProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
 use SrcCore\controllers\UrlController;
 use SrcCore\models\CoreConfigModel;
@@ -41,6 +41,54 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
 
     /**
      * @param int $documentId
+     * @param string $certificate
+     * @param array|null $signatures
+     * @param string $accessToken
+     * @param string|null $cookieSession
+     * @param array|null $mergeData
+     * @return array
+     * @throws Exception
+     */
+    public function hashCertificateStep(
+        int $documentId,
+        string $certificate,
+        ?array $signatures,
+        string $accessToken,
+        ?string $cookieSession,
+        ?array $mergeData
+    ): array {
+        $response = CurlModel::exec([
+            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/documents/' . $documentId . '/actions/1',
+            'bearerAuth' => ['token' => $accessToken],
+            'headers'    => [
+                'content-type: application/json',
+                'Accept: application/json',
+                'cookie: PHPSESSID=' . $cookieSession
+            ],
+            'method'     => 'PUT',
+            'body'       => json_encode([
+                'signatures'  => $signatures,
+                'certificate' => $certificate,
+                'step'        => 'hashCertificate',
+                'mergeData'   => $mergeData
+            ]),
+        ]);
+
+        if ($response['code'] >= 400 || $response['code'] < 200) {
+            $errorMessage = $response['response']['errors'] ??
+                $response['errors'] ??
+                'Error occurred while applying the signature';
+
+            $returnCurl['errors'] = $errorMessage;
+            $returnCurl['context'] = $response['response']['context'] ?? null;
+
+            return $returnCurl;
+        }
+        return $response['response'];
+    }
+
+    /**
+     * @param int $documentId
      * @param string|null $hashSignature
      * @param array|null $signatures
      * @param string|null $certificate
@@ -50,6 +98,7 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
      * @param string $accessToken
      * @param string|null $cookieSession
      * @param array $resourceToSign
+     * @param array|null $mergeData
      * @return array|bool
      * @throws Exception
      */
@@ -63,7 +112,8 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         ?string $tmpUniqueId,
         string $accessToken,
         ?string $cookieSession,
-        array $resourceToSign
+        array $resourceToSign,
+        ?array $mergeData
     ): array|bool {
         $payloadToken = $resourceToSign;
         $payloadToken['userSerialId'] = $GLOBALS['id'];
@@ -89,7 +139,8 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
                 'signatureContentLength' => $signatureContentLength,
                 'signatureFieldName'     => $signatureFieldName,
                 'tmpUniqueId'            => $tmpUniqueId,
-                'webhook'                => $webhook
+                'webhook'                => $webhook,
+                'mergeData'              => $mergeData,
             ]),
         ]);
 
@@ -110,7 +161,8 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
      * @param string $accessToken
      * @param string $urlRetrieveDoc
      * @return array
-     * @throws CurlRequestErrorProblem
+     * @throws SignatureBookCurlRequestErrorProblem
+     * @throws Exception
      */
     public function retrieveDocumentSign(string $accessToken, string $urlRetrieveDoc): array
     {
@@ -124,7 +176,7 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         $curlService = new CurlService();
         $curlRequest = $curlService->call($curlRequest);
         if ($curlRequest->getCurlResponse()->getHttpCode() >= 300) {
-            throw new CurlRequestErrorProblem(
+            throw new SignatureBookCurlRequestErrorProblem(
                 $curlRequest->getCurlResponse()->getHttpCode(),
                 $curlRequest->getCurlResponse()->getContentReturn()
             );
@@ -133,5 +185,88 @@ class MaarchParapheurSignatureService implements SignatureServiceInterface
         $curlResponseContent = $curlRequest->getCurlResponse()->getContentReturn();
 
         return ['response' => $curlResponseContent];
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function refuseSignature(string $accessToken, int $documentId, ?string $note = null): array|bool
+    {
+        $response = CurlModel::exec([
+            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/documents/' . $documentId . '/actions/2',
+            'bearerAuth' => ['token' => $accessToken],
+            'headers'    => [
+                'content-type: application/json',
+                'Accept: application/json'
+            ],
+            'method'     => 'PUT',
+            'body'       => json_encode([
+                'note'       => $note ?? "",
+                'signatures' => []
+            ]),
+        ]);
+
+        if ($response['code'] >= 400 || $response['code'] < 200) {
+            $errorMessage = $response['response']['errors'] ??
+                $response['errors'] ??
+                'Error occurred while refusing the signature';
+
+            $returnCurl['errors'] = $errorMessage;
+            $returnCurl['context'] = $response['response']['context'] ?? null;
+
+            return $returnCurl;
+        }
+        return true;
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function revertLastStep(string $accessToken, int $documentId): array|bool
+    {
+        $response = CurlModel::exec([
+            'url'        => rtrim($this->config->getUrl(), '/') . '/rest/documents/' . $documentId . '/actions/3',
+            'bearerAuth' => ['token' => $accessToken],
+            'headers'    => [
+                'content-type: application/json',
+                'Accept: application/json'
+            ],
+            'method'     => 'PUT',
+            'body'       => json_encode([
+                'signatures' => []
+            ]),
+        ]);
+
+        if ($response['code'] >= 400 || $response['code'] < 200) {
+            $errorMessage = $response['response']['errors'] ??
+                $response['errors'] ??
+                'Error occurred while reverting visa workflow';
+
+            $returnCurl['errors'] = $errorMessage;
+            $returnCurl['context'] = $response['response']['context'] ?? null;
+
+            return $returnCurl;
+        }
+        return true;
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function getVersion(): ?array
+    {
+        $response = CurlModel::exec([
+            'url'       => rtrim($this->config->getUrl(), '/') . '/rest/version',
+            'basicAuth' => [
+                'user'     => $this->config->getUserWebService()->getLogin(),
+                'password' => $this->config->getUserWebService()->getPassword(),
+            ],
+            'headers'   => [
+                'Accept: application/json'
+            ],
+            'method'    => 'GET'
+        ]);
+
+        return $response['response'] ?? ['errors' => 'No response from Parapheur'];
     }
 }

@@ -9,7 +9,7 @@ class IdParapheurIsMissingProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "idParapheur is missing in payload attribute (or payload attribute is missing)",
+            _ID_SIGNATORY_BOOK_MISSING,
             400
         );
     }

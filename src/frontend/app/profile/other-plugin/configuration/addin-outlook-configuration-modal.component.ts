@@ -14,6 +14,33 @@ export class AddinOutlookConfigurationModalComponent {
 
     hidePassword: boolean = true;
 
+    configurartionStemps: { content: string, imgSrc: string }[] = [
+        {
+            content: this.translate.instant('lang.addingOutlookWebMsg1'),
+            imgSrc: 'assets/addin_outlook_1.png'
+        },
+        {
+            content: this.translate.instant('lang.addingOutlookWebMsg2'),
+            imgSrc: 'assets/addin_outlook_2.png'
+        },
+        {
+            content: this.translate.instant('lang.addingOutlookWebMsg3'),
+            imgSrc: 'assets/addin_outlook_3.png'
+        },
+        {
+            content: this.translate.instant('lang.addingOutlookWebMsg4'),
+            imgSrc: 'assets/addin_outlook_4.png'
+        },
+        {
+            content: this.translate.instant('lang.addingOutlookWebMsg5'),
+            imgSrc: 'assets/addin_outlook_5.png'
+        },
+        {
+            content: this.translate.instant('lang.addingOutlookWebMsg6'),
+            imgSrc: 'assets/addin_outlook_6.png'
+        }
+    ];
+
     constructor(
         public http: HttpClient,
         private notify: NotificationService,

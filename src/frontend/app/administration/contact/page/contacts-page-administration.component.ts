@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, TemplateRef, ViewContainerRef } from '@angular/core';
+import { Component, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { HeaderService } from '@service/header.service';
@@ -20,7 +20,6 @@ export class ContactsPageAdministrationComponent implements OnInit {
     subMenus: any[] = [];
 
     loading: boolean = false;
-
     creationMode: boolean = true;
 
     contactId: number = null;
@@ -28,39 +27,30 @@ export class ContactsPageAdministrationComponent implements OnInit {
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
-        private route: ActivatedRoute,
-        private router: Router,
-        private headerService: HeaderService,
         public appService: AppService,
         public dialog: MatDialog,
         public contactService: ContactService,
         public functionsService: FunctionsService,
+        private route: ActivatedRoute,
+        private router: Router,
+        private headerService: HeaderService,
         private viewContainerRef: ViewContainerRef
     ) {
         this.subMenus = contactService.getAdminMenu();
     }
 
     ngOnInit(): void {
-
         this.loading = true;
-
         this.headerService.injectInSideBarLeft(this.adminMenuTemplate, this.viewContainerRef, 'adminMenu');
-
         this.route.params.subscribe((params: any) => {
-
             if (typeof params['id'] === 'undefined') {
                 this.headerService.setHeader(this.translate.instant('lang.contactCreation'));
                 this.creationMode = true;
                 this.loading = false;
-
             } else {
-
                 this.headerService.setHeader(this.translate.instant('lang.contactModification'));
-
                 this.creationMode = false;
-
                 this.contactId = params['id'];
-
                 this.loading = false;
             }
         });

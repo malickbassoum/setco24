@@ -20,6 +20,6 @@ class ResourceDoesNotExistProblem extends Problem
 {
     public function __construct()
     {
-        parent::__construct("Document does not exist", 400);
+        parent::__construct(_DOCUMENT_NOT_FOUND, 400);
     }
 }

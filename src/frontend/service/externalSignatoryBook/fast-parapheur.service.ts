@@ -11,28 +11,30 @@ import { FunctionsService } from '@service/functions.service';
 })
 
 export class FastParapheurService {
-
     autocompleteUsersRoute: string = '/rest/autocomplete/fastParapheurUsers';
 
     canCreateUser: boolean = false;
     canSynchronizeSignatures: boolean = false;
-    canViewWorkflow: boolean = false;
+    canViewWorkflow: boolean = true;
     canCreateTile: boolean = false;
     canAddExternalUser: boolean = true;
     canManageSignaturesPositions: boolean = true;
     canAddDateBlock: boolean = false;
+    isMappingWithTechnicalStatus: boolean = false;
+    canAddSteps: boolean = false;
 
-    userWorkflow = new UserWorkflow();
+    userWorkflow: UserWorkflow = new UserWorkflow();
     signatureModes: string[] = [];
-    workflowTypes: any[] = [];
-    otpConnectors: any[] = [];
+    workflowTypes: { id: string, label: string }[] = [];
+    otpConnectors: { id: number, label: string, type: string }[] = [];
 
     constructor(
         private http: HttpClient,
         private notify: NotificationService,
         private translate: TranslateService,
         private functions: FunctionsService
-    ) { }
+    ) {
+    }
 
     getWorkflowDetails(): Promise<any> {
         return new Promise((resolve) => {
@@ -111,7 +113,7 @@ export class FastParapheurService {
         return new Promise((resolve) => {
             this.http.get(`../rest/documents/${resId}/fastParapheurWorkflow?type=${type}`).pipe(
                 tap((data: any) => {
-                    resolve(data);
+                    resolve({ workflow: data });
                 }),
                 catchError((err: any) => {
                     this.notify.handleSoftErrors(err);
@@ -124,7 +126,12 @@ export class FastParapheurService {
 
     getAutocompleteDatas(data: any): Promise<any> {
         return new Promise((resolve) => {
-            this.http.get(`..${this.autocompleteUsersRoute}`, { params: { 'search': data.user.mail, 'excludeAlreadyConnected': 'true' } })
+            this.http.get(`..${this.autocompleteUsersRoute}`, {
+                params: {
+                    'search': data.user.mail,
+                    'excludeAlreadyConnected': 'true'
+                }
+            })
                 .pipe(
                     tap((result: any) => {
                         resolve(result);
@@ -140,7 +147,10 @@ export class FastParapheurService {
 
     linkAccountToSignatoryBook(externalId: any, serialId: number): Promise<any> {
         return new Promise((resolve) => {
-            this.http.put(`../rest/users/${serialId}/linkToFastParapheur`, { fastParapheurUserEmail: externalId.email, fastParapheurUserName: externalId.idToDisplay }).pipe(
+            this.http.put(`../rest/users/${serialId}/linkToFastParapheur`, {
+                fastParapheurUserEmail: externalId.email,
+                fastParapheurUserName: externalId.idToDisplay
+            }).pipe(
                 tap(() => {
                     this.notify.success(this.translate.instant('lang.accountLinked'));
                     resolve(true);
@@ -192,7 +202,7 @@ export class FastParapheurService {
         const label = item.labelToDisplay;
         delete item.labelToDisplay;
         const objeToSend: any = {
-            ... item,
+            ...item,
             item_id: item.email ?? item?.externalId?.fastParapheur ?? null,
             labelToDisplay: !this.functions.empty(item.externalId?.fastParapheur) ? `${label} (${item.externalId.fastParapheur})` : label,
             role: item.role ?? this.userWorkflow.signatureModes[this.userWorkflow.signatureModes.length - 1],
@@ -229,6 +239,13 @@ export class FastParapheurService {
             }
         }
         return true;
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    downloadProof(fastParapheurWorkflowId: string): Promise<boolean> {
+        return new Promise((resolve) => {
+            resolve(true);
+        })
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars

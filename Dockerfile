@@ -1,7 +1,7 @@
-# TODO switch to 8.2/8.3
 ARG BASE_REGISTRY=docker.io/
+ARG ADDIN_OUTLOOK_IMAGE=registry.maarch.org/maarch-dev/courrier-plugin-outlook:latest
 
-FROM ${BASE_REGISTRY}php:8.1-apache-bullseye as base
+FROM ${BASE_REGISTRY}php:8.2-apache-bullseye AS base
 
 # Copy dependencies lists
 COPY ./container/dependences.apt ./container/dependences.php /mnt/
@@ -16,23 +16,29 @@ RUN apt-get update \
     && sed -i 's/rights="none" pattern="PDF"/rights="read" pattern="PDF"/' /etc/ImageMagick-6/policy.xml \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /mnt/dependences.apt \
-# Install PHP extension installer with dependency manager
     && curl -sSLf \
                -o /usr/local/bin/install-php-extensions \
-               https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions \
-    && chmod +x /usr/local/bin/install-php-extensions  \
-# Install PHP extensions
+               https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions
+
+RUN chmod +x /usr/local/bin/install-php-extensions  \
     && install-php-extensions $(cat /mnt/dependences.php) \
     && rm -rf /usr/local/bin/install-php-extensions \
     && rm -rf /mnt/dependences.php \
-# Set locales
     && echo "fr_FR.UTF-8 UTF-8" > /etc/locale.gen \
     && locale-gen \
     && echo "LC_ALL=fr_FR.UTF-8" > /etc/environment \
-# Apache mods
     && a2enmod rewrite headers \
     && sed -i 's/^ServerTokens.*/ServerTokens Prod/' /etc/apache2/conf-available/security.conf \
     && sed -i 's/^ServerSignature.*/ServerSignature Off/' /etc/apache2/conf-available/security.conf
+
+# Install Postgresql-16
+RUN apt-get update \
+    && apt-get install -y wget gnupg lsb-release \
+    && echo "deb https://apt.postgresql.org/pub/repos/apt bullseye-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+    && wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | apt-key add - \
+    && apt-get update \
+    && apt-get install -y postgresql-client-16 \
+    && rm -rf /var/lib/apt/lists/*
 
 ## Application files
 # Create the MaarchCourrier dirs
@@ -50,8 +56,21 @@ COPY container/default-vhost.conf /etc/apache2/sites-available/000-default.conf
 # PHP Configuration
 COPY container/php.ini /usr/local/etc/php/php.ini
 
+RUN mkdir -p /home/scripts
+COPY --chown=www-data:www-data container/initialize_app.sh /home/scripts/initialize_app.sh
+COPY --chown=www-data:www-data container/initialize_app_dev.sh /home/scripts/initialize_app_dev.sh
+COPY --chown=www-data:www-data container/initialize_db.sh /home/scripts/initialize_db.sh
+RUN chmod +x /home/scripts/initialize_app.sh && chmod +x /home/scripts/initialize_app_dev.sh && chmod +x /home/scripts/initialize_db.sh
+
+
 # Set default healthcheck
 COPY --chown=root:root --chmod=500 container/healthcheck.sh /bin/healthcheck.sh
+
+RUN printf '%s\n' \
+  '# www-data crontab' \
+  'MAILTO=""' \
+  > /tmp/cron.www-data
+RUN crontab -u www-data /tmp/cron.www-data && rm -f /tmp/cron.www-data
 
 # run cron in the background
 RUN sed -i 's/^exec /service cron start\n\nexec /' /usr/local/bin/apache2-foreground
@@ -60,7 +79,7 @@ RUN sed -i 's/^exec /service cron start\n\nexec /' /usr/local/bin/apache2-foregr
 # Base APP
 #
 
-FROM base as base_app
+FROM base AS base_app
 
 # Copy the app files inside the container
 # ordered from least likely to change, to most likely (to optimize build cache)
@@ -80,6 +99,8 @@ COPY --chown=www-data:www-data src/backend /var/www/html/MaarchCourrier/src/back
 COPY --chown=www-data:www-data src/lang /var/www/html/MaarchCourrier/src/lang
 
 # Correct permissions
+RUN mkdir /var/www/html/MaarchCourrier/custom && chown -R www-data:www-data /var/www/html/MaarchCourrier/custom
+
 RUN find /var/www/html/MaarchCourrier -type d -exec chmod 770 {} + \
     & find /var/www/html/MaarchCourrier -type f -exec chmod 660 {} + \
     & chmod 770 /opt/maarch/docservers \
@@ -104,25 +125,36 @@ RUN composer install --ignore-platform-reqs --no-scripts --no-dev
 #
 # Front build
 #
-FROM node:20.9-alpine AS front
+FROM node:18.13-alpine AS front
+
+ARG NOW
+
+# to store the value as environment variable in the image
+ENV BUILD_DATE=$NOW
 
 WORKDIR /app
 
 COPY package.json package-lock.json angular.json tsconfig.base.json /app/
 
+COPY build-info.js /app/
+
 COPY src/frontend /app/src/frontend/
+
+RUN sed -i 's/"description": ""/"description": "(BUILD '"$BUILD_DATE"')"/' package.json
 
 RUN npm -v && node -v \
     && npm ci --legacy-peer-deps \
     && npm run build-prod \
     && rm -rf node_modules
 
+FROM $ADDIN_OUTLOOK_IMAGE AS addin
 
-FROM base_app as app
+FROM base_app AS app
 
 # Copy built vendor + dist folders
 COPY --chown=www-data:www-data --from=composer /app/vendor ./vendor/
 COPY --chown=www-data:www-data --from=front /app/dist ./dist/
+COPY --chown=www-data:www-data --from=addin /app/dist-addin ./dist-addin/
 
 # Set default entrypoint
 COPY --chown=root:www-data container/entrypoint.sh /bin/entrypoint.sh
@@ -136,12 +168,34 @@ RUN find /var/www/html/MaarchCourrier -type d -exec chmod 700 {} + \
     & chmod 500 /bin/entrypoint.sh \
     & wait
 
+RUN chown -R www-data:www-data /var/run/apache2 /var/lock/apache2 /var/log/apache2
 
 CMD ["/usr/local/bin/apache2-foreground"]
 
-FROM app as dev_api
+FROM app AS app_dev
+
+# Create user maarch
+RUN  groupadd --gid 1001 maarch \
+  && useradd -m --uid 1001 --gid 1001 maarch --shell /bin/bash \
+  && usermod --groups www-data maarch \
+  && (echo 'maarch'; echo 'maarch') | passwd maarch
+
+RUN  apt-get update \
+  && curl -sL https://deb.nodesource.com/setup_18.x | bash - \
+  && apt-get install -y nodejs nano jq \
+  && apt update && apt upgrade -y \
+  && export NPM_VERSION=$(jq '.engines.npm' package.json) \
+  && export FORMATED_NPM_VERSION=$(echo $NPM_VERSION | tr -dc '[:alnum:].') \
+  && npm install -g npm@"$FORMATED_NPM_VERSION"
+
+RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" \
+  && php composer-setup.php \
+  && php -r "unlink('composer-setup.php');" \
+  && mv composer.phar /usr/local/bin/composer
 
 RUN pecl install xdebug \
     && docker-php-ext-enable xdebug
+
+RUN sed -i 's/display_errors = Off/display_errors = On/' "${PHP_INI_DIR}"/php.ini
 
 COPY container/php-dev.ini "${PHP_INI_DIR}"/conf.d/

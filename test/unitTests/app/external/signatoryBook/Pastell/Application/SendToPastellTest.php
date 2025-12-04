@@ -704,13 +704,17 @@ class SendToPastellTest extends TestCase
 
         $result = $this->sendToPastell->sendResource($resId, $sousType);
 
-        $this->assertSame(['error' => 'Error: Document ' . $this->resourceData->attachments[0]['title'] . ' is not converted in pdf'], $result);
+        $this->assertSame(
+            ['error' => 'Error: Document ' . $this->resourceData->attachments[0]['title'] . ' is not converted in pdf'],
+            $result
+        );
     }
 
     /**
      * @return void
      */
-    public function testSendResourceReturnsAnErrorWhenThereIsASignableAttachmentAndMainDocumentIsNotInSignatoryAndThereIsAnErrorDuringFolderCreation(): void
+    public function testSendResourceReturnsAnErrorWhenThereIsASignableAttachmentAndMainDocumentIsNotInSignatoryAndThereIsAnErrorDuringFolderCreation(
+    ): void
     {
         $this->resourceData->mainResourceInSignatoryBook = false;
         $this->pastellApiMock->folder = ['error' => 'erreur'];
@@ -740,7 +744,8 @@ class SendToPastellTest extends TestCase
     /**
      * @return void
      */
-    public function testSendResourceReturnsAnEmptyArrayWhenAttachmentIsNotSignableAndMainResourceIsNotInSignatory(): void
+    public function testSendResourceReturnsAnEmptyArrayWhenAttachmentIsNotSignableAndMainResourceIsNotInSignatory(
+    ): void
     {
         $this->resourceData->mainResourceInSignatoryBook = false;
         $this->resourceData->attachmentTypes = [

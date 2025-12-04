@@ -1,5 +1,6 @@
 // Karma configuration file, see link for more information
 // https://karma-runner.github.io/1.0/config/configuration-file.html
+var path = require('path');
 
 module.exports = function (config) {
     config.set({
@@ -20,6 +21,7 @@ module.exports = function (config) {
                 // the possible options are listed at https://jasmine.github.io/api/edge/Configuration.html
                 // for example, you can disable the random execution with `random: false`
                 // or set a specific seed with `seed: 4321`
+                random: false
             },
             clearContext: false // leave Jasmine Spec Runner output visible in browser
         },
@@ -30,7 +32,8 @@ module.exports = function (config) {
             dir: require('path').join(__dirname, './coverage/maarch-courrier'),
             subdir: '.',
             reporters: [
-                { type: 'cobertura' }
+                { type: 'cobertura', file: 'cobertura-coverage.xml' },      // Cobertura report for CI (explicit filename for GitLab artifacts)
+                { type: 'text-summary' }    // Summary displayed in logs
             ]
         },
         reporters: ['progress', 'junit', 'spec'],
@@ -63,10 +66,22 @@ module.exports = function (config) {
         customLaunchers: {
             ChromeHeadlessCI: {
                 base: 'ChromeHeadless',
-                flags: ['--no-sandbox']
+                flags: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--no-zygote',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu',
+                    '--disable-software-rasterizer',
+                    '--disable-crash-reporter',
+                    '--remote-debugging-port=9222',
+                    '--user-data-dir=/tmp/chrome',
+                    '--disable-extensions',
+                    '--no-first-run'
+                ]
             }
         },
-        singleRun: false,
+        singleRun: true,
         restartOnFileChange: true,
         browserNoActivityTimeout: 60000,
         browserDisconnectTimeout: 60000

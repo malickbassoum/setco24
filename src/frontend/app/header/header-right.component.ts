@@ -13,7 +13,7 @@ import { AuthService } from '@service/auth.service';
 import { RegisteredMailImportComponent } from '@appRoot/registeredMail/import/registered-mail-import.component';
 import { AboutUsComponent } from '@appRoot/about-us.component';
 import { LocalStorageService } from '@service/local-storage.service';
-
+import { Menu } from '@service/privileges.service';
 
 @Component({
     selector: 'app-header-right',
@@ -24,33 +24,52 @@ export class HeaderRightComponent implements OnInit {
 
     @ViewChild('searchInput', { static: false }) searchInput: MatInput;
 
-    dialogRef: MatDialogRef<any>;
-    config: any = {};
-    menus: any = [];
+    dialogRef: MatDialogRef<IndexingGroupModalComponent>;
+
+    config: {
+        panelClass: string, data: {
+            indexingGroups: any[],
+            link: string
+        }
+    } = { panelClass: '', data: { indexingGroups: [], link: '' } };
+
+    menus: Menu[] = [];
+
     searchTarget: string = '';
 
     hideSearch: boolean = true;
 
-    quickSearchTargets: any[] = [
-        {
-            id: 'searchTerm',
-            label: this.translate.instant('lang.defaultQuickSearch'),
-            desc: this.translate.instant('lang.quickSearchTarget'),
-            icon: 'fas fa-inbox fa-2x',
-        },
-        {
-            id: 'recipients',
-            label: this.translate.instant('lang.recipient'),
-            desc: this.translate.instant('lang.searchByRecipient'),
-            icon: 'fas fa-user fa-2x',
-        },
-        {
-            id: 'senders',
-            label: this.translate.instant('lang.sender'),
-            desc: this.translate.instant('lang.searchBySender'),
-            icon: 'fas fa-address-book fa-2x',
-        }
-    ];
+    quickSearchTargets: {
+        id: string,
+        label: string,
+        desc: string,
+        icon: string
+    }[] = [
+            {
+                id: 'searchTerm',
+                label: this.translate.instant('lang.defaultQuickSearch'),
+                desc: this.translate.instant('lang.quickSearchTarget'),
+                icon: 'fas fa-inbox fa-2x',
+            },
+            {
+                id: 'recipients',
+                label: this.translate.instant('lang.recipient'),
+                desc: this.translate.instant('lang.searchByRecipient'),
+                icon: 'fas fa-user fa-2x',
+            },
+            {
+                id: 'senders',
+                label: this.translate.instant('lang.sender'),
+                desc: this.translate.instant('lang.searchBySender'),
+                icon: 'fas fa-address-book fa-2x',
+            },
+            {
+                id: 'fullText',
+                label: this.translate.instant('lang.fulltext'),
+                desc: this.translate.instant('lang.searchByFulltext'),
+                icon: 'fas fa-file-alt fa-2x'
+            }
+        ];
 
     selectedQuickSearchTarget: string = 'searchTerm';
 
@@ -64,8 +83,9 @@ export class HeaderRightComponent implements OnInit {
         public headerService: HeaderService,
         public functions: FunctionsService,
         public privilegeService: PrivilegeService,
-        private localStorage: LocalStorageService
-    ) { }
+        public localStorage: LocalStorageService,
+    ) {
+    }
 
     ngOnInit(): void {
         this.menus = this.privilegeService.getCurrentUserMenus();
@@ -74,7 +94,7 @@ export class HeaderRightComponent implements OnInit {
         }
     }
 
-    gotToMenu(shortcut: any) {
+    gotToMenu(shortcut: Menu): void {
         if (shortcut.id === 'indexing' && shortcut.groups.length > 1) {
             this.config = { panelClass: 'maarch-modal', data: { indexingGroups: shortcut.groups, link: shortcut.route } };
             this.dialogRef = this.dialog.open(IndexingGroupModalComponent, this.config);
@@ -96,14 +116,17 @@ export class HeaderRightComponent implements OnInit {
         }
     }
 
-    showSearchInput() {
+    showSearchInput(): void {
         this.hideSearch = !this.hideSearch;
-        setTimeout(() => {
-            this.searchInput.focus();
-        }, 200);
+        if (!this.functions.empty(this.searchInput)) {
+            setTimeout(() => {
+
+                this.searchInput.focus();
+            }, 200);
+        }
     }
 
-    hideSearchBar() {
+    hideSearchBar(): boolean {
         if (this.privilegeService.getCurrentUserMenus().find((privilege: any) => privilege.id === 'adv_search_mlb') === undefined) {
             return false;
         } else {
@@ -111,19 +134,24 @@ export class HeaderRightComponent implements OnInit {
         }
     }
 
-    showLogout() {
+    showLogout(): boolean {
         return this.authService.canLogOut();
     }
 
-    goTo() {
-        this.router.navigate(['/search'], { queryParams: { target: this.selectedQuickSearchTarget, value: this.searchTarget } });
+    goTo(): void {
+        this.router.navigate(['/search'], {
+            queryParams: {
+                target: this.selectedQuickSearchTarget,
+                value: this.searchTarget
+            }
+        });
     }
 
-    openAboutModal() {
+    openAboutModal(): void {
         this.dialog.open(AboutUsComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: false });
     }
 
-    setTarget(id: string) {
+    setTarget(id: string): void {
         this.selectedQuickSearchTarget = id;
         this.localStorage.save('quickSearchTarget', this.selectedQuickSearchTarget);
     }

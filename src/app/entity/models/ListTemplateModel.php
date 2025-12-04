@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENCE.txt file at the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -14,37 +14,44 @@
 
 namespace Entity\models;
 
+use Exception;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 
 class ListTemplateModel
 {
-    public static function get(array $args = [])
+    /**
+     * @throws Exception
+     */
+    public static function get(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data']);
 
         $listTemplates = DatabaseModel::select([
-            'select'    => $args['select'] ?? [1],
-            'table'     => ['list_templates'],
-            'where'     => $args['where'] ?? [],
-            'data'      => $args['data'] ?? [],
-            'order_by'  => $args['orderBy'] ?? []
+            'select'   => $args['select'] ?? [1],
+            'table'    => ['list_templates'],
+            'where'    => $args['where'] ?? [],
+            'data'     => $args['data'] ?? [],
+            'order_by' => $args['orderBy'] ?? []
         ]);
 
         return $listTemplates;
     }
 
-    public static function getById(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function getById(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id']);
         ValidatorModel::intVal($args, ['id']);
         ValidatorModel::arrayType($args, ['select']);
 
         $listTemplate = DatabaseModel::select([
-            'select'    => $args['select'] ?? [1],
-            'table'     => ['list_templates'],
-            'where'     => ['id = ?'],
-            'data'      => [$args['id']]
+            'select' => $args['select'] ?? [1],
+            'table'  => ['list_templates'],
+            'where'  => ['id = ?'],
+            'data'   => [$args['id']]
         ]);
 
         if (empty($listTemplate[0])) {
@@ -54,7 +61,10 @@ class ListTemplateModel
         return $listTemplate[0];
     }
 
-    public static function create(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function create(array $args): int
     {
         ValidatorModel::notEmpty($args, ['title', 'type']);
         ValidatorModel::stringType($args, ['title', 'type', 'description']);
@@ -77,7 +87,10 @@ class ListTemplateModel
         return $nextSequenceId;
     }
 
-    public static function update(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['set', 'where', 'data']);
         ValidatorModel::arrayType($args, ['set', 'where', 'data']);
@@ -92,7 +105,10 @@ class ListTemplateModel
         return true;
     }
 
-    public static function delete(array $args)
+    /**
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['where', 'data']);
         ValidatorModel::arrayType($args, ['where', 'data']);
@@ -106,7 +122,10 @@ class ListTemplateModel
         return true;
     }
 
-    public static function deleteNoItemsOnes()
+    /**
+     * @throws Exception
+     */
+    public static function deleteNoItemsOnes(): bool
     {
         DatabaseModel::delete([
             'table' => 'list_templates',
@@ -116,7 +135,10 @@ class ListTemplateModel
         return true;
     }
 
-    public static function getWithItems(array $args = [])
+    /**
+     * @throws Exception
+     */
+    public static function getWithItems(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
 
@@ -132,21 +154,27 @@ class ListTemplateModel
         return $listTemplates;
     }
 
-    public static function getTypes(array $aArgs = [])
+    /**
+     * @throws Exception
+     */
+    public static function getTypes(array $aArgs = []): array
     {
         ValidatorModel::arrayType($aArgs, ['select', 'where', 'data']);
 
         $aListTemplatesTypes = DatabaseModel::select([
-            'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
-            'table'     => ['difflist_types'],
-            'where'     => $aArgs['where'],
-            'data'      => $aArgs['data']
+            'select' => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
+            'table'  => ['difflist_types'],
+            'where'  => $aArgs['where'],
+            'data'   => $aArgs['data']
         ]);
 
         return $aListTemplatesTypes;
     }
 
-    public static function updateTypes(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function updateTypes(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['set', 'where', 'data']);
         ValidatorModel::arrayType($aArgs, ['set', 'where', 'data']);

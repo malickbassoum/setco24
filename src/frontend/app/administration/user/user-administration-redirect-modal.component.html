@@ -3,8 +3,8 @@
     <mat-dialog-content>
         <form #redirectConfForm="ngForm">
 
-            <div class="alert-message alert-message-info" role="alert" *ngIf="data.hasConfidentialityInstances"
-                [innerHTML]="'lang.redirectConfidentialInfo' | translate">
+            <div class="alert-message alert-message-info" role="alert" *ngIf="data.hasListinstances"
+                [innerHTML]="'lang.redirectListinstances' | translate">
             </div>
             <div class="alert-message alert-message-info" role="alert" *ngIf="data.hasListTemplates"
                 [innerHTML]="'lang.redirectModelInfo' | translate">
@@ -22,16 +22,16 @@
                         {{'lang.reaffectUserRedirect' | translate}}
                     </mat-radio-button>
                 </mat-radio-group>
-                <app-plugin-autocomplete *ngIf="this.processMode == 'reaffect'" [labelPlaceholder]="'lang.userReplacement' | translate"
+                <app-plugin-autocomplete *ngIf="this.processMode === 'reaffect'" [labelPlaceholder]="'lang.userReplacement' | translate"
                     [routeDatas]="['/rest/autocomplete/users']"
                     [targetSearchKey]="'idToDisplay'" [subInfoKey]="'descriptionToDisplay'"
                     (triggerEvent)="setRedirectUser($event)" singleMode required></app-plugin-autocomplete>
 
                 <div class="alert-message alert-message-info" role="alert" style="max-width: inherit;">
-                    <span *ngIf="this.processMode == ''"><em>{{'lang.doNothingRedirectInformations' | translate}}</em></span>
-                    <span *ngIf="this.processMode == 'delete'" [innerHTML]="'lang.removeUserRedirectInformations' | translate"></span>
+                    <span *ngIf="this.processMode === ''"><em>{{'lang.doNothingRedirectInformations' | translate}}</em></span>
+                    <span *ngIf="this.processMode === 'delete'" [innerHTML]="'lang.removeUserRedirectInformations' | translate"></span>
                     <span
-                        *ngIf="this.processMode == 'reaffect'"><em>{{'lang.reaffectUserRedirectInformations' | translate}}</em></span>
+                        *ngIf="this.processMode === 'reaffect'"><em>{{'lang.reaffectUserRedirectInformations' | translate}}</em></span>
                 </div>
             </div>
         </form>
@@ -39,7 +39,7 @@
     <span class="divider-modal"></span>
     <mat-dialog-actions>
         <button mat-raised-button color="primary" type="submit"
-            [disabled]="!this.redirectUser && this.processMode == 'reaffect'"
+            [disabled]="!this.redirectUser && this.processMode === 'reaffect'"
             (click)="dialogRef.close({newUser:this.redirectUser,processMode:this.processMode})">{{'lang.validate' | translate}}</button>
     </mat-dialog-actions>
 </div>

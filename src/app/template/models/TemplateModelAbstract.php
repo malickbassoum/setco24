@@ -23,7 +23,6 @@ abstract class TemplateModelAbstract
 {
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */
@@ -44,7 +43,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */
@@ -70,7 +68,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */
@@ -88,7 +85,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */
@@ -107,7 +103,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $args
-     *
      * @return int
      * @throws Exception
      */
@@ -133,7 +128,9 @@ abstract class TemplateModelAbstract
                 'template_path'            => $args['template_path'] ?? null,
                 'template_file_name'       => $args['template_file_name'] ?? null,
                 'subject'                  => $args['subject'] ?? null,
-                'options'                  => $args['options'] ?? null
+                'options'                  => $args['options'] ?? null,
+                'signature_positions'      => $args['signature_positions'] ?? '[]',
+                'docserver_id'             => $args['docserver_id'] ?? null,
             ]
         ]);
 
@@ -142,7 +139,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $args
-     *
      * @return true
      * @throws Exception
      */
@@ -163,7 +159,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $args
-     *
      * @return bool
      * @throws Exception
      */
@@ -212,7 +207,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */
@@ -270,7 +264,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */
@@ -292,7 +285,6 @@ abstract class TemplateModelAbstract
 
     /**
      * @param array $aArgs
-     *
      * @return array
      * @throws Exception
      */

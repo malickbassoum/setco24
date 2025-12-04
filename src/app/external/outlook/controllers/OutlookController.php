@@ -79,7 +79,7 @@ class OutlookController
             $data['lang.' . $key] = $lang;
         }
 
-        $manifestTemplate = file_get_contents('plugins/addin-outlook/src/config/manifest.xml.default');
+        $manifestTemplate = file_get_contents('dist-addin/assets/manifest.xml.default');
 
         $newContent = $manifestTemplate;
         foreach ($data as $key => $value) {
@@ -138,24 +138,12 @@ class OutlookController
             }
         }
 
-        $configuration['value']['tenantId'] = '';
-        $configuration['value']['clientId'] = '';
-        $configuration['value']['clientSecret'] = '';
-        if (!empty($configuration['value']['tenantId'])) {
-            $configuration['value']['tenantId'] = PasswordController::decrypt([
-                'encryptedData' => $configuration['value']['tenantId']
-            ]);
-        }
-        if (!empty($configuration['value']['clientId'])) {
-            $configuration['value']['clientId'] = PasswordController::decrypt([
-                'encryptedData' => $configuration['value']['clientId']
-            ]);
-        }
-        if (!empty($configuration['value']['clientSecret'])) {
-            $configuration['value']['clientSecret'] = PasswordController::decrypt([
-                'encryptedData' => $configuration['value']['clientSecret']
-            ]);
-        }
+        $configuration['value']['tenantId'] = !empty($configuration['value']['tenantId']) ?
+            PasswordController::decrypt(['encryptedData' => $configuration['value']['tenantId']]) : '';
+        $configuration['value']['clientId'] = !empty($configuration['value']['clientId']) ?
+            PasswordController::decrypt(['encryptedData' => $configuration['value']['clientId']]) : '';
+        $configuration['value']['clientSecret'] = !empty($configuration['value']['clientSecret']) ?
+            PasswordController::decrypt(['encryptedData' => $configuration['value']['clientSecret']]) : '';
 
         $configuration['value']['outlookConnectionSaved'] = false;
         if (

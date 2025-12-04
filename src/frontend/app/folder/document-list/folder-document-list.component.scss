@@ -29,3 +29,53 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+.align_leftData {
+    text-align: left;
+}
+
+.align_centerData {
+    text-align: center;
+}
+
+.align_rightData {
+    text-align: right;
+}
+
+.boldFontData {
+    font-weight: bold;
+}
+
+.bigFontData {
+    font-size: 14px;
+}
+
+.smallFontData {
+    font-size: 10px;
+}
+
+.normalData {
+    flex: 1;
+}
+
+.row-display {
+    flex:1;white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+.hasEvent {
+    cursor: pointer;
+
+    &:hover {
+        color: var(--maarch-color-primary);
+    }
+}
+
+.folder-list-container {
+    height: 90%;
+    overflow: auto;
+    width: 100%;
+}

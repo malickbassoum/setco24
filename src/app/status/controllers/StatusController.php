@@ -29,6 +29,7 @@ class StatusController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -39,6 +40,7 @@ class StatusController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getNewInformations(Request $request, Response $response): Response
     {
@@ -54,10 +56,11 @@ class StatusController
     /**
      * @param Request $request
      * @param Response $response
-     * @param $aArgs
+     * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
-    public function getByIdentifier(Request $request, Response $response, $aArgs): Response
+    public function getByIdentifier(Request $request, Response $response, array $aArgs): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_status', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -84,6 +87,7 @@ class StatusController
      * @param Response $response
      * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function getById(Request $request, Response $response, array $aArgs): Response
     {
@@ -137,11 +141,11 @@ class StatusController
     /**
      * @param Request $request
      * @param Response $response
-     * @param $aArgs
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
-    public function update(Request $request, Response $response, $aArgs): Response
+    public function update(Request $request, Response $response, array $aArgs): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_status', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -175,11 +179,11 @@ class StatusController
     /**
      * @param Request $request
      * @param Response $response
-     * @param $aArgs
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
-    public function delete(Request $request, Response $response, $aArgs): Response
+    public function delete(Request $request, Response $response, array $aArgs): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_status', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -209,10 +213,10 @@ class StatusController
     }
 
     /**
-     * @param $request
-     * @return mixed
+     * @param array $request
+     * @return array
      */
-    protected static function manageValue($request): mixed
+    protected static function manageValue(array $request): array
     {
         foreach ($request as $key => $value) {
             if (in_array($key, ['is_system', 'can_be_searched', 'can_be_modified'])) {
@@ -230,11 +234,12 @@ class StatusController
     }
 
     /**
-     * @param $request
-     * @param $mode
+     * @param array $request
+     * @param string $mode
      * @return array
+     * @throws Exception
      */
-    protected function control($request, $mode): array
+    protected function control(array $request, string $mode): array
     {
         $errors = [];
 

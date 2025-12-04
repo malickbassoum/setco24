@@ -1,10 +1,12 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
- * @brief   ExternalSignatoryBookTrait
+ */
+
+/* @brief   ExternalSignatoryBookTrait
  * @author  dev <dev@maarch.org>
  * @ingroup core
  */
@@ -19,8 +21,8 @@ use ExternalSignatoryBook\controllers\IxbusController;
 use ExternalSignatoryBook\controllers\IParapheurController;
 use ExternalSignatoryBook\controllers\FastParapheurController;
 use ExternalSignatoryBook\controllers\MaarchParapheurController;
-use ExternalSignatoryBook\controllers\XParaphController;
 use ExternalSignatoryBook\pastell\Infrastructure\SendDataToPastellFactory;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Factory\GoodflagSendDocumentToSignFactory;
 use Resource\models\ResModel;
 use SrcCore\models\CoreConfigModel;
 use SrcCore\models\ValidatorModel;
@@ -44,13 +46,12 @@ trait ExternalSignatoryBookTrait
         if (!empty($args['resources'])) {
             $hasMailing = AttachmentModel::get([
                 'select' => ['res_id', 'status'],
-                'where'  =>
-                    [
-                        "res_id_master in (?)",
-                        "attachment_type not in (?)",
-                        "status = 'SEND_MASS'",
-                        "in_signature_book = 'true'"
-                    ],
+                'where'  => [
+                    "res_id_master in (?)",
+                    "attachment_type not in (?)",
+                    "status = 'SEND_MASS'",
+                    "in_signature_book = 'true'"
+                ],
                 'data'   => [$args['resources'], ['signed_response']]
             ]);
             if (count($args['resources']) > 1 || !empty($hasMailing)) {
@@ -67,16 +68,17 @@ trait ExternalSignatoryBookTrait
                     ];
                 }
 
-                $massData['resources'][] =
-                    [
-                        'resId' => $args['resId'],
-                        'data' => $args['data'],
-                        'note' => $args['note']
-                    ];
+                $massData['resources'][] = [
+                    'resId' => $args['resId'],
+                    'data'  => $args['data'],
+                    'note'  => $args['note']
+                ];
 
                 return ['postscript' => 'src/app/action/scripts/MailingScript.php', 'args' => $massData];
             }
         }
+
+        $historyInfo = '';
 
         if (!empty($loadedXml)) {
             $config['id'] = (string)$loadedXml->signatoryBookEnabled;
@@ -90,24 +92,22 @@ trait ExternalSignatoryBookTrait
             if (!empty($config['id'])) {
                 $attachments = AttachmentModel::get([
                     'select' => [
-                        'res_id', 'status'
+                        'res_id',
+                        'status'
                     ],
-                    'where'  =>
-                        [
-                            "res_id_master = ?",
-                            "attachment_type not in (?)",
-                            "status not in ('DEL', 'OBS', 'FRZ', 'TMP', 'SIGN')", "in_signature_book = 'true'"
-                        ],
+                    'where'  => [
+                        "res_id_master = ?",
+                        "attachment_type not in (?)",
+                        "status not in ('DEL', 'OBS', 'FRZ', 'TMP', 'SIGN')",
+                        "in_signature_book = 'true'"
+                    ],
                     'data'   => [$args['resId'], ['signed_response']]
                 ]);
 
                 foreach ($attachments as $attachment) {
                     if ($attachment['status'] == 'SEND_MASS') {
                         $generated = AttachmentController::generateMailing(
-                            [
-                                'id' => $attachment['res_id'],
-                                'userId' => $GLOBALS['id']
-                            ]
+                            ['id' => $attachment['res_id'], 'userId' => $GLOBALS['id']]
                         );
                         if (!empty($generated['errors'])) {
                             return ['errors' => [$generated['errors']]];
@@ -118,12 +118,11 @@ trait ExternalSignatoryBookTrait
 
             $integratedResource = ResModel::get([
                 'select' => [1],
-                'where'  =>
-                    [
-                        'integrations->>\'inSignatureBook\' = \'true\'',
-                        'external_id->>\'signatureBookId\' is null',
-                        'res_id = ?'
-                    ],
+                'where'  => [
+                    'integrations->>\'inSignatureBook\' = \'true\'',
+                    'external_id->>\'signatureBookId\' is null',
+                    'res_id = ?'
+                ],
                 'data'   => [$args['resId']]
             ]);
             $mainDocumentSigned = AdrModel::getConvertedDocumentById([
@@ -141,14 +140,16 @@ trait ExternalSignatoryBookTrait
                 return ['errors' => ['No attachment for this mail : ' . $noAttachmentsResource['alt_identifier']]];
             }
 
+            $sentInfo = null;
             if ($config['id'] == 'maarchParapheur') {
                 $sentInfo = MaarchParapheurController::sendDatas([
-                    'config'      => $config,
-                    'resIdMaster' => $args['resId'],
-                    'objectSent'  => 'attachment',
-                    'userId'      => $GLOBALS['login'],
-                    'steps'       => $args['data']['steps'],
-                    'note'        => $args['note']['content'] ?? null
+                    'config'         => $config,
+                    'resIdMaster'    => $args['resId'],
+                    'processingUser' => $args['data']['processingUser'],
+                    'objectSent'     => 'attachment',
+                    'userId'         => $GLOBALS['login'],
+                    'steps'          => $args['data']['steps'],
+                    'note'           => $args['note']['content'] ?? null
                 ]);
             } elseif ($config['id'] == 'fastParapheur') {
                 $sentInfo = FastParapheurController::sendDatas([
@@ -164,23 +165,23 @@ trait ExternalSignatoryBookTrait
                 ]);
             } elseif ($config['id'] == 'ixbus') {
                 $sentInfo = IxbusController::sendDatas([
-                    'config'       => $config,
                     'resIdMaster'  => $args['resId'],
+                    'instanceId'   => $args['data']['ixbus']['instanceId'] ?? null,
                     'referent'     => $args['data']['ixbus']['userId'],
                     'natureId'     => $args['data']['ixbus']['nature'],
                     'messageModel' => $args['data']['ixbus']['messageModel'],
                     'manSignature' => $args['data']['ixbus']['signatureMode']
                 ]);
-            } elseif ($config['id'] == 'xParaph') {
-                $sentInfo = XParaphController::sendDatas([
-                    'config'      => $config,
-                    'resIdMaster' => $args['resId'],
-                    'info'        => $args['data']['info'],
-                    'steps'       => $args['data']['steps'],
-                ]);
             } elseif ($config['id'] == 'pastell') {
                 $sendToPastell = SendDataToPastellFactory::sendDataToPastell();
                 $sentInfo = $sendToPastell->sendData($args['resId']);
+            } elseif ($config['id'] == 'goodflag') {
+                $sendToGoodflag = GoodflagSendDocumentToSignFactory::create();
+                $sentInfo = $sendToGoodflag->execute(
+                    $args['resId'],
+                    $args['data']['templateId'],
+                    $args['data']['steps']
+                );
             }
             if (!empty($sentInfo['error'])) {
                 return ['errors' => [$sentInfo['error']]];

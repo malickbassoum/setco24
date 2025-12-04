@@ -14,12 +14,19 @@
 
 namespace Action\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 abstract class BasketPersistenceModelAbstract
 {
-    public static function create(array $aArgs)
+    /**
+     * @param array $aArgs
+     *
+     * @return true
+     * @throws Exception
+     */
+    public static function create(array $aArgs): bool
     {
         DatabaseModel::insert([
             'table'         => 'basket_persistent_mode',
@@ -29,7 +36,13 @@ abstract class BasketPersistenceModelAbstract
         return true;
     }
 
-    public static function delete(array $aArgs)
+    /**
+     * @param array $aArgs
+     *
+     * @return true
+     * @throws Exception
+     */
+    public static function delete(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['where', 'data']);
         ValidatorModel::arrayType($aArgs, ['where', 'data']);

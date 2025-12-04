@@ -1,15 +1,16 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 namespace MaarchCourrier\Tests\app\template;
 
 use Entity\controllers\EntityController;
+use Exception;
 use MaarchCourrier\Tests\CourrierTestCase;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
@@ -20,34 +21,38 @@ use User\models\UserModel;
 
 class TemplateControllerTest extends CourrierTestCase
 {
-    private static $id = null;
-    private static $id2 = null;
-    private static $idDuplicated = null;
-    private static $idDuplicated2 = null;
-    private static $idAcknowledgementReceipt = null;
-    private static $resId = null;
+    private static ?int $id = null;
+    private static ?int $id2 = null;
+    private static ?int $idDuplicated = null;
+    private static ?int $idDuplicated2 = null;
+    private static ?int $idAcknowledgementReceipt = null;
+    private static ?int $resId = null;
 
 
+    /**
+     * @throws Exception
+     */
     public function testCreate()
     {
-        $templates   = new TemplateController();
+        $templates = new TemplateController();
 
         ########## CREATE ##########
         $args = [
-            'label'                     => 'TEST TEMPLATE',
-            'description'               => 'DESCRIPTION OF THIS TEMPLATE',
-            'target'                    => 'sendmail',
-            'template_attachment_type'  => 'all',
-            'type'                      => 'HTML',
-            'file'                      => [
-                'content'               => 'Content of this template',
+            'label'                    => 'TEST TEMPLATE',
+            'description'              => 'DESCRIPTION OF THIS TEMPLATE',
+            'target'                   => 'sendmail',
+            'template_attachment_type' => 'all',
+            'type'                     => 'HTML',
+            'file'                     => [
+                'content' => 'Content of this template',
             ],
-            'datasource'                => 'letterbox_attachment',
-            'entities'                  => ['DGS', 'COU', 'PSF']
+            'datasource'               => 'letterbox_attachment',
+            'entities'                 => ['DGS', 'COU', 'PSF'],
+            'signature_positions'      => []
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $templates->create($fullRequest, new Response());
+        $response = $templates->create($fullRequest, new Response());
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -57,37 +62,37 @@ class TemplateControllerTest extends CourrierTestCase
 
         ########## CREATE FAIL ##########
         $args = [
-            'label'                     => '',
-            'description'               => '',
-            'target'                    => 'sendmail',
-            'template_attachment_type'  => 'all',
-            'type'                      => 'HTML',
-            'content'                   => 'Content of this template',
-            'datasource'                => 'letterbox_attachment'
+            'label'                    => '',
+            'description'              => '',
+            'target'                   => 'sendmail',
+            'template_attachment_type' => 'all',
+            'type'                     => 'HTML',
+            'content'                  => 'Content of this template',
+            'datasource'               => 'letterbox_attachment'
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $templates->create($fullRequest, new Response());
+        $response = $templates->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertSame('Bad Request', $responseBody->errors);
 
-        ########## CREATE ACKNOLEDGEMENT RECEIPT ##########
+        ########## CREATE ACKNOWLEDGEMENT RECEIPT ##########
 
         //Create entity
         $entityController = new EntityController();
 
         $args = [
-            'entity_id'         => 'TST_AR',
-            'entity_label'      => 'TEST-ENTITY_AR',
-            'short_label'       => 'TEST-ENTITY_AR',
-            'entity_type'       => 'Service',
-            'email'             => 'test@test.fr',
+            'entity_id'    => 'TST_AR',
+            'entity_label' => 'TEST-ENTITY_AR',
+            'short_label'  => 'TEST-ENTITY_AR',
+            'entity_type'  => 'Service',
+            'email'        => 'test@test.fr',
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $entityController->create($fullRequest, new Response());
+        $response = $entityController->create($fullRequest, new Response());
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -95,23 +100,23 @@ class TemplateControllerTest extends CourrierTestCase
 
         //Create template
         $args = [
-            'label'            => 'TEST TEMPLATE AR',
-            'description'          => 'DESCRIPTION OF THIS TEMPLATE',
-            'target'           => 'acknowledgementReceipt',
-            'template_attachment_type'  => 'ARsimple',
-            'type'             => 'OFFICE_HTML',
-            'file' => [
+            'label'                    => 'TEST TEMPLATE AR',
+            'description'              => 'DESCRIPTION OF THIS TEMPLATE',
+            'target'                   => 'acknowledgementReceipt',
+            'template_attachment_type' => 'ARsimple',
+            'type'                     => 'OFFICE_HTML',
+            'file'                     => [
                 'electronic' => [
-                    'content'          => 'Content of this template',
+                    'content' => 'Content of this template',
                 ]
             ],
-            'datasource'       => 'letterbox_attachment',
-            'entities'                  => ['TST']
+            'datasource'               => 'letterbox_attachment',
+            'entities'                 => ['TST']
         ];
 
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $templates->create($fullRequest, new Response());
+        $response = $templates->create($fullRequest, new Response());
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -122,21 +127,21 @@ class TemplateControllerTest extends CourrierTestCase
         $encodedFile = base64_encode($fileContent);
 
         $args = [
-            'label'                     => 'TEST TEMPLATE AR OFFICE',
-            'description'               => 'DESCRIPTION OF THIS TEMPLATE',
-            'target'                    => 'OFFICE',
-            'template_attachment_type'  => 'ARsimple',
-            'type'                      => 'OFFICE',
-            'datasource'                => 'letterbox_attachment',
-            'entities'                  => ['TST', 'BAD'],
-            'file'                      => [
-                'content'               => $encodedFile,
-                'format'                => 'docx'
+            'label'                    => 'TEST TEMPLATE AR OFFICE',
+            'description'              => 'DESCRIPTION OF THIS TEMPLATE',
+            'target'                   => 'OFFICE',
+            'template_attachment_type' => 'ARsimple',
+            'type'                     => 'OFFICE',
+            'datasource'               => 'letterbox_attachment',
+            'entities'                 => ['TST', 'BAD'],
+            'file'                     => [
+                'content' => $encodedFile,
+                'format'  => 'docx'
             ]
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $templates->create($fullRequest, new Response());
+        $response = $templates->create($fullRequest, new Response());
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -148,78 +153,78 @@ class TemplateControllerTest extends CourrierTestCase
         $encodedFile = base64_encode($fileContent);
 
         $args = [
-            'label'                     => 'TEST TEMPLATE AR OFFICE',
-            'description'               => 'DESCRIPTION OF THIS TEMPLATE',
-            'target'                    => 'OFFICE',
-            'template_attachment_type'  => 'ARsimple',
-            'type'                      => 'OFFICE',
-            'datasource'                => 'letterbox_attachment',
-            'entities'                  => ['TST', 'BAD'],
-            'file'                      => [
-                'content'               => $encodedFile,
-                'format'                => 'txt'
+            'label'                    => 'TEST TEMPLATE AR OFFICE',
+            'description'              => 'DESCRIPTION OF THIS TEMPLATE',
+            'target'                   => 'OFFICE',
+            'template_attachment_type' => 'ARsimple',
+            'type'                     => 'OFFICE',
+            'datasource'               => 'letterbox_attachment',
+            'entities'                 => ['TST', 'BAD'],
+            'file'                     => [
+                'content' => $encodedFile,
+                'format'  => 'txt'
             ]
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $templates->create($fullRequest, new Response());
+        $response = $templates->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(_WRONG_FILE_TYPE . ' : text/plain', $responseBody['errors']);
 
         $args = [
-            'template_label'            => '',
-            'template_comment'          => '',
-            'template_target'           => 'sendmail',
-            'template_attachment_type'  => 'all',
-            'template_type'             => 'HTML',
-            'template_content'          => 'Content of this template',
-            'template_datasource'       => 'letterbox_attachment'
+            'template_label'           => '',
+            'template_comment'         => '',
+            'template_target'          => 'sendmail',
+            'template_attachment_type' => 'all',
+            'template_type'            => 'HTML',
+            'template_content'         => 'Content of this template',
+            'template_datasource'      => 'letterbox_attachment'
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $templates->create($fullRequest, new Response());
+        $response = $templates->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertSame('Bad Request', $responseBody->errors);
 
-        ########## CREATE FAIL ACKNOLEDGEMENT RECEIPT - entity already associated ##########
+        ########## CREATE FAIL ACKNOWLEDGEMENT RECEIPT - entity already associated ##########
         $args = [
-            'label'                     => 'TEST TEMPLATE AR FAIL',
-            'description'               => 'DESCRIPTION OF THIS TEMPLATE',
-            'target'                    => 'acknowledgementReceipt',
-            'template_attachment_type'  => 'ARsimple',
-            'type'                      => 'OFFICE_HTML',
-            'file' => [
+            'label'                    => 'TEST TEMPLATE AR FAIL',
+            'description'              => 'DESCRIPTION OF THIS TEMPLATE',
+            'target'                   => 'acknowledgementReceipt',
+            'template_attachment_type' => 'ARsimple',
+            'type'                     => 'OFFICE_HTML',
+            'file'                     => [
                 'electronic' => [
-                    'content'          => 'Content of this template',
+                    'content' => 'Content of this template',
                 ]
             ],
-            'datasource'                => 'letterbox_attachment',
-            'entities'                  => ['TST', 'BAD']
+            'datasource'               => 'letterbox_attachment',
+            'entities'                 => ['TST', 'BAD']
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $templates->create($fullRequest, new Response());
+        $response = $templates->create($fullRequest, new Response());
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertIsArray($responseBody->checkEntities);
 
-        ########## CREATE FAIL ACKNOLEDGEMENT RECEIPT - no html and no office ##########
+        ########## CREATE FAIL ACKNOWLEDGEMENT RECEIPT - no html and no office ##########
         $args = [
-            'label'            => 'TEST TEMPLATE AR FAIL',
-            'description'          => 'DESCRIPTION OF THIS TEMPLATE',
-            'target'           => 'acknowledgementReceipt',
-            'template_attachment_type'  => 'ARsimple',
-            'type'             => 'OFFICE_HTML',
-            'datasource'       => 'letterbox_attachment',
-            'entities'                  => ['TST', 'BAD']
+            'label'                    => 'TEST TEMPLATE AR FAIL',
+            'description'              => 'DESCRIPTION OF THIS TEMPLATE',
+            'target'                   => 'acknowledgementReceipt',
+            'template_attachment_type' => 'ARsimple',
+            'type'                     => 'OFFICE_HTML',
+            'datasource'               => 'letterbox_attachment',
+            'entities'                 => ['TST', 'BAD']
         ];
         $fullRequest = $this->createRequestWithBody('POST', $args);
 
-        $response     = $templates->create($fullRequest, new Response());
+        $response = $templates->create($fullRequest, new Response());
         $this->assertSame(400, $response->getStatusCode());
 
         // Fail
@@ -227,7 +232,7 @@ class TemplateControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response     = $templates->create($fullRequest, new Response());
+        $response = $templates->create($fullRequest, new Response());
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -238,15 +243,18 @@ class TemplateControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testRead()
     {
-        $templates   = new TemplateController();
+        $templates = new TemplateController();
 
         //  READ
         $request = $this->createRequest('GET');
-        $response       = $templates->getDetailledById($request, new Response(), ['id' => self::$id]);
+        $response = $templates->getDetailledById($request, new Response(), ['id' => self::$id]);
         $this->assertSame(200, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody());
+        $responseBody = json_decode((string)$response->getBody());
 
         $this->assertIsInt($responseBody->template->template_id);
         $this->assertSame('TEST TEMPLATE', $responseBody->template->template_label);
@@ -274,16 +282,16 @@ class TemplateControllerTest extends CourrierTestCase
 
         //  READ FAIL
         $request = $this->createRequest('GET');
-        $response       = $templates->getDetailledById($request, new Response(), ['id' => '11119999']);
+        $response = $templates->getDetailledById($request, new Response(), ['id' => '11119999']);
         $this->assertSame(400, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody());
+        $responseBody = json_decode((string)$response->getBody());
         $this->assertSame('Template does not exist', $responseBody->errors);
 
         $GLOBALS['login'] = 'bbain';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response       = $templates->getDetailledById($request, new Response(), ['id' => self::$id]);
+        $response = $templates->getDetailledById($request, new Response(), ['id' => self::$id]);
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -294,30 +302,34 @@ class TemplateControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testUpdate()
     {
-        $templates   = new TemplateController();
+        $templates = new TemplateController();
 
         ########## UPDATE ##########
         $args = [
-            'label'                     => 'TEST TEMPLATE UPDATE',
-            'description'               => 'DESCRIPTION OF THIS TEMPLATE UPDATE',
-            'template_attachment_type'  => 'all',
-            'file'                      => [
-                'content'               => 'Content of this template',
+            'label'                    => 'TEST TEMPLATE UPDATE',
+            'description'              => 'DESCRIPTION OF THIS TEMPLATE UPDATE',
+            'template_attachment_type' => 'all',
+            'file'                     => [
+                'content' => 'Content of this template',
             ],
-            'entities'                  => ['TST_AR', 'PSF']
+            'entities'                 => ['TST_AR', 'PSF'],
+            'signature_positions'      => []
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
-        $response     = $templates->update($fullRequest, new Response(), ['id' => self::$id]);
+        $response = $templates->update($fullRequest, new Response(), ['id' => self::$id]);
         $this->assertSame(204, $response->getStatusCode());
 
         //  READ
         $request = $this->createRequest('GET');
-        $response       = $templates->getDetailledById($request, new Response(), ['id' => self::$id]);
+        $response = $templates->getDetailledById($request, new Response(), ['id' => self::$id]);
         $this->assertSame(200, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody());
+        $responseBody = json_decode((string)$response->getBody());
 
         $this->assertIsInt($responseBody->template->template_id);
         $this->assertSame('TEST TEMPLATE UPDATE', $responseBody->template->template_label);
@@ -332,35 +344,37 @@ class TemplateControllerTest extends CourrierTestCase
         $encodedFile = base64_encode($fileContent);
 
         $args = [
-            'label'                     => 'TEST TEMPLATE AR OFFICE',
-            'description'               => 'DESCRIPTION OF THIS TEMPLATE',
-            'template_attachment_type'  => 'ARsimple',
-            'entities'                  => ['TST', 'BAD'],
-            'file'                      => [
-                'content'               => $encodedFile,
-                'format'                => 'docx'
-            ]
+            'label'                    => 'TEST TEMPLATE AR OFFICE',
+            'description'              => 'DESCRIPTION OF THIS TEMPLATE',
+            'template_attachment_type' => 'ARsimple',
+            'entities'                 => ['TST', 'BAD'],
+            'file'                     => [
+                'content' => $encodedFile,
+                'format'  => 'docx'
+            ],
+            'signature_positions'      => []
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
-        $response     = $templates->update($fullRequest, new Response(), ['id' => self::$id2]);
+        $response = $templates->update($fullRequest, new Response(), ['id' => self::$id2]);
         $this->assertSame(204, $response->getStatusCode());
 
         ########## UPDATE FAIL MISSING PARAMETERS ##########
 
         $args = [
-            'template_label'            => '',
-            'template_comment'          => '',
-            'template_target'           => 'sendmail',
-            'template_attachment_type'  => 'all',
-            'template_type'             => 'HTML',
-            'template_content'          => 'Content of this template',
-            'template_datasource'       => 'letterbox_attachment',
-            'entities'                  => []
+            'template_label'           => '',
+            'template_comment'         => '',
+            'template_target'          => 'sendmail',
+            'template_attachment_type' => 'all',
+            'template_type'            => 'HTML',
+            'template_content'         => 'Content of this template',
+            'template_datasource'      => 'letterbox_attachment',
+            'entities'                 => [],
+            'signature_positions'      => []
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
-        $response     = $templates->update($fullRequest, new Response(), ['id' => self::$id]);
+        $response = $templates->update($fullRequest, new Response(), ['id' => self::$id]);
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -368,18 +382,19 @@ class TemplateControllerTest extends CourrierTestCase
 
         ########## UPDATE FAIL WRONG ID ##########
         $args = [
-            'template_label'            => '',
-            'template_comment'          => '',
-            'template_target'           => 'sendmail',
-            'template_attachment_type'  => 'all',
-            'template_type'             => 'HTML',
-            'template_content'          => 'Content of this template',
-            'template_datasource'       => 'letterbox_attachment',
-            'entities'                  => []
+            'template_label'           => '',
+            'template_comment'         => '',
+            'template_target'          => 'sendmail',
+            'template_attachment_type' => 'all',
+            'template_type'            => 'HTML',
+            'template_content'         => 'Content of this template',
+            'template_datasource'      => 'letterbox_attachment',
+            'entities'                 => [],
+            'signature_positions'      => []
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
-        $response     = $templates->update($fullRequest, new Response(), ['id' => '1235789']);
+        $response = $templates->update($fullRequest, new Response(), ['id' => '1235789']);
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -389,20 +404,21 @@ class TemplateControllerTest extends CourrierTestCase
         $encodedFile = base64_encode($fileContent);
 
         $args = [
-            'label'                     => 'TEST TEMPLATE AR OFFICE',
-            'description'               => 'DESCRIPTION OF THIS TEMPLATE',
-            'target'                    => 'OFFICE',
-            'template_attachment_type'  => 'ARsimple',
-            'type'                      => 'OFFICE',
-            'entities'                  => ['TST', 'BAD'],
-            'file'                      => [
-                'content'               => $encodedFile,
-                'format'                => 'txt'
-            ]
+            'label'                    => 'TEST TEMPLATE AR OFFICE',
+            'description'              => 'DESCRIPTION OF THIS TEMPLATE',
+            'target'                   => 'OFFICE',
+            'template_attachment_type' => 'ARsimple',
+            'type'                     => 'OFFICE',
+            'entities'                 => ['TST', 'BAD'],
+            'file'                     => [
+                'content' => $encodedFile,
+                'format'  => 'txt'
+            ],
+            'signature_positions'      => []
         ];
         $fullRequest = $this->createRequestWithBody('PUT', $args);
 
-        $response     = $templates->update($fullRequest, new Response(), ['id' => self::$id2]);
+        $response = $templates->update($fullRequest, new Response(), ['id' => self::$id2]);
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(_WRONG_FILE_TYPE . ' : text/plain', $responseBody['errors']);
@@ -412,7 +428,7 @@ class TemplateControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response     = $templates->update($fullRequest, new Response(), ['id' => self::$id2]);
+        $response = $templates->update($fullRequest, new Response(), ['id' => self::$id2]);
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -423,21 +439,24 @@ class TemplateControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testDuplicate()
     {
-        $templates   = new TemplateController();
+        $templates = new TemplateController();
 
         ########## DUPLICATE ##########
         $request = $this->createRequest('POST');
 
-        $response     = $templates->duplicate($request, new Response(), ['id' => self::$id]);
+        $response = $templates->duplicate($request, new Response(), ['id' => self::$id]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertIsInt($responseBody->id);
         self::$idDuplicated = $responseBody->id;
 
-        $response     = $templates->duplicate($request, new Response(), ['id' => self::$id2]);
+        $response = $templates->duplicate($request, new Response(), ['id' => self::$id2]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -446,7 +465,7 @@ class TemplateControllerTest extends CourrierTestCase
 
         //  READ
         $request = $this->createRequest('GET');
-        $response     = $templates->getDetailledById($request, new Response(), ['id' => self::$idDuplicated]);
+        $response = $templates->getDetailledById($request, new Response(), ['id' => self::$idDuplicated]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -462,14 +481,14 @@ class TemplateControllerTest extends CourrierTestCase
         ########## DUPLICATE FAIL ##########
         $request = $this->createRequest('POST');
 
-        $response     = $templates->duplicate($request, new Response(), ['id' => 139875323456]);
+        $response = $templates->duplicate($request, new Response(), ['id' => 139875323456]);
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertSame('Template not found', $responseBody->errors);
 
 
-        $response     = $templates->duplicate($request, new Response(), ['id' => self::$idAcknowledgementReceipt]);
+        $response = $templates->duplicate($request, new Response(), ['id' => self::$idAcknowledgementReceipt]);
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -480,7 +499,7 @@ class TemplateControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response     = $templates->duplicate($request, new Response(), ['id' => self::$id]);
+        $response = $templates->duplicate($request, new Response(), ['id' => self::$id]);
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -491,13 +510,16 @@ class TemplateControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetList()
     {
-        $templates   = new TemplateController();
+        $templates = new TemplateController();
 
         //  READ
         $request = $this->createRequest('GET');
-        $response     = $templates->get($request, new Response());
+        $response = $templates->get($request, new Response());
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -525,7 +547,7 @@ class TemplateControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response     = $templates->get($request, new Response());
+        $response = $templates->get($request, new Response());
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -536,29 +558,32 @@ class TemplateControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetContentById()
     {
-        $templates   = new TemplateController();
+        $templates = new TemplateController();
 
         //  READ
         $request = $this->createRequest('GET');
-        $response       = $templates->getContentById($request, new Response(), ['id' => self::$id2]);
+        $response = $templates->getContentById($request, new Response(), ['id' => self::$id2]);
         $this->assertSame(200, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertIsString($responseBody['encodedDocument']);
 
 
         // Fail
-        $response       = $templates->getContentById($request, new Response(), ['id' => self::$id2 * 1000]);
+        $response = $templates->getContentById($request, new Response(), ['id' => self::$id2 * 1000]);
         $this->assertSame(400, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame('Template does not exist', $responseBody['errors']);
 
-        $response       = $templates->getContentById($request, new Response(), ['id' => self::$id]);
+        $response = $templates->getContentById($request, new Response(), ['id' => self::$id]);
         $this->assertSame(400, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame('Template has no office content', $responseBody['errors']);
 
@@ -566,9 +591,9 @@ class TemplateControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response       = $templates->getContentById($request, new Response(), ['id' => self::$id2 * 1000]);
+        $response = $templates->getContentById($request, new Response(), ['id' => self::$id2 * 1000]);
         $this->assertSame(403, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame('Service forbidden', $responseBody['errors']);
 
@@ -577,9 +602,12 @@ class TemplateControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetByResId()
     {
-        $templates   = new TemplateController();
+        $templates = new TemplateController();
         $resController = new ResController();
 
         //  CREATE
@@ -617,7 +645,7 @@ class TemplateControllerTest extends CourrierTestCase
 
         $fullRequest = $this->createRequestWithBody('POST', $argsMailNew);
 
-        $response     = $resController->create($fullRequest, new Response());
+        $response = $resController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
         self::$resId = $responseBody['resId'];
         $this->assertIsInt(self::$resId);
@@ -634,9 +662,9 @@ class TemplateControllerTest extends CourrierTestCase
         ];
 
         $fullRequest = $request->withQueryParams($queryParams);
-        $response       = $templates->getByResId($fullRequest, new Response(), ['resId' => self::$resId]);
+        $response = $templates->getByResId($fullRequest, new Response(), ['resId' => self::$resId]);
         $this->assertSame(200, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertIsArray($responseBody['templates']);
         $this->assertNotEmpty($responseBody['templates']);
@@ -649,9 +677,9 @@ class TemplateControllerTest extends CourrierTestCase
 
 
         // Fail
-        $response       = $templates->getByResId($request, new Response(), ['resId' => 'wrong format']);
+        $response = $templates->getByResId($request, new Response(), ['resId' => 'wrong format']);
         $this->assertSame(400, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame('Route resId is not an integer', $responseBody['errors']);
 
@@ -659,8 +687,8 @@ class TemplateControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response       = $templates->getByResId($request, new Response(), ['resId' => self::$resId * 1000]);
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $response = $templates->getByResId($request, new Response(), ['resId' => self::$resId * 1000]);
+        $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(403, $response->getStatusCode());
 
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
@@ -670,16 +698,19 @@ class TemplateControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testGetEmailTemplatesByResId()
     {
-        $templates   = new TemplateController();
+        $templates = new TemplateController();
 
         //  READ
         $request = $this->createRequest('GET');
 
-        $response       = $templates->getEmailTemplatesByResId($request, new Response(), ['resId' => self::$resId]);
+        $response = $templates->getEmailTemplatesByResId($request, new Response(), ['resId' => self::$resId]);
         $this->assertSame(200, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertIsArray($responseBody['templates']);
         $this->assertNotEmpty($responseBody['templates']);
@@ -693,8 +724,8 @@ class TemplateControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response       = $templates->getEmailTemplatesByResId($request, new Response(), ['resId' => self::$resId * 1000]);
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $response = $templates->getEmailTemplatesByResId($request, new Response(), ['resId' => self::$resId * 1000]);
+        $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(403, $response->getStatusCode());
 
         $this->assertSame('Document out of perimeter', $responseBody['errors']);
@@ -704,13 +735,16 @@ class TemplateControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testMergeEmailTemplate()
     {
         $GLOBALS['login'] = 'aackermann';
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $templates   = new TemplateController();
+        $templates = new TemplateController();
 
         //  READ
         $body = [
@@ -719,28 +753,28 @@ class TemplateControllerTest extends CourrierTestCase
             ]
         ];
         $fullRequest = $this->createRequestWithBody('POST', $body);
-        $response       = $templates->mergeEmailTemplate($fullRequest, new Response(), ['id' => self::$id]);
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $response = $templates->mergeEmailTemplate($fullRequest, new Response(), ['id' => self::$id]);
+        $responseBody = json_decode((string)$response->getBody(), true);
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame('Content of this template', $responseBody['mergedDocument']);
 
         // Fail
-        $response       = $templates->mergeEmailTemplate($fullRequest, new Response(), ['id' => 'wrong format']);
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $response = $templates->mergeEmailTemplate($fullRequest, new Response(), ['id' => 'wrong format']);
+        $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(400, $response->getStatusCode());
 
         $this->assertSame('Route param id is not an integer', $responseBody['errors']);
 
         $fullRequest = $this->createRequestWithBody('POST', []);
-        $response       = $templates->mergeEmailTemplate($fullRequest, new Response(), ['id' => self::$id]);
+        $response = $templates->mergeEmailTemplate($fullRequest, new Response(), ['id' => self::$id]);
         $this->assertSame(400, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame('Body param resId is missing', $responseBody['errors']);
 
         $fullRequest = $this->createRequestWithBody('POST', $body);
-        $response       = $templates->mergeEmailTemplate($fullRequest, new Response(), ['id' => self::$id * 1000]);
-        $responseBody   = json_decode((string)$response->getBody(), true);
+        $response = $templates->mergeEmailTemplate($fullRequest, new Response(), ['id' => self::$id * 1000]);
+        $responseBody = json_decode((string)$response->getBody(), true);
         $this->assertSame(400, $response->getStatusCode());
 
         $this->assertSame('Template does not exist', $responseBody['errors']);
@@ -750,33 +784,36 @@ class TemplateControllerTest extends CourrierTestCase
         $GLOBALS['id'] = $userInfo['id'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function testDelete()
     {
-        $templates   = new TemplateController();
+        $templates = new TemplateController();
 
         ########## DELETE ##########
         $request = $this->createRequest('DELETE');
 
-        $response     = $templates->delete($request, new Response(), ['id' => self::$id]);
+        $response = $templates->delete($request, new Response(), ['id' => self::$id]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertSame("success", $responseBody->success);
 
-        $response     = $templates->delete($request, new Response(), ['id' => self::$id2]);
+        $response = $templates->delete($request, new Response(), ['id' => self::$id2]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertSame("success", $responseBody->success);
 
         ########## DELETE DUPLICATED ##########
-        $response     = $templates->delete($request, new Response(), ['id' => self::$idDuplicated]);
+        $response = $templates->delete($request, new Response(), ['id' => self::$idDuplicated]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
         $this->assertSame("success", $responseBody->success);
 
-        $response     = $templates->delete($request, new Response(), ['id' => self::$idDuplicated2]);
+        $response = $templates->delete($request, new Response(), ['id' => self::$idDuplicated2]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -785,7 +822,7 @@ class TemplateControllerTest extends CourrierTestCase
         ########## DELETE ACKNOWLEDGEMENT RECEIPT ##########
         $request = $this->createRequest('DELETE');
 
-        $response     = $templates->delete($request, new Response(), ['id' => self::$idAcknowledgementReceipt]);
+        $response = $templates->delete($request, new Response(), ['id' => self::$idAcknowledgementReceipt]);
         $this->assertSame(200, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -797,9 +834,9 @@ class TemplateControllerTest extends CourrierTestCase
 
         $entityController = new EntityController();
         $request = $this->createRequest('DELETE');
-        $response       = $entityController->delete($request, new Response(), ['id' => 'TST_AR']);
+        $response = $entityController->delete($request, new Response(), ['id' => 'TST_AR']);
         $this->assertSame(200, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody());
+        $responseBody = json_decode((string)$response->getBody());
 
         $this->assertIsArray($responseBody->entities);
 
@@ -807,7 +844,7 @@ class TemplateControllerTest extends CourrierTestCase
         ########## DELETE FAIL ##########
         $request = $this->createRequest('DELETE');
 
-        $response     = $templates->delete($request, new Response(), ['id' => '8928191923']);
+        $response = $templates->delete($request, new Response(), ['id' => '8928191923']);
         $this->assertSame(400, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody());
 
@@ -818,7 +855,7 @@ class TemplateControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response     = $templates->delete($request, new Response(), ['id' => self::$id]);
+        $response = $templates->delete($request, new Response(), ['id' => self::$id]);
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 
@@ -831,7 +868,7 @@ class TemplateControllerTest extends CourrierTestCase
         // Delete resource
         ResModel::delete([
             'where' => ['res_id = ?'],
-            'data' => [self::$resId]
+            'data'  => [self::$resId]
         ]);
 
         $res = ResModel::getById(['resId' => self::$resId, 'select' => ['*']]);
@@ -839,14 +876,17 @@ class TemplateControllerTest extends CourrierTestCase
         $this->assertEmpty($res);
     }
 
+    /**
+     * @throws Exception
+     */
     public function testInitTemplate()
     {
-        $templates   = new TemplateController();
+        $templates = new TemplateController();
 
         $request = $this->createRequest('GET');
-        $response       = $templates->initTemplates($request, new Response());
+        $response = $templates->initTemplates($request, new Response());
         $this->assertSame(200, $response->getStatusCode());
-        $responseBody   = json_decode((string)$response->getBody());
+        $responseBody = json_decode((string)$response->getBody());
 
         $this->assertNotNull($responseBody->templatesModels);
         $this->assertNotNull($responseBody->templatesModels[0]->fileName);
@@ -869,7 +909,7 @@ class TemplateControllerTest extends CourrierTestCase
         $userInfo = UserModel::getByLogin(['login' => $GLOBALS['login'], 'select' => ['id']]);
         $GLOBALS['id'] = $userInfo['id'];
 
-        $response       = $templates->initTemplates($request, new Response());
+        $response = $templates->initTemplates($request, new Response());
         $this->assertSame(403, $response->getStatusCode());
         $responseBody = json_decode((string)$response->getBody(), true);
 

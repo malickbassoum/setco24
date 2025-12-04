@@ -6,7 +6,6 @@ import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_L
 import { MatLegacyPaginator as MatPaginator } from '@angular/material/legacy-paginator';
 import { MatSidenav } from '@angular/material/sidenav';
 import { MatSort } from '@angular/material/sort';
-import { MatLegacyTableDataSource as MatTableDataSource } from '@angular/material/legacy-table';
 import { UntypedFormGroup, Validators, AbstractControl, ValidationErrors, ValidatorFn, UntypedFormBuilder } from '@angular/forms';
 import { NotificationService } from '@service/notification/notification.service';
 import { HeaderService } from '@service/header.service';
@@ -14,14 +13,16 @@ import { SelectionModel } from '@angular/cdk/collections';
 import { AccountLinkComponent } from './account-link/account-link.component';
 import { AppService } from '@service/app.service';
 import { PrivilegeService } from '@service/privileges.service';
-import { MaarchFlatTreeComponent } from '../../../plugins/tree/maarch-flat-tree.component';
+import { MaarchFlatTreeComponent } from '@plugins/tree/maarch-flat-tree.component';
 import { InputCorrespondentGroupComponent } from '../contact/group/inputCorrespondent/input-correspondent-group.component';
 import { AuthService } from '@service/auth.service';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
-import { catchError, exhaustMap, filter, tap } from 'rxjs/operators';
+import { catchError, exhaustMap, filter, tap, finalize } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { FunctionsService } from '@service/functions.service';
+import { UserAdministrationAccesTokenComponent } from '@appRoot/administration/user/access-token/user-administration-access-token.component';
+import { MatLegacyTabChangeEvent as MatTabChangeEvent } from '@angular/material/legacy-tabs';
 
 declare let $: any;
 
@@ -36,6 +37,7 @@ export class UserAdministrationComponent implements OnInit {
     @ViewChild('adminMenuTemplate', { static: true }) adminMenuTemplate: TemplateRef<any>;
     @ViewChild('maarchTree', { static: false }) maarchTree: MaarchFlatTreeComponent;
     @ViewChild('appInputCorrespondentGroup', { static: false }) appInputCorrespondentGroup: InputCorrespondentGroupComponent;
+    @ViewChild('accessTokenComponent') accessTokenComponent: UserAdministrationAccesTokenComponent;
     @ViewChild(MatPaginator, { static: false }) paginator: MatPaginator;
     @ViewChild(MatSort, { static: false }) sort: MatSort;
 
@@ -71,9 +73,7 @@ export class UserAdministrationComponent implements OnInit {
     selectedSignatureLabel: string = '';
     loadingSign: boolean = false;
     data: any[] = [];
-    currentYear: number = new Date().getFullYear();
-    currentMonth: number = new Date().getMonth() + 1;
-    minDate: Date = new Date();
+
     firstFormGroup: UntypedFormGroup;
     ruleText: string = '';
     otherRuleText: string;
@@ -94,8 +94,6 @@ export class UserAdministrationComponent implements OnInit {
         historyLastUse: { enabled: false, value: 0 }
     };
 
-    displayedColumns = ['event_date', 'record_id', 'info', 'remote_ip'];
-    dataSource = new MatTableDataSource(this.data);
     selectedTabIndex: number = 0;
     externalSignatoryBookConnectionStatus = true;
 
@@ -126,6 +124,8 @@ export class UserAdministrationComponent implements OnInit {
     // Redirect Baskets
     selectionBaskets = new SelectionModel<Element>(true, []);
 
+    isActiveAccesTokenTab: boolean = false;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
@@ -146,12 +146,6 @@ export class UserAdministrationComponent implements OnInit {
         window['angularUserAdministrationComponent'] = {
             componentAfterUpload: (base64Content: any) => this.processAfterUpload(base64Content),
         };
-    }
-
-    applyFilter(filterValue: string) {
-        filterValue = filterValue.trim();
-        filterValue = filterValue.toLowerCase();
-        this.dataSource.filter = filterValue;
     }
 
     masterToggleBaskets(event: any) {
@@ -184,8 +178,8 @@ export class UserAdministrationComponent implements OnInit {
 
                 this.creationMode = false;
                 this.serialId = params['id'];
-                this.http.get('../rest/users/' + this.serialId + '/details')
-                    .subscribe(async (data: any) => {
+                this.http.get('../rest/users/' + this.serialId + '/details').pipe(
+                    tap((data: any) => {
                         this.user = data;
 
                         if (this.user.mode === 'rest') {
@@ -206,25 +200,20 @@ export class UserAdministrationComponent implements OnInit {
                         if (!this.canViewPersonalDatas) {
                             this.user.phone = '****';
                         }
-                        this.data = data.history;
                         this.userId = data.user_id;
-                        this.minDate = new Date(this.currentYear + '-' + this.currentMonth + '-01');
                         this.headerService.setHeader(this.translate.instant('lang.userModification'), data.firstname + ' ' + data.lastname);
 
                         if (this.user.external_id[this.externalSignatoryBook.signatoryBookEnabled] !== undefined) {
                             this.loading = true;
                             this.checkInfoExternalSignatoryBookAccount();
                         }
-
-                        this.loading = false;
-                        setTimeout(() => {
-                            this.dataSource = new MatTableDataSource(this.data);
-                            this.dataSource.paginator = this.paginator;
-                            this.dataSource.sort = this.sort;
-                        }, 0);
-                    }, (err) => {
+                    }),
+                    finalize(() => this.loading = false),
+                    catchError((err: any) => {
                         this.notify.handleErrors(err);
-                    });
+                        return of(false);
+                    })
+                ).subscribe();
             }
         });
     }
@@ -318,61 +307,20 @@ export class UserAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    toogleRedirect(basket: any) {
-        $('#redirectUser_' + basket.group_id + '_' + basket.basket_id).toggle();
-
-        this.http.get('../rest/users')
-            .subscribe(() => {
-                // this.userList = data['users'];
-
-            }, (err) => {
-                this.notify.handleErrors(err);
-            });
-    }
-
-    initService() {
+    async initService(event: MatTabChangeEvent): Promise<void> {
         if (this.maarchTree.rawData.length === 0) {
             this.maarchTree.initData(this.user.allEntities.map((ent: any) => ({
                 ...ent,
                 parent_id : ent.parent,
             })));
         }
-        /* if ($('.jstree-container-ul').length === 0) {
-            $('#jstree').jstree({
-                'checkbox': {
-                    'three_state': false // no cascade selection
-                },
-                'core': {
-                    force_text: true,
-                    'themes': {
-                        'name': 'proton',
-                        'responsive': true
-                    },
-                    'data': this.user.allEntities
-                },
-                'plugins': ['checkbox', 'search']
-            });
-            $('#jstree')
-                // listen for event
-                .on('select_node.jstree', (e: any, data: any) => {
-                    if (this.mode === '') {
-                        this.addEntity(data.node.id);
-                    }
-                }).on('deselect_node.jstree', (e: any, data: any) => {
-                    this.deleteEntity(data.node.id);
-                })
-                // create the instance
-                .jstree();
 
-            let to: any = false;
-            $('#jstree_search').keyup(function () {
-                if (to) { clearTimeout(to); }
-                to = setTimeout(function () {
-                    const v: any = $('#jstree_search').val();
-                    $('#jstree').jstree(true).search(v);
-                }, 250);
-            });
-        }*/
+        if (event.index === 1 && event.tab.ariaLabel === 'accessTokenTab') {
+            this.isActiveAccesTokenTab = true;
+        } else {
+            this.isActiveAccesTokenTab = false;
+        }
+
     }
 
     processAfterUpload(b64Content: any) {
@@ -418,12 +366,12 @@ export class UserAdministrationComponent implements OnInit {
         }
     }
 
-    displaySignatureEditionForm(index: number) {
+    displaySignatureEditionForm(index: number): void {
         this.selectedSignature = index;
         this.selectedSignatureLabel = this.user.signatures[index].signature_label;
     }
 
-    resendActivationNotification() {
+    resendActivationNotification(): void {
         const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: `${this.translate.instant('lang.sendActivationNotification')}`, msg: this.translate.instant('lang.confirmAction') } });
         dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
@@ -438,7 +386,7 @@ export class UserAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    toggleGroup(group: any) {
+    toggleGroup(group: any): void {
         if ($('#' + group.group_id + '-input').is(':checked') === true) {
             const groupReq = {
                 'groupId': group.group_id,
@@ -453,6 +401,11 @@ export class UserAdministrationComponent implements OnInit {
                         this.privilegeService.resfreshUserShortcuts();
                     }
                     this.notify.success(this.translate.instant('lang.groupAdded'));
+                    if (data?.problem?.lang) {
+                        setTimeout(() =>{
+                            this.notify.error(this.translate.instant('lang.' + data.problem.lang));
+                        }, 1000)
+                    }
                 }, (err) => {
                     this.notify.error(err.error.errors);
                 });
@@ -467,6 +420,11 @@ export class UserAdministrationComponent implements OnInit {
                         this.privilegeService.resfreshUserShortcuts();
                     }
                     this.notify.success(this.translate.instant('lang.groupDeleted'));
+                    if (data?.problem?.lang) {
+                        setTimeout(() =>{
+                            this.notify.error(this.translate.instant('lang.' + data.problem.lang));
+                        }, 1000)
+                    }
                 }, (err) => {
                     this.notify.error(err.error.errors);
                 });
@@ -529,7 +487,7 @@ export class UserAdministrationComponent implements OnInit {
             // first check confidential state
             this.http.get('../rest/users/' + this.serialId + '/entities/' + entityId)
                 .subscribe((data: any) => {
-                    if (!data['hasConfidentialityInstances'] && !data['hasListTemplates']) {
+                    if (!data['hasListinstances'] && !data['hasListTemplates']) {
                         this.http.delete('../rest/users/' + this.serialId + '/entities/' + entityId)
                             .subscribe((dataEntities: any) => {
                                 this.user.entities = dataEntities.entities;
@@ -542,7 +500,7 @@ export class UserAdministrationComponent implements OnInit {
                                 this.notify.error(err.error.errors);
                             });
                     } else {
-                        this.config = { panelClass: 'maarch-modal', data: { hasConfidentialityInstances: data['hasConfidentialityInstances'], hasListTemplates: data['hasListTemplates'] } };
+                        this.config = { panelClass: 'maarch-modal', data: { hasListinstances: data['hasListinstances'], hasListTemplates: data['hasListTemplates'] } };
                         this.dialogRef = this.dialog.open(UserAdministrationRedirectModalComponent, this.config);
                         this.dialogRef.afterClosed().subscribe((result: any) => {
                             this.mode = 'delete';
@@ -629,24 +587,48 @@ export class UserAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
-    test(event: any) {
-        if (event.mouseEvent.dataTransfer.files && event.mouseEvent.dataTransfer.files[0]) {
-            const reader = new FileReader();
+    /**
+     * Handles the dragover event triggered when a draggable element is dragged over the target element.
+     * Prevents the default behavior and stops propagation of the event to higher-level elements.
+     * Additionally, modifies the state to visually indicate that the element is a valid drop target.
+     *
+     * @param {DragEvent} event - The dragover event object containing details about the dragged content and target element.
+     * @return {void} Does not return a value.
+     */
+    onDragOver(event: DragEvent): void {
+        event.preventDefault();
+        event.stopPropagation();
+        this.highlightMe = true;
+    }
 
-            this.signatureModel.name = event.mouseEvent.dataTransfer.files[0].name;
-            this.signatureModel.size = event.mouseEvent.dataTransfer.files[0].size;
-            this.signatureModel.type = event.mouseEvent.dataTransfer.files[0].type;
-            if (this.signatureModel.label === '') {
+    /**
+     * Handles the drag-and-drop upload of a digital signature file.
+     *
+     * @param {DragEvent} event The drag event containing the dropped files.
+     * @return {void} No return value.
+     */
+    dndUploadSignature(event: DragEvent): void {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]) {
+            const reader = new FileReader();
+            this.signatureModel.name = event.dataTransfer.files[0].name;
+            this.signatureModel.size = event.dataTransfer.files[0].size;
+            this.signatureModel.type = event.dataTransfer.files[0].type;
+
+            if (this.signatureModel.label == '') {
                 this.signatureModel.label = this.signatureModel.name;
             }
 
-            reader.readAsDataURL(event.mouseEvent.dataTransfer.files[0]);
-
+            reader.readAsDataURL(event.dataTransfer.files[0]);
             reader.onload = (value: any) => {
                 window['angularUserAdministrationComponent'].componentAfterUpload(value.target.result);
                 this.submitSignature();
             };
         }
+
+        this.highlightMe = false;
     }
 
     addBasketRedirection(newUser: any) {
@@ -768,7 +750,7 @@ export class UserAdministrationComponent implements OnInit {
             });
     }
 
-    desactivateAbsence() {
+    deactivateAbsence() {
         this.http.put('../rest/users/' + this.serialId + '/status', { 'status': 'OK' })
             .subscribe((data: any) => {
                 this.user.status = data.user.status;

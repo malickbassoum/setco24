@@ -55,7 +55,7 @@ export class UsersAdministrationRedirectModalComponent implements OnInit {
         return new Promise((resolve) => {
             this.http.get(`../rest/users/${this.data.user.id}/isDeletable`).pipe(
                 tap((response: any) => {
-                    if (response && response.hasOwnProperty('errors')) {
+                    if (response?.errors) {
                         this.notify.error(response.errors);
                         this.dialogRef.close('');
                     } else {
@@ -155,7 +155,7 @@ export class UsersAdministrationRedirectModalComponent implements OnInit {
         return new Promise((resolve) => {
             this.http.put('../rest/listinstances', this.userDestDifflists).pipe(
                 tap((data: any) => {
-                    if (data && data.hasOwnProperty('errors')) {
+                    if (data?.errors) {
                         this.notify.error(data.errors);
                     } else {
                         resolve(true);
@@ -179,7 +179,7 @@ export class UsersAdministrationRedirectModalComponent implements OnInit {
         return new Promise((resolve) => {
             this.http.put('../rest/circuits/visaCircuit', { resources: this.userVisaWorkflowResources }).pipe(
                 tap((data: any) => {
-                    if (data && data.hasOwnProperty('errors')) {
+                    if (data?.errors) {
                         this.notify.error(data.errors);
                     } else {
                         resolve(true);
@@ -196,8 +196,13 @@ export class UsersAdministrationRedirectModalComponent implements OnInit {
     deleteUser() {
         return new Promise((resolve) => {
             this.http.delete(`../rest/users/${this.data.user.id}`).pipe(
-                tap(() => {
+                tap((returnData: any) => {
                     this.notify.success(this.translate.instant('lang.userDeleted') + ' « ' + this.data.user.user_id + ' »');
+                    if (returnData?.problem?.lang) {
+                        setTimeout(()=> {
+                            this.notify.error(this.translate.instant('lang.' + returnData.problem.lang));
+                        }, 1000)
+                    }
                     resolve(true);
                 }),
                 catchError((err: any) => {

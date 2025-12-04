@@ -19,10 +19,10 @@ use Exception;
 class AuthenticationModel
 {
     /**
-     * @param $password
+     * @param string $password
      * @return string
      */
-    public static function getPasswordHash($password): string
+    public static function getPasswordHash(string $password): string
     {
         return password_hash($password, PASSWORD_DEFAULT);
     }

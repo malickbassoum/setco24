@@ -5,11 +5,11 @@
     [style.left]="contextMenuPosition.x" [style.top]="contextMenuPosition.y"></span>
 
 <mat-menu #menu="matMenu" [class]="'actionListMenu'">
-    <div *ngIf="contextMode && this.selectedRes.length == 1"
+    <div *ngIf="contextMode && this.selectedRes.length === 1"
         style="text-align: center;font-size: 10px;color: white;background: #135F7F;padding: 5px;font-weight: bold;">
         {{this.contextMenuTitle}}
     </div>
-    <button *ngIf="selectedRes.length == 1" mat-menu-item [matMenuTriggerFor]="baskets" (menuOpened)="getBaskets()">
+    <button *ngIf="selectedRes.length === 1" mat-menu-item [matMenuTriggerFor]="baskets" (menuOpened)="getBaskets()">
         <span>{{'lang.goToBasket' | translate}}</span>
     </button>
     <mat-menu #baskets="matMenu" [class]="'folderListMenu'">
@@ -21,7 +21,7 @@
                 </button>
             </ng-container>
         </ng-container>
-        <div class="noAvailableBasket" *ngIf="basketList.groups.length == 0">
+        <div class="noAvailableBasket" *ngIf="basketList.groups.length === 0">
             {{'lang.mailNotPresentInBasket' | translate}}
         </div>
     </mat-menu>

@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -34,9 +34,9 @@ class RetrieveResource
     private RetrieveDocserverAndFilePath $retrieveResourceDocserverAndFilePath;
 
     /**
-     * @param ResourceRepositoryInterface $resourceRepositoryInterface
-     * @param ResourceFileInterface $resourceFileInterface
-     * @param RetrieveDocserverAndFilePath $retrieveResourceDocserverAndFilePath
+     * @param  ResourceRepositoryInterface  $resourceRepositoryInterface
+     * @param  ResourceFileInterface  $resourceFileInterface
+     * @param  RetrieveDocserverAndFilePath  $retrieveResourceDocserverAndFilePath
      */
     public function __construct(
         ResourceRepositoryInterface $resourceRepositoryInterface,
@@ -51,8 +51,8 @@ class RetrieveResource
     /**
      * Retrieves the main file info with watermark.
      *
-     * @param int $resId The ID of the resource.
-     * @param bool $watermark
+     * @param  int  $resId  The ID of the resource.
+     * @param  bool  $watermark
      * @return ResourceFileInfo
      * @throws ConvertedResultException
      * @throws ParameterMustBeGreaterThanZeroException
@@ -129,7 +129,7 @@ class RetrieveResource
     }
 
     /**
-     * @param int $resId
+     * @param  int  $resId
      * @return ResourceConverted
      * @throws ConvertedResultException
      */
@@ -144,7 +144,7 @@ class RetrieveResource
         return new ResourceConverted(
             $document['id'] ?? 0,
             $resId,
-            '',
+            $document['type'] ?? '',
             0,
             $document['docserver_id'],
             $document['path'],

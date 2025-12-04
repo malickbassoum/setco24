@@ -2,7 +2,7 @@
     <mat-expansion-panel>
         <mat-expansion-panel-header>
             <mat-panel-title class="primary">
-                {{'lang.documentsEditors' | translate}}
+                {{ 'lang.documentsEditors' | translate }}
             </mat-panel-title>
         </mat-expansion-panel-header>
         <mat-tab-group>
@@ -15,37 +15,39 @@
                         [formControl]="editorsConf[editor]['default']"
                         [checked]="editorsConf[editor]['default'].value"
                         (toggleChange)="setDefaultEditor(editor)">
-                    {{'lang.defaultEditor' | translate}}
+                    {{ 'lang.defaultEditor' | translate }}
                 </mat-slide-toggle>
                 <ng-container *ngFor="let info of editorsConf[editor] | keyvalue: originalOrder">
                     <mat-form-field *ngIf="info.key !== 'ssl' && info.key !== 'default'" appearance="outline">
-                        <mat-label>{{'lang.' + info.key | translate}}</mat-label>
+                        <mat-label>{{ 'lang.' + info.key | translate }}</mat-label>
                         <input matInput [type]="info.key === 'port' ? 'number' : 'text'"
-                            [formControl]="editorsConf[editor][info.key]">
+                               [formControl]="editorsConf[editor][info.key]">
                     </mat-form-field>
                     <mat-slide-toggle *ngIf="info.key === 'ssl'"
                                       class="toggleConf"
                                       color="primary"
-                                      [formControl]="editorsConf[editor][info.key]">{{'lang.' + info.key | translate}}
+                                      [formControl]="editorsConf[editor][info.key]">{{ 'lang.' + info.key | translate }}
                     </mat-slide-toggle>
                 </ng-container>
                 <div style="display: flex;justify-content: center;">
                     <button mat-button mat-raised-button color="warn"
                             [disabled]="editorsConf[editor]['default'].value === true"
                             (click)="removeEditor(i)">
-                        {{'lang.disableEditor' | translate}}
+                        {{ 'lang.disableEditor' | translate }}
                     </button>
                 </div>
             </mat-tab>
             <mat-tab disabled>
                 <ng-template mat-tab-label>
                     <button mat-button (click)="$event.stopPropagation()" color="primary" [matMenuTriggerFor]="menu"
-                        [disabled]="allEditorsEnabled()">
+                            [disabled]="allEditorsEnabled()">
                         <i class="fa fa-plus"></i>
-                        {{'lang.configureNewEditor' | translate}}</button>
+                        {{ 'lang.configureNewEditor' | translate }}
+                    </button>
                     <mat-menu #menu="matMenu">
                         <button mat-menu-item *ngFor="let editor of getAvailableEditors()"
-                            (click)="addEditor(editor)">{{editor}}</button>
+                                (click)="addEditor(editor)">{{ editor }}
+                        </button>
                     </mat-menu>
                 </ng-template>
             </mat-tab>
@@ -54,87 +56,142 @@
     <mat-expansion-panel>
         <mat-expansion-panel-header>
             <mat-panel-title class="primary">
-                {{'lang.documentsWatermark' | translate}}
+                {{ 'lang.documentsWatermark' | translate }}
             </mat-panel-title>
         </mat-expansion-panel-header>
-        <mat-slide-toggle style="height:40px;" color="primary" [formControl]="watermark.enabled">
-            {{(watermark.enabled.value ? 'lang.enabled' : 'lang.disabled') | translate}}
-        </mat-slide-toggle>
-        <mat-form-field appearance="outline">
-            <mat-label>{{'lang.content' | translate}}</mat-label>
-            <input matInput type="text" [formControl]="watermark.text">
-            <mat-hint align="end" [innerHTML]="'lang.watermarkContentDesc' | translate"></mat-hint>
-        </mat-form-field>
-        <div class="formType" style="margin-top: 20px;">
-            <div class="formType-title">
-                {{'lang.style' | translate}}
-            </div>
-            <div
-                style="padding-top: 1.25em;width: 100%;display: grid;grid-template-columns: 1fr 1fr auto;grid-gap: 10px;">
-                <app-plugin-select-search [id]="'font'" [label]="'lang.font' | translate" [class]="''"
-                    [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="watermark.font"
-                    [datas]="fonts" [showLabel]="true" style="width:100%;">
+        <!-- Reusable watermark component -->
+        <ng-template #watermarkForm
+                     let-watermark="watermark"
+                     let-showDateFormat="showDateFormat"
+                     let-contentHint="contentHint">
+            <mat-slide-toggle
+                    style="height:40px;"
+                    color="primary"
+                    [formControl]="watermark.enabled">
+                {{ (watermark.enabled.value ? 'lang.enabled' : 'lang.disabled') | translate }}
+            </mat-slide-toggle>
+
+            <mat-form-field appearance="outline">
+                <mat-label>{{ 'lang.content' | translate }}</mat-label>
+                <input
+                        matInput
+                        type="text"
+                        [formControl]="watermark.text">
+                <mat-hint
+                        align="end"
+                        [innerHTML]="contentHint | translate">
+                </mat-hint>
+            </mat-form-field>
+            <div *ngIf="showDateFormat" style="padding-top: 1.25em; width: 100%;">
+                <app-plugin-select-search
+                        [id]="'dateFormat'"
+                        [label]="'lang.dateFormat' | translate"
+                        [class]="''"
+                        [placeholderLabel]="'lang.chooseTimeFormat' | translate"
+                        [formControlSelect]="electronicSignatureWatermark.dateFormat"
+                        [datas]="dateFormats"
+                        [showLabel]="true"
+                        style="width:100%;">
                 </app-plugin-select-search>
-                <mat-form-field>
-                    <mat-label>{{'lang.size' | translate}}</mat-label>
-                    <input matInput type="number" [formControl]="watermark.size">
-                    <span matSuffix class="input-suffix">px</span>
-                </mat-form-field>
-                <button mat-icon-button matSuffix [title]="'lang.color' | translate" (click)="$event.stopPropagation()"
-                    [matMenuTriggerFor]="menuColor">
-                    <mat-icon class="fa fa-circle"
-                        [style.color]="'rgb('+watermark.color.value[0]+', '+watermark.color.value[1]+', '+watermark.color.value[2]+')'">
-                    </mat-icon>
-                </button>
-                <mat-menu #menuColor="matMenu">
-                    <color-github [color]="{ r: watermark.color[0], g: watermark.color[1], b: watermark.color[2] }"
-                        width="100%" [colors]="colors" [triangle]="'hide'" (onChangeComplete)="handleChange($event)">
-                    </color-github>
-                </mat-menu>
             </div>
-        </div>
-        <div class="formType" style="margin-top: 20px;">
-            <div class="formType-title">
-                {{'lang.position' | translate}}
+            <div class="formType" style="margin-top: 20px;">
+                <div class="formType-title">
+                    {{ 'lang.style' | translate }}
+                </div>
+                <div class="watermark-style">
+                    <app-plugin-select-search
+                            [id]="'font'"
+                            [label]="'lang.font' | translate" [class]="''"
+                            [placeholderLabel]="'lang.chooseValue' | translate"
+                            [formControlSelect]="watermark.font"
+                            [datas]="fonts" [showLabel]="true" style="width:100%;">
+                    </app-plugin-select-search>
+
+                    <mat-form-field>
+                        <mat-label>{{ 'lang.size' | translate }}</mat-label>
+                        <input matInput type="number" [formControl]="watermark.size">
+                        <span matSuffix class="input-suffix">px</span>
+                    </mat-form-field>
+
+                    <mat-form-field>
+                        <mat-label>{{ 'lang.color' | translate }}</mat-label>
+                        <input matInput type="color" [title]="'lang.chooseColor' | translate"
+                               [formControl]="watermark.color">
+                    </mat-form-field>
+                </div>
             </div>
-            <div
-                style="padding-top: 1.25em;width: 100%;display: grid;grid-template-columns: repeat(4, 1fr);grid-gap: 10px;">
-                <mat-form-field>
-                    <mat-label>{{'lang.xAxe' | translate}}</mat-label>
-                    <input matInput type="number" [formControl]="watermark.posX">
-                    <span matSuffix class="input-suffix">px</span>
-                </mat-form-field>
-                <mat-form-field>
-                    <mat-label>{{'lang.yAxe' | translate}}</mat-label>
-                    <input matInput type="number" [formControl]="watermark.posY">
-                    <span matSuffix class="input-suffix">px</span>
-                </mat-form-field>
-                <mat-form-field>
-                    <mat-label>{{'lang.angle' | translate}}</mat-label>
-                    <input matInput type="number" [formControl]="watermark.angle">
-                    <span matSuffix class="input-suffix">deg</span>
-                </mat-form-field>
-                <mat-form-field>
-                    <mat-label>{{'lang.opacity' | translate}}</mat-label>
-                    <input matInput type="number" step="0.1" min="0" lang="en" [formControl]="watermark.opacity">
-                </mat-form-field>
+            <div class="formType" style="margin-top: 20px;">
+                <div class="formType-title">
+                    {{ 'lang.position' | translate }}
+                </div>
+                <div class="watermark-position">
+                    <mat-form-field>
+                        <mat-label>{{ 'lang.xAxe' | translate }}</mat-label>
+                        <input matInput type="number" [formControl]="watermark.posX">
+                        <span matSuffix class="input-suffix">px</span>
+                    </mat-form-field>
+                    <mat-form-field>
+                        <mat-label>{{ 'lang.yAxe' | translate }}</mat-label>
+                        <input matInput type="number" [formControl]="watermark.posY">
+                        <span matSuffix class="input-suffix">px</span>
+                    </mat-form-field>
+                    <mat-form-field>
+                        <mat-label>{{ 'lang.angle' | translate }}</mat-label>
+                        <input matInput type="number" [formControl]="watermark.angle">
+                        <span matSuffix class="input-suffix">deg</span>
+                    </mat-form-field>
+                    <mat-form-field>
+                        <mat-label>{{ 'lang.opacity' | translate }}</mat-label>
+                        <input matInput type="number" step="0.1" min="0" lang="en" [formControl]="watermark.opacity">
+                    </mat-form-field>
+                </div>
             </div>
-        </div>
+        </ng-template>
+
+        <!-- Template usage -->
+        <mat-tab-group>
+            <mat-tab [label]="'lang.mainDocument' | translate">
+                <ng-container *ngTemplateOutlet="watermarkForm; context: {
+                    watermark: documentWatermark,
+                    showDateFormat: false,
+                    contentHint: 'lang.watermarkContentDesc'
+                    }">
+                </ng-container>
+            </mat-tab>
+            <mat-tab [label]="'lang.attachment' | translate">
+                <ng-container *ngTemplateOutlet="watermarkForm; context: {
+                    watermark: attachmentWatermark,
+                    showDateFormat: false,
+                    contentHint: 'lang.watermarkPJContentDesc'
+                    }">
+                </ng-container>
+            </mat-tab>
+            <mat-tab [label]="'lang.electronicSignature' | translate"
+                     [disabled]="!canConfigureElectronicSignatureWatermark()">
+                <ng-container *ngTemplateOutlet="watermarkForm; context: {
+                    watermark: electronicSignatureWatermark,
+                    showDateFormat: true,
+                    contentHint: 'lang.electronicSignatureWatermarkContentDesc'
+                    }">
+                </ng-container>
+            </mat-tab>
+        </mat-tab-group>
     </mat-expansion-panel>
     <mat-expansion-panel>
         <mat-expansion-panel-header>
             <mat-panel-title class="primary">
-                {{'lang.outlookSendingModule' | translate}}
+                {{ 'lang.outlookSendingModule' | translate }}
             </mat-panel-title>
         </mat-expansion-panel-header>
-        <app-maarch-message [content]="'lang.outlookSendingModuleDesc' | translate" style="margin-bottom: 10px;"></app-maarch-message>
+        <app-maarch-message [content]="'lang.outlookSendingModuleDesc' | translate"
+                            style="margin-bottom: 10px;"></app-maarch-message>
         <div class="formType" style="margin-top: 20px; margin-bottom: 20px;">
             <div class="formType-title">
-                {{'lang.outlookAccount' | translate}}
+                {{ 'lang.outlookAccount' | translate }}
             </div>
             <div class="outlookAuth">
                 <mat-form-field appearance="outline" style="margin-bottom: -14px;">
-                    <mat-label>{{'lang.version' | translate}}</mat-label>
+                    <mat-label>{{ 'lang.version' | translate }}</mat-label>
                     <mat-select required [formControl]="addinOutlookConf.version">
                         <mat-option *ngFor="let version of exchangeVersions" [value]="version" [id]="version">
                             {{ version }}
@@ -142,35 +199,72 @@
                     </mat-select>
                 </mat-form-field>
                 <mat-form-field>
-                    <mat-label>{{'lang.tenantId' | translate}}</mat-label>
-                    <input matInput type="text" [formControl]="addinOutlookConf.tenantId" [title]="'lang.tenantId' | translate">
+                    <mat-label>{{ 'lang.tenantId' | translate }}</mat-label>
+                    <input matInput type="text" [formControl]="addinOutlookConf.tenantId"
+                           [title]="'lang.tenantId' | translate">
                 </mat-form-field>
                 <mat-form-field>
-                    <mat-label>{{'lang.clientId' | translate}}</mat-label>
-                    <input matInput type="text" [formControl]="addinOutlookConf.clientId" [title]="'lang.clientId' | translate">
+                    <mat-label>{{ 'lang.clientId' | translate }}</mat-label>
+                    <input matInput type="text" [formControl]="addinOutlookConf.clientId"
+                           [title]="'lang.clientId' | translate">
                 </mat-form-field>
                 <mat-form-field>
-                    <mat-label>{{'lang.clientSecret' | translate}}</mat-label>
-                    <input matInput type="text" [formControl]="addinOutlookConf.clientSecret" [title]="'lang.clientSecret' | translate">
+                    <mat-label>{{ 'lang.clientSecret' | translate }}</mat-label>
+                    <input matInput type="text" [formControl]="addinOutlookConf.clientSecret"
+                           [title]="'lang.clientSecret' | translate">
                 </mat-form-field>
             </div>
         </div>
-        <app-plugin-select-search [id]="'indexingModelId'" [label]="'lang.indexingModel' | translate" [class]="''"
-            [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="addinOutlookConf.indexingModelId"
-            [datas]="indexingModels" [showLabel]="true" style="width:100%;">
-        </app-plugin-select-search>
-        <app-plugin-select-search [id]="'typeId'" [label]="'lang.typeId' | translate" [class]="''"
-            [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="addinOutlookConf.typeId"
-            [datas]="doctypes" [showLabel]="true" style="width:100%;">
-        </app-plugin-select-search>
-        <app-plugin-select-search [id]="'statusId'" [label]="'lang.status' | translate" [class]="''"
-            [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="addinOutlookConf.statusId"
-            [datas]="statuses" [showLabel]="true" style="width:100%;">
-        </app-plugin-select-search>
-        <app-plugin-select-search [id]="'attachmentTypeId'" [label]="'lang.attachmentTypeOutlook' | translate" [class]="''"
-            [placeholderLabel]="'lang.chooseValue' | translate" [formControlSelect]="addinOutlookConf.attachmentTypeId"
-            [datas]="attachmentsTypes" [showLabel]="true" style="width:100%;">
-        </app-plugin-select-search>
+        <div class="formType" style="margin-top: 20px; margin-bottom: 20px;">
+            <div class="formType-title">
+                {{ 'lang.convertedMailDatas' | translate }}
+            </div>
+            <div class="outlookAuth">
+                <app-plugin-select-search [id]="'indexingModelId'" [label]="'lang.indexingModel' | translate"
+                                          [class]="''"
+                                          [placeholderLabel]="'lang.chooseValue' | translate"
+                                          [formControlSelect]="addinOutlookConf.indexingModelId"
+                                          [datas]="indexingModels" [showLabel]="true" style="width:100%;">
+                </app-plugin-select-search>
+                <app-plugin-select-search [id]="'typeId'" [label]="'lang.typeId' | translate" [class]="''"
+                                          [placeholderLabel]="'lang.chooseValue' | translate"
+                                          [formControlSelect]="addinOutlookConf.typeId"
+                                          [datas]="doctypes" [showLabel]="true" style="width:100%;">
+                </app-plugin-select-search>
+                <app-plugin-select-search [id]="'statusId'" [label]="'lang.status' | translate" [class]="''"
+                                          [placeholderLabel]="'lang.chooseValue' | translate"
+                                          [formControlSelect]="addinOutlookConf.statusId"
+                                          [datas]="statuses" [showLabel]="true" style="width:100%;">
+                </app-plugin-select-search>
+                <app-plugin-select-search [id]="'attachmentTypeId'" [label]="'lang.attachmentTypeOutlook' | translate"
+                                          [class]="''"
+                                          [placeholderLabel]="'lang.chooseValue' | translate"
+                                          [formControlSelect]="addinOutlookConf.attachmentTypeId"
+                                          [datas]="attachmentsTypes" [showLabel]="true" style="width:100%;">
+                </app-plugin-select-search>
+
+            </div>
+        </div>
+        <div class="formType" style="margin-top: 20px; margin-bottom: 20px;">
+            <div class="formType-title">
+                {{ 'lang.configurePluginDesc' | translate }}
+            </div>
+            <div class="outlookAuth">
+                <div class="plugins-list">
+                    <span class="manifest-info">{{ 'lang.infoOutlookPlugin' | translate }}</span>
+                    <app-maarch-message style="width: 600px;" *ngIf="!isAppSecure()" mode="danger"
+                                        [content]="'lang.mustSecureMaarchUrl' | translate"></app-maarch-message>
+                    <div class="download-manifest">
+                        <button mat-raised-button
+                                color="primary"
+                                [title]="'lang.configurePlugin' | translate"
+                                [disabled]="!isAppSecure()"
+                                (click)="openAddinOutlookConfiguration()">{{ 'lang.configurePlugin' | translate }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </mat-expansion-panel>
     <mat-expansion-panel>
         <mat-expansion-panel-header>
@@ -180,32 +274,38 @@
         </mat-expansion-panel-header>
         <mat-tab-group>
             <mat-tab [label]="saeEnabled">
-                <app-maarch-message [mode]="'info'" [content]="'lang.configSaeInfo' | translate : {url : exportSedaUrl}" style="font-size: 14px; height: 50%; margin-bottom: 10px;"></app-maarch-message>
-                <mat-slide-toggle style="margin: 15px;" [checked]="saeEnabled === 'maarchRM'" color="primary" (change)="switchSae()">
-                    {{'lang.switchSae' | translate}}
+                <app-maarch-message [mode]="'info'" [content]="'lang.configSaeInfo' | translate : {url : exportSedaUrl}"
+                                    style="font-size: 14px; height: 50%; margin-bottom: 10px;"></app-maarch-message>
+                <mat-slide-toggle style="margin: 15px;" [checked]="saeEnabled === 'maarchRM'" color="primary"
+                                  (change)="switchSae()">
+                    {{ 'lang.switchSae' | translate }}
                 </mat-slide-toggle>
                 <mat-form-field *ngIf="saeEnabled !== 'maarchRM'" appearance="outline">
-                    <mat-label>{{'lang.sae' | translate}}</mat-label>
+                    <mat-label>{{ 'lang.sae' | translate }}</mat-label>
                     <input required matInput type="text" [title]="'lang.sae' | translate"
-                        [value]="saeConfig['maarchRM']['sae']" [formControl]="saeConfig['maarchRM']['sae']">
+                           [value]="saeConfig['maarchRM']['sae']" [formControl]="saeConfig['maarchRM']['sae']">
                 </mat-form-field>
                 <ng-container *ngFor="let sae of saeConfig[saeEnabled] | keyvalue: originalOrder">
                     <div *ngIf="saeEnabled === 'maarchRM'">
                         <div *ngIf="!sae.key.includes('status')" class="form-group">
                             <div class="col-md-6">
                                 <mat-form-field appearance="outline" [class.disabledInput]="sae.key === 'sae'">
-                                    <mat-label>{{'lang.' + sae.key | translate}}</mat-label>
-                                    <input [required]="['certificateSSL', 'M2M'].indexOf(sae.key) === -1" matInput type="text" [readonly]="sae.key === 'sae'" [title]="'lang.' + sae.key | translate"
-                                        [value]="saeConfig[saeEnabled][sae.key]" [formControl]="saeConfig[saeEnabled][sae.key]">
+                                    <mat-label>{{ 'lang.' + sae.key | translate }}</mat-label>
+                                    <input [required]="['certificateSSL', 'M2M'].indexOf(sae.key) === -1" matInput
+                                           type="text" [readonly]="sae.key === 'sae'"
+                                           [title]="'lang.' + sae.key | translate"
+                                           [value]="saeConfig[saeEnabled][sae.key]"
+                                           [formControl]="saeConfig[saeEnabled][sae.key]">
                                 </mat-form-field>
                             </div>
                         </div>
                         <div *ngIf="sae.key.includes('status')" class="form-group">
                             <div class="col-md-12">
                                 <mat-form-field appearance="outline">
-                                    <mat-label>{{'lang.' + sae.key | translate}}</mat-label>
+                                    <mat-label>{{ 'lang.' + sae.key | translate }}</mat-label>
                                     <mat-select required [formControl]="saeConfig[saeEnabled][sae.key]">
-                                        <mat-option *ngFor="let status of statuses" [value]="status.statusId" [id]="status.id">
+                                        <mat-option *ngFor="let status of statuses" [value]="status.statusId"
+                                                    [id]="status.id">
                                             {{ status.label }}
                                         </mat-option>
                                     </mat-select>
@@ -214,31 +314,37 @@
                         </div>
                     </div>
                     <div *ngIf="saeEnabled !== 'maarchRM'" class="form-group" style="flex:1;">
-                        <mat-expansion-panel *ngIf="sae.key === 'retentionRules'" class="externalSAEvalues" [expanded]="true">
+                        <mat-expansion-panel *ngIf="sae.key === 'retentionRules'" class="externalSAEvalues"
+                                             [expanded]="true">
                             <mat-expansion-panel-header>
                                 <mat-panel-title>
-                                    {{'lang.' + sae.key | translate}}
+                                    {{ 'lang.' + sae.key | translate }}
                                 </mat-panel-title>
                             </mat-expansion-panel-header>
-                                <div style="display: flex;">
-                                    <div style="flex: 1;">
-                                        <button mat-raised-button color="primary" (click)="addValue(sae.key)">
-                                            {{'lang.addValue' | translate}}</button>
-                                    </div>
+                            <div style="display: flex;">
+                                <div style="flex: 1;">
+                                    <button mat-raised-button color="primary" (click)="addValue(sae.key)">
+                                        {{ 'lang.addValue' | translate }}
+                                    </button>
                                 </div>
-                                <div *ngIf="retentionRules.length > 0" class="col-md-12">
+                            </div>
+                            <div *ngIf="retentionRules.length > 0" class="col-md-12">
                                     <span *ngFor="let rule of retentionRules;let i=index;">
                                         <div class="form-group">
                                             <div class="col-md-6">
                                                 <mat-form-field floatLabel="never" *ngIf="rule.label !== null">
-                                                    <input required matInput [(ngModel)]="rule.id" [placeholder]="'lang.id' | translate">
+                                                    <input required matInput [(ngModel)]="rule.id"
+                                                           [placeholder]="'lang.id' | translate">
                                                 </mat-form-field>
                                             </div>
                                             <div class="col-md-6">
                                                 <mat-form-field floatLabel="never" *ngIf="rule.label !== null">
-                                                    <input required matInput [(ngModel)]="rule.label" [placeholder]="'lang.label' | translate">
-                                                    <button color="warn" mat-icon-button matSuffix (click)="removeField(i, sae.key)"
-                                                        [title]="'lang.delete' | translate" [disabled]="retentionRules.length === 1">
+                                                    <input required matInput [(ngModel)]="rule.label"
+                                                           [placeholder]="'lang.label' | translate">
+                                                    <button color="warn" mat-icon-button matSuffix
+                                                            (click)="removeField(i, sae.key)"
+                                                            [title]="'lang.delete' | translate"
+                                                            [disabled]="retentionRules.length === 1">
                                                         <mat-icon class="fa fa-trash"></mat-icon>
                                                     </button>
                                                 </mat-form-field>
@@ -246,33 +352,39 @@
                                         </div>
 
                                     </span>
-                                </div>
+                            </div>
                         </mat-expansion-panel>
-                        <mat-expansion-panel *ngIf="sae.key === 'archiveEntities'" class="externalSAEvalues" [expanded]="false">
+                        <mat-expansion-panel *ngIf="sae.key === 'archiveEntities'" class="externalSAEvalues"
+                                             [expanded]="false">
                             <mat-expansion-panel-header>
                                 <mat-panel-title>
-                                    {{'lang.' + sae.key | translate}}
+                                    {{ 'lang.' + sae.key | translate }}
                                 </mat-panel-title>
                             </mat-expansion-panel-header>
-                                <div style="display: flex;">
-                                    <div style="flex: 1;">
-                                        <button mat-raised-button color="primary" (click)="addValue(sae.key)">
-                                            {{'lang.addValue' | translate}}</button>
-                                    </div>
+                            <div style="display: flex;">
+                                <div style="flex: 1;">
+                                    <button mat-raised-button color="primary" (click)="addValue(sae.key)">
+                                        {{ 'lang.addValue' | translate }}
+                                    </button>
                                 </div>
-                                <div *ngIf="archiveEntities.length > 0" class="col-md-12">
+                            </div>
+                            <div *ngIf="archiveEntities.length > 0" class="col-md-12">
                                     <span *ngFor="let rule of archiveEntities;let i=index;">
                                         <div class="form-group">
                                             <div class="col-md-6">
                                                 <mat-form-field floatLabel="never" *ngIf="rule.label !== null">
-                                                    <input required matInput [(ngModel)]="rule.id" [placeholder]="'lang.id' | translate">
+                                                    <input required matInput [(ngModel)]="rule.id"
+                                                           [placeholder]="'lang.id' | translate">
                                                 </mat-form-field>
                                             </div>
                                             <div class="col-md-6">
                                                 <mat-form-field floatLabel="never" *ngIf="rule.label !== null">
-                                                    <input required matInput [(ngModel)]="rule.label" [placeholder]="'lang.label' | translate">
-                                                    <button color="warn" mat-icon-button matSuffix (click)="removeField(i, sae.key)"
-                                                        [title]="'lang.delete' | translate" [disabled]="archiveEntities.length === 1">
+                                                    <input required matInput [(ngModel)]="rule.label"
+                                                           [placeholder]="'lang.label' | translate">
+                                                    <button color="warn" mat-icon-button matSuffix
+                                                            (click)="removeField(i, sae.key)"
+                                                            [title]="'lang.delete' | translate"
+                                                            [disabled]="archiveEntities.length === 1">
                                                         <mat-icon class="fa fa-trash"></mat-icon>
                                                     </button>
                                                 </mat-form-field>
@@ -280,33 +392,39 @@
                                         </div>
 
                                     </span>
-                                </div>
+                            </div>
                         </mat-expansion-panel>
-                        <mat-expansion-panel *ngIf="sae.key === 'archivalAgreements'" class="externalSAEvalues" [expanded]="false">
+                        <mat-expansion-panel *ngIf="sae.key === 'archivalAgreements'" class="externalSAEvalues"
+                                             [expanded]="false">
                             <mat-expansion-panel-header>
                                 <mat-panel-title>
-                                    {{'lang.' + sae.key | translate}}
+                                    {{ 'lang.' + sae.key | translate }}
                                 </mat-panel-title>
                             </mat-expansion-panel-header>
-                                <div style="display: flex;">
-                                    <div style="flex: 1;">
-                                        <button mat-raised-button color="primary" (click)="addValue(sae.key)">
-                                            {{'lang.addValue' | translate}}</button>
-                                    </div>
+                            <div style="display: flex;">
+                                <div style="flex: 1;">
+                                    <button mat-raised-button color="primary" (click)="addValue(sae.key)">
+                                        {{ 'lang.addValue' | translate }}
+                                    </button>
                                 </div>
-                                <div *ngIf="archivalAgreements.length > 0" class="col-md-12">
+                            </div>
+                            <div *ngIf="archivalAgreements.length > 0" class="col-md-12">
                                     <span *ngFor="let rule of archivalAgreements;let i=index;">
                                         <div class="form-group">
                                             <div class="col-md-6">
                                                 <mat-form-field floatLabel="never" *ngIf="rule.label !== null">
-                                                    <input required matInput [(ngModel)]="rule.id" [placeholder]="'lang.id' | translate">
+                                                    <input required matInput [(ngModel)]="rule.id"
+                                                           [placeholder]="'lang.id' | translate">
                                                 </mat-form-field>
                                             </div>
                                             <div class="col-md-6">
                                                 <mat-form-field floatLabel="never" *ngIf="rule.label !== null">
-                                                    <input required matInput [(ngModel)]="rule.label" [placeholder]="'lang.label' | translate">
-                                                    <button color="warn" mat-icon-button matSuffix (click)="removeField(i, sae.key)"
-                                                        [title]="'lang.delete' | translate" [disabled]="archivalAgreements.length === 1">
+                                                    <input required matInput [(ngModel)]="rule.label"
+                                                           [placeholder]="'lang.label' | translate">
+                                                    <button color="warn" mat-icon-button matSuffix
+                                                            (click)="removeField(i, sae.key)"
+                                                            [title]="'lang.delete' | translate"
+                                                            [disabled]="archivalAgreements.length === 1">
                                                         <mat-icon class="fa fa-trash"></mat-icon>
                                                     </button>
                                                 </mat-form-field>
@@ -314,14 +432,15 @@
                                         </div>
 
                                     </span>
-                                </div>
+                            </div>
                         </mat-expansion-panel>
                     </div>
                 </ng-container>
                 <div class="form-group">
                     <div class="col-sm-12" style="text-align:center;">
-                        <button *ngIf="saeEnabled" mat-raised-button color="primary" [disabled]="loading || !allValid()" (click)="saveSaeConfig()">
-                            {{( saeEnabled === 'maarchRM' ? 'lang.validateConfig' : 'lang.validate') | translate}}
+                        <button *ngIf="saeEnabled" mat-raised-button color="primary" [disabled]="loading || !allValid()"
+                                (click)="saveSaeConfig()">
+                            {{ (saeEnabled === 'maarchRM' ? 'lang.validateConfig' : 'lang.validate') | translate }}
                         </button>
                     </div>
                 </div>

@@ -21,7 +21,7 @@ class CannotAccessOtherUsersSignaturesProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Access Denied. You do not have permission to access other users signatures.",
+            _ACCESS_DENIED_OTHER_SIGNATURES,
             400
         );
     }

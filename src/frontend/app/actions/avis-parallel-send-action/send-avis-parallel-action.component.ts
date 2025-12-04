@@ -11,6 +11,7 @@ import { AvisWorkflowComponent } from '../../avis/avis-workflow.component';
 import { HeaderService } from '@service/header.service';
 import { SessionStorageService } from '@service/session-storage.service';
 import { AlertComponent } from '@plugins/modal/alert.component';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'send-avis-parallel-action.component.html',
@@ -52,7 +53,7 @@ export class SendAvisParallelComponent implements AfterViewInit {
         public headerService: HeaderService,
         public dialog: MatDialog,
         public functions: FunctionsService,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         private sessionStorage: SessionStorageService
     ) { }
 
@@ -65,8 +66,8 @@ export class SendAvisParallelComponent implements AfterViewInit {
             if (this.appAvisWorkflow.emptyWorkflow()) {
                 this.appAvisWorkflow.loadDefaultWorkflow(this.data.resIds[0]);
             }
-            const userId: number = parseInt(this.data.userId, 10);
-            this.delegation.isDelegated = userId !== this.headerService.user.id ? true : false;
+            const userId: number = parseInt(this.data.userId.toString(), 10);
+            this.delegation.isDelegated = userId !== this.headerService.user.id;
             if (this.delegation.isDelegated && !this.noResourceToProcess) {
                 this.http.get('../rest/users/' + userId).pipe(
                     tap((user: any) => {

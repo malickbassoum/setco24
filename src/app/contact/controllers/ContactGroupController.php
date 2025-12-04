@@ -30,9 +30,10 @@ use User\models\UserModel;
 class ContactGroupController
 {
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -79,9 +80,9 @@ class ContactGroupController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -148,8 +149,8 @@ class ContactGroupController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -196,9 +197,9 @@ class ContactGroupController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -257,9 +258,9 @@ class ContactGroupController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -291,9 +292,9 @@ class ContactGroupController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -355,8 +356,8 @@ class ContactGroupController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -451,9 +452,9 @@ class ContactGroupController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -521,7 +522,7 @@ class ContactGroupController
                 'fields'       => $fields,
                 'where'        => $where,
                 'data'         => $data,
-                'fieldsNumber' => 14,
+                'fieldsNumber' => 15,
             ]);
 
             $rawCorrespondents = ContactGroupListModel::getWithCorrespondents([
@@ -558,7 +559,8 @@ class ContactGroupController
                         'address_town',
                         'address_postcode',
                         'sector',
-                        'enabled'
+                        'enabled',
+                        'is_confidential'
                     ],
                     'id'     => $correspondent['correspondent_id']
                 ]);
@@ -621,9 +623,9 @@ class ContactGroupController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -704,9 +706,9 @@ class ContactGroupController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -763,8 +765,8 @@ class ContactGroupController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -814,9 +816,10 @@ class ContactGroupController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getCorrespondents(Request $request, Response $response): Response
     {
@@ -859,7 +862,7 @@ class ContactGroupController
         $where[] = 'correspondent_type = ?';
         $data[] = $queryParams['correspondentId'];
         $data[] = $queryParams['correspondentType'];
-        $contactsgroupsWhereContactIs = ContactGroupModel::getWithList(
+        $contactsGroupsWhereContactIs = ContactGroupModel::getWithList(
             [
                 'select' => ['contacts_groups.id', 'contacts_groups.label', 'contacts_groups.owner'],
                 'where'  => $where,
@@ -867,7 +870,7 @@ class ContactGroupController
             ]
         );
         $contactsGroups = [];
-        foreach ($contactsgroupsWhereContactIs as $value) {
+        foreach ($contactsGroupsWhereContactIs as $value) {
             $canUpdateCorrespondents = false;
             if ($hasAdmin || $hasPrivilege || $value['owner'] == $GLOBALS['id']) {
                 $canUpdateCorrespondents = true;
@@ -884,8 +887,9 @@ class ContactGroupController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return bool
+     * @throws Exception
      */
     private static function hasRightById(array $args): bool
     {
@@ -915,8 +919,9 @@ class ContactGroupController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return bool
+     * @throws Exception
      */
     private static function hasHighRights(array $args): bool
     {

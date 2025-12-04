@@ -1,16 +1,17 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Router, ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatSidenav } from '@angular/material/sidenav';
 import { HeaderService } from '@service/header.service';
 import { AppService } from '@service/app.service';
-import { tap, catchError } from 'rxjs/operators';
+import { catchError, tap } from 'rxjs/operators';
 import { FunctionsService } from '@service/functions.service';
 import { NgForm, UntypedFormControl } from '@angular/forms';
 import { ActionPagesService } from '@service/actionPages.service';
 import { Observable, of } from 'rxjs';
+import { ActionAdminInfoInterface, ActionPagesInterface } from '@models/actions.model';
 
 
 @Component({
@@ -24,9 +25,9 @@ export class ActionAdministrationComponent implements OnInit {
 
     today: Date = new Date();
     creationMode: boolean;
-    action: any = {};
+    action: ActionAdminInfoInterface = null;
     statuses: any[] = [];
-    actionPages: any[] = [];
+    actionPages: ActionPagesInterface[] = [];
     categoriesList: any[] = [];
     keywordsList: any[] = [];
 
@@ -42,6 +43,9 @@ export class ActionAdministrationComponent implements OnInit {
     keepDestForRedirection: boolean;
     keepCopyForRedirection: boolean;
     keepOtherRoleForRedirection: boolean;
+    filterAbsentUsers: boolean;
+    inSignatureBook: boolean = false;
+    digitalCertificateByDefault: boolean = true;
 
     availableFillCustomFields: Array<any> = [];
     fillcustomFieldsFormControl = new UntypedFormControl({ value: '', disabled: false });
@@ -63,7 +67,7 @@ export class ActionAdministrationComponent implements OnInit {
 
     intermediateStatusActions = ['sendToRecordManagement', 'sendToExternalSignatureBook', 'send_to_visa', 'visa_workflow', 'send_shipping'];
 
-    mailevaStatus: any[] = [
+    mailevaStatus: { id: string, label: string, actionStatus: string, disabled: boolean }[] = [
         {
             id: 'ON_STATUS_ACCEPTED',
             label: this.translate.instant('lang.ON_STATUS_ACCEPTED'),
@@ -107,7 +111,8 @@ export class ActionAdministrationComponent implements OnInit {
         private headerService: HeaderService,
         public appService: AppService,
         public functions: FunctionsService,
-        public actionPagesService: ActionPagesService) { }
+        public actionPagesService: ActionPagesService) {
+    }
 
     ngOnInit(): void {
         this.loading = true;
@@ -135,8 +140,8 @@ export class ActionAdministrationComponent implements OnInit {
                         this.actionPages = this.actionPagesService.getAllActionPages();
                         this.actionPages.map(action => action.category).filter((cat, index, self) => self.indexOf(cat) === index).forEach(element => {
                             this.group.push({
-                                id : element,
-                                label : this.translate.instant('lang.' + element)
+                                id: element,
+                                label: this.translate.instant('lang.' + element)
                             });
                         });
 
@@ -154,7 +159,7 @@ export class ActionAdministrationComponent implements OnInit {
                 this.http.get('../rest/actions/' + params['id'])
                     .subscribe(async (data: any) => {
                         this.action = data.action;
-                        const currentAction = this.actionPagesService.getActionPageByComponent(this.action.component);
+                        const currentAction: ActionPagesInterface = this.actionPagesService.getActionPageByComponent(this.action.component);
                         this.action.actionPageId = currentAction?.id;
                         this.selectActionPageId.setValue(this.action.actionPageId);
                         this.selectStatusId.setValue(this.action.id_status);
@@ -166,8 +171,8 @@ export class ActionAdministrationComponent implements OnInit {
                         this.actionPages = this.actionPagesService.getAllActionPages();
                         this.actionPages.map(action => action.category).filter((cat, index, self) => self.indexOf(cat) === index).forEach(element => {
                             this.group.push({
-                                id : element,
-                                label : this.translate.instant('lang.' + element)
+                                id: element,
+                                label: this.translate.instant('lang.' + element)
                             });
                         });
                         this.keywordsList = data.keywordsList;
@@ -175,7 +180,10 @@ export class ActionAdministrationComponent implements OnInit {
                         await this.getCustomFields();
                         this.loading = false;
                         if (this.action.actionPageId === 'confirm_status') {
-                            this.customFieldsFormControl = new UntypedFormControl({ value: this.action.parameters.fillRequiredFields, disabled: false });
+                            this.customFieldsFormControl = new UntypedFormControl({
+                                value: this.action.parameters.fillRequiredFields,
+                                disabled: false
+                            });
                             this.selectedFieldItems.selectedFieldsId = [];
                             if (this.action.parameters.fillRequiredFields) {
                                 this.selectedFieldItems.selectedFieldsId = this.action.parameters.fillRequiredFields;
@@ -191,11 +199,14 @@ export class ActionAdministrationComponent implements OnInit {
                                                 availableElement.selectedValues = new Date();
                                             } else if (this.functions.formatDateObjectToDateString(new Date()) === this.functions.formatDateObjectToDateString(new Date(element.value))) {
                                                 availableElement.today = true;
-                                            } else{
+                                            } else {
                                                 availableElement.today = false;
                                             }
                                         } else if (['contact', 'banAutocomplete'].includes(availableElement.type)) {
-                                            availableElement.formControl = new UntypedFormControl({ value: element.value, disabled: false });
+                                            availableElement.formControl = new UntypedFormControl({
+                                                value: element.value,
+                                                disabled: false
+                                            });
                                         }
 
                                         this.selectedFieldItems.selectedFieldsValue.push(availableElement);
@@ -204,7 +215,10 @@ export class ActionAdministrationComponent implements OnInit {
                                 });
                             });
                         } else if (this.action.actionPageId === 'close_mail') {
-                            this.customFieldsFormControl = new UntypedFormControl({ value: this.action.parameters.requiredFields, disabled: false });
+                            this.customFieldsFormControl = new UntypedFormControl({
+                                value: this.action.parameters.requiredFields,
+                                disabled: false
+                            });
                             this.selectedFieldsId = [];
                             if (this.action.parameters.requiredFields) {
                                 this.selectedFieldsId = this.action.parameters.requiredFields;
@@ -220,7 +234,7 @@ export class ActionAdministrationComponent implements OnInit {
                         } else if (this.action.actionPageId === 'create_acknowledgement_receipt') {
                             this.arMode = this.action.parameters.mode;
                             this.canAddCopies = this.action.parameters.canAddCopies;
-                        }  else if (this.action.actionPageId === 'send_shipping') {
+                        } else if (this.action.actionPageId === 'send_shipping') {
                             if (!this.functions.empty(this.action.parameters.intermediateStatus)) {
                                 this.selectIntermidiateStatusId.setValue(this.action.parameters.intermediateStatus.actionStatus);
                                 this.selectSuccessStatusId.setValue(this.action.parameters.finalStatus.actionStatus);
@@ -238,6 +252,9 @@ export class ActionAdministrationComponent implements OnInit {
                             this.keepDestForRedirection = this.action.parameters.keepDestForRedirection;
                             this.keepCopyForRedirection = this.action.parameters.keepCopyForRedirection;
                             this.keepOtherRoleForRedirection = this.action.parameters.keepOtherRoleForRedirection;
+                            this.filterAbsentUsers = this.action.parameters.filterAbsentUsers ?? false;
+                            this.digitalCertificateByDefault = this.action.parameters.digitalCertificateByDefault ?? true;
+                            this.inSignatureBook = this.action.parameters.inSignatureBook ?? false;
                         }
                     });
             }
@@ -247,6 +264,8 @@ export class ActionAdministrationComponent implements OnInit {
     getCustomFields() {
         this.action.actionPageId = this.selectActionPageId.value;
         this.action.actionPageGroup = this.actionPages.filter(action => action.id === this.action.actionPageId)[0]?.category;
+
+        this.digitalCertificateByDefault = this.creationMode && this.action.actionPageId === 'visa_workflow';
 
         if (this.action.actionPageGroup === 'registeredMail') {
             this.action.actionCategories = ['registeredMail'];
@@ -317,13 +336,16 @@ export class ActionAdministrationComponent implements OnInit {
 
         const checkField = this.selectedFieldItems.selectedFieldsId.find((field: any) => field.id === this.fillcustomFieldsFormControl.value);
         if (!this.functions.empty(this.selectedValue) && this.functions.empty(checkField) &&
-            this.selectedFieldItems.selectedFieldsId.indexOf(this.fillcustomFieldsFormControl.value) < 0 ) {
+            this.selectedFieldItems.selectedFieldsId.indexOf(this.fillcustomFieldsFormControl.value) < 0) {
 
             this.selectedValue.selectedValues = null;
             if (this.selectedValue.type === 'date') {
                 this.selectedValue.today = false;
             } else if (['contact', 'banAutocomplete'].includes(this.selectedValue.type)) {
-                this.selectedValue.formControl = new UntypedFormControl({ value: this.selectedValue.selectedValues, disabled: false });
+                this.selectedValue.formControl = new UntypedFormControl({
+                    value: this.selectedValue.selectedValues,
+                    disabled: false
+                });
             }
             this.selectedFieldItems.selectedFieldsValue.push(this.selectedValue);
             this.selectedFieldItems.selectedFieldsId.push(this.fillcustomFieldsFormControl.value);
@@ -419,10 +441,18 @@ export class ActionAdministrationComponent implements OnInit {
         if (!this.functions.empty(fieldItemValue.selectedValues)) {
             const contactExist = fieldItemValue.selectedValues.find((elem: any) => elem.id === contact.id && elem.type === contact.type);
             if (this.functions.empty(contactExist)) {
-                fieldItemValue.selectedValues.push({ id: contact.id, type: contact.type, label: arrInfo.filter(info => !this.functions.empty(info)).join(' ') });
+                fieldItemValue.selectedValues.push({
+                    id: contact.id,
+                    type: contact.type,
+                    label: arrInfo.filter(info => !this.functions.empty(info)).join(' ')
+                });
             }
         } else {
-            fieldItemValue.selectedValues = [{ id: contact.id, type: contact.type, label: arrInfo.filter(info => !this.functions.empty(info)).join(' ') }];
+            fieldItemValue.selectedValues = [{
+                id: contact.id,
+                type: contact.type,
+                label: arrInfo.filter(info => !this.functions.empty(info)).join(' ')
+            }];
         }
     }
 
@@ -488,7 +518,7 @@ export class ActionAdministrationComponent implements OnInit {
         } else if (this.action.actionPageId === 'close_mail') {
             this.action.parameters = { requiredFields: this.selectedFieldsId };
         } else if (this.action.actionPageId === 'create_acknowledgement_receipt') {
-            this.action.parameters = { mode: this.arMode, canAddCopies : this.canAddCopies };
+            this.action.parameters = { mode: this.arMode, canAddCopies: this.canAddCopies };
         } else if (this.action.actionPageId === 'send_shipping') {
             const intermediateStatus = {
                 actionStatus: this.selectIntermidiateStatusId.value,
@@ -508,17 +538,28 @@ export class ActionAdministrationComponent implements OnInit {
                 errorStatus: errorStatus
             };
         } else if (this.intermediateStatusActions.indexOf(this.action.actionPageId) !== -1) {
-            this.action.parameters = { successStatus: this.successStatus, errorStatus: this.errorStatus, lockVisaCircuit: this.lockVisaCircuit, keepDestForRedirection: this.keepDestForRedirection, keepCopyForRedirection: this.keepCopyForRedirection, keepOtherRoleForRedirection: this.keepOtherRoleForRedirection };
+            this.action.parameters = {
+                successStatus: this.successStatus,
+                errorStatus: this.errorStatus,
+                lockVisaCircuit: this.lockVisaCircuit,
+                keepDestForRedirection: this.keepDestForRedirection,
+                keepCopyForRedirection: this.keepCopyForRedirection,
+                keepOtherRoleForRedirection: this.keepOtherRoleForRedirection,
+                digitalCertificateByDefault: this.digitalCertificateByDefault ?? true,
+                inSignatureBook: this.action.parameters.inSignatureBook ?? false,
+            };
         }
         this.action.action_page = this.action.actionPageId;
         this.action.component = this.actionPagesService.getAllActionPages(this.action.actionPageId).component;
         if (this.action.actionPageId !== 'send_to_visa') {
             delete this.action.parameters.lockVisaCircuit;
+            delete this.action.parameters.inSignatureBook;
         }
         if (this.action.actionPageId !== 'redirect') {
             delete this.action.parameters.keepDestForRedirection;
             delete this.action.parameters.keepCopyForRedirection;
             delete this.action.parameters.keepOtherRoleForRedirection;
+            delete this.action.parameters.filterAbsentUsers;
         }
 
         if (this.creationMode) {
@@ -533,29 +574,29 @@ export class ActionAdministrationComponent implements OnInit {
             this.checkSelection(mailevaStatus, 'intermediateStatus');
             this.setIntermediateStatus(mailevaStatus);
             this.finalStatusParams.data.forEach((element: any) => {
-                element.disabled = mailevaStatus.indexOf(element.id) > - 1 || element.disabled ? true : false;
+                element.disabled = !!(mailevaStatus.indexOf(element.id) > -1 || element.disabled);
             });
             this.errorStatusParams.data.forEach((element: any) => {
-                element.disabled = mailevaStatus.indexOf(element.id) > - 1 || element.disabled ? true : false;
+                element.disabled = !!(mailevaStatus.indexOf(element.id) > -1 || element.disabled);
             });
 
         } else if (actionStatus === 'finalStatus') {
             this.checkSelection(mailevaStatus, 'finalStatus');
             this.setFinalStatus(mailevaStatus);
             this.intermediateStatusParams.data.forEach((element: any) => {
-                element.disabled = mailevaStatus.indexOf(element.id) > - 1 || element.disabled  ? true : false;
+                element.disabled = !!(mailevaStatus.indexOf(element.id) > -1 || element.disabled);
             });
             this.errorStatusParams.data.forEach((element: any) => {
-                element.disabled = mailevaStatus.indexOf(element.id) > - 1 || element.disabled  ? true : false;
+                element.disabled = !!(mailevaStatus.indexOf(element.id) > -1 || element.disabled);
             });
         } else if (actionStatus === 'errorStatus') {
             this.checkSelection(mailevaStatus, 'errorStatus');
             this.setErrorStatus(mailevaStatus);
             this.intermediateStatusParams.data.forEach((element: any) => {
-                element.disabled = mailevaStatus.indexOf(element.id) > - 1 || element.disabled  ? true : false;
+                element.disabled = !!(mailevaStatus.indexOf(element.id) > -1 || element.disabled);
             });
             this.finalStatusParams.data.forEach((element: any) => {
-                element.disabled = mailevaStatus.indexOf(element.id) > - 1 || element.disabled  ? true : false;
+                element.disabled = !!(mailevaStatus.indexOf(element.id) > -1 || element.disabled);
             });
         }
     }
@@ -632,19 +673,26 @@ export class ActionAdministrationComponent implements OnInit {
             }
         }
     }
-    toggleVisaCircuit(action: any){
+
+    toggleVisaCircuit(action: ActionAdminInfoInterface) {
         this.lockVisaCircuit = action.parameters.lockVisaCircuit;
     }
-    toogleKeepDest(action: any) {
+
+
+    toogleKeepDest(action: ActionAdminInfoInterface) {
         this.keepDestForRedirection = action.parameters.keepDestForRedirection;
     }
 
-    toogleKeepCop(action: any)  {
+    toogleKeepCop(action: ActionAdminInfoInterface) {
         this.keepCopyForRedirection = action.parameters.keepCopyForRedirection;
     }
 
-    toogleKeepOther(action: any){
+    toogleKeepOther(action: ActionAdminInfoInterface) {
         this.keepOtherRoleForRedirection = action.parameters.keepOtherRoleForRedirection;
+    }
+
+    toogleFilterAbsent(action: ActionAdminInfoInterface) {
+        this.filterAbsentUsers = action.parameters.filterAbsentUsers;
     }
 
     private handleRequestObservable(obs: Observable<any>, successMessage: string): void {

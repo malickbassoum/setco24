@@ -14,39 +14,50 @@
 
 namespace Contact\models;
 
+use Exception;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 
 class ContactGroupModel
 {
-    public static function get(array $args = [])
+    /**
+     * @param array $args
+     * @return array
+     * @throws Exception
+     */
+    public static function get(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($args, ['limit']);
 
         $contactGroups = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['contacts_groups'],
-            'where'     => empty($args['where']) ? [] : $args['where'],
-            'data'      => empty($args['data']) ? [] : $args['data'],
-            'order_by'  => empty($args['orderBy']) ? [] : $args['orderBy'],
-            'limit'     => empty($args['limit']) ? 0 : $args['limit']
+            'select'   => empty($args['select']) ? ['*'] : $args['select'],
+            'table'    => ['contacts_groups'],
+            'where'    => empty($args['where']) ? [] : $args['where'],
+            'data'     => empty($args['data']) ? [] : $args['data'],
+            'order_by' => empty($args['orderBy']) ? [] : $args['orderBy'],
+            'limit'    => empty($args['limit']) ? 0 : $args['limit']
         ]);
 
         return $contactGroups;
     }
 
-    public static function getById(array $args)
+    /**
+     * @param array $args
+     * @return array
+     * @throws Exception
+     */
+    public static function getById(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id']);
         ValidatorModel::intVal($args, ['id']);
         ValidatorModel::arrayType($args, ['select']);
 
         $contactGroup = DatabaseModel::select([
-            'select'    => empty($args['select']) ? ['*'] : $args['select'],
-            'table'     => ['contacts_groups'],
-            'where'     => ['id = ?'],
-            'data'      => [$args['id']]
+            'select' => empty($args['select']) ? ['*'] : $args['select'],
+            'table'  => ['contacts_groups'],
+            'where'  => ['id = ?'],
+            'data'   => [$args['id']]
         ]);
 
         if (empty($contactGroup)) {
@@ -55,7 +66,12 @@ class ContactGroupModel
         return $contactGroup[0];
     }
 
-    public static function create(array $args)
+    /**
+     * @param array $args
+     * @return int
+     * @throws Exception
+     */
+    public static function create(array $args): int
     {
         ValidatorModel::notEmpty($args, ['label', 'description', 'owner']);
         ValidatorModel::stringType($args, ['label', 'description', 'entities']);
@@ -65,33 +81,43 @@ class ContactGroupModel
         DatabaseModel::insert([
             'table'         => 'contacts_groups',
             'columnsValues' => [
-                'id'            => $nextSequenceId,
-                'label'         => $args['label'],
-                'description'   => $args['description'],
-                'entities'      => $args['entities'],
-                'owner'         => $args['owner']
+                'id'          => $nextSequenceId,
+                'label'       => $args['label'],
+                'description' => $args['description'],
+                'entities'    => $args['entities'],
+                'owner'       => $args['owner']
             ]
         ]);
 
         return $nextSequenceId;
     }
 
-    public static function update(array $args)
+    /**
+     * @param array $args
+     * @return true
+     * @throws Exception
+     */
+    public static function update(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['set']);
         ValidatorModel::arrayType($args, ['set']);
 
         DatabaseModel::update([
-            'table'     => 'contacts_groups',
-            'set'       => $args['set'],
-            'where'     => $args['where'],
-            'data'      => $args['data']
+            'table' => 'contacts_groups',
+            'set'   => $args['set'],
+            'where' => $args['where'],
+            'data'  => $args['data']
         ]);
 
         return true;
     }
 
-    public static function delete(array $args)
+    /**
+     * @param array $args
+     * @return true
+     * @throws Exception
+     */
+    public static function delete(array $args): bool
     {
         ValidatorModel::arrayType($args, ['where', 'data']);
 
@@ -104,7 +130,12 @@ class ContactGroupModel
         return true;
     }
 
-    public static function getWithList(array $args = [])
+    /**
+     * @param array $args
+     * @return array
+     * @throws Exception
+     */
+    public static function getWithList(array $args = []): array
     {
         ValidatorModel::arrayType($args, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($args, ['limit']);

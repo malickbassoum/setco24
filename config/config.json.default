@@ -8,10 +8,14 @@
         "maarchDirectory" : "/var/www/html/MaarchCourrier/",
         "customID" : "",
         "maarchUrl" : "https://demo.maarchcourrier.com/",
+        "externalSmtpHostname" : "",
         "lockAdvancedPrivileges" : true,
         "privateKeyPath": "/var/www/html/MaarchCourrier/config/mc_secret.key",
         "plugins": [],
-        "newInternalParaph": false
+        "newInternalParaph": false,
+        "debug": false,
+        "isLegacyConversionEnabled": true,
+        "normalizePdf": false
     },
     "database": [
         {

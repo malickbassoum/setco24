@@ -15,6 +15,7 @@ import { catchError, exhaustMap, filter, map, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ListAdministrationComponent } from './list/list-administration.component';
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { ActionsAdminListInterface } from "@models/actions.model";
 
 declare let $: any;
 
@@ -54,6 +55,11 @@ export class BasketAdministrationComponent implements OnInit {
     langOrderName = [this.translate.instant('lang.ascending'), this.translate.instant('lang.descending')];
     orderColumnsSelected: any[] = [{ 'column': 'res_id', 'order': 'asc' }];
     dataSource: any;
+
+    selectedGroup: any = null;
+    selectedGroupIndex: number = null;
+
+    loadingListAdmin: boolean = false;
 
     constructor(
         public translate: TranslateService,
@@ -130,10 +136,10 @@ export class BasketAdministrationComponent implements OnInit {
                                 });
 
                                 dataGroups.groups.forEach((tmpGroup: any) => {
-                                    tmpGroup.groupActions.forEach((tmpAction: any) => {
-                                        tmpAction.used_in_basketlist = tmpAction.used_in_basketlist === 'Y';
-                                        tmpAction.used_in_action_page = tmpAction.used_in_action_page === 'Y';
-                                        tmpAction.default_action_list = tmpAction.default_action_list === 'Y';
+                                    tmpGroup.groupActions.forEach((tmpAction: ActionsAdminListInterface) => {
+                                        tmpAction.used_in_basketlist = tmpAction.used_in_basketlist as any === 'Y';
+                                        tmpAction.used_in_action_page = tmpAction.used_in_action_page as any === 'Y';
+                                        tmpAction.default_action_list = tmpAction.default_action_list as any === 'Y';
                                     });
                                 });
                                 this.basketGroups = dataGroups.groups;
@@ -226,8 +232,8 @@ export class BasketAdministrationComponent implements OnInit {
     }
 
     setDefaultAction(group: any, action: any) {
-        group.groupActions.forEach((tmpAction: any) => {
-            tmpAction.default_action_list = tmpAction.id === action.id ? true : false;
+        group.groupActions.forEach((tmpAction: ActionsAdminListInterface) => {
+            tmpAction.default_action_list = tmpAction.id === action.id;
         });
         this.addAction(group);
     }
@@ -283,41 +289,51 @@ export class BasketAdministrationComponent implements OnInit {
     }
 
     addAction(group: any) {
-        this.http.put('../rest/baskets/' + this.id + '/groups/' + group.group_id + '/actions', { 'groupActions': group.groupActions })
-            .subscribe(() => {
+        this.http.put('../rest/baskets/' + this.id + '/groups/' + group.group_id + '/actions', { 'groupActions': group.groupActions }).pipe(
+            tap(() => {
                 this.notify.success(this.translate.instant('lang.actionsGroupBasketUpdated'));
                 if (this.signatureBookService.config.isNewInternalParaph && (group.list_event === 'signatureBookAction' || this.listAdmin.selectedListEvent === 'signatureBookAction')) {
                     setTimeout(() => {
+                        this.listAdmin.selectedGroup.groupActions = group.groupActions;
                         this.listAdmin.refreshData('actionAdded', null);
                     }, 10);
                 }
-            }, (err) => {
-                this.notify.error(err.error.errors);
-            });
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     toggleIsSearchBasket(basket: any) {
         basket.isSearchBasket = !basket.isSearchBasket;
         this.basketClone.isSearchBasket = basket.isSearchBasket;
 
-        this.http.put('../rest/baskets/' + this.id, this.basketClone)
-            .subscribe(() => {
+        this.http.put('../rest/baskets/' + this.id, this.basketClone).pipe(
+            tap(() => {
                 this.notify.success(this.translate.instant('lang.basketUpdated'));
-            }, (err) => {
-                this.notify.error(err.error.errors);
-            });
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     toggleFlagNotif(basket: any) {
         basket.flagNotif = !basket.flagNotif;
         this.basketClone.flagNotif = basket.flagNotif;
 
-        this.http.put('../rest/baskets/' + this.id, this.basketClone)
-            .subscribe(() => {
+        this.http.put('../rest/baskets/' + this.id, this.basketClone).pipe(
+            tap(() => {
                 this.notify.success(this.translate.instant('lang.basketUpdated'));
-            }, (err) => {
-                this.notify.error(err.error.errors);
-            });
+            }),
+            catchError((err: any) => {
+                this.notify.handleSoftErrors(err);
+                return of(false);
+            })
+        ).subscribe();
     }
 
     unlinkAction(group: any, action: any) {
@@ -343,6 +359,23 @@ export class BasketAdministrationComponent implements OnInit {
 
     updateGroupInfo(group: any, ev: any) {
         group = ev;
+    }
+
+    onTabChange(index: number): void {
+        this.selectedGroupIndex = index;
+        this.loadingListAdmin = true;
+        if (index > 0) {
+            this.selectedGroup = this.basketGroups[index - 1];
+            setTimeout(() => {
+                this.loadingListAdmin = false;
+            }, 0);
+        }
+    }
+
+    onTabActionsChange(index: number) {
+        if (index === 1) {
+            this.onTabChange(this.selectedGroupIndex);
+        }
     }
 }
 
@@ -622,13 +655,13 @@ export class BasketAdministrationGroupListModalComponent implements OnInit {
         public http: HttpClient,
         private notify: NotificationService,
         @Inject(MAT_DIALOG_DATA) public data: any,
-        public dialogRef: MatDialogRef<BasketAdministrationGroupListModalComponent>) {
-    }
+        public dialogRef: MatDialogRef<BasketAdministrationGroupListModalComponent>)
+    { }
 
     ngOnInit(): void {
         this.http.get('../rest/actions')
             .subscribe((data: any) => {
-                data.actions.forEach((tmpAction: any) => {
+                data.actions.forEach((tmpAction: ActionsAdminListInterface) => {
                     tmpAction.where_clause = '';
                     tmpAction.used_in_basketlist = false;
                     tmpAction.default_action_list = false;

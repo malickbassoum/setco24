@@ -2,8 +2,11 @@ import { Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HeaderService } from './header.service';
 import { FunctionsService } from './functions.service';
+import { PluginManagerService } from "@service/plugin-manager.service";
+import { HttpClient } from '@angular/common/http';
+import { catchError, forkJoin, lastValueFrom, map, of } from 'rxjs';
 
-interface Menu {
+export interface Menu {
     'id': string; // identifier
     'label': string; // title
     'comment': string; // description
@@ -22,6 +25,7 @@ interface Administration {
     'style': string; // icone used interface
     'unit': 'organisation' | 'classement' | 'production' | 'supervision'; // category of administration
     'hasParams': boolean;
+    'subAdminPath'?: string; // Sub admin privilege path
 }
 
 interface Privilege {
@@ -288,7 +292,8 @@ export class PrivilegeService {
             'route': '/administration/registeredMails',
             'unit': 'supervision',
             'style': 'fas fa-dolly-flatbed',
-            'hasParams': false
+            'hasParams': false,
+            'subAdminPath': 'administration/issuingSites'
         },
         {
             'id': 'admin_search',
@@ -306,7 +311,8 @@ export class PrivilegeService {
             'route': '/administration/connections/sso',
             'unit': 'supervision',
             'style': 'fas fa-plug',
-            'hasParams': false
+            'hasParams': false,
+            "subAdminPath": 'administration/connections/proconnect'
         },
         {
             'id': 'admin_attachments',
@@ -333,6 +339,24 @@ export class PrivilegeService {
             'route': '/administration/mercure',
             'unit': 'supervision',
             'style': 'fab fa-phabricator',
+            'hasParams': false
+        },
+        {
+            'id': 'admin_folders',
+            'label': 'lang.adminFolders',
+            'comment': 'lang.adminFoldersDesc',
+            'route': '/administration/folders',
+            'unit': 'supervision',
+            'style': 'fa fa-folder',
+            'hasParams': false
+        },
+        {
+            'id': 'admin_goodflag',
+            'label': 'lang.adminGoodflag',
+            'comment': 'lang.GoodflagDesc',
+            'route': '/administration/goodflag',
+            'unit': 'supervision',
+            'style': 'goodflag',
             'hasParams': false
         }
     ];
@@ -366,13 +390,25 @@ export class PrivilegeService {
             'id': 'create_contacts',
             'label': 'lang.manageCreateContacts',
             'comment': 'lang.manageCreateContactsDesc',
-            'unit': 'application'
+            'unit': 'contact'
         },
         {
             'id': 'update_contacts',
             'label': 'lang.manageUpdateContacts',
             'comment': 'lang.manageUpdateContactsDesc',
-            'unit': 'application'
+            'unit': 'contact'
+        },
+        {
+            'id': 'view_confidential_contact_information',
+            'label': 'lang.viewConfidentialContactInformation',
+            'comment': 'lang.viewConfidentialContactInformationDesc',
+            'unit': 'contact'
+        },
+        {
+            'id': 'update_confidential_contact_information',
+            'label': 'lang.updateConfidentialContactInformation',
+            'comment': 'lang.updateConfidentialContactInformationDesc',
+            'unit': 'contact'
         },
         {
             'id': 'update_diffusion_indexing',
@@ -483,6 +519,12 @@ export class PrivilegeService {
             'unit': 'visaWorkflow'
         },
         {
+            'id': 'download_proof_file',
+            'label': 'lang.downloadProof',
+            'comment': 'lang.downloadProofDesc',
+            'unit': 'visaWorkflow'
+        },
+        {
             'id': 'print_folder_doc',
             'label': 'lang.printFolderDoc',
             'comment': 'lang.printFolderDoc',
@@ -579,6 +621,13 @@ export class PrivilegeService {
             'comment': 'lang.updateResourcesOnlyInVisaWorkflow',
             'unit': 'resources'
         }
+        ,
+        {
+            'id': 'ragtime_plugin',
+            'label': 'lang.activateRagtime',
+            'comment': 'lang.activateRagtime',
+            'unit': 'application'
+        }
     ];
 
     private menus: Menu[] = [
@@ -650,10 +699,13 @@ export class PrivilegeService {
     constructor(
         public translate: TranslateService,
         public headerService: HeaderService,
-        public functions: FunctionsService
-    ) { }
+        public functions: FunctionsService,
+        private pluginManagerService: PluginManagerService,
+        public http: HttpClient
+    ) {
+    }
 
-    getAllPrivileges(getLockedPrivilege: boolean, authMode: string = 'standard') {
+    getAllPrivileges(getLockedPrivilege: boolean, authMode: string = 'standard', groups: any[]): Promise<any[]> {
 
         let priv: any[] = [];
 
@@ -661,9 +713,9 @@ export class PrivilegeService {
         priv = priv.concat(this.administrations.map(elem => elem.id));
         priv = priv.concat(this.menus.map(elem => elem.id));
 
-        priv = priv.filter(elem => this.getExcludePrivilege(getLockedPrivilege, authMode).indexOf(elem) === -1);
+        priv = priv.filter(elem => this.getExcludePrivilege(getLockedPrivilege, authMode, true).indexOf(elem) === -1);
 
-        return priv;
+        return this.getxEcludePrivilegePlugin(priv, groups).then(privileges => privileges);
     }
 
     getAdminMenu(ids: string[] = null) {
@@ -689,12 +741,12 @@ export class PrivilegeService {
     }
 
     getUnitsPrivileges(): Array<string> {
-        return this.privileges.map(elem => elem.unit).filter((elem, pos, arr) => arr.indexOf(elem) === pos);
+        return this.getActivePrivileges().map(elem => elem.unit).filter((elem, pos, arr) => arr.indexOf(elem) === pos);
     }
 
 
     getPrivilegesByUnit(unit: string): Array<Privilege> {
-        return this.privileges.filter(elem => elem.unit === unit);
+        return this.getActivePrivileges().filter((privilege) => this.getExcludePrivilege(false, 'standard').indexOf(privilege.id) === -1).filter(elem => elem.unit === unit);
     }
 
     getMenus(ids: string[] = null): Array<Menu> {
@@ -824,16 +876,16 @@ export class PrivilegeService {
     }
 
     hasCurrentUserPrivilege(privilegeId: string) {
-        let privileges: any[] = [];
+        let privileges: any[];
         if (!this.functions.empty(this.headerService.user.privileges[0]?.service_id)) {
             privileges = this.headerService.user.privileges.map((privilege: any) => privilege.service_id);
         } else {
             privileges = this.headerService.user.privileges;
         }
-        return privileges.indexOf(privilegeId) > -1;
+        return privileges.filter((privilegeId) => this.getExcludePrivilege(true, 'standard').indexOf(privilegeId) === -1).indexOf(privilegeId) > -1;
     }
 
-    private getExcludePrivilege(getLockedPrivilege: boolean, authMode: string) {
+    private getExcludePrivilege(getLockedPrivilege: boolean, authMode: string, initAllPrivileges: boolean = false) {
         let excludePriv = [];
 
         if (!getLockedPrivilege) {
@@ -842,6 +894,41 @@ export class PrivilegeService {
         if (authMode !== 'standard') {
             excludePriv.push('admin_password_rules');
         }
+        if (!this.pluginManagerService.isPluginLoaded('maarch-plugins-ragtime') && !initAllPrivileges) {
+            excludePriv.push('ragtime_plugin');
+        }
         return excludePriv;
+    }
+
+    private async getxEcludePrivilegePlugin(priv: any[], groups: any[]): Promise<any[]> {
+        return new Promise(resolve => {
+            (async () => {
+                const idGroups = groups.map(group => group.id);
+
+                const requestsPrivileges = idGroups.map(id =>
+                    this.http.get(`../rest/groups/${id}/details`).pipe(
+                        map((data: any) => data.group?.privileges ?? []),
+                        catchError(() => of([]))
+                    )
+                );
+
+                if (idGroups.length > 0) {
+                    const results: any[] = await lastValueFrom(forkJoin(requestsPrivileges));
+                    const privilegesGroups = [...new Set(results.reduce((acc, val) => acc.concat(val), []))];
+
+                    if (!privilegesGroups.includes('ragtime_plugin')) {
+                        priv = priv.filter(item => item !== 'ragtime_plugin');
+                    }
+                } else {
+                    // No group No plugin
+                    priv = priv.filter(item => item !== 'ragtime_plugin');
+                }
+                resolve(priv);
+            })();
+        });
+    }
+
+    private getActivePrivileges(): Privilege[] {
+        return this.privileges.filter((privilege) => this.getExcludePrivilege(false, 'standard').indexOf(privilege.id) === -1);
     }
 }

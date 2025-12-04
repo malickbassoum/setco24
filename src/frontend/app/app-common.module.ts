@@ -96,6 +96,9 @@ import { FilterComponent } from '@plugins/select-with-filter/filter/filter.compo
 import { SetPageComponent } from '@plugins/list/set-page/set-page/set-page.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { NgScrollbarModule } from 'ngx-scrollbar';
+import { ScrollableDirective } from '@directives/scrollable.directive';
+
+import { ProfileHistoryComponent } from "@appRoot/profile/history/history.component";
 
 
 @NgModule({
@@ -110,7 +113,7 @@ import { NgScrollbarModule } from 'ngx-scrollbar';
         NotificationModule,
         TranslateModule,
         ColorGithubModule,
-        NgScrollbarModule
+        NgScrollbarModule,
     ],
     declarations: [
         MenuNavComponent,
@@ -170,7 +173,9 @@ import { NgScrollbarModule } from 'ngx-scrollbar';
         SetPageComponent,
         MailEditorComponent,
         SelectWithFilterComponent,
-        FilterComponent
+        FilterComponent,
+        ScrollableDirective,
+        ProfileHistoryComponent
     ],
     exports: [
         CommonModule,
@@ -233,7 +238,9 @@ import { NgScrollbarModule } from 'ngx-scrollbar';
         SelectWithFilterComponent,
         FilterComponent,
         TranslateModule,
-        NgScrollbarModule
+        NgScrollbarModule,
+        ScrollableDirective,
+        ProfileHistoryComponent
     ],
     providers: []
 })

@@ -21,6 +21,7 @@ use Entity\models\ListInstanceModel;
 use Entity\models\ListTemplateItemModel;
 use Entity\models\ListTemplateModel;
 use Exception;
+use Folder\models\EntityFolderModel;
 use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use History\controllers\HistoryController;
@@ -44,8 +45,8 @@ use IndexingModel\models\IndexingModelModel;
 class EntityController
 {
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -61,6 +62,7 @@ class EntityController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getById(Request $request, Response $response, array $args): Response
     {
@@ -137,7 +139,7 @@ class EntityController
 
         $aEntities = EntityModel::getAllowedEntitiesByUserId(['userId' => $GLOBALS['login']]);
         foreach ($aEntities as $aEntity) {
-            if ($aEntity['entity_id'] == $args['id'] && $aEntity['allowed'] == false) {
+            if ($aEntity['entity_id'] == $args['id'] && !$aEntity['allowed']) {
                 return $response->withStatus(403)->withJson(['errors' => 'Entity out of perimeter']);
             }
         }
@@ -174,6 +176,9 @@ class EntityController
                 $entity['listTemplate']['items'] = [];
                 foreach ($listTemplateItems as $listTemplateItem) {
                     if ($listTemplateItem['item_type'] == 'user') {
+                        $primaryEntity = UserModel::getPrimaryEntityById(
+                            ['id' => $listTemplateItem['item_id'], 'select' => ['entities.entity_label']]
+                        );
                         $entity['listTemplate']['items'][$listTemplateItem['item_mode']][] = [
                             'id'                   => $listTemplateItem['item_id'],
                             'type'                 => $listTemplateItem['item_type'],
@@ -181,9 +186,7 @@ class EntityController
                             'labelToDisplay'       => UserModel::getLabelledUserById(
                                 ['id' => $listTemplateItem['item_id']]
                             ),
-                            'descriptionToDisplay' => UserModel::getPrimaryEntityById(
-                                ['id' => $listTemplateItem['item_id'], 'select' => ['entities.entity_label']]
-                            )['entity_label']
+                            'descriptionToDisplay' => $primaryEntity['entity_label'] ?? ''
                         ];
                     } elseif ($listTemplateItem['item_type'] == 'entity') {
                         $entity['listTemplate']['items'][$listTemplateItem['item_mode']][] = [
@@ -201,6 +204,10 @@ class EntityController
                 $entity[$listTemplate['type']] = $listTemplate;
                 $entity[$listTemplate['type']]['items'] = [];
                 foreach ($listTemplateItems as $listTemplateItem) {
+                    $primaryEntity = UserModel::getPrimaryEntityById(
+                        ['id' => $listTemplateItem['item_id'], 'select' => ['entities.entity_label']]
+                    );
+
                     $entity[$listTemplate['type']]['items'][] = [
                         'id'                   => $listTemplateItem['item_id'],
                         'type'                 => $listTemplateItem['item_type'],
@@ -209,9 +216,7 @@ class EntityController
                         'idToDisplay'          => UserModel::getLabelledUserById(
                             ['id' => $listTemplateItem['item_id']]
                         ),
-                        'descriptionToDisplay' => UserModel::getPrimaryEntityById(
-                            ['id' => $listTemplateItem['item_id'], 'select' => ['entities.entity_label']]
-                        )['entity_label']
+                        'descriptionToDisplay' => $primaryEntity['entity_label'] ?? ''
                     ];
                 }
             }
@@ -351,11 +356,11 @@ class EntityController
             'address_country'     => $body['addressCountry'] ?? null,
             'email'               => $body['email'] ?? null,
             'business_id'         => $body['business_id'] ?? null,
-            'parent_entity_id'    => $body['parent_entity_id'],
+            'parent_entity_id'    => $body['parent_entity_id'] ?? null,
             'entity_type'         => $body['entity_type'],
             'ldap_id'             => $body['ldap_id'] ?? null,
             'entity_full_name'    => $body['entity_full_name'] ?? null,
-            'producer_service'    => $body['producerService'],
+            'producer_service'    => $body['producerService'] ?? null,
             'external_id'         => !empty($externalId) ? json_encode($externalId) : '{}',
         ]);
         HistoryController::add([
@@ -412,7 +417,7 @@ class EntityController
 
         $aEntities = EntityModel::getAllowedEntitiesByUserId(['userId' => $GLOBALS['login']]);
         foreach ($aEntities as $aEntity) {
-            if ($aEntity['entity_id'] == $aArgs['id'] && $aEntity['allowed'] == false) {
+            if ($aEntity['entity_id'] == $aArgs['id'] && !$aEntity['allowed']) {
                 return $response->withStatus(403)->withJson(['errors' => 'Entity out of perimeter']);
             }
         }
@@ -525,7 +530,7 @@ class EntityController
 
         $aEntities = EntityModel::getAllowedEntitiesByUserId(['userId' => $GLOBALS['login']]);
         foreach ($aEntities as $aEntity) {
-            if ($aEntity['entity_id'] == $aArgs['id'] && $aEntity['allowed'] == false) {
+            if ($aEntity['entity_id'] == $aArgs['id'] && !$aEntity['allowed']) {
                 return $response->withStatus(403)->withJson(['errors' => 'Entity out of perimeter']);
             }
         }
@@ -555,7 +560,7 @@ class EntityController
             if (!empty($control['errors'])) {
                 return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
             }
-            $entities['deleted'] = $control['deleted'];
+            $entities['deleted'] = $control['deleted'] ?? null;
         }
 
         $templateLists = ListTemplateModel::get(
@@ -587,6 +592,8 @@ class EntityController
         EntityModel::delete(['where' => ['entity_id = ?'], 'data' => [$aArgs['id']]]);
 
         IndexingModelsEntitiesModel::delete(['where' => ['entity_id = ?'], 'data' => [$aArgs['id']]]);
+
+        EntityFolderModel::delete(['where' => ['entity_id = ?'], 'data' => [$entity['id']]]);
 
         HistoryController::add([
             'tableName' => 'entities',
@@ -624,8 +631,8 @@ class EntityController
         $entities = EntityModel::getAllowedEntitiesByUserId(['userId' => $GLOBALS['login']]);
         foreach ($entities as $entity) {
             if (
-                ($entity['entity_id'] == $aArgs['id'] && $entity['allowed'] == false) ||
-                ($entity['entity_id'] == $aArgs['newEntityId'] && $entity['allowed'] == false)
+                ($entity['entity_id'] == $aArgs['id'] && !$entity['allowed']) ||
+                ($entity['entity_id'] == $aArgs['newEntityId'] && !$entity['allowed'])
             ) {
                 return $response->withStatus(403)->withJson(['errors' => 'Entity out of perimeter']);
             }
@@ -637,7 +644,7 @@ class EntityController
             if (!empty($control['errors'])) {
                 return $response->withStatus(400)->withJson(['errors' => $control['errors']]);
             }
-            $entities['deleted'] = $control['deleted'];
+            $entities['deleted'] = $control['deleted'] ?? null;
         }
 
         //Documents
@@ -868,6 +875,7 @@ class EntityController
      * @param Response $response
      * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function getUsersById(Request $request, Response $response, array $aArgs): Response
     {
@@ -897,6 +905,7 @@ class EntityController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getTypes(Request $request, Response $response): Response
     {
@@ -908,6 +917,7 @@ class EntityController
      * @param Response $response
      * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getParentAddress(Request $request, Response $response, array $args): Response
     {
@@ -954,6 +964,7 @@ class EntityController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function export(Request $request, Response $response): Response
     {

@@ -1,3 +1,6 @@
+import { DatePositionInterface } from "./date-position.model";
+import { SignaturePositionInterface } from "./signature-position.model";
+
 export interface UserWorkflowInterface {
     /**
      * User identifier in the external signatory book
@@ -101,17 +104,43 @@ export interface UserWorkflowInterface {
     /**
      * Signature positions
      */
-    signaturePositions?: any[];
+    signaturePositions?: SignaturePositionInterface[];
 
     /**
      * Date positions
      */
-    datePositions?: any[];
+    datePositions?: DatePositionInterface[];
 
     /**
      * Signature modes : 'visa', 'sign'
      */
     signatureModes?: string[];
+
+    /**
+     * User order in workflow list
+     */
+    sequence?: number;
+
+    /**
+     * current role
+     */
+    currentRole?: string;
+
+    /**
+     * Represents the increment or step value
+     */
+    step?: number;
+
+    /**
+     * Indicates whether a signature is required for a specific operation or process.
+     */
+    isSignatureRequired?: boolean;
+
+    isSystem?: boolean;
+
+    externalSignatureBookStatus?: string;
+
+    idToDisplay?: string;
 }
 
 export class UserWorkflow implements UserWorkflowInterface {
@@ -137,6 +166,13 @@ export class UserWorkflow implements UserWorkflowInterface {
     signaturePositions = [];
     datePositions = [];
     signatureModes = ['visa', 'sign'];
+    sequence?: number = null;
+    currentRole?: string = '';
+    step?: number = 1;
+    isSignatureRequired?: boolean = false;
+    isSystem: boolean = false;
+    externalSignatureBookStatus: string = '';
+    idToDisplay: string = '';
 
     constructor(json: any = null) {
         if (json) {

@@ -121,7 +121,7 @@ class FullTextController
 
             $doc = new Zend_Search_Lucene_Document();
 
-            $doc->addField(Zend_Search_Lucene_Field::UnIndexed('Id', (int)$args['resId']));
+            $doc->addField(Zend_Search_Lucene_Field::UnIndexed('Id', strval($args['resId'])));
             $doc->addField(Zend_Search_Lucene_Field::UnStored('contents', $fileContent, 'utf-8'));
 
             $index->addDocument($doc);
@@ -139,10 +139,10 @@ class FullTextController
     }
 
     /**
-     * @param $dir
+     * @param  string  $dir
      * @return bool
      */
-    public static function isDirEmpty($dir): bool
+    public static function isDirEmpty(string $dir): bool
     {
         $dir = opendir($dir);
         $isEmpty = true;
@@ -158,10 +158,11 @@ class FullTextController
     }
 
     /**
-     * @param $fileContent
+     * @param  string  $fileContent
      * @return string
+     * @throws Exception
      */
-    private static function cleanFileContent($fileContent): string
+    private static function cleanFileContent(string $fileContent): string
     {
         $fileContent = TextFormatModel::normalize(['string' => $fileContent]);
         $fileContent = preg_replace('/[[:punct:]]/', ' ', $fileContent);

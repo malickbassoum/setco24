@@ -1,16 +1,16 @@
-import { NgModule, Injectable } from '@angular/core';
+import { APP_INITIALIZER, Injectable, NgModule } from '@angular/core';
 
 import { SharedModule } from './app-common.module';
 import { AppRoutingModule } from './app-routing.module';
 
 import localeFr from '@angular/common/locales/fr';
-import { registerLocaleData } from '@angular/common';
+import { DatePipe, registerLocaleData } from '@angular/common';
 
 import { AdministrationModule } from './administration/administration.module';
 
-import { BrowserModule, HammerGestureConfig, HAMMER_GESTURE_CONFIG } from '@angular/platform-browser';
+import { BrowserModule, HAMMER_GESTURE_CONFIG, HammerGestureConfig } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { InternationalizationModule } from '@service/translate/internationalization.module';
 import { AngularDraggableModule } from 'angular2-draggable';
 
@@ -40,49 +40,92 @@ import { NgxChartsModule } from '@swimlane/ngx-charts';
 
 // ACTIONS
 import { ConfirmActionComponent } from './actions/confirm-action/confirm-action.component';
-import { DisabledBasketPersistenceActionComponent } from './actions/disabled-basket-persistence-action/disabled-basket-persistence-action.component';
-import { EnabledBasketPersistenceActionComponent } from './actions/enabled-basket-persistence-action/enabled-basket-persistence-action.component';
+import {
+    DisabledBasketPersistenceActionComponent
+} from './actions/disabled-basket-persistence-action/disabled-basket-persistence-action.component';
+import {
+    EnabledBasketPersistenceActionComponent
+} from './actions/enabled-basket-persistence-action/enabled-basket-persistence-action.component';
 import { ResMarkAsReadActionComponent } from './actions/res-mark-as-read-action/res-mark-as-read-action.component';
 import { CloseMailActionComponent } from './actions/close-mail-action/close-mail-action.component';
-import { RejectVisaBackToPrevousActionComponent } from './actions/visa-reject-back-to-previous-action/reject-visa-back-to-previous-action.component';
+import {
+    RejectVisaBackToPrevousActionComponent
+} from './actions/visa-reject-back-to-previous-action/reject-visa-back-to-previous-action.component';
 import { ResetVisaActionComponent } from './actions/visa-reset-action/reset-visa-action.component';
 import { InterruptVisaActionComponent } from './actions/visa-interrupt-action/interrupt-visa-action.component';
-import { UpdateAcknowledgementSendDateActionComponent } from './actions/update-acknowledgement-send-date-action/update-acknowledgement-send-date-action.component';
-import { CreateAcknowledgementReceiptActionComponent } from './actions/create-acknowledgement-receipt-action/create-acknowledgement-receipt-action.component';
+import {
+    UpdateAcknowledgementSendDateActionComponent
+} from './actions/update-acknowledgement-send-date-action/update-acknowledgement-send-date-action.component';
+import {
+    CreateAcknowledgementReceiptActionComponent
+} from './actions/create-acknowledgement-receipt-action/create-acknowledgement-receipt-action.component';
 import { CloseAndIndexActionComponent } from './actions/close-and-index-action/close-and-index-action.component';
-import { UpdateDepartureDateActionComponent } from './actions/update-departure-date-action/update-departure-date-action.component';
-import { SendExternalSignatoryBookActionComponent } from './actions/send-external-signatory-book-action/send-external-signatory-book-action.component';
-import { SendExternalNoteBookActionComponent } from './actions/send-external-note-book-action/send-external-note-book-action.component';
-import { XParaphComponent } from './actions/send-external-signatory-book-action/x-paraph/x-paraph.component';
-import { MaarchParaphComponent } from './actions/send-external-signatory-book-action/maarch-paraph/maarch-paraph.component';
-import { SignaturePositionComponent } from './actions/send-external-signatory-book-action/maarch-paraph/signature-position/signature-position.component';
-import { DateOptionModalComponent } from './actions/send-external-signatory-book-action/maarch-paraph/signature-position/dateOption/date-option-modal.component';
+import {
+    UpdateDepartureDateActionComponent
+} from './actions/update-departure-date-action/update-departure-date-action.component';
+import {
+    SendExternalSignatoryBookActionComponent
+} from './actions/send-external-signatory-book-action/send-external-signatory-book-action.component';
+import {
+    SendExternalNoteBookActionComponent
+} from './actions/send-external-note-book-action/send-external-note-book-action.component';
+import {
+    MaarchParaphComponent
+} from './actions/send-external-signatory-book-action/maarch-paraph/maarch-paraph.component';
+import { SignaturePositionComponent } from './visa/signature-position/signature-position.component';
+import { DateOptionModalComponent } from './visa/signature-position/dateOption/date-option-modal.component';
 import { IParaphComponent } from './actions/send-external-signatory-book-action/i-paraph/i-paraph.component';
 import { IxbusParaphComponent } from './actions/send-external-signatory-book-action/ixbus-paraph/ixbus-paraph.component';
 import { FastParaphComponent } from './actions/send-external-signatory-book-action/fast-paraph/fast-paraph.component';
 import { ViewDocActionComponent } from './actions/view-doc-action/view-doc-action.component';
 import { RedirectActionComponent } from './actions/redirect-action/redirect-action.component';
 import { SendShippingActionComponent } from './actions/send-shipping-action/send-shipping-action.component';
-import { RedirectInitiatorEntityActionComponent } from './actions/redirect-initiator-entity-action/redirect-initiator-entity-action.component';
-import { closeMailWithAttachmentsOrNotesActionComponent } from './actions/close-mail-with-attachments-or-notes-action/close-mail-with-attachments-or-notes-action.component';
-import { SendSignatureBookActionComponent } from './actions/visa-send-signature-book-action/send-signature-book-action.component';
-import { ContinueAvisCircuitActionComponent } from './actions/avis-continue-circuit-action/continue-avis-circuit-action.component';
+import {
+    RedirectInitiatorEntityActionComponent
+} from './actions/redirect-initiator-entity-action/redirect-initiator-entity-action.component';
+import {
+    closeMailWithAttachmentsOrNotesActionComponent
+} from './actions/close-mail-with-attachments-or-notes-action/close-mail-with-attachments-or-notes-action.component';
+import {
+    SendSignatureBookActionComponent
+} from './actions/visa-send-signature-book-action/send-signature-book-action.component';
+import {
+    ContinueAvisCircuitActionComponent
+} from './actions/avis-continue-circuit-action/continue-avis-circuit-action.component';
 import { SendAvisWorkflowComponent } from './actions/avis-workflow-send-action/send-avis-workflow-action.component';
 import { SendAvisParallelComponent } from './actions/avis-parallel-send-action/send-avis-parallel-action.component';
 import { GiveAvisParallelActionComponent } from './actions/avis-give-parallel-action/give-avis-parallel-action.component';
-import { ValidateAvisParallelComponent } from './actions/avis-parallel-validate-action/validate-avis-parallel-action.component';
+import {
+    ValidateAvisParallelComponent
+} from './actions/avis-parallel-validate-action/validate-avis-parallel-action.component';
 import { ReconcileActionComponent } from './actions/reconciliation-action/reconcile-action.component';
 import { SendAlfrescoActionComponent } from './actions/send-alfresco-action/send-alfresco-action.component';
 import { SendMultigestActionComponent } from './actions/send-multigest-action/send-multigest-action.component';
-import { SaveRegisteredMailActionComponent } from './actions/save-registered-mail-action/save-registered-mail-action.component';
-import { SaveAndIndexRegisteredMailActionComponent } from './actions/save-and-index-registered-mail-action/save-and-index-registered-mail-action.component';
-import { SaveAndPrintRegisteredMailActionComponent } from './actions/save-and-print-registered-mail-action/save-and-print-registered-mail-action.component';
-import { PrintRegisteredMailActionComponent } from './actions/print-registered-mail-action/print-registered-mail-action.component';
+import {
+    SaveRegisteredMailActionComponent
+} from './actions/save-registered-mail-action/save-registered-mail-action.component';
+import {
+    SaveAndIndexRegisteredMailActionComponent
+} from './actions/save-and-index-registered-mail-action/save-and-index-registered-mail-action.component';
+import {
+    SaveAndPrintRegisteredMailActionComponent
+} from './actions/save-and-print-registered-mail-action/save-and-print-registered-mail-action.component';
+import {
+    PrintRegisteredMailActionComponent
+} from './actions/print-registered-mail-action/print-registered-mail-action.component';
 import { PrintDepositListActionComponent } from './actions/print-deposit-list-action/print-deposit-list-action.component';
-import { SendToRecordManagementComponent } from './actions/send-to-record-management-action/send-to-record-management.component';
-import { CheckReplyRecordManagementComponent } from './actions/check-reply-record-management-action/check-reply-record-management.component';
-import { ResetRecordManagementComponent } from './actions/reset-record-management-action/reset-record-management.component';
-import { CheckAcknowledgmentRecordManagementComponent } from './actions/check-acknowledgment-record-management-action/check-acknowledgment-record-management.component';
+import {
+    SendToRecordManagementComponent
+} from './actions/send-to-record-management-action/send-to-record-management.component';
+import {
+    CheckReplyRecordManagementComponent
+} from './actions/check-reply-record-management-action/check-reply-record-management.component';
+import {
+    ResetRecordManagementComponent
+} from './actions/reset-record-management-action/reset-record-management.component';
+import {
+    CheckAcknowledgmentRecordManagementComponent
+} from './actions/check-acknowledgment-record-management-action/check-acknowledgment-record-management.component';
 
 // PROCESS
 import { ProcessComponent } from './process/process.component';
@@ -96,19 +139,25 @@ import { AttachmentsResumeComponent } from './attachments/attachments-resume/att
 import { MailResumeComponent } from './mail/mail-resume/mail-resume.component';
 import { SentResourceListComponent } from './sentResource/sent-resource-list.component';
 import { SentResourcePageComponent } from './sentResource/sent-resource-page/sent-resource-page.component';
-import { SentNumericPackagePageComponent } from './sentResource/sent-numeric-package-page/sent-numeric-package-page.component';
+import {
+    SentNumericPackagePageComponent
+} from './sentResource/sent-numeric-package-page/sent-numeric-package-page.component';
 import { ThesaurusModalComponent } from './tag/indexing/thesaurus/thesaurus-modal.component';
 import { SelectIndexingModelComponent } from './indexation/select-indexing-model/select-indexing-model.component';
 import { FilterToolComponent } from './search/filter-tool/filter-tool.component';
 import { TechnicalInformationComponent } from './indexation/technical-information/technical-information.component';
-import { IndexingModelValuesSelectorComponent } from './administration/indexingModel/valuesSelector/values-selector.component';
+import {
+    IndexingModelValuesSelectorComponent
+} from './administration/indexingModel/valuesSelector/values-selector.component';
 
 import { SearchComponent } from './search/search.component';
 import { SearchResultListComponent } from './search/result-list/search-result-list.component';
 import { AboutUsComponent } from './about-us.component';
 import { ActivateUserComponent } from './activate-user.component';
 import { AddAvisModelModalComponent } from './avis/addAvisModel/add-avis-model-modal.component';
-import { AddPrivateIndexingModelModalComponent } from './indexation/private-indexing-model/add-private-indexing-model-modal.component';
+import {
+    AddPrivateIndexingModelModalComponent
+} from './indexation/private-indexing-model/add-private-indexing-model-modal.component';
 import { AddSearchTemplateModalComponent } from './search/criteria-tool/search-template/search-template-modal.component';
 import { AddVisaModelModalComponent } from './visa/addVisaModel/add-visa-model-modal.component';
 import { AttachmentCreateComponent } from './attachments/attachment-create/attachment-create.component';
@@ -128,11 +177,16 @@ import { HomeComponent } from './home/home.component';
 import { LoginComponent } from './login/login.component';
 import { MaarchParapheurListComponent } from './home/maarch-parapheur/maarch-parapheur-list.component';
 import { PanelFolderComponent } from './folder/panel/panel-folder.component';
-import { PasswordModificationComponent, InfoChangePasswordModalComponent, } from './login/passwordModification/password-modification.component';
+import {
+    InfoChangePasswordModalComponent,
+    PasswordModificationComponent,
+} from './login/passwordModification/password-modification.component';
 import { PrintSeparatorComponent } from './separator/print-separator/print-separator.component';
 import { ProfileComponent } from './profile/profile.component';
 import { AbsModalComponent } from './profile/absModal/abs-modal.component';
-import { RedirectIndexingModelComponent } from './administration/indexingModel/redirectIndexingModel/redirect-indexing-model.component';
+import {
+    RedirectIndexingModelComponent
+} from './administration/indexingModel/redirectIndexingModel/redirect-indexing-model.component';
 import { ResetPasswordComponent } from './login/resetPassword/reset-password.component';
 import { SaveNumericPackageComponent } from './save-numeric-package.component';
 import { SignatureBookComponent } from './signatureBook/signature-book.component';
@@ -143,41 +197,79 @@ import { MaarchSbContentComponent } from './signatureBook/content/signature-book
 import { VisaWorkflowModalComponent } from './visa/modal/visa-workflow-modal.component';
 import { ExternalVisaWorkflowComponent } from './visa/externalVisaWorkflow/external-visa-workflow.component';
 import { ProfileContactsGroupsComponent } from './profile/contacts-groups/profile-contacts-groups.component';
-import { CreateExternalUserComponent } from './visa/externalVisaWorkflow/createExternalUser/create-external-user.component';
+import {
+    CreateExternalUserComponent
+} from './visa/externalVisaWorkflow/createExternalUser/create-external-user.component';
 
 import { EditorOptionComponent } from './profile/parameters/editorOption/editor-option.component';
 import { BasketColorComponent } from './profile/parameters/basketsColor/basket-color.component';
 import { MyBasketsComponent } from './profile/parameters/baskets/baskets.component';
 import { MySignatureMailComponent } from './profile/parameters/signatureMail/signature-mail.component';
 import { MySignatureBookComponent } from './profile/parameters/signatureBook/signature-book.component';
-import { ProfileHistoryComponent } from './profile/history/history.component';
 import { ProfileOtherPluginComponent } from './profile/other-plugin/other-plugin.component';
-import { AddinOutlookConfigurationModalComponent } from './profile/other-plugin/configuration/addin-outlook-configuration-modal.component';
+import {
+    AddinOutlookConfigurationModalComponent
+} from './profile/other-plugin/configuration/addin-outlook-configuration-modal.component';
 
 import { DevToolComponent } from '@service/debug/dev-tool.component';
 import { DevLangComponent } from '@service/debug/dev-lang.component';
-import { AcknowledgementReceptionComponent } from './registeredMail/acknowledgement-reception/acknowledgement-reception.component';
-import { DatePipe } from '@angular/common';
-import { CheckSaeInterconnectionComponent } from './administration/parameter/other/checkSaeInterconnection/check-sae-interconnection.component';
-import { ContactSearchModalComponentComponent } from './administration/contact/page/form/contactSearchModal/contact-search-modal.component';
+import {
+    AcknowledgementReceptionComponent
+} from './registeredMail/acknowledgement-reception/acknowledgement-reception.component';
+import {
+    CheckSaeInterconnectionComponent
+} from './administration/parameter/other/checkSaeInterconnection/check-sae-interconnection.component';
+import {
+    ContactSearchModalComponentComponent
+} from './administration/contact/page/form/contactSearchModal/contact-search-modal.component';
 import { ShippingModalComponent } from './sentResource/shippingModal/shipping-modal.component';
 import { CoreDialogComponent } from './core-dialog/core-dialog.component';
 import { DndModule } from 'ngx-drag-drop';
 import { ResourcesListComponent } from './signatureBook/resourcesList/resources-list.component';
 import { SignatureBookHeaderComponent } from './signatureBook/header/signature-book-header.component';
-import { ContinueVisaCircuitActionNewSbComponent } from './actions/visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component';
-import { ContinueVisaCircuitActionComponent } from './actions/visa-continue-circuit-action/continue-visa-circuit-action.component';
+import {
+    ContinueVisaCircuitActionNewSbComponent
+} from './actions/visa-continue-circuit-action/new-signature-book/continue-visa-circuit-action-new-sb.component';
+import {
+    ContinueVisaCircuitActionComponent
+} from './actions/visa-continue-circuit-action/continue-visa-circuit-action.component';
+import { RagtimeBridgeComponent } from "@plugins/ragtime/ragtime-bridge.component";
 import { ResourceToolbarComponent } from "@appRoot/signatureBook/resourceToolbar/resource-toolbar.component";
 import { SignatureBookOldComponent } from "@appRoot/signatureBookOld/signature-book.component";
+import { RagtimeButtonComponent } from "@plugins/ragtime/ragtime-button/ragtime-button.component";
 import { DashboardResumeComponent } from "@appRoot/dashboard-resume/dashboard-resume.component";
+import {
+    MaarchSbInformationComponent
+} from "@appRoot/signatureBook/content/fileInformationHeader/signature-book-information.component";
+import { EditorManagerComponent } from "@appRoot/editor/editor-manager.component";
+import { EditorManagerModalComponent } from "@appRoot/editor/modal/editor-manager-modal.component";
+import { JavaEditorComponent } from "@plugins/java-editor/java-editor.component";
+import { WelcomeMessageComponent } from "@appRoot/home/welcome-message/welcome-message.component";
+import { DelegatedUsersComponent } from './profile/parameters/delegated-users/delegated-users.component';
+import { AddUserEntityAsCopyActionComponent } from './actions/add-user-entity-as-copy/add-user-entity-as-copy.component';
+import { BuildCacheService } from '@service/cache/build-cache.service';
+import {
+    ShippingDetailsComponent
+} from "@appRoot/actions/send-shipping-action/shipping-details/shipping-details.component";
 
 registerLocaleData(localeFr, 'fr-FR');
+
 @Injectable()
 export class MyHammerConfig extends HammerGestureConfig {
     overrides = <any>{
         'pinch': { enable: false },
         'rotate': { enable: false }
     };
+}
+
+/**
+ * Angular APP_INITIALIZER factory function that checks for application build changes
+ * @param buildCacheService Service handling build cache verification
+ * @returns A function that returns a Promise to verify build changes on app startup
+ */
+export function initApp(buildCacheService: BuildCacheService) {
+    // Returns an arrow function that triggers build verification
+    return () => buildCacheService.initBuildCheck();
 }
 
 @NgModule({
@@ -242,6 +334,7 @@ export class MyHammerConfig extends HammerGestureConfig {
         FollowedDocumentListComponent,
         ForgotPasswordComponent,
         HomeComponent,
+        WelcomeMessageComponent,
         InfoChangePasswordModalComponent,
         LoginComponent,
         MaarchParapheurListComponent,
@@ -260,6 +353,7 @@ export class MyHammerConfig extends HammerGestureConfig {
         MaarchSbTabsComponent,
         MaarchSbContentComponent,
         MaarchSbTabsComponent,
+        MaarchSbInformationComponent,
         VisaWorkflowModalComponent,
         DevLangComponent,
         DevToolComponent,
@@ -278,7 +372,6 @@ export class MyHammerConfig extends HammerGestureConfig {
         UpdateDepartureDateActionComponent,
         SendExternalSignatoryBookActionComponent,
         SendExternalNoteBookActionComponent,
-        XParaphComponent,
         MaarchParaphComponent,
         SignaturePositionComponent,
         DateOptionModalComponent,
@@ -316,7 +409,6 @@ export class MyHammerConfig extends HammerGestureConfig {
         MyBasketsComponent,
         MySignatureMailComponent,
         MySignatureBookComponent,
-        ProfileHistoryComponent,
         ProfileOtherPluginComponent,
         AddinOutlookConfigurationModalComponent,
         CreateExternalUserComponent,
@@ -329,8 +421,17 @@ export class MyHammerConfig extends HammerGestureConfig {
         SignatureBookHeaderComponent,
         ContinueVisaCircuitActionNewSbComponent,
         ContinueVisaCircuitActionComponent,
+        RagtimeBridgeComponent,
+        RagtimeButtonComponent,
         ResourceToolbarComponent,
-        DashboardResumeComponent
+        ResourceToolbarComponent,
+        DashboardResumeComponent,
+        EditorManagerComponent,
+        EditorManagerModalComponent,
+        JavaEditorComponent,
+        DelegatedUsersComponent,
+        AddUserEntityAsCopyActionComponent,
+        ShippingDetailsComponent
     ],
     exports: [
         SharedModule
@@ -348,8 +449,15 @@ export class MyHammerConfig extends HammerGestureConfig {
         {
             provide: HAMMER_GESTURE_CONFIG,
             useClass: MyHammerConfig
+        },
+        {
+            provide: APP_INITIALIZER,
+            useFactory: initApp,
+            deps: [BuildCacheService],
+            multi: true
         }
     ],
     bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule {
+}

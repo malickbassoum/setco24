@@ -16,8 +16,9 @@ namespace MaarchCourrier\SignatureBook\Domain;
 
 use DateTimeInterface;
 use JsonSerializable;
+use MaarchCourrier\Core\Domain\SignatureBook\Port\HasSignatureInterface;
 
-class SignedResource implements JsonSerializable
+class SignedResource implements JsonSerializable, HasSignatureInterface
 {
     private int $id = -1;
     private int $userSerialId = -1;
@@ -25,9 +26,9 @@ class SignedResource implements JsonSerializable
     private ?int $resIdMaster = null;
     private string $status = "";
     private ?string $messageStatus = null;
-
     private ?DateTimeInterface $signatureDate = null;
     private ?string $encodedContent = null;
+    private array $externalState = [];
 
     public function getId(): int
     {
@@ -108,6 +109,26 @@ class SignedResource implements JsonSerializable
     public function setResIdMaster(?int $resIdMaster): void
     {
         $this->resIdMaster = $resIdMaster;
+    }
+
+    public function getExternalState(): array
+    {
+        return $this->externalState;
+    }
+
+    public function setExternalState(array $externalState): void
+    {
+        $this->externalState = $externalState;
+    }
+
+    public function getHasStampSignature(): ?bool
+    {
+        return $this->externalState['hasStampSignature'] ?? null;
+    }
+
+    public function getHasDigitalSignature(): ?bool
+    {
+        return $this->externalState['hasDigitalSignature'] ?? null;
     }
 
     public function jsonSerialize(): array

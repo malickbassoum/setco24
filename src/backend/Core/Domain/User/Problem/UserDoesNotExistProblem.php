@@ -18,11 +18,15 @@ use MaarchCourrier\Core\Domain\Problem\Problem;
 
 class UserDoesNotExistProblem extends Problem
 {
-    public function __construct()
+    public function __construct(?int $userId = null)
     {
+        $message = empty($userId) ? _USER . " " . _NOT_EXISTS : _USER . " '$userId' " . _NOT_EXISTS;
         parent::__construct(
-            "User does not exist",
-            400
+            $message,
+            400,
+            [
+                'userId' => $userId
+            ]
         );
     }
 }

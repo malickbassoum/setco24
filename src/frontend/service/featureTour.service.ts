@@ -135,6 +135,10 @@ export class FeatureTourService {
                         }
                     }, 10);
                 },
+                error => {
+                    /* handle error*/
+                    console.error('Error in tour:', error);
+                },
                 () => {
                     if (this.currentTour === null) {
                         this.router.navigate(['/home']);

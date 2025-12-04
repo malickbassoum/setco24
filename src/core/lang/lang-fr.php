@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  */
 
@@ -11,15 +11,14 @@
  *
  * @author dev@maarch.org
  */
-
 define('_ACTION_ADDED', 'Action ajoutée');
 define('_ACTION_DELETED', 'Action supprimée');
 define('_ACTION_UPDATED', 'Action modifiée');
 define('_ADD_NOTIFICATIONS', 'Notification créée');
 define('_ALREADY_EXISTS', 'existe déjà');
 define('_AVIS_USER', 'Pour avis');
-define('_AVIS_USER_COPY', 'En copie (avis)');
-define('_AVIS_USER_INFO', 'Pour information (avis)');
+define('_AVIS_USER_COPY', 'En copie (avis)'); //unused
+define('_AVIS_USER_INFO', 'Pour information (avis)'); //unused
 define('_AVIS_NOTE_PREFIX', '[avis]');
 define('_BASKET_CREATION', 'Création bannette');
 define('_BASKET_GROUP_CREATION', 'Groupe ajouté pour bannette');
@@ -32,14 +31,14 @@ define('_BASKET_REDIRECTION_SUPPRESSION', 'Suppression redirection bannette');
 define('_REDIRECTED_TO', 'Redirigée à');
 define('_ASSIGNED_BY', 'Assignée par');
 define('_BASKETS_SORT_MODIFICATION', 'Modification ordre bannettes');
-define('_BY_DEFAULT', 'par défaut');
+define('_BY_DEFAULT', 'par défaut'); //unused
 define('_CONTACTS_GROUP_ADDED', 'Groupe de contacts ajouté');
 define('_CONTACTS_GROUP_UPDATED', 'Groupe de contacts modifié');
 define('_CONTACTS_GROUP_DELETED', 'Groupe de contacts supprimé');
 define('_CONTACTS_GROUP_LIST_ADDED', 'Ajout de contacts dans le groupe');
 define('_CONTACTS_GROUP_LIST_DELETED', 'Suppression de contacts dans le groupe');
 define('_DELETE_NOTIFICATIONS', 'Notification supprimée');
-define('_DEST_USER', 'Destinataire');
+define('_DEST_USER', 'Destinataire'); //unused
 define('_DOCSERVER_ADDED', 'Zone de stockage ajoutée');
 define('_DOCSERVER_UPDATED', 'Zone de stockage modifiée');
 define('_DOCSERVER_DELETED', 'Zone de stockage supprimée');
@@ -54,17 +53,19 @@ define('_DOCTYPE_SECONDLEVEL_ADDED', 'Sous-chemise ajoutée');
 define('_DOCTYPE_SECONDLEVEL_DELETED', 'Sous-chemise supprimée');
 define('_DOCTYPE_SECONDLEVEL_UPDATED', 'Sous-chemise modifiée');
 define('_DOCUMENT_NOT_FOUND', 'Document introuvable');
-define('_DOCUMENT_OUT_PERIMETER', 'Courrier en dehors du périmètre');
-define('_EMAIL_ADDED', 'Courriel ajouté');
-define('_EMAIL_REMOVED', 'Courriel supprimé');
-define('_EMAIL_UPDATED', 'Courriel mis à jour');
-define('_SENDER_EMAIL_REPLACED_SMTP_SENDER', "L'email de l'expéditeur est remplacé par l'expéditeur SMTP");
+define('_EMAIL_ADDED', 'Adresse électronique ajoutée');
+define('_EMAIL_REMOVED', 'Adresse électronique supprimée');
+define('_EMAIL_UPDATED', 'Adresse électronique mise à jour');
+define(
+    '_SENDER_EMAIL_REPLACED_SMTP_SENDER',
+    "L'adresse électronique de l'expéditeur est remplacée par l'expéditeur SMTP"
+);
 define('_ENTITY_CREATION', 'Création entité');
 define('_ENTITY_MODIFICATION', 'Modification entité');
 define('_ENTITY_SUPPRESSION', 'Suppression entité');
 define('_ENTITY_ID_ALREADY_EXISTS', 'Cette entité existe déjà');
 define('_ID', 'Identifiant');
-define('_ID_TO_DISPLAY', 'chrono_number');
+define('_ID_TO_DISPLAY', 'chrono_number'); //unused
 define('_INVALID_CLAUSE', 'Clause non valide');
 define('_INVALID_REQUEST', 'Requête non valide');
 define('_LIST_TEMPLATE_CREATION', 'Création liste de diffusion');
@@ -184,8 +185,10 @@ define('_MAIN_RESOURCE_SIGN_REFUSED', 'Signature refusée pour le document princ
 define('_ATTACHMENT_SIGN_REFUSED', 'Signature refusée pour la pièce attachée');
 
 // ADMINISTRATION
+define('_USER', 'Utilisateur');
 define('_USERS', 'Utilisateurs');
 define('_ADMINISTRATION', 'Administration');
+define('_GROUP', 'Groupe d\'utilisateurs');
 define('_GROUPS', 'Groupes d\'utilisateurs');
 define('_ENTITIES', 'Entités');
 define('_DOCTYPES', 'Typologies de courriers');
@@ -245,7 +248,7 @@ define(
 define('_REDIRECTION', 'Rediriger');
 define('_NOT_INCOMING_CATEGORY', 'Catégorie différente de \'Courrier arrivée\'');
 define('_NO_CONTACT', 'Pas de contact associé');
-define('_USER_MISSING_INFORMATIONS', 'Un contact n\'a pas de courriel, ni d\'adresse postale valide');
+define('_USER_MISSING_INFORMATIONS', 'Un contact n\'a pas d\'adresse électronique, ni d\'adresse postale valide');
 define('_NO_TEMPLATE', 'Pas de modèle');
 define('_NO_EMAIL_TEMPLATE', 'Pas de modèle électronique');
 define('_NO_PAPER_TEMPLATE', 'Pas de modèle papier');
@@ -321,8 +324,6 @@ define("_VISA_WORKFLOW", "Circuit de visa");
 define("_DIFFUSION_LIST", "Liste de diffusion");
 define("_SECONDARY_INFORMATION", "Informations secondaires");
 define("_DEST_INFORMATION", "Informations de destination");
-define("_XPARAPH_ACCOUNT_DELETED", "Compte xParaph supprimé");
-define("_XPARAPH_ACCOUNT_CREATED", "Compte xParaph créé");
 define("_FILE_NOT_ALLOWED_INFO_1", "L'extension");
 define("_FILE_NOT_ALLOWED_INFO_2", "avec le type MIME");
 define("_FILE_NOT_ALLOWED_INFO_3", "n'est pas autorisée");
@@ -409,7 +410,7 @@ define("_UPDATE_VISA_CIRCUIT", "Circuit de visa mis à jour");
 define("_UPDATE_AVIS_CIRCUIT", "Circuit d'avis mis à jour");
 define("_VISA_CIRCUIT_DELETED", "Circuit de visa supprimé");
 define("_AVIS_CIRCUIT_DELETED", "Circuit d'avis supprimé");
-define("_COMMUNICATION_MEANS_VALIDATOR", "Le moyen de communication doit être une uri ou un courriel");
+define("_COMMUNICATION_MEANS_VALIDATOR", "Le moyen de communication doit être une uri ou une adresse électronique");
 define("_EXTERNALID_M2M_VALIDATOR", "L'identifiant Maarch2Maarch doit être au format SIRET/entityId");
 define("_NUMERIC_PACKAGE_ADDED", "Pli numérique ajouté");
 define('_ON_DOC_NUM', ' sur le document n°');
@@ -493,8 +494,10 @@ define('_STAMP', 'Griffe');
 define('_OTP_SIGN_YOUSIGN', 'Signataire (YouSign)');
 define('_OTP_VISA_YOUSIGN', 'Viseur (YouSign)');
 define('_SIGNED', 'Signé');
+const _REFUSED = 'Refusé';
+const _PENDING = 'En attente de signature';
 define('_VALIDATED', 'Validé');
-define('_NO_SENDER_EMAIL', "Aucun courriel défini pour envoyer les AR électronique");
+define('_NO_SENDER_EMAIL', "Aucune adresse électronique définie pour envoyer les AR électronique");
 define('_SIZE', "Taille");
 define('_FILENAME', "Nom du fichier");
 define('_DOCSERVER_PATH_FILE', "Chemin du fichier stocké");
@@ -544,3 +547,241 @@ define('_EXTERNAL_USER', "Utilisateur externe");
 define('_ERROR_ATTACHMENT_FILE_MISSING', "Le fichier joint est manquant");
 define('_ERROR_ATTACHMENT_WRONG_BASE64', "Erreur d'encodage du fichier joint");
 define('_ERROR_CONTACT_UNKNOW', "Contact inconnu");
+define('_ERROR_ENCRYPTED_FILE', 'Le dossier d\'impression contient des documents protégés: ');
+define('_EMPTY', "est vide");
+
+const _ERROR_DELETION_GROUP_MP_WEBSERVICE = "Impossible de supprimer un groupe contenant 
+un utilisateur webservice Maarch Parapheur";
+const _CONVERSION_FAILED = "Erreur lors de la conversion du fichier";
+const _ATTACHMENT_NOT_FOUND = "Pièce jointe non trouvée";
+const _DOCUMENT_OUT_PERIMETER = "Courrier en dehors du périmètre";
+const _ATTACHMENT_OUT_PERIMETER = "Document attaché en dehors du périmètre";
+const _PRIVILEGE_FORBIDDEN = "Privilège interdit";
+const _CONVERT_ENCODED_CONTENT_ERROR = "Erreur de conversion depuis le contenu encodé";
+const _COULD_NOT_CONVERT_ERROR = "Erreur de conversion";
+const _FILE_NOT_FOUND_DOCSERVER_ERROR = "Fichier non trouvé dans la zone de stockage";
+const _FINGERPRINT_DOESNT_MATCH_DOCSERVER_ERROR = "L'empreinte du document ne correspond pas" .
+    " à celle de la zone de stockage";
+const _DOCSERVER_TYPE_DOESNT_EXIST_ERROR = "Le type de zone de stockage n'existe pas";
+const _DOCSERVER_DOESNT_EXIST_ERROR = "La zone de stockage n'existe pas";
+const _COULD_NOT_GET_MIMETYPE_FILE_ERROR = "Erreur lors de la récupération du type mime depuis le contenu du fichier";
+const _SIGNATORY_BOOK_CONFIG_MISSING_ERROR = "La configuration du parapheur électronique est manquante ou vide";
+const _FAILED_GET_SIGNATORY_BOOK_FOR_ID_ERROR = "Erreur lors de la récupération de la configuration du parapheur " .
+    "externe pour l'identifiant";
+const _MAIN_RESOURCE_DOESNT_EXIST_ERROR = "Le document principal n'existe pas";
+const _EXPIRATION_DATE_IN_FUTURE_ERROR = "La date d'expiration doit être postérieure à la date du jour";
+const _CURRENT_USER_AND_SIGNATORY_DIFFERENT_ERROR = "L'utilisateur courant et le signataire paramétré sont différents";
+const _IS_NOT_SUBSTITUTE_OF_ERROR = " n'est pas un signataire délégataire de ";
+const _TOKEN_DURATION_TOO_LONG_ERROR = "La durée d'expiration du token ne peut dépasser un an";
+const _TOKEN_ALREADY_EXIST_ERROR = "L'utilisateur a déjà un token valide";
+const _USER_NOT_REST_ERROR = "L'utilisateur n'est pas un utilisateur webservice";
+const _USER_TOKEN_NOT_FOUND_ERROR = "Le token de l'utilisateur n'a pas été trouvé";
+const _DELETE_RESOURCE_SIGNATORY_BOOK_ERROR = "Échec de suppression de la pièce dans MaarchParapheur API";
+const _INTERRUPT_WORKFLOW_SIGNATORY_BOOK_ERROR = "Échec d'interruption du circuit dans MaarchParapheur API";
+const _UPDATE_WORKFLOW_SIGNATORY_BOOK_ERROR = "Échec de mise à jour du circuit dans MaarchParapheur API";
+const _CREATE_NEW_VERSION_ERROR = "Erreur de création de la version";
+const _UPDATE_RESOURCE_SIGNATORY_BOOK_ERROR = "Erreur de modification de la pièce dans MaarchParapheur API";
+const _CHECK_WORKFLOW_EXIST_ERROR = "Erreur de vérification de l'existence du circuit";
+const _NO_WORKFLOW_DEFINED = "Aucun circuit de visa défini";
+const _WORKFLOW_IS_COMPLETE = "Le circuit de visa est terminé";
+const _ADD_SUBSTITUTE_SIGNATORY_BOOK_FAILED = "Échec de l'ajout du signataire délégué dans MaarchParapheur API";
+const _DELETE_SUBSTITUTE_SIGNATORY_BOOK_FAILED = "Échec de la suppression du signataire délégué " .
+    "dans MaarchParapheur API";
+const _ADD_USER_TO_GROUP_SIGNATORY_BOOK_FAILED = "Échec de l'ajout de l'utilisateur au groupe dans MaarchParapheur API";
+const _DELETE_USER_TO_GROUP_SIGNATORY_BOOK_FAILED = "Échec de la suppression de l'utilisateur au groupe " .
+    "dans MaarchParapheur API";
+const _ACCESS_DENIED_OTHER_SIGNATURES = "Accès refusé. Vous n'avez pas la possibilité d'accéder aux signatures " .
+    "d'autres utilisateurs.";
+const _CANNOT_GET_SIGNATORY_BOOK_VERSION = "Impossible de récupérer la version de MaarchParapheur API";
+const _SIGNATORY_BOOK_REQUEST_FAILED = "Requête échouée vers MaarchParapheur API";
+const _CURRENT_TOKEN_NOT_FOUND = "Aucun token trouvé";
+const _DATA_MISSING_FOR_SIGNATORY_BOOK = "Données manquantes pour la requête vers le parapheur";
+const _DIGITAL_SIGNATURE_IS_MANDATORY = "Une signature électronique est obligatoire sur les documents certifiés";
+const _DOCUMENT_NOT_SIGNED_ERROR = "Le document n'est pas signé";
+const _RESOURCE_ALREADY_SIGNED_ERROR = "Le document déjà signé";
+const _DOCUMENT_NOT_LINKED_WITH_SIGNATORY_BOOK = "Le document n'est pas lié à MaarchParapheur API";
+const _FAILED_GET_GROUP_PRIVILEGES_SIGNATORY_BOOK = "Erreur lors de la récupération des privilèges " .
+    "de groupe avec MaarchParapheur API";
+const _FAILED_UPDATE_GROUP_PRIVILEGES_SIGNATORY_BOOK = "Erreur lors de la mise à jour des privilèges " .
+    "de groupe avec MaarchParapheur API";
+const _ADD_GROUP_SIGNATORY_BOOK_FAILED = "Erreur lors de la création du groupe dans MaarchParapheur API";
+const _DELETE_GROUP_SIGNATORY_BOOK_FAILED = "Erreur lors de la suppression du groupe dans MaarchParapheur API";
+const _UPDATE_GROUP_SIGNATORY_BOOK_FAILED = "Erreur lors de la mise à jour du groupe dans MaarchParapheur API";
+const _GROUP_NOT_SYNCHRONIZED_WITH_SIGNATORY_BOOK = "Le groupe n'est pas synchronisé avec MaarchParapheur API";
+const _ADD_USER_SIGNATORY_BOOK_FAILED = "Erreur lors de la création de l'utilisateur dans MaarchParapheur API";
+const _DELETE_USER_SIGNATORY_BOOK_FAILED = "Erreur lors de la suppression de l'utilisateur dans MaarchParapheur API";
+const _ID_SIGNATORY_BOOK_MISSING = "idParapheur est manquant dans l'attribut payload " .
+    "(ou l'attribut payload est manquant)";
+const _MAIN_RESOURCE_DONT_EXIST_IN_SIGNATORY_BOOK = "Le document principal n'est pas dans la bannette du parapheur";
+const _RES_ID_NOT_FOUND_IN_SIGNATORY_BOOK = "Aucun document avec ce resId n'a été trouvé dans MaarchParapheur API";
+const _NO_ENCODED_CONTENT_RETRIEVED = "Aucun contenu de document n'a été récupéré";
+const _RESID_MISSING_PAYLOAD = "Le paramètre res_id est manquant dans le payload";
+const _URL_RETRIEVE_DOCUMENT_IS_EMPTY = "L'URL de récupération du document est vide";
+const _SIGNATORY_SUBSTITUTE_ALREADY_EXISTS = "Le signataire délégataire existe déjà";
+const _NO_CONFIGURATION_FILE_FOUND = "Aucun fichier de configuration trouvé";
+const _SIGNATURE_MANDATORY_FOR_SIGNATORY = "Une griffe ou un certificat électronique est obligatoire " .
+    "pour votre rôle dans le circuit de visa";
+const _SIGNATURE_NOT_APPLIED = "Signature non appliquée sur le document";
+const _STAMP_FORBIDDEN_ON_CERTIFIED_DOCUMENT = "La griffe de signature est interdite sur un document certifié";
+const _ERROR_ON_STORAGE = "Erreur lors du stockage du document";
+const _USER_NOT_SYNCHRONIZED_ERROR = "L'utilisateur n'est pas synchronisé avec MaarchParapheur API";
+const _RETRIEVAL_USER_INFO_FAILED = "Échec de récupération des informations utilisateur";
+const _UPDATE_USER_IN_API_FAILED = "Échec de la mise à jour de l'utilisateur dans MaarchParapheur API";
+const _NOT_FOUND = "non trouvé(es)";
+const _PLUGIN = "Plugin";
+const _GET_MESSAGE_EXCHANGE_FAILED = "Erreur de récupération du message Exchange";
+const _BASKET = "Bannette";
+const _EMAIL_SERVER_CONFIGURATION = "Configuration du serveur de messagerie";
+const _COULD_NOT_LOAD_JSON_FILE = "Impossible de charger le fichier JSON";
+const _FILE_TYPE_NOT_ALLOWED = "Type de fichier non autorisé";
+const _NEW_INTERNAL_SIGNATORY_BOOK_DISABLED = "Le nouveau parapheur interne est désactivé";
+const _INTERNAL_SERVER_ERROR = "Erreur de serveur interne";
+const _CANNOT_BE_EMPTY = "ne peut être vide";
+const _PARAMETER = "Le paramètre";
+const _PARAMETER_ARRAY = "Le paramètre (array)";
+const _PARAMETER_STRING = "Le paramètre (string)";
+const _MUST_GREAT_ZERO = "doit être supérieur à 0";
+const _MAILEVA_CONFIG_NOT_FOUND_ = "La configuration de Maileva n'a pas été trouvée";
+const _MAILEVA_SHIPPING_NOT_FOUND_ = "L'enregistrement de l'envoi Maileva n'a pas été trouvé";
+const _DISABLED_MAILEVA_CONFIG_ = 'La configuration Maileva est désactivée';
+const _MAILEVA_TEMPLATE_NOT_FOUND_ = "Le modèle d'envoi Maileva n'existe pas";
+const _COULD_NOT_GET_AUTH_TOKEN_FROM_MAILEVA_ = "Impossible de récupérer le token d'authentification depuis Maileva";
+const _USER_PRIMARY_ENTITY_ADDRESS_NOT_FILLED_ENOUGH = "L'adresse de l'entité primaire de l'utilisateur n'est pas 
+suffisamment renseignée";
+const _MAILEVA_API_COULD_NOT_CREATE_SENDING_ = 'Impossible de créer un envoi Maileva';
+const _MAILEVA_API_COULD_NOT_CREATE_DOCUMENT_ = 'Impossible de créer un document Maileva';
+const _NO_DOCUMENTS_WERE_TRANSMITTED_TO_MAILEVA_ = "Aucun document n'a été transmis à Maileva";
+const _MAILEVA_API_COULD_NOT_ADD_RECIPIENT_ = "Impossible d'ajouter un destinataire Maileva";
+const _MAILEVA_API_COULD_NOT_DOWNLOAD_DEPOSIT_PROOF_ = "Impossible de télécharger la preuve de dépot Maileva";
+const _MAILEVA_API_COULD_NOT_DOWNLOAD_PROOF_OF_RECEIPT_ = "Impossible de télécharger la preuve de réception Maileva";
+const _MAILEVA_API_UNABLE_TO_SET_OPTIONS_ = "Impossible d'ajouter une ou plusieurs options à un envoi Maileva";
+const _MAILEVA_API_UNABLE_TO_SUBMIT_SENDING_ = "Impossible de soumettre l'envoi Maileva";
+const _MAILEVA_API_UNABLE_TO_DELETE_SENDING_ = "Impossible de supprimer l'envoi Maileva";
+const _MAILEVA_API_COULD_NOT_RETRIEVE_SENDERS_ = "Impossible de récupérer la liste des expéditeurs Maileva";
+const _PROCONNECT_CONFIG_NOT_FOUND_ = "La configuration de ProConnect n'a pas été trouvée";
+const _PROCONNECT_IS_DISABLED_ = "L'authentification ProConnect est désactivée";
+const _PROCONNECT_COULD_NOT_GENERATE_TOKEN = "Erreur lors de la génération du token d'authentification ProConnect";
+const _PROCONNECT_INVALID_TOKEN_ = "Le token d'accès renvoyé par ProConnect est invalide";
+const _PROCONNECT_COULD_NOT_RETRIEVE_USER_INFO = "Erreur lors de la récupération des données utilisateurs dans 
+ProConnect";
+const _NO_MATCHING_USER_FOUND = "Aucun utilisateur correspondant trouvé entre ProConnect et MaarchCourrier";
+const _NO_UNIQUE_USER_MAIL = "Plusieurs utilisateurs MaarchCourrier utilisent cette adresse électronique. 
+Adressez vous à votre administrateur";
+const _AUTHORIZATION_CODE_IS_EMPTY = "Le code d'autorisation ProConnect est vide";
+const _NONCE_IS_EMPTY = "Le paramètre nonce est vide";
+const _NEED_LINK_USER = "Nécessité de lier l'utilisateur avec l'info sub de ProConnect";
+const _MUST_BE_INTEGER = "doit être un entier";
+const _LANG_ISO = "fr-FR";
+const _UNABLE_TO_FIND_THE_ELECTRONIC_SIGNATURE_WATERMARK_CONFIG = "Impossible de trouver la configuration du filigrane 
+de signature électronique.";
+const _SERVICE_FORBIDDEN = "Accès interdit au service";
+const _IS_EMPTY_OR_NOT_A_TYPE = "est vide ou pas du type";
+const _INVALID_RGB_COLOR_ARRAY = "Tableau de couleur RGB invalide";
+const _INVALID_NUMERIC_VALUE = "Invalid numeric value";
+const _CURL_REQUEST_FAILED = "La requête curl a échoué";
+const _ELECTRONIC_SIGNATURE = "Signature électronique";
+const _INVALID_HEX_COLOR_STRING = "Chaîne de couleur HEX non valide";
+const _MAILEVA_ERE_SENDER_NOT_FOUND_IN_TEMPLATE = "L'expéditeur ERE de Maileva est introuvable dans le modèle";
+const _THE_CONTACT_POSTAL_ADDRESS = "L'adresse postale du contact";
+const _OF = "de";
+const _IS_NOT_IN_FRANCE = "n'est pas en France";
+const _IS_NOT_COMPLETE_ENOUGH = "n'est pas assez complet";
+const _THE_CONTACT_EMAIL = "L'adresse électronique du contact";
+const _IS_REQUIRED = "is required";
+const _IS_INVALID = "est invalide";
+const _MAILEVA_MISSING_RECIPIENT_ID_ERE_SHIPPING = "Le recipientId est manquant dans l'enregistrement 
+d'envoi ERE Maileva";
+const _NOTIFICATION_NOT_FOUND = "Notification introuvable";
+const _NOTIFICATION_IS_DISABLED = "Notification désactivée";
+const _DOCUMENT = "Document";
+const _UNKNOWN_STATUS = "Statut inconnu";
+#region FastParapheur: original messages
+const _FAST_PARAPHEUR_MESSAGE_PREPARE = "Le document est déposé sur FAST Parapheur";
+const _FAST_PARAPHEUR_MESSAGE_META_DATA_SET = "Les métadonnées ont été ajoutés";
+const _FAST_PARAPHEUR_MESSAGE_SENT_FOR_SIGNATURE = "Le document a été envoyé pour signature";
+const _FAST_PARAPHEUR_MESSAGE_SIGNED = "Le signataire [USER_NAME] a signé le document";
+const _FAST_PARAPHEUR_MESSAGE_REFUSED = "Le signataire [USER_NAME] a refusé le document";
+const _FAST_PARAPHEUR_MESSAGE_SIGNATURE_VALIDATED = "La signature du document [USER_NAME] a été validée par notre
+valideur de signature";
+const _FAST_PARAPHEUR_MESSAGE_SIGNATURE_REJECTED = "Le vérificateur de signature [USER_NAME] a rejeté la signature";
+const _FAST_PARAPHEUR_MESSAGE_SENT_FOR_VISA = "Le document a été envoyé pour validation d’un valideur";
+const _FAST_PARAPHEUR_MESSAGE_VALIDATED = "Le valideur [USER_NAME] a validé le document";
+const _FAST_PARAPHEUR_MESSAGE_REJECTED = "Le valideur [USER_NAME] a rejeté le document";
+const _FAST_PARAPHEUR_MESSAGE_SENDING = "Envoi en cours vers la plateforme FAST";
+const _FAST_PARAPHEUR_MESSAGE_SENT_TO_FAST = "Le document est envoyé sur la Plateforme FAST, afin d’être acheminé
+vers HELIOS";
+const _FAST_PARAPHEUR_MESSAGE_SENT_TO_HELIOS = "Le document est envoyé chez HELIOS";
+const _FAST_PARAPHEUR_MESSAGE_ACQUITTED_HELIOS = "Le document a reçu l’acquittement d’HELIOS";
+const _FAST_PARAPHEUR_MESSAGE_FAILURE_SEND_FAST = "Une erreur est survenue lors de l'envoi à la plateforme FAST";
+const _FAST_PARAPHEUR_MESSAGE_FAILURE_TREATMENT_FAST = "La plateforme FAST a renvoyé une erreur";
+const _FAST_PARAPHEUR_MESSAGE_FAILURE_SEND_HELIOS = "Une erreur est survenue pendant l'envoi à Hélios du document";
+const _FAST_PARAPHEUR_MESSAGE_OTP_INFO_SET = "Le document a été déposé et les informations concernant les étapes d’OTP
+ont été définies.";
+const _FAST_PARAPHEUR_MESSAGE_OTP_VALIDATED = "Le client [USER_NAME] a reçu son code, l’a renseigné sur la page OTP
+et a cliqué sur le bouton « signer ».";
+const _FAST_PARAPHEUR_MESSAGE_ARCHIVED = "Le document a été archivé dans le coffre-fort électronique.";
+const _FAST_PARAPHEUR_MESSAGE_CLASSIFIED = "Le document est en fin de vie, il n'attend aucune action
+et n'apparaît plus sur le tableau de bord";
+const _FAST_PARAPHEUR_MESSAGE_REPLACED = "Le document a été remplacé par un autre";
+#endregion
+const _THE_STRING_TYPE_PARAMETER = "Le paramètre du type chaîne";
+const _MUST_HAVE_ONE_OF_THESE_VALUES = "doit avoir l'une de ces valeurs";
+const _SYSTEM_ACTION = "Action Système";
+const _MISSING_CONFIG = "Configuration manquante";
+const _IN_THE_SIGNATURE_BOOK_CONFIG = "dans la configuration signature book";
+const _THE_EXTERNAL_SIGNATURE_BOOK_FAST_PARAPHEUR_IS_NOT_ENABLED = "Le parapheur externe « Fast Parapheur »
+n'est pas activé";
+const _PAST_PARAPHEUR_USER = "Utilisateur Fast Parapheur";
+const _GOODFLAG_CONFIG_NOT_FOUND_ = "Configuration Goodflag non trouvée";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_SIGNATURE_PROFILES_ = "Impossible de récupérer les profils de signature
+ Goodflag";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONSENT_PAGES_ = "Impossible de récupérer les pages de consentement Goodflag";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_USERS_ = "Impossible de récupérer les utilisateurs Goodflag";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_CONTACTS_ = "Impossible de récupérer les contacts Goodflag";
+const _GOODFLAG_API_COULD_NOT_CREATE_BLOB_ = "Erreur lors de la création du blob du document sur Goodflag";
+const _GOODFLAG_API_COULD_NOT_CREATE_PARTS_ = "Erreur lors de la création des parts du document sur Goodflag";
+const _GOODFLAG_API_COULD_NOT_CREATE_USER_ = "Erreur lors de la création d'un utilisateur sur Goodflag";
+const _GOODFLAG_API_COULD_NOT_ADD_SIGNATURE_POSITIONS_ = "Erreur lors du prépositionnement des signatures sur Goodflag";
+const _GOODFLAG_API_COULD_NOT_CREATE_WORKFLOW_ = "Erreur lors de la création du parapheur Goodflag";
+const _GOODFLAG_API_COULD_NOT_UPDATE_WORKFLOW_ = "Erreur lors de la mise à jour du parapheur Goodflag";
+const _GOODFLAG_API_COULD_NOT_START_WORKFLOW_ = "Erreur du démarrage du parapheur Goodflag";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_CURRENT_USER_INFORMATION_ = "Impossible de récupérer les informations de
+l'utilisateur courant dans Goodflag";
+const _INVALID_URL_VALUE = "L'URL saisie n'a pas un format valide";
+const _GOODFLAG_CONSENT_PAGE_ID_NOT_FOUND = "L'identifiant de la page de consentement n'existe pas sur Goodflag";
+const _GOODFLAG_SIGNATURE_PROFILE_ID_NOT_FOUND = "L'identifiant du profil de signature n'existe pas sur Goodflag";
+const _GOODFLAG_TEMPLATE_ID_NOT_FOUND_ = "Le modèle Goodflag est introuvable";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_WEBHOOK_ = "Erreur lors de la récupération du webhook";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_WEBHOOK_EVENT_ = "Erreur lors de la récupération de l'événement webhook";
+const _GOODFLAG_API_COULD_NOT_RETRIEVE_WORKFLOW_ = "Erreur lors de la récupération du parapheur Goodflag";
+const _GOODFLAG_API_COULD_NOT_CREATE_WEBHOOK_ = "Erreur lors de la création du webhook";
+const _GOODFLAG_API_COULD_NOT_ARCHIVE_WORKFLOW_ = "Erreur lors de l'archivage du parapheur Goodflag";
+const _GOODFLAG_API_COULD_NOT_DOWNLOAD_EVIDENCE_CERTIFICATE_ = "Erreur lors du téléchargement du 
+certificat de preuve depuis Goodflag";
+const _GOODFLAG_API_COULD_NOT_DOWNLOAD_DOCUMENTS_ = "Erreur lors du téléchargement des documents depuis Goodflag";
+const _GOODFLAG_WEBHOOK_EVENT_NOT_VALID_ = "Événement webhook Goodflag non valide";
+const _GOODFLAG_WORKFLOW_ID_NOT_FOUND_ = "L'id du parapheur Goodflag est introuvable dans Maarch Courrier";
+const _PB_WITH_FINGERPRINT_OF_DOCUMENT = "Problème avec l'empreinte numérique du document";
+const _THE_EXTERNAL_SIGNATURE_BOOK_GOODFLAG_IS_NOT_ENABLED = "Le parapheur externe « GoodFlag » n'est pas activé";
+const _GOODFLAG_USER = "Utilisateur Goodflag";
+const _WS_API_TOKEN_EXPIRATION_ALERT = "Alerte d'expiration du jeton d'API de service Web";
+const _API_TOKEN_EXPIRES_TOMORROW = 'Le jeton API expire demain';
+const _API_TOKEN_EXPIRES_IN_14_DAYS_OR_LESS = 'Le jeton API expire dans 14 jours ou moins';
+const _API_TOKEN_EXPIRES_IN_30_DAYS_OR_LESS = 'Jeton API expire dans 30 jours ou moins';
+const _API_TOKEN_EXPIRED = 'Jeton API expiré';
+const _SUMMARY_OF_API_TOKEN_EXPIRATION = "Résumé de l'expiration du jeton API";
+const _TOKEN_CREATION_DATE = "Date de création du jeton";
+const _OWNER_FULL_NAME = "Nom complet du propriétaire";
+const _OWNER_EMAIL = "Adresse électronique du propriétaire";
+const _HELLO = "Bonjour";
+const _EMAIL_HEADER_OF_ROOT_USER_FOR_ACCESS_TOKEN_EXPIRATION = "Bonjour<br/><br/>
+Veuillez trouver ci-dessous un récapitulatif des alertes concernant l’expiration des jetons d'accès :";
+const _YOUR_PERSONAL_ACCESS_TOKEN_HAS_EXPIRE = "Votre jeton d'accès personnel <b>a expiré</b>.";
+const _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_TOMORROW = "Votre jeton d'accès personnel <b>expirera demain</b>.";
+const _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_IN_ABOUT_14_DAYS = "Votre jeton d'accès personnel 
+<b>expirera dans environ 14 jours ou moins</b>.";
+const _YOUR_PERSONAL_ACCESS_TOKEN_EXPIRE_IN_ABOUT_30_DAYS = "Votre jeton d'accès personnel 
+<b>expirera dans environ 30 jours ou moins</b>.";
+const _CONTACT_YOUR_ADMIN_TO_RENEW_YOUR_TOKEN = "<br/><br/>Contactez votre administrateur pour renouveler votre jeton, 
+si nécessaire.<br/><br/>";
+const _SING_REQUEST_CANCELLED = "Demande de signature annulée";

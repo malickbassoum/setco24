@@ -22,6 +22,11 @@ use Exception;
 use finfo;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
@@ -34,6 +39,7 @@ use SrcCore\models\CurlModel;
 use SrcCore\models\ValidatorModel;
 use stdClass;
 use Template\models\TemplateModel;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class OnlyOfficeController
 {
@@ -119,6 +125,7 @@ class OnlyOfficeController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getToken(Request $request, Response $response): Response
     {
@@ -187,15 +194,17 @@ class OnlyOfficeController
                 return $response->withStatus(400)->withJson(['errors' => 'No content found']);
             }
         } elseif ($body['objectType'] == 'templateModification') {
-            $docserver = DocserverModel::getCurrentDocserver(
-                ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-            );
             $template = TemplateModel::getById(
-                ['id' => $body['objectId'], 'select' => ['template_path', 'template_file_name']]
+                ['id' => $body['objectId'], 'select' => ['template_path', 'template_file_name', 'docserver_id']]
             );
+
             if (empty($template)) {
                 return $response->withStatus(400)->withJson(['errors' => 'Template does not exist']);
             }
+
+            $docserver = DocserverModel::getByDocserverId(
+                ['docserverId' => $template['docserver_id'], 'select' => ['path_template']]
+            );
 
             $path = $docserver['path_template'] . str_replace(
                 '#',
@@ -208,15 +217,17 @@ class OnlyOfficeController
             }
             $fileContent = file_get_contents($path);
         } elseif ($body['objectType'] == 'resourceCreation' || $body['objectType'] == 'attachmentCreation') {
-            $docserver = DocserverModel::getCurrentDocserver(
-                ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-            );
             $template = TemplateModel::getById(
-                ['id' => $body['objectId'], 'select' => ['template_path', 'template_file_name']]
+                ['id' => $body['objectId'], 'select' => ['template_path', 'template_file_name', 'docserver_id']]
             );
+
             if (empty($template)) {
                 return $response->withStatus(400)->withJson(['errors' => 'Template does not exist']);
             }
+
+            $docserver = DocserverModel::getByDocserverId(
+                ['docserverId' => $template['docserver_id'], 'select' => ['path_template']]
+            );
 
             $path = $docserver['path_template'] . str_replace(
                 '#',
@@ -243,6 +254,41 @@ class OnlyOfficeController
             );
             if (empty($resource['filename'])) {
                 return $response->withStatus(400)->withJson(['errors' => 'Resource has no file']);
+            }
+
+            $getUnannotatedVersion = filter_var(
+                $body['unannotatedVersion'] ?? 'false',
+                FILTER_VALIDATE_BOOLEAN
+            );
+
+            if ($getUnannotatedVersion) {
+                $templateRepository = new TemplateRepository();
+                $mainResourceRepository = new MainResourceRepository(
+                    new UserRepository(),
+                    $templateRepository,
+                    new EntityRepository()
+                );
+                $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
+                    $body['objectId']
+                );
+
+                if (!empty($notAnnotatedResourceVersion)) {
+                    $specificVersion = $notAnnotatedResourceVersion;
+                } else {
+                    return $response->withStatus(400)->withJson([
+                        'errors' => 'Not annotated version of document is not found'
+                    ]);
+                }
+
+                $document = $mainResourceRepository->getDocumentByResIdAndVersion(
+                    $body['objectId'],
+                    $specificVersion
+                );
+
+                $resource['docserver_id'] = $document->getDocserverId();
+                $resource['path'] = $document->getPath();
+                $resource['filename'] = $document->getFileName();
+                $resource['fingerprint'] = $document->getFingerprint();
             }
 
             $docserver = DocserverModel::getByDocserverId(
@@ -288,6 +334,35 @@ class OnlyOfficeController
                 !ResController::hasRightByResId(['resId' => [$attachment['res_id_master']], 'userId' => $GLOBALS['id']])
             ) {
                 return $response->withStatus(400)->withJson(['errors' => 'Attachment out of perimeter']);
+            }
+
+            $getUnannotatedVersion = filter_var(
+                $body['unannotatedVersion'] ?? 'false',
+                FILTER_VALIDATE_BOOLEAN
+            );
+            if ($getUnannotatedVersion) {
+                $templateRepository = new TemplateRepository();
+                $mainResourceRepository = new MainResourceRepository(
+                    new UserRepository(),
+                    $templateRepository,
+                    new EntityRepository()
+                );
+                $attachmentRepository = new AttachmentRepository(
+                    new UserRepository(),
+                    $mainResourceRepository,
+                    $templateRepository,
+                    new ContactRepository()
+                );
+
+                $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId(
+                    $body['objectId']
+                );
+                if (!empty($notAnnotatedAttachment)) {
+                    $attachment['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
+                    $attachment['path'] = $notAnnotatedAttachment->getDocument()->getPath();
+                    $attachment['filename'] = $notAnnotatedAttachment->getFilename();
+                    $attachment['fingerprint'] = $notAnnotatedAttachment->getFingerprint();
+                }
             }
 
             $docserver = DocserverModel::getByDocserverId(
@@ -389,6 +464,7 @@ class OnlyOfficeController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getEncodedFileFromUrl(Request $request, Response $response): Response
     {
@@ -557,7 +633,7 @@ class OnlyOfficeController
 
         $jwt = JWT::encode($payload, CoreConfigModel::getEncryptKey(), 'HS256');
 
-        $docUrl = $args['url'] . 'rest/onlyOffice/content?token=' . $jwt;
+        $docUrl = $args['url'] . '/rest/onlyOffice/content?token=' . $jwt;
 
         $body = [
             'async'      => false,
@@ -565,7 +641,8 @@ class OnlyOfficeController
             'key'        => CoreConfigModel::uniqueId(),
             'outputtype' => 'pdf',
             'title'      => $docInfo['filename'] . 'pdf',
-            'url'        => $docUrl
+            'url'        => $docUrl,
+            'region'     => _LANG_ISO
         ];
 
         $serverSecret = $configuration['onlyoffice']['token'];

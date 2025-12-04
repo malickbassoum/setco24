@@ -140,7 +140,7 @@ export class TileCreateComponent implements OnInit {
                 };
             }
         } else {
-            this.notify.error(this.translate.instant('lang.acountNotLinkedToExternalSignatoryBook'));
+            this.notify.error(this.translate.instant('lang.accountNotLinkedToExternalSignatoryBook'));
             this.resetData();
         }
     }
@@ -224,8 +224,7 @@ export class TileCreateComponent implements OnInit {
                 arrMenus = arrMenus.concat(tmpMenus);
             }
 
-            const privileges: any[] = this.headerService.user.privileges.map((privilege: any) => privilege.service_id);
-            tmpMenus = this.privilegeService.getAdministrations(privileges).map((menu: any) => ({
+            tmpMenus = this.privilegeService.getAdministrations(this.headerService.user.privileges).map((menu: any) => ({
                 ...menu,
                 label: this.translate.instant(menu.label)
             }));

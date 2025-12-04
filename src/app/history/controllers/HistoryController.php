@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -34,6 +34,7 @@ class HistoryController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function get(Request $request, Response $response): Response
     {
@@ -236,6 +237,7 @@ class HistoryController
      * @param Response $response
      * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function getByUserId(Request $request, Response $response, array $aArgs): Response
     {
@@ -251,12 +253,26 @@ class HistoryController
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
+        $queryParams = $request->getQueryParams();
+
+        $select = ['info', 'record_id', 'event_date'];
+        if (!empty($queryParams['adminMode'])) {
+            $select[] = 'remote_ip';
+        }
+        $where = ['user_id = ?'];
+        $data = [$aArgs['userSerialId']];
+
+        if (!empty($queryParams['startDate'])) {
+            $where[] = 'event_date > ?';
+            $data[] = $queryParams['startDate'];
+        }
+
         $aHistories = HistoryModel::get([
-            'select'  => ['info', 'record_id', 'event_date'],
-            'where'   => ['user_id = ?'],
-            'data'    => [$aArgs['userSerialId']],
+            'select'  => $select,
+            'where'   => $where,
+            'data'    => $data,
             'orderBy' => ['event_date DESC'],
-            'limit'   => 500
+            'limit'   => empty($queryParams['adminMode']) ? 500 : null
         ]);
 
         return $response->withJson(['histories' => $aHistories]);
@@ -266,6 +282,7 @@ class HistoryController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getAvailableFilters(Request $request, Response $response): Response
     {
@@ -336,7 +353,7 @@ class HistoryController
         $actions = [];
         $systemActions = [];
         foreach ($eventTypes as $eventType) {
-            if (strpos($eventType['event_type'], 'ACTION#') === 0) {
+            if (str_starts_with($eventType['event_type'], 'ACTION#')) {
                 $exp = explode('#', $eventType['event_type']);
                 if (!empty($exp[1])) {
                     $action = ActionModel::getById(['select' => ['label_action'], 'id' => $exp[1]]);
@@ -382,6 +399,7 @@ class HistoryController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function exportHistory(Request $request, Response $response): Response
     {

@@ -287,4 +287,170 @@ class ConfigurationControllerTest extends CourrierTestCase
 
         $this->assertJsonStringEqualsJsonString($jsonTest, json_encode($responseBody->configuration->value));
     }
+
+    public function testCanUpdateAdminFolders()
+    {
+        $configurationController = new ConfigurationController();
+        $data = [
+            "listDisplay" => [
+                "subInfos"        => [
+                    [
+                        "icon"       => "fa-traffic-light",
+                        "label"      => "Priorité",
+                        "value"      => "getPriority",
+                        "sample"     => "Urgent",
+                        "cssClasses" => ["align_leftData"]
+                    ],
+                    [
+                        "icon"       => "fa-sitemap",
+                        "label"      => "Attributaire (entité traitante)",
+                        "value"      => "getAssignee",
+                        "sample"     => "Barbara BAIN a(Pôle Jeunesse et Sport)",
+                        "cssClasses" => ["align_leftData"]
+                    ]
+                ],
+                "templateColumns" => 2
+            ]
+        ];
+
+        $fullRequest = $this->createRequestWithBody('PUT', $data);
+
+        $response     = $configurationController->update($fullRequest, new Response(), ['privilege' => 'admin_folders']);
+        $responseBody = json_decode((string)$response->getBody());
+
+        $this->assertSame('success', $responseBody->success);
+    }
+
+    public function testCannotUpdateAdminFoldersIfListDisplayIsEmpty()
+    {
+        $configurationController = new ConfigurationController();
+        $data = [
+            "listDisplay" => []
+        ];
+
+        $fullRequest = $this->createRequestWithBody('PUT', $data);
+
+        $response     = $configurationController->update($fullRequest, new Response(), ['privilege' => 'admin_folders']);
+        $responseBody = json_decode((string)$response->getBody());
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body listDisplay is empty or not an array', $responseBody->errors);
+    }
+
+    public function testCannotUpdateAdminFoldersIfSubInfosIsEmpty()
+    {
+        $configurationController = new ConfigurationController();
+        $data = [
+            "listDisplay" => [
+                "templateColumns" => 2
+            ]
+        ];
+
+        $fullRequest = $this->createRequestWithBody('PUT', $data);
+
+        $response     = $configurationController->update($fullRequest, new Response(), ['privilege' => 'admin_folders']);
+        $responseBody = json_decode((string)$response->getBody());
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body listDisplay[subInfos] is not set or not an array', $responseBody->errors);
+    }
+
+    public function testCannotUpdateAdminFoldersIfTemplateColumnsIsEmpty()
+    {
+        $configurationController = new ConfigurationController();
+        $data = [
+            "listDisplay" => [
+                "subInfos"        => [
+                    [
+                        "icon"       => "fa-traffic-light",
+                        "label"      => "Priorité",
+                        "value"      => "getPriority",
+                        "sample"     => "Urgent",
+                        "cssClasses" => ["align_leftData"]
+                    ],
+                    [
+                        "icon"       => "fa-sitemap",
+                        "label"      => "Attributaire (entité traitante)",
+                        "value"      => "getAssignee",
+                        "sample"     => "Barbara BAIN a(Pôle Jeunesse et Sport)",
+                        "cssClasses" => ["align_leftData"]
+                    ]
+                ]
+            ]
+        ];
+
+        $fullRequest = $this->createRequestWithBody('PUT', $data);
+
+        $response     = $configurationController->update($fullRequest, new Response(), ['privilege' => 'admin_folders']);
+        $responseBody = json_decode((string)$response->getBody());
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body listDisplay[templateColumns] is not set or not an integer', $responseBody->errors);
+    }
+
+    public function testCannotUpdateAdminFoldersIfValueIsEmpty()
+    {
+        $configurationController = new ConfigurationController();
+        $data = [
+            "listDisplay" => [
+                "subInfos"        => [
+                    [
+                        "icon"       => "fa-traffic-light",
+                        "label"      => "Priorité",
+                        "sample"     => "Urgent",
+                        "cssClasses" => ["align_leftData"]
+                    ],
+                    [
+                        "icon"       => "fa-sitemap",
+                        "label"      => "Attributaire (entité traitante)",
+                        "value"      => "getAssignee",
+                        "sample"     => "Barbara BAIN a(Pôle Jeunesse et Sport)",
+                        "cssClasses" => ["align_leftData"]
+                    ]
+                ],
+                "templateColumns" => 2
+            ]
+        ];
+
+        $fullRequest = $this->createRequestWithBody('PUT', $data);
+
+        $response     = $configurationController->update($fullRequest, new Response(), ['privilege' => 'admin_folders']);
+        $responseBody = json_decode((string)$response->getBody());
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body listDisplay[subInfos][value] is empty or not a string', $responseBody->errors);
+    }
+
+    public function testCannotUpdateAdminFoldersIfCssClassesIsEmpty()
+    {
+        $configurationController = new ConfigurationController();
+        $data = [
+            "listDisplay" => [
+                "subInfos"        => [
+                    [
+                        "icon"       => "fa-traffic-light",
+                        "label"      => "Priorité",
+                        "value"      => "getPriority",
+                        "sample"     => "Urgent"
+                    ],
+                    [
+                        "icon"       => "fa-sitemap",
+                        "label"      => "Attributaire (entité traitante)",
+                        "value"      => "getAssignee",
+                        "sample"     => "Barbara BAIN a(Pôle Jeunesse et Sport)",
+                        "cssClasses" => ["align_leftData"]
+                    ]
+                ],
+                "templateColumns" => 2
+            ]
+        ];
+
+        $fullRequest = $this->createRequestWithBody('PUT', $data);
+
+        $response     = $configurationController->update($fullRequest, new Response(), ['privilege' => 'admin_folders']);
+        $responseBody = json_decode((string)$response->getBody());
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Body listDisplay[subInfos][cssClasses] is not set or not an array', $responseBody->errors);
+    }
 }

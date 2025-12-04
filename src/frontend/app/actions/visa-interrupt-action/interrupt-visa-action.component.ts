@@ -7,6 +7,9 @@ import { NoteEditorComponent } from '../../notes/note-editor.component';
 import { tap, finalize, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
+import { mapVisaCircuitActionDataToSend } from '@appRoot/signatureBook/signature-book.utils';
+import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'interrupt-visa-action.component.html',
@@ -24,12 +27,13 @@ export class InterruptVisaActionComponent implements OnInit {
     noResourceToProcess: boolean = null;
 
     constructor(
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public translate: TranslateService,
         public http: HttpClient,
-        private notify: NotificationService,
         public dialogRef: MatDialogRef<InterruptVisaActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
-        public functions: FunctionsService
+        public functions: FunctionsService,
+        public signatureBookService: SignatureBookService,
+        private notify: NotificationService,
     ) { }
 
     async ngOnInit() {
@@ -66,8 +70,15 @@ export class InterruptVisaActionComponent implements OnInit {
         this.executeAction();
     }
 
-    executeAction() {
-        this.http.put(this.data.processActionRoute, { resources: this.data.resIds, note: this.noteEditor.getNote() }).pipe(
+    async executeAction() {
+        const realResSelected: number[] = this.data.resIds.filter(
+            (resId: number) => this.resourcesErrors.map((resErr) => resErr.res_id).indexOf(resId) === -1
+        );
+        this.http.put(this.data.processActionRoute, {
+            resources : realResSelected,
+            note : this.noteEditor.getNote(),
+            data: await mapVisaCircuitActionDataToSend(await this.signatureBookService.formatDataToSend(this.signatureBookService.getDocsToSign()))
+        }).pipe(
             tap(() => {
                 this.dialogRef.close(this.data.resIds);
             }),

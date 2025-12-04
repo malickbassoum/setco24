@@ -32,7 +32,7 @@ class DiffusionTypesControllerTest extends CourrierTestCase
                     'record_id' => $resId
                 ]
             ];
-    
+
             $response = $diffusionTypesController->getItemsToNotify($args);
             foreach ($response as $contact) {
                 $this->assertNotEmpty($contact['user_id']);
@@ -461,7 +461,6 @@ class DiffusionTypesControllerTest extends CourrierTestCase
         $this->assertEmpty($user[0]['phone']);
         $this->assertSame('yourEmail@domain.com', $user[0]['mail']);
         $this->assertSame('OK', $user[0]['status']);
-        
         $this->assertSame(20, $user[1]['id']);
         $this->assertSame('jjonasz', $user[1]['user_id']);
         $this->assertSame('Jean', $user[1]['firstname']);

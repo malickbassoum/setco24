@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -160,7 +160,7 @@ class SignatureBookController
 
     /**
      * @param array $aArgs
-     * @return array|string[]
+     * @return array
      * @throws Exception
      */
     private static function getIncomingMailAndAttachmentsForSignatureBook(array $aArgs): array
@@ -579,20 +579,25 @@ class SignatureBookController
             );
         }
 
-        $signature = UserSignatureModel::getById(
-            ['id' => $body['signatureId'], 'select' => ['user_serial_id', 'signature_path', 'signature_file_name']]
-        );
+        $signature = UserSignatureModel::getById([
+            'id'     => $body['signatureId'],
+            'select' => ['user_serial_id', 'signature_path', 'signature_file_name', 'docserver_id']
+        ]);
+
         if (empty($signature)) {
             return $response->withStatus(400)->withJson(['errors' => 'Signature does not exist']);
         } elseif ($signature['user_serial_id'] != $GLOBALS['id']) {
             return $response->withStatus(400)->withJson(['errors' => 'Signature out of perimeter']);
         }
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
+        $docserver = DocserverModel::getByDocserverId(
+            ['docserverId' => $signature['docserver_id'], 'select' => ['path_template']]
         );
+
         if (empty($docserver['path_template']) || !is_dir($docserver['path_template'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Docserver TEMPLATES does not exist']);
+            return $response->withStatus(400)->withJson(
+                ['errors' => 'Docserver ' . $signature['docserver_id'] . ' does not exist']
+            );
         }
         $signaturePath = $docserver['path_template'] . str_replace(
             '#',
@@ -662,8 +667,8 @@ class SignatureBookController
         }
 
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/config.xml']);
-        $width = (int)$loadedXml->CONFIG->width_blocsign ?? 150;
-        $height = (int)$loadedXml->CONFIG->height_blocsign ?? 100;
+        $width = (int)$loadedXml->CONFIG->width_blocsign ?: 150;
+        $height = (int)$loadedXml->CONFIG->height_blocsign ?: 100;
         $tmpPath = CoreConfigModel::getTmpPath();
 
         $command = "java -jar modules/visa/dist/SignPdf.jar {$pathToDocument} {$signaturePath}" .
@@ -755,7 +760,10 @@ class SignatureBookController
             'limit'   => 1
         ]);
 
-        $resource = ResModel::getById(['resId' => $args['resId'], 'select' => ['typist', 'version']]);
+        $resource = ResModel::getById([
+            'resId' => $args['resId'],
+            'select' => ['typist', 'version', 'subject', 'alt_identifier']
+        ]);
         if (!empty($listInstance)) {
             if ($listInstance[0]['item_id'] != $GLOBALS['id']) {
                 return $response->withStatus(403)->withJson(['errors' => 'Privilege forbidden']);
@@ -777,12 +785,29 @@ class SignatureBookController
             'data'  => [$listInstance[0]['listinstance_id']]
         ]);
 
+
+        $lastSignedVersion = AdrModel::getDocuments([
+            'select'  => ['version'],
+            'where'   => ['type = ?', 'res_id = ?'],
+            'data'    => ['PDF', $args['resId']],
+            'orderBy' => ['id desc'],
+            'limit'   => 1
+        ]);
+
+        $lastSignedVersionNum = (!empty($lastSignedVersion[0]['version'])) ? $lastSignedVersion[0]['version'] : 1;
+        ResModel::update([
+            'set'   => ['external_id' => '{}', 'version' => $lastSignedVersionNum],
+            'where' => ['res_id = ?'],
+            'data'  => [$args['resId']]
+        ]);
+
         HistoryController::add([
             'tableName' => 'res_letterbox',
             'recordId'  => $args['resId'],
             'eventType' => 'UNSIGN',
             'eventId'   => 'resourceUnsign',
-            'info'      => _DOCUMENT_UNSIGNED
+            'info'      => _DOCUMENT_UNSIGNED . " : " . $resource['subject']
+                . " - " . $resource['alt_identifier']
         ]);
 
         return $response->withStatus(204);
@@ -834,20 +859,25 @@ class SignatureBookController
             );
         }
 
-        $signature = UserSignatureModel::getById(
-            ['id' => $body['signatureId'], 'select' => ['user_serial_id', 'signature_path', 'signature_file_name']]
-        );
+        $signature = UserSignatureModel::getById([
+            'id'     => $body['signatureId'],
+            'select' => ['user_serial_id', 'signature_path', 'signature_file_name', 'docserver_id']
+        ]);
+
         if (empty($signature)) {
             return $response->withStatus(400)->withJson(['errors' => 'Signature does not exist']);
         } elseif ($signature['user_serial_id'] != $GLOBALS['id']) {
             return $response->withStatus(400)->withJson(['errors' => 'Signature out of perimeter']);
         }
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
+        $docserver = DocserverModel::getByDocserverId(
+            ['docserverId' => $signature['docserver_id'], 'select' => ['path_template']]
         );
+
         if (empty($docserver['path_template']) || !is_dir($docserver['path_template'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Docserver TEMPLATES does not exist']);
+            return $response->withStatus(400)->withJson(
+                ['errors' => 'Docserver ' . $signature['docserver_id'] . ' does not exist']
+            );
         }
         $signaturePath = $docserver['path_template'] . str_replace(
             '#',
@@ -912,8 +942,8 @@ class SignatureBookController
         }
 
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/config.xml']);
-        $width = (int)$loadedXml->CONFIG->width_blocsign ?? 150;
-        $height = (int)$loadedXml->CONFIG->height_blocsign ?? 100;
+        $width = (int)$loadedXml->CONFIG->width_blocsign ?: 150;
+        $height = (int)$loadedXml->CONFIG->height_blocsign ?: 100;
         $tmpPath = CoreConfigModel::getTmpPath();
 
         $command = "java -jar modules/visa/dist/SignPdf.jar {$pathToDocument} {$signaturePath}" .
@@ -995,12 +1025,20 @@ class SignatureBookController
             return $response->withStatus(400)->withJson(['errors' => 'Route id is not an integer']);
         }
 
-        $attachment = AttachmentModel::getById(['id' => $args['id'], 'select' => ['res_id_master', 'attachment_type']]);
+        $attachment = AttachmentModel::getById([
+            'id'     => $args['id'],
+            'select' => ['res_id_master', 'attachment_type', 'identifier', 'title']
+        ]);
 
-        $signedDocument = AttachmentModel::get([
-            'select' => ['signatory_user_serial_id', 'typist'],
-            'where'  => ['origin = ?', 'status != ?'],
-            'data'   => ["{$args['id']},res_attachments", 'DEL']
+        $signedDocument = AttachmentModel::getWithRecursive([
+            'select'       => [
+                'signatory_user_serial_id', 'typist', 'res_id'
+            ],
+            'where'        => ['res_id = ?'],
+            'data'         => [$args['id']],
+            'recursiveKey' => "rd.res_id || ',res_attachments' = t.origin",
+            'orderBy'      => ['res_id DESC'],
+            'limit'        => 1
         ]);
 
         if (
@@ -1023,18 +1061,37 @@ class SignatureBookController
         }
 
         AttachmentModel::update([
-            'set'   => ['status' => 'A_TRA', 'signatory_user_serial_id' => null],
+            'set'   => ['status' => 'A_TRA', 'signatory_user_serial_id' => null, 'external_id' => '{}'],
             'where' => ['res_id = ?'],
             'data'  => [$args['id']]
         ]);
-        AttachmentModel::update([
-            'set'   => ['status' => 'DEL'],
-            'where' => ['origin = ?', 'status != ?'],
-            'data'  => ["{$args['id']},res_attachments", 'DEL']
+
+        $attachmentAndSignedVersions = AttachmentModel::getWithRecursive([
+            'select'       => [
+                'res_id',
+                'in_send_attach',
+                'res_id_master',
+                'title',
+                'attachment_type'
+            ],
+            'where'        => ['res_id = ?'],
+            'data'         => [$args['id']],
+            'recursiveKey' => "rd.res_id || ',res_attachments' = t.origin",
+            'orderBy'      => ['res_id DESC']
         ]);
 
+        foreach ($attachmentAndSignedVersions as $attach) {
+            if ($attach['res_id'] != $args['id']) {
+                AttachmentModel::update([
+                    'set'   => ['status' => 'DEL'],
+                    'where' => ['res_id = ?'],
+                    'data'  => [$attach['res_id']]
+                ]);
+            }
+        }
+
         if (
-            AttachmentModel::hasAttachmentsSignedByResId(
+            !AttachmentModel::hasAttachmentsSignedByResId(
                 ['resId' => $attachment['res_id_master'], 'userId' => $GLOBALS['id']]
             )
         ) {
@@ -1057,7 +1114,17 @@ class SignatureBookController
             'recordId'  => $args['id'],
             'eventType' => 'UNSIGN',
             'eventId'   => 'attachmentUnsign',
-            'info'      => _DOCUMENT_UNSIGNED
+            'info'      => _DOCUMENT_UNSIGNED . " : " . $attachment['title']
+                . " - " . $attachment['identifier']
+        ]);
+
+        HistoryController::add([
+            'tableName' => 'res_letterbox',
+            'recordId'  => $attachment['res_id_master'],
+            'eventType' => 'UNSIGN',
+            'eventId'   => 'attachmentUnsign',
+            'info'      => _DOCUMENT_UNSIGNED . " : " . $attachment['title']
+                . " - " . $attachment['identifier']
         ]);
 
         return $response->withStatus(204);
@@ -1091,6 +1158,10 @@ class SignatureBookController
                 $where[] = "list_event_data->>'canUpdateDocuments' = ?";
                 $data[] = 'true';
             }
+            if (!empty($args['canAddAttachments'])) {
+                $where[] = "list_event_data->>'canAddAttachments' = ?";
+                $data[] = 'true';
+            }
 
             $baskets = GroupBasketModel::get(['select' => ['basket_id'], 'where' => $where, 'data' => $data]);
             $baskets = array_column($baskets, 'basket_id');
@@ -1117,6 +1188,10 @@ class SignatureBookController
             $data = [$basket['basket_id'], $basket['oldGroupId'], 'signatureBookAction'];
             if (!empty($args['canUpdateDocuments'])) {
                 $where[] = "list_event_data->>'canUpdateDocuments' = ?";
+                $data[] = 'true';
+            }
+            if (!empty($args['canAddAttachments'])) {
+                $where[] = "list_event_data->>'canAddAttachments' = ?";
                 $data[] = 'true';
             }
 

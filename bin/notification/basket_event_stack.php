@@ -145,7 +145,8 @@ foreach ($baskets as $basket) {
         }
 
         if ($notification['diffusion_type'] == 'copy_list') {
-            if ($basket['basket_id'] != "CopyMailBasket") {
+            // Only notify for the special "CopyMailBasket" or "Basket_Copie" from MC 24 demo fixtures
+            if (!in_array($basket['basket_id'], ['CopyMailBasket', 'Basket_Copie'])) {
                 continue;
             } else {
 

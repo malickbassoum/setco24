@@ -1,25 +1,29 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under licence GPLv3.
+ * See LICENCE.txt file at the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 /**
-* @brief Resource List Model
-* @author dev@maarch.org
-*/
+ * @brief Resource List Model
+ * @author dev@maarch.org
+ */
 
 namespace Resource\models;
 
+use Exception;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 
 class ResourceListModel
 {
-    public static function getOnResource(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function getOnResource(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['select']);
         ValidatorModel::arrayType($aArgs, ['select', 'table', 'leftJoin', 'where', 'data', 'orderBy', 'groupBy']);
@@ -40,7 +44,10 @@ class ResourceListModel
         return $aResources;
     }
 
-    public static function getOnView(array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public static function getOnView(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['select']);
         ValidatorModel::arrayType($aArgs, ['select', 'table', 'leftJoin', 'where', 'data', 'orderBy', 'groupBy']);

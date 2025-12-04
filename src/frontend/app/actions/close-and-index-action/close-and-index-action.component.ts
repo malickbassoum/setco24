@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { NoteEditorComponent } from '../../notes/note-editor.component';
 import { tap, exhaustMap, finalize, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'close-and-index-action.component.html',
@@ -22,7 +23,7 @@ export class CloseAndIndexActionComponent{
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<CloseAndIndexActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface
     ) { }
 
     onSubmit() {

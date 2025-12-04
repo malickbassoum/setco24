@@ -15,6 +15,7 @@
 namespace MaarchCourrier\SignatureBook\Domain;
 
 use JsonSerializable;
+use MaarchCourrier\Core\Domain\DiffusionList\Mode;
 
 class SignatureBook implements JsonSerializable
 {
@@ -27,9 +28,11 @@ class SignatureBook implements JsonSerializable
      */
     private array $resourcesAttached = [];
     private bool $canSignResources = false;
+    private bool $canAddAttachments = false;
     private bool $canUpdateResources = false;
     private bool $hasActiveWorkflow = false;
     private bool $isCurrentWorkflowUser = false;
+    private ?Mode $currentWorkflowRole = null;
 
     /**
      * @return SignatureBookResource[]
@@ -101,10 +104,30 @@ class SignatureBook implements JsonSerializable
 
     /**
      * @param bool $canSignResources
+     * @return SignatureBook
      */
     public function setCanSignResources(bool $canSignResources): self
     {
         $this->canSignResources = $canSignResources;
+        return $this;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isCanAddAttachments(): bool
+    {
+        return $this->canAddAttachments;
+    }
+
+    /**
+     * @param bool $canAddAttachments
+     *
+     * @return SignatureBook
+     */
+    public function setCanAddAttachments(bool $canAddAttachments): self
+    {
+        $this->canAddAttachments = $canAddAttachments;
         return $this;
     }
 
@@ -165,15 +188,28 @@ class SignatureBook implements JsonSerializable
         return $this;
     }
 
+    public function getCurrentWorkflowRole(): ?Mode
+    {
+        return $this->currentWorkflowRole;
+    }
+
+    public function setCurrentWorkflowRole(?Mode $currentWorkflowRole): self
+    {
+        $this->currentWorkflowRole = $currentWorkflowRole;
+        return $this;
+    }
+
     public function jsonSerialize(): array
     {
         return [
             'resourcesToSign'       => $this->getResourcesToSign(),
             'resourcesAttached'     => $this->getResourcesAttached(),
             'canSignResources'      => $this->isCanSignResources(),
+            'canAddAttachments'     => $this->isCanAddAttachments(),
             'canUpdateResources'    => $this->isCanUpdateResources(),
             'hasActiveWorkflow'     => $this->isHasActiveWorkflow(),
             'isCurrentWorkflowUser' => $this->isCurrentWorkflowUser(),
+            'currentWorkflowRole'   => $this->getCurrentWorkflowRole()
         ];
     }
 }

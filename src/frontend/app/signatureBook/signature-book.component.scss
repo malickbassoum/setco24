@@ -74,28 +74,6 @@
     align-self: flex-end;
 }
 
-.checkbox-mass-sign ::ng-deep .mat-checkbox-frame {
-    transform: scale(2.2);
-}
-
-.checkbox-mass-sign ::ng-deep .mat-checkbox-background {
-    transform: scale(2);
-}
-
-.checkbox-mass-sign ::ng-deep .mat-checkbox-layout {
-    display: flex;
-    gap: 10px;
-}
-
-.checkbox-mass-sign ::ng-deep .mat-checkbox-frame {
-    border-color: white;
-    background: white;
-}
-
-.checkbox-mass-sign ::ng-deep .mat-checkbox-label {
-    color: white;
-}
-
 .mass-action-count {
     background: var(--maarch-color-secondary);
     border-radius: 5px;

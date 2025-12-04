@@ -52,13 +52,13 @@
                                 </mat-form-field>
                             </div>
                             <div class="col-sm-6">
-                                <mat-form-field *ngIf="type == 'string'">
+                                <mat-form-field *ngIf="type === 'string'">
                                     <input matInput [(ngModel)]="parameter.param_value_string" name="paramValueString" type="text" placeholder="{{'lang.value' | translate}}" required>
                                 </mat-form-field>
-                                <mat-form-field *ngIf="type == 'int'">
+                                <mat-form-field *ngIf="type === 'int'">
                                     <input matInput [(ngModel)]="parameter.param_value_int" name="paramValueInt" type="number" placeholder="{{'lang.value' | translate}}" pattern="^[0-9]*$" required>
                                 </mat-form-field>
-                                <mat-form-field *ngIf="type == 'date'">
+                                <mat-form-field *ngIf="type === 'date'">
                                     <input matInput [(ngModel)]="parameter.param_value_date" name="paramValueDate" [matDatepicker]="picker" placeholder="{{'lang.date' | translate}}" required>
                                     <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
                                     <mat-datepicker #picker startView="month"></mat-datepicker>

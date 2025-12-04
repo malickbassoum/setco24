@@ -14,6 +14,7 @@
 
 namespace MaarchCourrier\Tests\Unit\SignatureBook\Mock\User;
 
+use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookUserServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
@@ -27,8 +28,14 @@ class MaarchParapheurUserServiceMock implements SignatureBookUserServiceInterfac
     public array|bool $deletedUser = false;
     public bool $deleteUserCalled = false;
     public bool $userExists = false;
-
+    public bool|array $addUserToGroup = false;
+    public bool $addUserToGroupIsCalled = false;
+    public bool|array $deleteUserToGroup = false;
+    public bool $deleteUserToGroupCalled = false;
     public SignatureBookServiceConfig $config;
+    public bool $substituteAdded = false;
+    public bool $substituteDeleted = false;
+    public string $errorOnExecution = '';
 
     /**
      * @param UserInterface $user
@@ -81,5 +88,56 @@ class MaarchParapheurUserServiceMock implements SignatureBookUserServiceInterfac
     {
         $this->config = $config;
         return $this;
+    }
+
+    /**
+     * @param GroupInterface $group
+     * @param UserInterface $user
+     * @return array|bool
+     */
+    public function addUserToGroup(GroupInterface $group, UserInterface $user): array|bool
+    {
+        $this->addUserToGroupIsCalled = true;
+        return $this->addUserToGroup;
+    }
+
+    /**
+     * @param UserInterface $user
+     * @param GroupInterface $group
+     * @return array|bool
+     */
+    public function deleteUserToGroup(UserInterface $user, GroupInterface $group): array|bool
+    {
+        $this->deleteUserToGroupCalled = true;
+        return $this->deleteUserToGroup;
+    }
+
+    /**
+     * @param UserInterface $targetUserId
+     * @param UserInterface $substituteUserId
+     * @return array|bool
+     */
+    public function addSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
+    {
+        if (!empty($this->errorOnExecution)) {
+            return ['errors' => $this->errorOnExecution];
+        }
+        $this->substituteAdded = true;
+        return true;
+    }
+
+    /**
+     * @param UserInterface $targetUserId
+     * @param UserInterface $substituteUserId
+     * @return array|bool
+     */
+    public function deleteSubstitute(UserInterface $targetUserId, UserInterface $substituteUserId): array|bool
+    {
+        if (!empty($this->errorOnExecution)) {
+            return ["errors" => $this->errorOnExecution];
+        }
+
+        $this->substituteDeleted = true;
+        return true;
     }
 }

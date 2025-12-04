@@ -34,15 +34,15 @@ class PastellXmlConfig implements PastellConfigInterface
             $PastellConfig = $loadedXml->xpath('//signatoryBook[id=\'pastell\']')[0] ?? null;
             if ($PastellConfig) {
                 $pastellConfig = new PastellConfig(
-                    (string)$PastellConfig->url ?? null,
-                    (string)$PastellConfig->login ?? null,
-                    (string)$PastellConfig->password ?? null,
-                    (int)$PastellConfig->entityId ?? null,
-                    (int)$PastellConfig->connectorId ?? null,
-                    (string)$PastellConfig->documentType ?? null,
-                    (string)$PastellConfig->iParapheurType ?? null,
-                    (string)$PastellConfig->iParapheurSousType ?? null,
-                    (string)$PastellConfig->postAction ?? null
+                    isset($PastellConfig->url) ? (string)$PastellConfig->url : null,
+                    isset($PastellConfig->login) ? (string)$PastellConfig->login : null,
+                    isset($PastellConfig->password) ? (string)$PastellConfig->password : null,
+                    isset($PastellConfig->entityId) ? (int)$PastellConfig->entityId : null,
+                    isset($PastellConfig->connectorId) ? (int)$PastellConfig->connectorId : null,
+                    isset($PastellConfig->documentType) ? (string)$PastellConfig->documentType : null,
+                    isset($PastellConfig->iParapheurType) ? (string)$PastellConfig->iParapheurType : null,
+                    isset($PastellConfig->iParapheurSousType) ? (string)$PastellConfig->iParapheurSousType : null,
+                    isset($PastellConfig->postAction) ? (string)$PastellConfig->postAction : null
                 );
             }
         }
@@ -61,11 +61,11 @@ class PastellXmlConfig implements PastellConfigInterface
             $pastellState = $loadedXml->xpath('//signatoryBook[id=\'pastell\']')[0] ?? null;
             if ($pastellState) {
                 $pastellState = new PastellStates(
-                    (string)$pastellState->errorCode ?? null,
-                    (string)$pastellState->visaState ?? null,
-                    (string)$pastellState->signState ?? null,
-                    (string)$pastellState->refusedVisa ?? null,
-                    (string)$pastellState->refusedSign ?? null,
+                    isset($pastellState->errorCode) ? (string)$pastellState->errorCode : null,
+                    isset($pastellState->visaState) ? (string)$pastellState->visaState : null,
+                    isset($pastellState->signState) ? (string)$pastellState->signState : null,
+                    isset($pastellState->refusedVisa) ? (string)$pastellState->refusedVisa : null,
+                    isset($pastellState->refusedSign) ? (string)$pastellState->refusedSign : null
                 );
             }
         }

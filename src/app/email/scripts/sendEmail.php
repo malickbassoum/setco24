@@ -14,13 +14,18 @@
 
 namespace Email\scripts;
 
-// phpcs:ignore
+// phpcs:disable
 require 'vendor/autoload.php';
+// phpcs:enable
 
 use AcknowledgementReceipt\models\AcknowledgementReceiptModel;
-use Email\controllers\EmailController;
-use Email\models\EmailModel;
 use Exception;
+use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
+use MaarchCourrier\Email\Infrastructure\Repository\EmailRepository;
+use MaarchCourrier\Email\Infrastructure\SendEmailFactory;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
+use SrcCore\controllers\LogsController;
 use SrcCore\models\DatabasePDO;
 use User\models\UserModel;
 
@@ -30,10 +35,9 @@ use User\models\UserModel;
 //encryptKey = $argv[4];
 //options    = $argv[5];
 
-// phpcs:ignore
+// phpcs:disable
 $options = empty($argv[5]) ? null : unserialize($argv[5]);
 
-// phpcs:ignore
 EmailScript::send([
     'customId'   => $argv[1],
     'emailId'    => $argv[2],
@@ -41,15 +45,16 @@ EmailScript::send([
     'encryptKey' => $argv[4],
     'options'    => $options
 ]);
+// phpcs:enable
 
 class EmailScript
 {
     /**
      * @param array $args
-     * @return array
+     *
      * @throws Exception
      */
-    public static function send(array $args): array
+    public static function send(array $args): void
     {
         $GLOBALS['customId'] = $args['customId'];
 
@@ -62,21 +67,31 @@ class EmailScript
         $GLOBALS['customId'] = $args['customId'];
         $_SERVER['MAARCH_ENCRYPT_KEY'] = $args['encryptKey'];
 
-        $isSent = EmailController::sendEmail(['emailId' => $args['emailId'], 'userId' => $args['userId']]);
-        if (!empty($isSent['success'])) {
-            EmailModel::update(
-                [
-                    'set'   => ['status' => 'SENT', 'send_date' => 'CURRENT_TIMESTAMP'],
-                    'where' => ['id = ?'],
-                    'data'  => [$args['emailId']]
-                ]
-            );
+        $emailRepository = new EmailRepository(new UserRepository());
+        $email = $emailRepository->getById($args['emailId']);
+
+        $logConfig = LogsController::getLogConfig();
+        $logTypeInfo = LogsController::getLogType('logTechnique');
+        $logger = LogsController::initMonologLogger(
+            $logConfig,
+            $logTypeInfo,
+            false,
+            $args['customId']
+        );
+
+        $serverEmailConfig = (new ConfigurationRepository())->getByPrivilege(new AdminEmailServerPrivilege());
+        $sendEmail = SendEmailFactory::create($logger);
+        $sendEmail->setEmailServerConfig($serverEmailConfig);
+        $didEmailSent = $sendEmail->execute($email);
+
+        if ($didEmailSent) {
+            $emailRepository->updateEmail($email, ['status' => 'SENT', 'send_date' => 'CURRENT_TIMESTAMP']);
         } else {
-            EmailModel::update(['set' => ['status' => 'ERROR'], 'where' => ['id = ?'], 'data' => [$args['emailId']]]);
+            $emailRepository->updateEmail($email, ['status' => 'ERROR']);
         }
 
         //Options
-        if (!empty($args['options']['acknowledgementReceiptId']) && !empty($isSent['success'])) {
+        if (!empty($args['options']['acknowledgementReceiptId']) && $didEmailSent) {
             AcknowledgementReceiptModel::update(
                 [
                     'set'   => ['send_date' => 'CURRENT_TIMESTAMP'],
@@ -85,7 +100,5 @@ class EmailScript
                 ]
             );
         }
-
-        return $isSent;
     }
 }

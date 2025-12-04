@@ -1,6 +1,8 @@
 {
     "config": {
-        "mercureLadDirectory": "/opt/MercureLAD"
+        "mercureLadDirectory": "/opt/MercureLAD",
+        "mercureLadExecutable":  "Mercure5",
+        "mercureLadConfigurationFile": "MERCURE5_I1_LAD_COURRIER_v5.cfg"
     },
     "contactsIndexation": {
         "id": {

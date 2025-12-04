@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  * @brief   ParametersController
  * @author  dev <dev@maarch.org>
@@ -16,6 +16,7 @@
 
 namespace Parameter\controllers;
 
+use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use Parameter\models\ParameterModel;
@@ -27,7 +28,10 @@ use SrcCore\models\DatabaseModel;
 
 class ParameterController
 {
-    public function get(Request $request, Response $response)
+    /**
+     * @throws Exception
+     */
+    public function get(Request $request, Response $response): Response
     {
         $where = [];
         $data = [];
@@ -73,7 +77,10 @@ class ParameterController
         return $response->withJson(['parameters' => $parameters]);
     }
 
-    public function getById(Request $request, Response $response, array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public function getById(Request $request, Response $response, array $aArgs): Response
     {
         if (
             !in_array(
@@ -104,7 +111,10 @@ class ParameterController
         return $response->withJson(['parameter' => $parameter]);
     }
 
-    public function create(Request $request, Response $response)
+    /**
+     * @throws Exception
+     */
+    public function create(Request $request, Response $response): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_parameters', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -126,7 +136,7 @@ class ParameterController
         }
 
         ParameterModel::create($data);
-        if (strpos($data['id'], 'chrono_') !== false) {
+        if (str_contains($data['id'], 'chrono_')) {
             if (Validator::notEmpty()->intVal()->validate($data['param_value_int'])) {
                 return $response->withStatus(400)->withJson(['errors' => _PARAMETER_VALUE_INT_FOR_CHRONO]);
             }
@@ -144,7 +154,10 @@ class ParameterController
         return $response->withJson(['success' => 'success']);
     }
 
-    public function update(Request $request, Response $response, array $args)
+    /**
+     * @throws Exception
+     */
+    public function update(Request $request, Response $response, array $args): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_parameters', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
@@ -163,7 +176,7 @@ class ParameterController
                 mkdir("custom/{$customId}/img", 0755, true);
             }
             if ($args['id'] == 'logo') {
-                if (strpos($body['image'], 'data:image/svg+xml;base64,') === false) {
+                if (!str_contains($body['image'], 'data:image/svg+xml;base64,')) {
                     return $response->withStatus(400)->withJson(['errors' => 'Body image is not a base64 image']);
                 }
                 $tmpFileName = $tmpPath . 'parameter_logo_' . rand() . '_file.svg';
@@ -176,8 +189,8 @@ class ParameterController
                     return $response->withStatus(400)->withJson(['errors' => 'Logo size is not allowed']);
                 }
                 copy($tmpFileName, "custom/{$customId}/img/logo.svg");
-            } elseif ($args['id'] == 'bodyImage') {
-                if (strpos($body['image'], 'data:image/jpeg;base64,') === false) {
+            } else {
+                if (!str_contains($body['image'], 'data:image/jpeg;base64,')) {
                     if (!is_file("dist/{$body['image']}")) {
                         return $response->withStatus(400)->withJson(['errors' => 'Body image does not exist']);
                     }
@@ -203,6 +216,9 @@ class ParameterController
             }
         } elseif (in_array($args['id'], ['applicationName', 'maarchUrl'])) {
             $config = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+            if ($args['id'] === 'maarchUrl') {
+                $body[$args['id']] = rtrim($body[$args['id']], "/");
+            }
             $config['config'][$args['id']] = $body[$args['id']];
             if (file_exists("custom/{$customId}/config/config.json")) {
                 $fp = fopen("custom/{$customId}/config/config.json", 'w');
@@ -240,7 +256,7 @@ class ParameterController
                     return $response->withStatus(400)->withJson(['errors' => 'Parameter not found']);
                 }
                 ParameterModel::create(['id' => $args['id']]);
-                if (strpos($args['id'], 'chrono_') !== false) {
+                if (str_contains($args['id'], 'chrono_')) {
                     DatabaseModel::createSequence(['id' => $args['id'] . '_seq']);
                 }
             }
@@ -254,8 +270,8 @@ class ParameterController
 
             $body['id'] = $args['id'];
             ParameterModel::update($body);
-            if (strpos($body['id'], 'chrono_') !== false) {
-                if (Validator::notEmpty()->intVal()->validate($body['param_value_int'])) {
+            if (str_contains($body['id'], 'chrono_')) {
+                if (!Validator::notEmpty()->intVal()->validate($body['param_value_int'])) {
                     return $response->withStatus(400)->withJson(['errors' => _PARAMETER_VALUE_INT_FOR_CHRONO]);
                 }
                 DatabaseModel::updateSequence(['id' => $body['id'] . '_seq', 'value' => $body['param_value_int']]);
@@ -274,14 +290,17 @@ class ParameterController
         return $response->withStatus(204);
     }
 
-    public function delete(Request $request, Response $response, array $aArgs)
+    /**
+     * @throws Exception
+     */
+    public function delete(Request $request, Response $response, array $aArgs): Response
     {
         if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_parameters', 'userId' => $GLOBALS['id']])) {
             return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
         ParameterModel::delete(['id' => $aArgs['id']]);
-        if (strpos($aArgs['id'], 'chrono_') !== false) {
+        if (str_contains($aArgs['id'], 'chrono_')) {
             DatabaseModel::deleteSequence(['id' => $aArgs['id'] . '_seq']);
         }
         HistoryController::add([

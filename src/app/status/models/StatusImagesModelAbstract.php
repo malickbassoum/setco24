@@ -14,21 +14,26 @@
 
 namespace Status\models;
 
+use Exception;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 
 abstract class StatusImagesModelAbstract
 {
-    public static function getStatusImages(array $aArgs = [])
+    /**
+     * @param  array  $aArgs
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function getStatusImages(array $aArgs = []): array
     {
         ValidatorModel::arrayType($aArgs, ['select']);
 
-        $aReturn = DatabaseModel::select([
+        return DatabaseModel::select([
             'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
             'table'     => ['status_images'],
             'order_by'  => ['id']
         ]);
-
-        return $aReturn;
     }
 }

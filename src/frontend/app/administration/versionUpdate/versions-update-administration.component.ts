@@ -4,7 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { MatSidenav } from '@angular/material/sidenav';
 import { HeaderService } from '@service/header.service';
-import { tap, catchError, exhaustMap, filter, finalize } from 'rxjs/operators';
+import { tap, catchError, exhaustMap, filter } from 'rxjs/operators';
 import { NotificationService } from '@service/notification/notification.service';
 import { AlertComponent } from '../../../plugins/modal/alert.component';
 import { ConfirmComponent } from '../../../plugins/modal/confirm.component';

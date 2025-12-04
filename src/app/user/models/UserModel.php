@@ -144,14 +144,15 @@ class UserModel
      */
     public static function update(array $args): bool
     {
-        ValidatorModel::notEmpty($args, ['set', 'where', 'data']);
-        ValidatorModel::arrayType($args, ['set', 'where', 'data']);
+        ValidatorModel::notEmpty($args, ['where', 'data']);
+        ValidatorModel::arrayType($args, ['set', 'postSet', 'where', 'data']);
 
         DatabaseModel::update([
-            'table' => 'users',
-            'set'   => $args['set'],
-            'where' => $args['where'],
-            'data'  => $args['data']
+            'table'   => 'users',
+            'set'     => $args['set'] ?? null,
+            'postSet' => $args['postSet'] ?? null,
+            'where'   => $args['where'],
+            'data'    => $args['data']
         ]);
 
         return true;
@@ -173,7 +174,7 @@ class UserModel
                 'status' => 'DEL',
             ],
             'postSet' => [
-                'external_id' => 'external_id - \'maarchParapheur\' - \'internalParapheur\''
+                'external_id' => 'COALESCE(external_id - \'maarchParapheur\' - \'internalParapheur\', \'{}\'::jsonb)'
             ],
             'where'   => ['id = ?'],
             'data'    => [$args['id']]
@@ -469,7 +470,8 @@ class UserModel
                 'usergroups.indexation_parameters',
                 'usergroup_content.role',
                 'security.maarch_comment',
-                'security.where_clause'
+                'security.where_clause',
+                'usergroups.external_id'
             ],
             'table'  => ['usergroup_content, usergroups, security'],
             'where'  => [

@@ -19,7 +19,7 @@ import { FunctionsService } from '@service/functions.service';
 export class FolderMenuComponent implements OnInit {
 
     @Input() resIds: number[];
-    @Input('currentFolders') currentFoldersList: any[];
+    @Input() currentFoldersList: any[];
 
     @Output() refreshFolders = new EventEmitter<string>();
     @Output() refreshList = new EventEmitter<string>();

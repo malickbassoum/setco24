@@ -8,7 +8,7 @@ import { ProcessComponent } from '../app/process/process.component';
 import { AuthService } from './auth.service';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from './notification/notification.service';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef } from '@angular/material/legacy-dialog';
 import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { ActionsService } from '@appRoot/actions/actions.service';
 import { AppService } from './app.service';
@@ -32,12 +32,12 @@ export class AppGuard  {
         this.headerService.resetSideNavSelection();
 
         if (this.appService.coreLoaded) {
-            return of(this.handleNavigaton(route, state));
+            return of(this.handleNavigation(route, state));
         }
 
         return this.appService.catchEvent().pipe(
             map(() => {
-                return this.handleNavigaton(route, state);
+                return this.handleNavigation(route, state);
             }),
             catchError(() => {
                 console.debug(`GUARD: ${state.url} CANCELED !`);
@@ -46,7 +46,7 @@ export class AppGuard  {
         );
     }
 
-    handleNavigaton(route: ActivatedRouteSnapshot, routerState: RouterStateSnapshot): boolean {
+    handleNavigation(route: ActivatedRouteSnapshot, routerState: RouterStateSnapshot): boolean {
         const urlArr = routerState.url.replace(/^\/+|\/+$/g, '').split('/');
         let state = false;
 
@@ -112,7 +112,15 @@ export class AfterProcessGuard  {
             (component.isToolModified() && !component.isModalOpen()) ||
             (component.appDocumentViewer !== undefined && component.appDocumentViewer.isEditingTemplate())
         ) {
-            const value = await this.getConfirmation();
+            const value: string = await this.getConfirmation();
+
+            if (value === undefined) {
+                const secondValue: string = await this.getConfirmation();
+                if (secondValue) {
+                    await component.saveModificationBeforeClose();
+                }
+            }
+
             if (value) {
                 await component.saveModificationBeforeClose();
             }
@@ -133,9 +141,9 @@ export class AfterProcessGuard  {
         }
     }
 
-    getConfirmation() {
+    getConfirmation(): Promise<string> {
         return new Promise((resolve) => {
-            const dialogRef = this.dialog.open(ConfirmComponent, {
+            const dialogRef: MatLegacyDialogRef<ConfirmComponent> = this.dialog.open(ConfirmComponent, {
                 panelClass: 'maarch-modal',
                 autoFocus: false,
                 disableClose: true,
@@ -154,6 +162,7 @@ export class AfterProcessGuard  {
                     }),
                     catchError((err: any) => {
                         this.notify.handleErrors(err);
+                        resolve('');
                         return of(false);
                     })
                 )

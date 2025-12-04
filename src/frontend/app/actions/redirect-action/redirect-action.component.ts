@@ -11,6 +11,7 @@ import { FunctionsService } from '@service/functions.service';
 import { Observable, of } from 'rxjs';
 import { HeaderService } from '@service/header.service';
 import { SessionStorageService } from '@service/session-storage.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'redirect-action.component.html',
@@ -29,7 +30,8 @@ export class RedirectActionComponent implements OnInit {
         editable: true,
         keepDestForRedirection: false,
         keepCopyForRedirection: false,
-        keepOtherRoleForRedirection: false
+        keepOtherRoleForRedirection: false,
+        filterAbsentUsers: false,
     };
     destUser: any = null;
     oldUser: any = null;
@@ -49,6 +51,7 @@ export class RedirectActionComponent implements OnInit {
     userRedirectCtrl = new UntypedFormControl();
     filteredUserRedirect: Observable<any[]>;
     isDestinationChanging: boolean = false;
+    filterAbsentUsers: boolean = false;
 
     actionKeyword: string = '';
 
@@ -57,13 +60,15 @@ export class RedirectActionComponent implements OnInit {
     inLocalStorage: boolean = false;
     orphanEntitySerialIds: number[] = [];
 
+    canBackToRedirect: boolean = true;
+
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<RedirectActionComponent>,
         public headerService: HeaderService,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         private functionsService: FunctionsService,
         private sessionStorage: SessionStorageService
     ) { }
@@ -80,13 +85,20 @@ export class RedirectActionComponent implements OnInit {
             this.redirectMode = this.entities.filter((entity: any) => entity.allowed).length > 0 ? '' : 'user';
             this.changeDest({ option: { value: this.formatUser() } });
             this.loading = false;
+            this.canBackToRedirect = false;
+            if (this.entities.filter((entity: any) => entity.allowed).length > 0) {
+                this.canBackToRedirect = true;
+            }
         } else if (this.userListRedirect.length === 0 && this.entities.filter((entity: any) => entity.allowed).length === 0) {
             this.redirectMode = 'none';
             this.loading = false;
+            this.canBackToRedirect = false;
         } else if (this.userListRedirect.length === 0 && this.entities.filter((entity: any) => entity.allowed).length > 0) {
             this.loadEntities();
+            this.canBackToRedirect = false;
         } else if (this.userListRedirect.length > 0 && this.entities.filter((entity: any) => entity.allowed).length === 0) {
             this.loadDestUser();
+            this.canBackToRedirect = false;
         } else {
             this.loading = false;
         }
@@ -118,6 +130,7 @@ export class RedirectActionComponent implements OnInit {
                     this.injectDatasParam.keepDestForRedirection = data.keepDestForRedirection;
                     this.injectDatasParam.keepCopyForRedirection = data.keepCopyForRedirection;
                     this.injectDatasParam.keepOtherRoleForRedirection = data.keepOtherRoleForRedirection;
+                    this.injectDatasParam.filterAbsentUsers = data.filterAbsentUsers ?? false;
                     resolve(true);
                 }),
                 catchError((err: any) => {
@@ -211,7 +224,7 @@ export class RedirectActionComponent implements OnInit {
                 .on('loaded.jstree', () => {
                     if (this.currentEntity.serialId > 0) {
                         $('#jstree').jstree('select_node', this.currentEntity);
-                        this.selectEntity(this.currentEntity, true);
+                        this.selectEntity(this.currentEntity);
                     }
                 }).on('select_node.jstree', (e: any, data: any) => {
                     this.selectEntity(data.node.original);
@@ -264,17 +277,21 @@ export class RedirectActionComponent implements OnInit {
             item_id: user.user_id,
             itemSerialId: user.id,
             labelToDisplay: user.labelToDisplay,
-            descriptionToDisplay: user.descriptionToDisplay
+            descriptionToDisplay: user.descriptionToDisplay,
+            status: user.status ?? ''
         };
 
         if (this.data.resIds.length === 1) {
             this.isDestinationChanging = false;
-            this.http.get('../rest/resources/' + this.data.resIds[0] + '/users/' + user.id + '/isDestinationChanging')
-                .subscribe((data: any) => {
+            this.http.get('../rest/resources/' + this.data.resIds[0] + '/users/' + user.id + '/isDestinationChanging').pipe(
+                tap((data: any) => {
                     this.isDestinationChanging = data.isDestinationChanging;
-                }, (err: any) => {
-                    this.notify.handleErrors(err);
-                });
+                }),
+                catchError((err: any) => {
+                    this.notify.handleSoftErrors(err);
+                    return of(false);
+                })
+            ).subscribe();
 
             if (this.keepDestForRedirection && this.currentDiffusionListDestRedirect.length > 0) {
                 let isInCopy = false;
@@ -301,9 +318,9 @@ export class RedirectActionComponent implements OnInit {
         $('.searchUserRedirect').blur();
     }
 
-    selectEntity(entity: any, initLoad: boolean = false) {
+    selectEntity(entity: any) {
         this.currentEntity = entity;
-        this.appDiffusionsList.loadListModel(entity.serialId, initLoad);
+        this.appDiffusionsList.loadListModel(entity.serialId);
     }
 
     onSubmit() {
@@ -381,6 +398,14 @@ export class RedirectActionComponent implements OnInit {
         if (typeof value === 'string') {
             const filterValue = value.toLowerCase();
             return this.userListRedirect.filter(user => user.labelToDisplay.toLowerCase().indexOf(filterValue) >= 0);
+        }
+    }
+
+    onCancel(): void {
+        if (this.redirectMode === '' || !this.canBackToRedirect) {
+            this.dialogRef.close();
+        } else {
+            this.redirectMode = '';
         }
     }
 }

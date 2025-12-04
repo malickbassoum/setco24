@@ -18,6 +18,7 @@ use Attachment\models\AttachmentModel;
 use Configuration\models\ConfigurationModel;
 use Convert\models\AdrModel;
 use DateTime;
+use DateTimeZone;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Exception;
@@ -25,6 +26,11 @@ use finfo;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Group\controllers\PrivilegeController;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Resource\controllers\ResController;
 use Resource\controllers\StoreController;
 use Resource\models\ResModel;
@@ -42,14 +48,11 @@ use Template\models\TemplateAssociationModel;
 use Template\models\TemplateModel;
 use User\models\UserEntityModel;
 use User\models\UserModel;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class CollaboraOnlineController
 {
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
-     * @return Response
      * @throws Exception
      */
     public function getFileContent(Request $request, Response $response, array $args): Response
@@ -65,6 +68,7 @@ class CollaboraOnlineController
         $tokenCheckResult = CollaboraOnlineController::checkToken(
             ['token' => $queryParams['access_token'], 'id' => $args['id']]
         );
+
         if (!empty($tokenCheckResult['errors'])) {
             return $response->withStatus($tokenCheckResult['code'])->withJson([
                 'errors' => $tokenCheckResult['errors']
@@ -72,9 +76,10 @@ class CollaboraOnlineController
         }
 
         $document = CollaboraOnlineController::getDocument([
-            'id'     => $args['id'],
-            'type'   => $tokenCheckResult['type'],
-            'format' => $tokenCheckResult['format']
+            'id'                    => $tokenCheckResult['resId'],
+            'type'                  => $tokenCheckResult['type'],
+            'format'                => $tokenCheckResult['format'],
+            'getUnannotatedVersion' => $tokenCheckResult['unannotatedVersion']
         ]);
 
         if (!empty($document['errors'])) {
@@ -98,6 +103,7 @@ class CollaboraOnlineController
             $document['path']
         ) .
             $document['filename'];
+
         if (!file_exists($pathToDocument)) {
             return $response->withStatus(404)->withJson(['errors' => 'Document not found on docserver']);
         }
@@ -115,12 +121,20 @@ class CollaboraOnlineController
 
             if (empty($document['fingerprint']) && $tokenCheckResult['type'] == 'resourceModification') {
                 ResModel::update(
-                    ['set' => ['fingerprint' => $fingerprint], 'where' => ['res_id = ?'], 'data' => [$args['id']]]
+                    [
+                        'set'   => ['fingerprint' => $fingerprint],
+                        'where' => ['res_id = ?'],
+                        'data'  => [$tokenCheckResult['resId']]
+                    ]
                 );
                 $document['fingerprint'] = $fingerprint;
             } elseif (empty($document['fingerprint']) && $tokenCheckResult['type'] == 'attachmentModification') {
                 AttachmentModel::update(
-                    ['set' => ['fingerprint' => $fingerprint], 'where' => ['res_id = ?'], 'data' => [$args['id']]]
+                    [
+                        'set'   => ['fingerprint' => $fingerprint],
+                        'where' => ['res_id = ?'],
+                        'data'  => [$tokenCheckResult['resId']]
+                    ]
                 );
                 $document['fingerprint'] = $fingerprint;
             }
@@ -132,6 +146,7 @@ class CollaboraOnlineController
 
         if ($tokenCheckResult['type'] == 'resourceCreation' || $tokenCheckResult['type'] == 'attachmentCreation') {
             $dataToMerge = ['userId' => $GLOBALS['id']];
+
             if (!empty($tokenCheckResult['data']) && is_array($tokenCheckResult['data'])) {
                 $dataToMerge = array_merge($dataToMerge, $tokenCheckResult['data']);
             }
@@ -144,6 +159,7 @@ class CollaboraOnlineController
             $fileContent = base64_decode($content);
         } else {
             $fileContent = file_get_contents($pathToDocument);
+
             if ($fileContent === false) {
                 return $response->withStatus(404)->withJson(['errors' => 'Document not found']);
             }
@@ -169,10 +185,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
-     * @return Response
      * @throws Exception
      */
     public function getCheckFileInfo(Request $request, Response $response, array $args): Response
@@ -188,6 +200,7 @@ class CollaboraOnlineController
         $tokenCheckResult = CollaboraOnlineController::checkToken(
             ['token' => $queryParams['access_token'], 'id' => $args['id']]
         );
+
         if (!empty($tokenCheckResult['errors'])) {
             return $response->withStatus($tokenCheckResult['code'])->withJson([
                 'errors' => $tokenCheckResult['errors']
@@ -195,9 +208,10 @@ class CollaboraOnlineController
         }
 
         $document = CollaboraOnlineController::getDocument([
-            'id'     => $args['id'],
-            'type'   => $tokenCheckResult['type'],
-            'format' => $tokenCheckResult['format']
+            'id'                    => $tokenCheckResult['resId'],
+            'type'                  => $tokenCheckResult['type'],
+            'format'                => $tokenCheckResult['format'],
+            'getUnannotatedVersion' => $tokenCheckResult['unannotatedVersion']
         ]);
 
         if (!empty($document['errors'])) {
@@ -205,7 +219,7 @@ class CollaboraOnlineController
         }
 
         $modificationDate = new DateTime($document['modification_date']);
-        $modificationDate->setTimezone(new \DateTimeZone('UTC'));
+        $modificationDate->setTimezone(new DateTimeZone('UTC'));
         $modificationDate = $modificationDate->format(DateTime::ISO8601);
 
         return $response->withJson([
@@ -223,10 +237,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param array $args
-     * @return Response
      * @throws Exception
      */
     public function saveFile(Request $request, Response $response, array $args): Response
@@ -249,9 +259,10 @@ class CollaboraOnlineController
         }
 
         $document = CollaboraOnlineController::getDocument([
-            'id'     => $args['id'],
-            'type'   => $tokenCheckResult['type'],
-            'format' => $tokenCheckResult['format']
+            'id'                    => $tokenCheckResult['resId'],
+            'type'                  => $tokenCheckResult['type'],
+            'format'                => $tokenCheckResult['format'],
+            'getUnannotatedVersion' => $tokenCheckResult['unannotatedVersion']
         ]);
 
         if (!empty($document['errors'])) {
@@ -273,9 +284,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @return Response
      * @throws Exception
      */
     public function getTmpFile(Request $request, Response $response): Response
@@ -287,6 +295,7 @@ class CollaboraOnlineController
         }
 
         $tokenCheckResult = CollaboraOnlineController::checkToken(['token' => $body['token']]);
+
         if (!empty($tokenCheckResult['errors'])) {
             return $response->withStatus($tokenCheckResult['code'])->withJson([
                 'errors' => $tokenCheckResult['errors']
@@ -294,16 +303,19 @@ class CollaboraOnlineController
         }
 
         $document = CollaboraOnlineController::getDocument([
-            'id'     => $tokenCheckResult['resId'],
-            'type'   => $tokenCheckResult['type'],
-            'format' => $tokenCheckResult['format']
+            'id'                    => $tokenCheckResult['resId'],
+            'type'                  => $tokenCheckResult['type'],
+            'format'                => $tokenCheckResult['format'],
+            'getUnannotatedVersion' => $tokenCheckResult['unannotatedVersion']
         ]);
+
         if (!empty($document['errors'])) {
             return $response->withStatus($document['code'])->withJson(['errors' => $document['errors']]);
         }
 
         $extension = pathinfo($document['filename'], PATHINFO_EXTENSION);
-        $filename = "collabora_{$GLOBALS['id']}_{$tokenCheckResult['type']}_{$tokenCheckResult['resId']}.{$extension}";
+        $wopiKey = $tokenCheckResult['wopiKey'];
+        $filename = "collabora_{$GLOBALS['id']}_{$tokenCheckResult['type']}_{$wopiKey}.{$extension}";
         $tmpPath = CoreConfigModel::getTmpPath();
         $pathToDocument = $tmpPath . $filename;
 
@@ -312,6 +324,7 @@ class CollaboraOnlineController
         }
 
         $fileContent = file_get_contents($pathToDocument);
+
         if ($fileContent === false) {
             return $response->withStatus(404)->withJson(['errors' => 'Document not found']);
         }
@@ -322,9 +335,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @return Response
      * @throws Exception
      */
     public function deleteTmpFile(Request $request, Response $response): Response
@@ -336,6 +346,7 @@ class CollaboraOnlineController
         }
 
         $tokenCheckResult = CollaboraOnlineController::checkToken(['token' => $queryParams['token']]);
+
         if (!empty($tokenCheckResult['errors'])) {
             return $response->withStatus($tokenCheckResult['code'])->withJson([
                 'errors' => $tokenCheckResult['errors']
@@ -343,16 +354,19 @@ class CollaboraOnlineController
         }
 
         $document = CollaboraOnlineController::getDocument([
-            'id'     => $tokenCheckResult['resId'],
-            'type'   => $tokenCheckResult['type'],
-            'format' => $tokenCheckResult['format']
+            'id'                    => $tokenCheckResult['resId'],
+            'type'                  => $tokenCheckResult['type'],
+            'format'                => $tokenCheckResult['format'],
+            'getUnannotatedVersion' => $tokenCheckResult['unannotatedVersion']
         ]);
+
         if (!empty($document['errors'])) {
             return $response->withStatus($document['code'])->withJson(['errors' => $document['errors']]);
         }
 
         $extension = pathinfo($document['filename'], PATHINFO_EXTENSION);
-        $filename = "collabora_{$GLOBALS['id']}_{$tokenCheckResult['type']}_{$tokenCheckResult['resId']}.{$extension}";
+        $filename = "collabora_{$GLOBALS['id']}_{$tokenCheckResult['type']}_{$tokenCheckResult['wopiKey']}
+        .{$extension}";
         $tmpPath = CoreConfigModel::getTmpPath();
         $pathToDocument = $tmpPath . $filename;
 
@@ -364,9 +378,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @return Response
      * @throws Exception
      */
     public static function isAvailable(Request $request, Response $response): Response
@@ -403,9 +414,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @return Response
      * @throws Exception
      */
     public static function getConfiguration(Request $request, Response $response): Response
@@ -425,6 +433,7 @@ class CollaboraOnlineController
         }
 
         $body = $request->getParsedBody();
+
         if (!Validator::notEmpty()->intVal()->validate($body['resId'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body resId is empty or not an integer']);
         }
@@ -445,10 +454,11 @@ class CollaboraOnlineController
         }
 
         $document = CollaboraOnlineController::getDocument([
-            'id'     => $body['resId'],
-            'type'   => $body['type'],
-            'format' => $body['format'],
-            'path'   => $body['path'] ?? ''
+            'id'                    => $body['resId'],
+            'type'                  => $body['type'],
+            'format'                => $body['format'],
+            'path'                  => $body['path'] ?? '',
+            'getUnannotatedVersion' => $body['unannotatedVersion']
         ]);
 
         if (!empty($document['errors'])) {
@@ -521,17 +531,21 @@ class CollaboraOnlineController
             $dataToMerge = array_merge($dataToMerge, $body['data']);
         }
 
+        $wopiKey = rand();
+
         $payload = [
-            'userId' => $GLOBALS['id'],
-            'resId'  => $body['resId'],
-            'type'   => $body['type'],
-            'format' => $extension,
-            'data'   => json_encode($dataToMerge)
+            'userId'             => $GLOBALS['id'],
+            'resId'              => $body['resId'],
+            'type'               => $body['type'],
+            'format'             => $extension,
+            'data'               => json_encode($dataToMerge),
+            'wopiKey'            => $wopiKey,
+            'unannotatedVersion' => $body['unannotatedVersion']
         ];
 
         $jwt = JWT::encode($payload, CoreConfigModel::getEncryptKey(), 'HS256');
 
-        $urlIFrame = $urlSrc . 'WOPISrc=' . $coreUrl . 'rest/wopi/files/' . $body['resId'] . '&access_token=' . $jwt .
+        $urlIFrame = $urlSrc . 'WOPISrc=' . $coreUrl . '/rest/wopi/files/' . $wopiKey . '&access_token=' . $jwt .
             '&NotWOPIButIframe=true';
 
         if (!empty($body['lang'])) {
@@ -542,9 +556,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @return Response|array
      * @throws Exception
      */
     public function saveTmpEncodedDocument(Request $request, Response $response): Response|array
@@ -588,8 +599,6 @@ class CollaboraOnlineController
     }
 
     /**
-     * @param array $args
-     * @return array
      * @throws Exception
      */
     private static function checkToken(array $args): array
@@ -612,35 +621,42 @@ class CollaboraOnlineController
             return ['code' => 401, 'errors' => 'Collabora Online access token is invalid'];
         }
 
-        if (!empty($args['id']) && $jwt->resId != $args['id']) {
+        if (!empty($args['id']) && $jwt->wopiKey != $args['id']) {
             return ['code' => 401, 'errors' => 'Collabora Online access token is invalid'];
         }
 
         CoreController::setGlobals(['userId' => $jwt->userId]);
 
         return [
-            'type'   => $jwt->type,
-            'resId'  => $jwt->resId,
-            'format' => $jwt->format,
-            'data'   => json_decode($jwt->data, true)
+            'type'               => $jwt->type,
+            'resId'              => $jwt->resId,
+            'format'             => $jwt->format,
+            'data'               => json_decode($jwt->data, true),
+            'wopiKey'            => $jwt->wopiKey,
+            'unannotatedVersion' => $jwt->unannotatedVersion
         ];
     }
 
     /**
-     * @param array $args
-     * @return array|mixed
      * @throws Exception
      */
-    public static function getDocument(array $args): mixed
+    public static function getDocument(array $args): array
     {
         ValidatorModel::notEmpty($args, ['id', 'type']);
         ValidatorModel::stringType($args, ['type', 'format', 'path']);
         ValidatorModel::intVal($args, ['id']);
+        ValidatorModel::boolType($args, ['getUnannotatedVersion']);
 
         if ($args['type'] == 'resourceCreation' || $args['type'] == 'attachmentCreation') {
             $document = TemplateModel::getById(
                 [
-                    'select' => ['template_file_name', 'template_target', 'template_path', 'template_file_name'],
+                    'select' => [
+                        'template_file_name',
+                        'template_target',
+                        'template_path',
+                        'template_file_name',
+                        'docserver_id'
+                    ],
                     'id'     => $args['id']
                 ]
             );
@@ -675,13 +691,13 @@ class CollaboraOnlineController
             }
 
             $templateTarget = $args['type'] == 'resourceCreation' ? 'indexingFile' : 'attachments';
+
             if ($document['template_target'] != $templateTarget) {
                 return ['code' => 400, 'errors' => 'Template is not for resource creation'];
             }
-            $document['filename'] = $document['template_file_name'];
-            $document['docserver_id'] = 'TEMPLATES';
-            $document['path'] = $document['template_path'];
 
+            $document['filename'] = $document['template_file_name'];
+            $document['path'] = $document['template_path'];
             $document['modification_date'] = new DateTime('now');
             $document['modification_date'] = $document['modification_date']->format(DateTime::ISO8601);
         } elseif ($args['type'] == 'resourceModification') {
@@ -703,8 +719,37 @@ class CollaboraOnlineController
                 'data'   => [$args['id'], 'SIGN', $document['version']],
                 'limit'  => 1
             ]);
+
             if (!empty($convertedDocument[0])) {
                 return ['code' => 400, 'errors' => 'Document was signed : it cannot be edited'];
+            }
+
+            if ($args['getUnannotatedVersion']) {
+                $templateRepository = new TemplateRepository();
+                $mainResourceRepository = new MainResourceRepository(
+                    new UserRepository(),
+                    $templateRepository,
+                    new EntityRepository()
+                );
+                $notAnnotatedResourceVersion = $mainResourceRepository->getLastNotAnnotatedResourceVersionByResId(
+                    $args['id']
+                );
+
+                if (!empty($notAnnotatedResourceVersion)) {
+                    $specificVersion = $notAnnotatedResourceVersion;
+                } else {
+                    return ['code' => 400, 'errors' => 'Not annotated version of document is not found'];
+                }
+
+                $documentObject = $mainResourceRepository->getDocumentByResIdAndVersion(
+                    $args['id'],
+                    $specificVersion
+                );
+
+                $document['docserver_id'] = $documentObject->getDocserverId();
+                $document['path'] = $documentObject->getPath();
+                $document['filename'] = $documentObject->getFileName();
+                $document['fingerprint'] = $documentObject->getFingerprint();
             }
         } elseif ($args['type'] == 'attachmentModification') {
             $document = AttachmentModel::getById([
@@ -720,6 +765,7 @@ class CollaboraOnlineController
                 ],
                 'id'     => $args['id']
             ]);
+
             if (empty($document) || in_array($document['status'], ['DEL', 'OBS'])) {
                 return ['code' => 400, 'errors' => 'Document does not exist'];
             }
@@ -732,6 +778,32 @@ class CollaboraOnlineController
 
             if ($document['status'] == 'SIGN') {
                 return ['code' => 400, 'errors' => 'Document was signed : it cannot be edited'];
+            }
+
+            if ($args['getUnannotatedVersion']) {
+                $templateRepository = new TemplateRepository();
+                $mainResourceRepository = new MainResourceRepository(
+                    new UserRepository(),
+                    $templateRepository,
+                    new EntityRepository()
+                );
+                $attachmentRepository = new AttachmentRepository(
+                    new UserRepository(),
+                    $mainResourceRepository,
+                    $templateRepository,
+                    new ContactRepository()
+                );
+
+                $notAnnotatedAttachment = $attachmentRepository->getLastNotAnnotatedAttachmentByResId(
+                    $args['id']
+                );
+
+                if (!empty($notAnnotatedAttachment)) {
+                    $document['docserver_id'] = $notAnnotatedAttachment->getDocument()->getDocserverId();
+                    $document['path'] = $notAnnotatedAttachment->getDocument()->getPath();
+                    $document['filename'] = $notAnnotatedAttachment->getFilename();
+                    $document['fingerprint'] = $notAnnotatedAttachment->getFingerprint();
+                }
             }
         } elseif ($args['type'] == 'templateModification') {
             if (!PrivilegeController::hasPrivilege(['privilegeId' => 'admin_templates', 'userId' => $GLOBALS['id']])) {
@@ -751,7 +823,6 @@ class CollaboraOnlineController
             $document['filename'] = $document['template_file_name'];
             $document['docserver_id'] = 'TEMPLATES';
             $document['path'] = $document['template_path'];
-
             $document['modification_date'] = new DateTime('now');
             $document['modification_date'] = $document['modification_date']->format(DateTime::ISO8601);
         } elseif ($args['type'] == 'templateEncoded') {
@@ -762,7 +833,6 @@ class CollaboraOnlineController
             $document['filename'] = "collabora_encoded_{$GLOBALS['id']}_{$args['id']}.{$args['format']}";
             $document['docserver_id'] = '';
             $document['path'] = CoreConfigModel::getTmpPath();
-
             $document['modification_date'] = new DateTime('now');
             $document['modification_date'] = $document['modification_date']->format(DateTime::ISO8601);
         } elseif ($args['type'] == 'templateCreation') {
@@ -785,6 +855,7 @@ class CollaboraOnlineController
                 } else {
                     $stylesPath = 'modules/templates/templates/styles/';
                 }
+
                 if (!str_starts_with($args['path'], $stylesPath) || substr_count($args['path'], '.') != 1) {
                     return ['code' => 400, 'errors' => 'Template path is not valid'];
                 }

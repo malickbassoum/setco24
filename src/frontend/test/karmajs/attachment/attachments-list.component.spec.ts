@@ -15,6 +15,8 @@ import { PrivilegeService } from '@service/privileges.service';
 import { ConfirmComponent } from "@plugins/modal/confirm.component";
 import * as langFrJson from '@langs/lang-fr.json';
 import { FiltersListService } from "@service/filtersList.service";
+import { AttachmentTypeInterface } from "@models/attachment.model";
+import { UntypedFormControl } from "@angular/forms";
 
 class FakeLoader implements TranslateLoader {
     getTranslation(): Observable<any> {
@@ -209,36 +211,36 @@ describe('AttachmentsListComponent', () => {
     })
 
     function loadAttachments() {
-        const attachmentsTypesMock: any =  {
+        const attachmentsTypesMock: Record<string, AttachmentTypeInterface> = {
             response_project: {
-                id: 3,
-                typeId: 'response_project',
-                label: 'Projet de réponse',
-                visible: true,
-                emailLink: true,
-                signable: true,
-                signedByDefault: false,
-                icon: 'R',
-                chrono: true,
-                versionEnabled: true,
-                newVersionDefault: true
+                typeId: new UntypedFormControl('response_project'),
+                label: new UntypedFormControl('Projet de réponse'),
+                visible: new UntypedFormControl(true),
+                emailLink: new UntypedFormControl(true),
+                signable: new UntypedFormControl(true),
+                signedByDefault: new UntypedFormControl(false),
+                icon: new UntypedFormControl('R'),
+                chrono: new UntypedFormControl(true),
+                versionEnabled: new UntypedFormControl(true),
+                newVersionDefault: new UntypedFormControl(true),
+                inSignatureBook: new UntypedFormControl(false)
             },
             simple_attachment: {
-                id: 4,
-                typeId: 'simple_attachment',
-                label: 'Pièce jointe',
-                visible: true,
-                emailLink: true,
-                signable: false,
-                signedByDefault: false,
-                icon: 'PJ',
-                chrono: true,
-                versionEnabled: false,
-                newVersionDefault: false
+                typeId: new UntypedFormControl('simple_attachment'),
+                label: new UntypedFormControl('Pièce jointe'),
+                visible: new UntypedFormControl(true),
+                emailLink: new UntypedFormControl(true),
+                signable: new UntypedFormControl(false),
+                signedByDefault: new UntypedFormControl(false),
+                icon: new UntypedFormControl('PJ'),
+                chrono: new UntypedFormControl(true),
+                versionEnabled: new UntypedFormControl(false),
+                newVersionDefault: new UntypedFormControl(false),
+                inSignatureBook: new UntypedFormControl(false)
             }
         };
 
-        const filterAttachTypesMock: any[] = [
+        const filterAttachTypesMock: { id: string, label: string }[] = [
             {
                 id: 'response_project',
                 label: 'Projet de réponse'
@@ -247,7 +249,7 @@ describe('AttachmentsListComponent', () => {
                 id: 'simple_attachment',
                 label: 'Pièce jointe simple'
             }
-        ]
+        ];
 
         const attachmentsMock: any[] = [
             {
@@ -272,6 +274,7 @@ describe('AttachmentsListComponent', () => {
                 canDelete: true,
                 signable: true,
                 hideMainInfo: false,
+                hasDigitalSignature:false,
                 thumbnail: '../rest/attachments/' + 68 + '/thumbnail'
             },
             {
@@ -296,6 +299,7 @@ describe('AttachmentsListComponent', () => {
                 canDelete: true,
                 signable: false,
                 hideMainInfo: false,
+                hasDigitalSignature:false,
                 thumbnail: '../rest/attachments/' + 67 + '/thumbnail'
             }
         ];
@@ -304,8 +308,8 @@ describe('AttachmentsListComponent', () => {
 
         Object.keys(attachmentsTypesMock).forEach((type: any) => {
             component.attachmentTypes.push({
-                typeId: attachmentsTypesMock[type].typeId,
-                signable: attachmentsTypesMock[type].signable
+                typeId: attachmentsTypesMock[type].typeId.value,
+                signable: attachmentsTypesMock[type].signable.value
             });
         });
 

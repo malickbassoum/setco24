@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -37,11 +37,17 @@ use Firebase\JWT\Key;
 use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use History\controllers\HistoryController;
-use History\models\HistoryModel;
+use MaarchCourrier\Core\Domain\Problem\Problem;
 use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\Group\Domain\Group;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\AddUserToAGroupInSignatoryBookFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\CreateAndUpdateUserInSignatoryBookFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\DeleteUserInSignatoryBookFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\DeleteUserToAGroupInSignatoryBookFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\AddSubstituteInSignatoryBookFactory;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\DeleteSubstituteInSignatoryBookFactory;
 use MaarchCourrier\User\Domain\User;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Notification\controllers\NotificationsEventsController;
 use Parameter\models\ParameterModel;
 use Resource\controllers\ResController;
@@ -73,8 +79,8 @@ class UserController
     private const ALTERNATIVES_CONNECTIONS_METHODS = ['sso', 'cas', 'ldap', 'keycloak', 'shibboleth', 'azure_saml'];
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -86,7 +92,7 @@ class UserController
 
         if (UserController::isRoot(['id' => $GLOBALS['id']])) {
             $users = UserModel::get([
-                'select' => ['id', 'user_id', 'firstname', 'lastname', 'status', 'mail', 'mode'],
+                'select' => ['id', 'user_id', 'firstname', 'lastname', 'status', 'mail', 'mode', 'external_id'],
                 'where'  => ['status != ?'],
                 'data'   => ['DEL']
             ]);
@@ -102,14 +108,22 @@ class UserController
                         'lastname',
                         'status',
                         'mail',
-                        'mode'
+                        'mode',
+                        'external_id'
                     ],
-                    'where'  => ['users_entities.entity_id in (?)', 'status != ?'],
-                    'data'   => [$entities, 'DEL']
+                    'where'  => ['users_entities.entity_id in (?)', 'status != ?', 'mode NOT IN (?)'],
+                    'data'   => [$entities, 'DEL', ['root_visible', 'root_invisible']]
                 ]);
             }
             $usersNoEntities = UserEntityModel::getUsersWithoutEntities(
-                ['select' => ['id', 'users.user_id', 'firstname', 'lastname', 'status', 'mail', 'mode']]
+                [
+                    'select' => [
+                        'id', 'users.user_id', 'firstname', 'lastname',
+                        'status', 'mail', 'mode', 'external_id'
+                    ],
+                    'where'  => ['mode NOT IN (?)'],
+                    'data'   => [['root_visible', 'root_invisible']],
+                ],
             );
             $users = array_merge($users, $usersNoEntities);
         }
@@ -134,10 +148,11 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getById(Request $request, Response $response, array $args): Response
     {
@@ -164,9 +179,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -238,15 +253,7 @@ class UserController
         $user['baskets'] = BasketModel::getBasketsByLogin(['login' => $user['user_id']]);
         $user['assignedBaskets'] = RedirectBasketModel::getAssignedBasketsByUserId(['userId' => $user['id']]);
         $user['redirectedBaskets'] = RedirectBasketModel::getRedirectedBasketsByUserId(['userId' => $user['id']]);
-        $user['history'] = HistoryModel::get(
-            [
-                'select'  => ['record_id', 'event_date', 'info', 'remote_ip'],
-                'where'   => ['user_id = ?'],
-                'data'    => [$args['id']],
-                'orderBy' => ['event_date DESC'],
-                'limit'   => 500
-            ]
-        );
+
         $user['canModifyPassword'] = false;
         $user['canSendActivationNotification'] = false;
         $user['canLinkToExternalSignatoryBook'] = false;
@@ -261,7 +268,7 @@ class UserController
 
         $loadedXml = CoreConfigModel::getXmlLoaded(['path' => 'modules/visa/xml/remoteSignatoryBooks.xml']);
         if (!empty($loadedXml)) {
-            $signatoryBookEnabled = (string)$loadedXml->signatoryBookEnabled ?? null;
+            $signatoryBookEnabled = (string)$loadedXml->signatoryBookEnabled ?: null;
             if (
                 $user['mode'] != 'rest' && empty($user['external_id'][$signatoryBookEnabled]) &&
                 ($signatoryBookEnabled == 'maarchParapheur' || $signatoryBookEnabled == 'fastParapheur')
@@ -274,7 +281,7 @@ class UserController
                         $user['canLinkToExternalSignatoryBook'] = filter_var(
                             (string)$fastParapheurBlock->integratedWorkflow,
                             FILTER_VALIDATE_BOOLEAN
-                        ) ?? false;
+                        ) ?: false;
                     }
                 } else {
                     $user['canLinkToExternalSignatoryBook'] = true;
@@ -286,8 +293,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -339,7 +346,7 @@ class UserController
             PrivilegeController::hasPrivilege(
                 ['privilegeId' => 'manage_personal_data', 'userId' => $GLOBALS['id']]
             ) && !empty($body['phone']) && (!preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $body['phone']) ||
-                !Validator::stringType()->length(0, 32)->validate($body['phone'] ?? ''))
+                !Validator::stringType()->length(0, 32)->validate($body['phone']))
         ) {
             return $response->withStatus(400)->withJson(['errors' => 'Body phone is not valid']);
         }
@@ -351,6 +358,7 @@ class UserController
 
         if (!empty($existingUser) && $existingUser['status'] == 'DEL') {
             $body = $existingUser;
+            $externalId = '{}';
 
             if ($env->isNewInternalParapheurEnabled()) {
                 $user = (new User())
@@ -363,16 +371,14 @@ class UserController
                 $createUserFactory = new CreateAndUpdateUserInSignatoryBookFactory();
                 $createUser = $createUserFactory->create();
                 $user = $createUser->createAndUpdateUser($user);
-                $user = [
-                    'external_id' => json_encode($user->getExternalId()),
-                ];
+                $externalId = json_encode($user->getExternalId());
             }
 
             UserModel::update([
                 'set'   => [
                     'status'      => 'OK',
                     'password'    => AuthenticationModel::getPasswordHash(AuthenticationModel::generatePassword()),
-                    'external_id' => $user['external_id']
+                    'external_id' => $externalId
                 ],
                 'where' => ['id = ?'],
                 'data'  => [$existingUser['id']]
@@ -480,9 +486,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -510,18 +516,24 @@ class UserController
             PrivilegeController::hasPrivilege(
                 ['privilegeId' => 'manage_personal_data', 'userId' => $GLOBALS['id']]
             ) && !empty($body['phone']) && (!preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $body['phone']) ||
-                !Validator::stringType()->length(0, 32)->validate($body['phone'] ?? ''))
+                !Validator::stringType()->length(0, 32)->validate($body['phone']))
         ) {
             return $response->withStatus(400)->withJson(['errors' => 'Body phone is not correct']);
         }
 
         $user = UserModel::getById(['id' => $aArgs['id'], 'select' => ['status', 'mode']]);
+        if (
+            in_array($user['mode'], ['root_visible', 'root_invisible']) &&
+            !UserController::isRoot(['id' => $GLOBALS['id']])
+        ) {
+            return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
+        }
 
         $set = [
             'firstname' => $body['firstname'],
             'lastname'  => $body['lastname'],
             'mail'      => $body['mail'],
-            'initials'  => $body['initials'],
+            'initials'  => $body['initials'] ?? '',
         ];
 
         if (PrivilegeController::hasPrivilege(['privilegeId' => 'manage_personal_data', 'userId' => $GLOBALS['id']])) {
@@ -542,7 +554,12 @@ class UserController
             $set['mode'] = $body['mode'];
         }
 
-        if ($body['mode'] == 'rest' && isset($body['authorizedApi']) && is_array($body['authorizedApi'])) {
+        if (
+            !empty($body['mode']) &&
+            $body['mode'] == 'rest' &&
+            isset($body['authorizedApi']) &&
+            is_array($body['authorizedApi'])
+        ) {
             foreach ($body['authorizedApi'] as $value) {
                 if (
                     !str_starts_with($value, 'GET/') && !str_starts_with($value, 'POST/') &&
@@ -561,19 +578,24 @@ class UserController
 
         $userQuota = ParameterModel::getById(['id' => 'user_quota', 'select' => ['param_value_int']]);
 
+        if (!is_array($body['external_id'])) {
+            $body['external_id'] = json_decode($body['external_id'], true);
+        }
+
         $env = new Environment();
-        $user = null;
         if ($env->isNewInternalParapheurEnabled()) {
-            $user = (new User())
+            $userObj = (new User())
                 ->setFirstname($body['firstname'])
                 ->setLastname($body['lastname'])
                 ->setMail($body['mail'])
+                ->setLogin($body['user_id'])
                 ->setPhone($body['phone'] ?? '')
-                ->setExternalId($body['external_id']);
+                ->setExternalId($body['external_id'] ?? []);
 
-            $createUserFactory = new CreateAndUpdateUserInSignatoryBookFactory();
-            $updateUser = $createUserFactory->create();
-            $updateUser->createAndUpdateUser($user);
+            $updateUser = (new CreateAndUpdateUserInSignatoryBookFactory())
+                ->create();
+            $newUser = $updateUser->createAndUpdateUser($userObj);
+            $set['external_id'] = json_encode($newUser->getExternalId());
         }
 
         UserModel::update([
@@ -617,9 +639,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -740,9 +762,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -826,9 +848,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -911,6 +933,7 @@ class UserController
             'data'  => [$args['id']]
         ]);
 
+        $problem = null;
         $env = new Environment();
         $externalId = json_decode($user['external_id'], true);
         if ($env->isNewInternalParapheurEnabled()) {
@@ -920,7 +943,11 @@ class UserController
 
                 $deletedUserFactory = new DeleteUserInSignatoryBookFactory();
                 $deleteUser = $deletedUserFactory->create();
-                $deleteUser->deleteUser($userDel);
+                try {
+                    $deleteUser->deleteUser($userDel);
+                } catch (Problem $p) {
+                    $problem = $p;
+                }
             }
         }
         UserModel::delete(['id' => $args['id']]);
@@ -933,12 +960,12 @@ class UserController
             'info'      => _USER_DELETED . " {$user['firstname']} {$user['lastname']}"
         ]);
 
-        return $response->withStatus(204);
+        return $response->withJson(['problem' => $problem]);
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -960,7 +987,8 @@ class UserController
                     'status',
                     'mode',
                     'feature_tour',
-                    'absence'
+                    'absence',
+                    'signature_substitutes'
                 ]
             ]
         );
@@ -989,6 +1017,13 @@ class UserController
         $user['regroupedBaskets'] = BasketModel::getRegroupedBasketsByUserId(['userId' => $user['user_id']]);
         $user['passwordRules'] = PasswordModel::getEnabledRules();
         $user['canModifyPassword'] = true;
+        $paramCanUpdateInformations = ParameterModel::getById([
+                'id'     => 'canUpdateProfile',
+                'select' => ['param_value_int']
+            ])['param_value_int'] === 1;
+        $user['canModifyInformations'] = $paramCanUpdateInformations ||
+            PrivilegeController::hasPrivilege(['userId' => $user['id'], 'privilegeId' => 'admin_users']);
+
         $user['privileges'] = PrivilegeController::getPrivilegesByUser(['userId' => $user['id']]);
         $user['lockAdvancedPrivileges'] = PrivilegeController::isAdvancedPrivilegesLocked();
         $userFollowed = UserFollowedResourceModel::get(
@@ -997,6 +1032,18 @@ class UserController
         $user['nbFollowedResources'] = $userFollowed[0]['nb'];
         if (!empty($user['absence'])) {
             $user['absence'] = json_decode($user['absence'], true);
+        }
+        $user['signature_substitutes'] = json_decode($user['signature_substitutes'], true);
+        if (!empty($user['signature_substitutes'])) {
+            $result = [];
+            foreach ($user['signature_substitutes'] as $substituteId) {
+                $fullName = (new UserRepository())->getUserById($substituteId)->getFullName();
+                $result[] = [
+                    'id'       => $substituteId,
+                    'fullName' => $fullName,
+                ];
+                $user['signature_substitutes'] = $result;
+            }
         }
 
         $loggingMethod = CoreConfigModel::getLoggingMethod();
@@ -1022,14 +1069,28 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
     public function updateProfile(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
+
+        $paramCanUpdateInformations = ParameterModel::getById([
+                'id'     => 'canUpdateProfile',
+                'select' => ['param_value_int']
+            ])['param_value_int'] === 1;
+        $adminUserPrivilege = PrivilegeController::hasPrivilege(
+            ['userId' => $GLOBALS['id'], 'privilegeId' => 'admin_users']
+        );
+
+        if (!$paramCanUpdateInformations && !$adminUserPrivilege) {
+            return $response->withStatus(403)->withJson([
+                'errors' => 'Profile information modification is forbidden'
+            ]);
+        }
 
         if (!Validator::stringType()->notEmpty()->validate($body['firstname'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body firstname is empty or not a string']);
@@ -1068,8 +1129,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -1102,8 +1163,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -1146,9 +1207,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1208,9 +1269,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -1222,6 +1283,36 @@ class UserController
         }
 
         $body = $request->getParsedBody();
+
+        $env = new Environment();
+        $problem = null;
+        if ($env->isNewInternalParapheurEnabled()) {
+            $userRepository = new UserRepository();
+            $addSubstitute = (new AddSubstituteInSignatoryBookFactory())
+                ->create();
+
+            $addedSubstitutes = [];
+            foreach ($body as $redirectedBasket) {
+                if (empty($redirectedBasket['originalOwner'])) {
+                    $ownerUser = $userRepository->getUserById($args['id']);
+                    $intermediateUser = null;
+                } else {
+                    $ownerUser = $userRepository->getUserById($redirectedBasket['originalOwner']);
+                    $intermediateUser = $userRepository->getUserById($args['id']);
+                }
+
+                $destUser = $userRepository->getUserById($redirectedBasket['actual_user_id']);
+
+                if (!in_array([$ownerUser->getId(), $destUser->getId()], $addedSubstitutes)) {
+                    try {
+                        $addSubstitute->addSubstitute($ownerUser, $destUser, $intermediateUser);
+                        $addedSubstitutes[] = [$ownerUser->getId(), $destUser->getId()];
+                    } catch (Problem $p) {
+                        $problem = $p;
+                    }
+                }
+            }
+        }
 
         $result = UserController::redirectBasket(
             ['redirectedBaskets' => $body, 'userId' => $args['id'], 'login' => $GLOBALS['login']]
@@ -1245,14 +1336,15 @@ class UserController
 
         return $response->withJson([
             'redirectedBaskets' => RedirectBasketModel::getRedirectedBasketsByUserId(['userId' => $args['id']]),
-            'baskets'           => $userBaskets
+            'baskets'           => $userBaskets,
+            'problem'           => $problem
         ]);
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1280,6 +1372,8 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'User not found']);
         }
 
+        $env = new Environment();
+        $redirectionsToDeleteInApi = [];
         foreach ($data['redirectedBasketIds'] as $redirectedBasketId) {
             $redirectedBasket = RedirectBasketModel::get(
                 [
@@ -1295,6 +1389,29 @@ class UserController
                 DatabaseModel::rollbackTransaction();
                 return $response->withStatus(403)->withJson(['errors' => 'Redirected basket out of perimeter']);
             }
+            if ($env->isNewInternalParapheurEnabled()) {
+                $redirectedForOwner = RedirectBasketModel::getRedirectedBasketsByUserId(
+                    ['userId' => $redirectedBasket[0]['owner_user_id']]
+                );
+
+                $tabSubstitutionUsers = [];
+                foreach ($redirectedForOwner as $redirectBasket) {
+                    $tabSubstitutionUsers[] = $redirectBasket['actual_user_id'];
+                }
+                $nbOccurrences = array_count_values($tabSubstitutionUsers);
+
+                if (
+                    !in_array(
+                        [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']],
+                        $redirectionsToDeleteInApi
+                    ) &&
+                    isset($nbOccurrences[$redirectedBasket[0]['actual_user_id']]) &&
+                    $nbOccurrences[$redirectedBasket[0]['actual_user_id']] === 1
+                ) {
+                    $redirectionsToDeleteInApi[] =
+                        [$redirectedBasket[0]['owner_user_id'], $redirectedBasket[0]['actual_user_id']];
+                }
+            }
 
             RedirectBasketModel::delete(['where' => ['id = ?'], 'data' => [$redirectedBasketId]]);
 
@@ -1306,6 +1423,28 @@ class UserController
                 'info'      => _BASKET_REDIRECTION_SUPPRESSION . " {$user['user_id']} : " .
                     $redirectedBasket[0]['basket_id']
             ]);
+        }
+
+
+        $problem = null;
+
+        if ($env->isNewInternalParapheurEnabled()) {
+            $userRepository = new UserRepository();
+            $deleteSubstitute = (new DeleteSubstituteInSignatoryBookFactory())
+                ->create();
+
+            foreach ($redirectionsToDeleteInApi as $redirection) {
+                $ownerUser = $userRepository->getUserById($redirection[0]);
+                $targetUser = $userRepository->getUserById($redirection[1]);
+
+                if (!in_array($targetUser->getId(), $ownerUser->getSignatureSubstitutes())) {
+                    try {
+                        $deleteSubstitute->deleteSubstitute($ownerUser, $targetUser);
+                    } catch (Problem $p) {
+                        $problem = $p;
+                    }
+                }
+            }
         }
 
         DatabaseModel::commitTransaction();
@@ -1322,15 +1461,17 @@ class UserController
         }
 
         return $response->withJson([
-            'baskets' => $userBaskets
+            'baskets' => $userBaskets,
+            'problem' => $problem
         ]);
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function getStatusByUserId(Request $request, Response $response, array $aArgs): Response
     {
@@ -1348,9 +1489,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -1394,9 +1535,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response|array
      * @throws Exception
      */
@@ -1419,7 +1560,7 @@ class UserController
         }
 
         $signatures = UserSignatureModel::get([
-            'select' => ['signature_path', 'signature_file_name'],
+            'select' => ['signature_path', 'signature_file_name', 'docserver_id'],
             'where'  => ['user_serial_id = ?', 'id = ?'],
             'data'   => [$aArgs['id'], $aArgs['signatureId']]
         ]);
@@ -1427,8 +1568,8 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'Signature does not exist']);
         }
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
+        $docserver = DocserverModel::getByDocserverId(
+            ['docserverId' => $signatures[0]['docserver_id'], 'select' => ['path_template']]
         );
         if (empty($docserver['path_template']) || !file_exists($docserver['path_template'])) {
             return [];
@@ -1451,9 +1592,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1523,6 +1664,7 @@ class UserController
             'signatureLabel'    => $data['label'],
             'signaturePath'     => $storeInfos['destination_dir'],
             'signatureFileName' => $storeInfos['file_destination_name'],
+            'docserver_id'      => $storeInfos['docserver_id']
         ]);
 
         return $response->withJson([
@@ -1531,9 +1673,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1571,9 +1713,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1599,9 +1741,10 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function createCurrentUserEmailSignature(Request $request, Response $response): Response
     {
@@ -1623,10 +1766,11 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function updateCurrentUserEmailSignature(Request $request, Response $response, array $aArgs): Response
     {
@@ -1649,10 +1793,11 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
+     * @throws Exception
      */
     public function deleteCurrentUserEmailSignature(Request $request, Response $response, array $aArgs): Response
     {
@@ -1667,9 +1812,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1685,7 +1830,7 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'Bad Request']);
         }
 
-        $group = GroupModel::getByGroupId(['select' => ['id'], 'groupId' => $data['groupId']]);
+        $group = GroupModel::getByGroupId(['select' => ['id', 'external_id'], 'groupId' => $data['groupId']]);
 
         if (empty($group)) {
             return $response->withStatus(400)->withJson(['errors' => 'Group not found']);
@@ -1700,6 +1845,26 @@ class UserController
         }
 
         UserGroupModel::create(['user_id' => $aArgs['id'], 'group_id' => $group['id'], 'role' => $data['role']]);
+
+        $env = new Environment();
+        $externalId = json_decode($group['external_id'], true);
+        $problem = null;
+        if ($env->isNewInternalParapheurEnabled()) {
+            $userId = (int)$aArgs['id'];
+            $userExternalId = UserModel::getById(['id' => $userId, 'select' => ['external_id']]);
+            $userExternalId = json_decode($userExternalId['external_id'], true);
+            $newGroup = (new Group())->setExternalId($externalId);
+            $newUser = (new User())
+                ->setId($userId)
+                ->setExternalId($userExternalId);
+            $addUserToGroup = (new AddUserToAGroupInSignatoryBookFactory())
+                ->create();
+            try {
+                $addUserToGroup->addUserToGroup($newUser, $newGroup);
+            } catch (Problem $e) {
+                $problem = $e;
+            }
+        }
 
         $baskets = GroupBasketModel::get(
             ['select' => ['basket_id'], 'where' => ['group_id = ?'], 'data' => [$data['groupId']]]
@@ -1725,14 +1890,15 @@ class UserController
 
         return $response->withJson([
             'groups'  => UserModel::getGroupsById(['id' => $aArgs['id']]),
-            'baskets' => BasketModel::getBasketsByLogin(['login' => $user['user_id']])
+            'baskets' => BasketModel::getBasketsByLogin(['login' => $user['user_id']]),
+            'problem' => $problem
         ]);
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1779,9 +1945,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1791,7 +1957,7 @@ class UserController
         if (!empty($error['error'])) {
             return $response->withStatus($error['status'])->withJson(['errors' => $error['error']]);
         }
-        $group = GroupModel::getByGroupId(['select' => ['id'], 'groupId' => $aArgs['groupId']]);
+        $group = GroupModel::getByGroupId(['select' => ['id', 'external_id'], 'groupId' => $aArgs['groupId']]);
         if (empty($group)) {
             return $response->withStatus(400)->withJson(['errors' => 'Group not found']);
         }
@@ -1811,6 +1977,26 @@ class UserController
             'data'  => [$aArgs['id'], $group['id']]
         ]);
 
+        $env = new Environment();
+        $groupExternalId = json_decode($group['external_id'], true);
+        $problem = null;
+        if ($env->isNewInternalParapheurEnabled()) {
+            $userId = (int)$aArgs['id'];
+            $userExternalId = UserModel::getById(['id' => $userId, 'select' => ['external_id']]);
+            $userExternalId = json_decode($userExternalId['external_id'], true);
+            $newGroup = (new Group())->setExternalId($groupExternalId);
+            $newUser = (new User())
+                ->setId($userId)
+                ->setExternalId($userExternalId);
+            $deleteUserToGroup = (new DeleteUserToAGroupInSignatoryBookFactory())
+                ->create();
+            try {
+                $deleteUserToGroup->deleteUserToAGroup($newUser, $newGroup);
+            } catch (Problem $e) {
+                $problem = $e;
+            }
+        }
+
         $user = UserModel::getById(['id' => $aArgs['id'], 'select' => ['user_id']]);
         HistoryController::add([
             'tableName' => 'users',
@@ -1825,14 +2011,16 @@ class UserController
             'groups'            => UserModel::getGroupsById(['id' => $aArgs['id']]),
             'baskets'           => BasketModel::getBasketsByLogin(['login' => $user['user_id']]),
             'redirectedBaskets' => RedirectBasketModel::getRedirectedBasketsByUserId(['userId' => $aArgs['id']]),
+            'problem'           => $problem
         ]);
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getEntities(Request $request, Response $response, array $args): Response
     {
@@ -1859,9 +2047,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1929,9 +2117,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -1966,9 +2154,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -2004,9 +2192,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -2030,22 +2218,147 @@ class UserController
             );
             if (!empty($templateLists)) {
                 foreach ($templateLists as $templateList) {
-                    ListTemplateItemModel::delete(
-                        ['where' => ['list_template_id = ?'], 'data' => [$templateList['id']]]
-                    );
+                    $newListItemsTemplate = [];
+                    if ($data['mode'] == 'reaffect') {
+                        $currentListItems = ListTemplateItemModel::get([
+                            'select'  => ['*'],
+                            'where'   => ['list_template_id = ?'],
+                            'data'    => [$templateList['id']],
+                            'orderBy' => ["sequence asc"]
+                        ]);
+
+                        $roles = [];
+                        $sequence = 0;
+                        foreach ($currentListItems as $item) {
+                            if (!array_key_exists($item['item_mode'], $roles)) {
+                                $roles[$item['item_mode']] = [];
+                            }
+
+                            $itemIdToAssign = ($item['item_type'] === 'user' && $item['item_id'] == $aArgs['id'])
+                                ? $data['newUser']['serialId']
+                                : $item['item_id'];
+
+                            if (!in_array($itemIdToAssign, $roles[$item['item_mode']])) {
+                                $roles[$item['item_mode']][] = $itemIdToAssign;
+                                $newListItemsTemplate[] = [
+                                    'list_template_id' => $item['list_template_id'],
+                                    'item_id'          => $itemIdToAssign,
+                                    'item_type'        => $item['item_type'],
+                                    'item_mode'        => $item['item_mode'],
+                                    'sequence'         => $sequence
+                                ];
+                            }
+
+                            $sequence++;
+                        }
+
+                        // Supprimer tous les éléments et les recréer avec les nouvelles affectations
+                        ListTemplateItemModel::delete(
+                            ['where' => ['list_template_id = ?'], 'data' => [$templateList['id']]]
+                        );
+
+                        if (!empty($newListItemsTemplate)) {
+                            foreach ($newListItemsTemplate as $item) {
+                                ListTemplateItemModel::create($item);
+                            }
+                        }
+                    } else {
+                        // Mode suppression : supprimer uniquement l'utilisateur de la liste de diffusion
+                        ListTemplateItemModel::delete([
+                            'where' => ['list_template_id = ?', 'item_id = ?', 'item_type = ?'],
+                            'data'  => [$templateList['id'], $aArgs['id'], 'user']
+                        ]);
+
+                        // Réorganiser les séquences après suppression
+                        $remainingItems = ListTemplateItemModel::get([
+                            'select'  => ['id'],
+                            'where'   => ['list_template_id = ?'],
+                            'data'    => [$templateList['id']],
+                            'orderBy' => ['sequence ASC']
+                        ]);
+
+                        foreach ($remainingItems as $index => $item) {
+                            ListTemplateItemModel::update([
+                                'set'   => ['sequence' => $index],
+                                'where' => ['id = ?'],
+                                'data'  => [$item['id']]
+                            ]);
+                        }
+                    }
                 }
             }
 
             if ($data['mode'] == 'reaffect') {
-                $listInstances = ListInstanceModel::getWithConfidentiality(
+                $listInstances = ListInstanceModel::getOpenedListinstanceForUserAndDestination(
                     ['select' => ['listinstance.res_id'], 'entityId' => $aArgs['entityId'], 'userId' => $aArgs['id']]
                 );
                 $resIdsToReplace = array_column($listInstances, 'res_id');
                 if (!empty($resIdsToReplace)) {
+                    //Liste des res_id ayant un conflit pour le rôle copy
+                    $conflitResIds = ListInstanceModel::get([
+                        'select' => ['DISTINCT res_id'],
+                        'where'  => [
+                            "res_id IN (?)",
+                            "item_id = ?",
+                            "item_mode = 'cc'",
+                            "process_date IS NULL",
+                            "EXISTS (
+                                SELECT 1 
+                                FROM listinstance li2
+                                WHERE li2.res_id = listinstance.res_id
+                                  AND li2.item_mode = 'cc'
+                                  AND li2.item_id = ?
+                            )"
+                        ],
+
+                        'data' => [$resIdsToReplace, $data['newUser']['serialId'], $aArgs['id']]
+                    ]);
+
+                    $conflitResIds = array_column($conflitResIds, 'res_id');
+
+
+                    if (!empty($conflitResIds)) {
+                        ListInstanceModel::delete([
+                            'where' => [
+                                "res_id IN (?)",
+                                "item_id = ?",
+                                "item_mode = 'cc'",
+                                "process_date IS NULL"
+                            ],
+                            'data'  => [$conflitResIds, $data['newUser']['serialId']]
+                        ]);
+                    }
+
                     ListInstanceModel::update([
                         'set'   => ['item_id' => $data['newUser']['serialId']],
                         'where' => ['res_id in (?)', 'item_id = ?', 'process_date is null'],
                         'data'  => [$resIdsToReplace, $aArgs['id']]
+                    ]);
+
+                    //Recalcul des séquences si nécessaire
+                    if (!empty($conflitResIds)) {
+                        foreach ($conflitResIds as $resId) {
+                            $rows = ListInstanceModel::get([
+                                'select' => ['listinstance_id'],
+                                'where'  => ['res_id = ?', 'difflist_type = ?'],
+                                'order'  => ['sequence ASC'],
+                                'data'   => [$resId, 'entity_id']
+                            ]);
+
+                            foreach ($rows as $index => $row) {
+                                ListInstanceModel::update([
+                                    'set'   => ['sequence' => $index],
+                                    'where' => ['listinstance_id = ?'],
+                                    'data'  => [$row['listinstance_id']]
+                                ]);
+                            }
+                        }
+                    }
+
+                    ResModel::update([
+                        'set'   => ['dest_user' => $data['newUser']['serialId']],
+                        'where' => ['res_id in (?)', 'status <> ?'],
+                        'data'  => [$resIdsToReplace, 'DEL']
                     ]);
                 }
             } else {
@@ -2099,7 +2412,7 @@ class UserController
                     }
                 }
 
-                $listInstances = ListInstanceModel::getWithConfidentiality(
+                $listInstances = ListInstanceModel::getOpenedListinstanceForUserAndDestination(
                     [
                         'select'   => ['listinstance.res_id', 'listinstance.difflist_type'],
                         'entityId' => $aArgs['entityId'],
@@ -2162,9 +2475,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -2179,9 +2492,14 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'Entity does not exist']);
         }
 
-        $listInstances = ListInstanceModel::getWithConfidentiality(
+        /*$listInstances = ListInstanceModel::getWithConfidentiality(
             ['select' => [1], 'entityId' => $args['entityId'], 'userId' => $args['id']]
-        );
+        );*/
+        $listInstances = ListInstanceModel::getOpenedListinstanceForUserAndDestination([
+            'select'   => [1],
+            'entityId' => $args['entityId'],
+            'userId'   => $args['id']
+        ]);
 
         $listTemplates = ListTemplateModel::getWithItems(
             [
@@ -2192,14 +2510,14 @@ class UserController
         );
 
         return $response->withJson(
-            ['hasConfidentialityInstances' => !empty($listInstances), 'hasListTemplates' => !empty($listTemplates)]
+            ['hasListinstances' => !empty($listInstances), 'hasListTemplates' => !empty($listTemplates)]
         );
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -2277,8 +2595,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -2309,19 +2627,22 @@ class UserController
                 'templates.template_file_name',
                 'templates.template_path',
                 'templates.template_target',
-                'templates.template_attachment_type'
+                'templates.template_attachment_type',
+                'templates.docserver_id'
             ],
             'where'   => $where,
             'data'    => $data,
             'orderBy' => ['templates.template_label']
         ]);
 
-        $docserver = DocserverModel::getCurrentDocserver(
-            ['typeId' => 'TEMPLATES', 'collId' => 'templates', 'select' => ['path_template']]
-        );
         foreach ($templates as $key => $template) {
             $explodeFile = explode('.', $template['template_file_name']);
             $ext = $explodeFile[count($explodeFile) - 1];
+
+            $docserver = DocserverModel::getByDocserverId(
+                ['docserverId' => $template['docserver_id'], 'select' => ['path_template']]
+            );
+
             $exists = is_file(
                 $docserver['path_template'] . str_replace(
                     '#',
@@ -2345,9 +2666,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -2375,9 +2696,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -2405,8 +2726,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -2459,7 +2780,8 @@ class UserController
                 FROM usergroups ug, usergroup_content ugc, groupbasket gb, baskets b, users_baskets_preferences ubp
                 WHERE ugc.group_id = ug.id AND gb.group_id = ug.group_id AND gb.basket_id = b.basket_id
                     AND ubp.user_serial_id = users.id AND ubp.group_serial_id = ug.id AND ubp.basket_id = b.basket_id
-                    AND b.basket_id NOT IN (SELECT rb.basket_id FROM redirected_baskets rb WHERE rb.group_id = ug.id AND rb.owner_user_id = users.id)
+                    AND b.basket_id NOT IN (SELECT rb.basket_id FROM redirected_baskets rb WHERE rb.group_id = ug.id
+                    AND rb.owner_user_id = users.id)
                     AND ugc.user_id = users.id
                 ) AS baskets",
 
@@ -2471,7 +2793,7 @@ class UserController
                     '\n')
                 FROM redirected_baskets rb, users u_actual, usergroups ug, usergroup_content ugc, baskets b
                 WHERE rb.owner_user_id = users.id AND rb.actual_user_id = u_actual.id
-                    AND rb.group_id = ug.id AND ug.id = ugc.group_id 
+                    AND rb.group_id = ug.id AND ug.id = ugc.group_id
                     AND ugc.user_id = users.id AND rb.basket_id = b.basket_id
                 ) as \"redirectedBaskets\"",
 
@@ -2483,7 +2805,7 @@ class UserController
                     '\n')
                 FROM redirected_baskets rb, users u_owner, usergroups ug, usergroup_content ugc, baskets b
                 WHERE rb.actual_user_id = users.id AND rb.owner_user_id = u_owner.id
-                    AND rb.group_id = ug.id AND ug.id = ugc.group_id 
+                    AND rb.group_id = ug.id AND ug.id = ugc.group_id
                     AND ugc.user_id = u_owner.id AND rb.basket_id = b.basket_id
                 ) as \"assignedBaskets\""
         ];
@@ -2652,8 +2974,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -2672,7 +2994,6 @@ class UserController
         $allowedUsers = [];
         if (!$isRoot) {
             $entities = EntityModel::getAllEntitiesByUserId(['userId' => $GLOBALS['id']]);
-            $allowedUsers = [];
             if (!empty($entities)) {
                 $allowedUsers = UserEntityModel::getWithUsers([
                     'select' => ['DISTINCT users.id'],
@@ -2887,7 +3208,7 @@ class UserController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array|true
      * @throws Exception
      */
@@ -2937,7 +3258,7 @@ class UserController
     }
 
     /**
-     * @param  array  $aArgs
+     * @param array $aArgs
      * @return bool
      */
     private function checkNeededParameters(array $aArgs): bool
@@ -2952,8 +3273,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -2965,7 +3286,7 @@ class UserController
             return $response->withStatus(400)->withJson(['errors' => 'Body login is empty']);
         }
 
-        $user = UserModel::getByLogin(['select' => ['id', 'mail'], 'login' => strtolower($body['login'])]);
+        $user = UserModel::getByLowerLogin(['select' => ['id', 'mail'], 'login' => strtolower($body['login'])]);
         if (empty($user)) {
             return $response->withStatus(204);
         }
@@ -2976,7 +3297,7 @@ class UserController
         $resetToken = AuthenticationController::getResetJWT(['id' => $user['id'], 'expirationTime' => 3600]); // 1 hour
         UserModel::update(['set' => ['reset_token' => $resetToken], 'where' => ['id = ?'], 'data' => [$user['id']]]);
 
-        $url = UrlController::getCoreUrl() . 'dist/index.html#/reset-password?token=' . $resetToken;
+        $url = UrlController::getCoreUrl() . '/dist/index.html#/reset-password?token=' . $resetToken;
         $configuration = ConfigurationModel::getByPrivilege([
             'privilege' => 'admin_email_server',
             'select'    => ['value']
@@ -3017,8 +3338,8 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -3074,9 +3395,10 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getCurrentUserEmailSignatures(Request $request, Response $response): Response
     {
@@ -3086,9 +3408,10 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getCurrentUserEmailSignaturesList(Request $request, Response $response): Response
     {
@@ -3098,8 +3421,9 @@ class UserController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array[]
+     * @throws Exception
      */
     public static function getSignatures(array $args = []): array
     {
@@ -3146,10 +3470,11 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getGlobalEmailSignatureById(Request $request, Response $response, array $args): Response
     {
@@ -3160,7 +3485,12 @@ class UserController
         $globalEmailSignatures = ConfigurationModel::getByPrivilege(
             ['privilege' => 'admin_organization_email_signatures', 'select' => ['value']]
         );
+
+        $signature = [];
+
         $value = json_decode($globalEmailSignatures['value'], true);
+        $signature = null;
+
         if (!empty($value['signatures'])) {
             $signature = [
                 'id'      => $args['id'],
@@ -3175,10 +3505,11 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
+     * @throws Exception
      */
     public function getCurrentUserEmailSignatureById(Request $request, Response $response, array $args): Response
     {
@@ -3201,7 +3532,7 @@ class UserController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return bool
      * @throws Exception
      */
@@ -3218,9 +3549,9 @@ class UserController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -3277,6 +3608,31 @@ class UserController
             $check = UserModel::getById(['id' => $value['actual_user_id'], 'select' => ['1']]);
             if (empty($check)) {
                 return $response->withStatus(400)->withJson(['errors' => 'User not found']);
+            }
+        }
+
+        if (!empty($body['absenceDate']['startDate'])) {
+            try {
+                $startDate = new DateTime($body['absenceDate']['startDate']);
+                $endDate = new DateTime($body['absenceDate']['endDate']);
+
+                if ($endDate <= $startDate) {
+                    return $response->withStatus(400)->withJson(
+                        ['errors' => 'End date must be after start date']
+                    );
+                }
+
+                $today = new DateTime();
+                $today->setTime(0, 0, 0);
+                $startDate->setTime(0, 0, 0);
+
+                if ($startDate < $today) {
+                    return $response->withStatus(400)->withJson(
+                        ['errors' => 'Start date cannot be in the past']
+                    );
+                }
+            } catch (Exception) {
+                return $response->withStatus(400)->withJson(['errors' => 'Invalid date format']);
             }
         }
 
@@ -3377,7 +3733,7 @@ class UserController
     }
 
     /**
-     * @param  array  $args
+     * @param array $args
      * @return array|true
      * @throws Exception
      */

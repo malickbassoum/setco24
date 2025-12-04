@@ -14,18 +14,25 @@
 
 namespace Basket\models;
 
+use Exception;
 use Group\models\GroupModel;
 use SrcCore\models\DatabaseModel;
 use SrcCore\models\ValidatorModel;
 
 class GroupBasketModel
 {
-    public static function get(array $aArgs)
+    /**
+     * @param array $aArgs
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function get(array $aArgs): array
     {
         ValidatorModel::arrayType($aArgs, ['select', 'where', 'data', 'orderBy']);
         ValidatorModel::intType($aArgs, ['limit']);
 
-        $aGroupsBaskets = DatabaseModel::select([
+        return DatabaseModel::select([
             'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
             'table'     => ['groupbasket'],
             'where'     => empty($aArgs['where']) ? [] : $aArgs['where'],
@@ -33,11 +40,15 @@ class GroupBasketModel
             'order_by'  => empty($aArgs['orderBy']) ? [] : $aArgs['orderBy'],
             'limit'     => empty($aArgs['limit']) ? 0 : $aArgs['limit']
         ]);
-
-        return $aGroupsBaskets;
     }
 
-    public static function createGroupBasket(array $args)
+    /**
+     * @param array $args
+     *
+     * @return true
+     * @throws Exception
+     */
+    public static function createGroupBasket(array $args): bool
     {
         ValidatorModel::notEmpty($args, ['basketId', 'groupId', 'listDisplay']);
         ValidatorModel::stringType($args, ['basketId', 'groupId', 'listDisplay']);
@@ -56,7 +67,13 @@ class GroupBasketModel
         return true;
     }
 
-    public static function update(array $aArgs)
+    /**
+     * @param array $aArgs
+     *
+     * @return true
+     * @throws Exception
+     */
+    public static function update(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['set', 'where', 'data']);
         ValidatorModel::arrayType($aArgs, ['set', 'where', 'data']);
@@ -71,7 +88,13 @@ class GroupBasketModel
         return true;
     }
 
-    public static function deleteGroupBasket(array $aArgs)
+    /**
+     * @param array $aArgs
+     *
+     * @return true
+     * @throws Exception
+     */
+    public static function deleteGroupBasket(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['basketId', 'groupId']);
         ValidatorModel::stringType($aArgs, ['basketId', 'groupId']);
@@ -108,19 +131,23 @@ class GroupBasketModel
         return true;
     }
 
-    public static function getBasketsByGroupId(array $aArgs)
+    /**
+     * @param array $aArgs
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function getBasketsByGroupId(array $aArgs): array
     {
         ValidatorModel::notEmpty($aArgs, ['groupId']);
         ValidatorModel::stringType($aArgs, ['groupId']);
         ValidatorModel::arrayType($aArgs, ['select']);
 
-        $aGroupsBaskets = DatabaseModel::select([
+        return DatabaseModel::select([
             'select'    => empty($aArgs['select']) ? ['*'] : $aArgs['select'],
             'table'     => ['groupbasket, baskets'],
             'where'     => ['groupbasket.group_id = ?', 'groupbasket.basket_id = baskets.basket_id'],
             'data'      => [$aArgs['groupId']]
         ]);
-
-        return $aGroupsBaskets;
     }
 }

@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { AvisWorkflowComponent } from '../../avis/avis-workflow.component';
 import { SessionStorageService } from '@service/session-storage.service';
+import { DatasActionSendInterface } from "@models/actions.model";
 @Component({
     templateUrl: 'continue-avis-circuit-action.component.html',
     styleUrls: ['continue-avis-circuit-action.component.scss'],
@@ -38,7 +39,7 @@ export class ContinueAvisCircuitActionComponent implements OnInit {
         public translate: TranslateService,
         public http: HttpClient,
         public dialogRef: MatDialogRef<ContinueAvisCircuitActionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
         private notify: NotificationService,
         private sessionStorage: SessionStorageService

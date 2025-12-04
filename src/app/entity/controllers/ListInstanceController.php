@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -14,6 +14,7 @@
 
 namespace Entity\controllers;
 
+use Attachment\models\AttachmentModel;
 use Entity\models\EntityModel;
 use Entity\models\ListInstanceHistoryDetailModel;
 use Entity\models\ListInstanceHistoryModel;
@@ -21,6 +22,14 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\Core\Domain\Problem\Problem;
+use MaarchCourrier\Core\Infrastructure\Environment;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Factory\Workflow\UpdateWorkflowInSignatureBookFactory;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Parameter\models\ParameterModel;
 use Resource\controllers\ResController;
 use Resource\models\ResModel;
@@ -32,6 +41,7 @@ use SrcCore\models\ValidatorModel;
 use User\models\UserEntityModel;
 use User\models\UserModel;
 use SignatureBook\controllers\SignatureBookController;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class ListInstanceController
 {
@@ -41,9 +51,9 @@ class ListInstanceController
     ];
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -56,9 +66,12 @@ class ListInstanceController
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
 
-        $listInstances = ListInstanceModel::get(
-            ['select' => ['*'], 'where' => ['res_id = ?', 'difflist_type = ?'], 'data' => [$args['resId'], 'entity_id']]
-        );
+        $listInstances = ListInstanceModel::get([
+            'select'  => ['*'],
+            'where'   => ['res_id = ?', 'difflist_type = ?'],
+            'data'    => [$args['resId'], 'entity_id'],
+            'orderBy' => ['listinstance_id asc']
+        ]);
         foreach ($listInstances as $key => $value) {
             if ($value['item_type'] == 'entity_id') {
                 $entity = EntityModel::getById(['id' => $value['item_id'], 'select' => ['entity_label', 'entity_id']]);
@@ -67,13 +80,14 @@ class ListInstanceController
                 $listInstances[$key]['labelToDisplay'] = $entity['entity_label'];
                 $listInstances[$key]['descriptionToDisplay'] = '';
             } else {
-                $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['user_id']]);
+                $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['user_id', 'status']]);
                 $listInstances[$key]['item_id'] = $user['user_id'];
+                $listInstances[$key]['status'] = $user['status'];
                 $listInstances[$key]['itemSerialId'] = $value['item_id'];
                 $listInstances[$key]['labelToDisplay'] = UserModel::getLabelledUserById(['id' => $value['item_id']]);
                 $listInstances[$key]['descriptionToDisplay'] = UserModel::getPrimaryEntityById(
                     ['id' => $value['item_id'], 'select' => ['entities.entity_label']]
-                )['entity_label'];
+                )['entity_label'] ?? '';
             }
         }
         $hasHistory = ListInstanceHistoryDetailModel::get([
@@ -86,9 +100,9 @@ class ListInstanceController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -122,28 +136,41 @@ class ListInstanceController
         );
         foreach ($listInstances as $key => $value) {
             $primaryEntity = UserModel::getPrimaryEntityById(['select' => ['entity_label'], 'id' => $value['item_id']]);
+            $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['status', 'external_id']]);
+
             $listInstances[$key]['item_entity'] = $primaryEntity['entity_label'] ?? '';
-            $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['status']]);
             $listInstances[$key]['isValid'] = !empty($user) && !in_array($user['status'], ['SPD', 'DEL']);
-
+            $listInstances[$key]['status'] = $user['status'];
+            $listInstances[$key]['externalId'] = json_decode($user['external_id'], true)['internalParapheur'] ?? null;
             $listInstances[$key]['item_type'] = 'user';
-            $itemLabel = $listInstances[$key]['item_firstname'] . ' ' . $listInstances[$key]['item_lastname'];
 
+
+            $itemLabel = $listInstances[$key]['item_firstname'] . ' ' . $listInstances[$key]['item_lastname'];
             $listInstances[$key]['labelToDisplay'] = $itemLabel;
             $listInstances[$key]['delegatedBy'] = null;
+
             if (!empty($listInstances[$key]['delegate'])) {
                 $listInstances[$key]['labelToDisplay'] = UserModel::getLabelledUserById(
                     ['id' => $listInstances[$key]['delegate']]
                 );
                 $listInstances[$key]['delegatedBy'] = $itemLabel;
+
+                $userDelegated = UserModel::getById(['id' => $listInstances[$key]['delegate'], 'select' => ['status']]);
+                $listInstances[$key]['status'] = $userDelegated['status'];
             }
 
             $listInstances[$key]['hasPrivilege'] = true;
-            if (
-                empty($value['process_date']) &&
-                !PrivilegeController::hasPrivilege(['privilegeId' => 'visa_documents', 'userId' => $value['item_id']]) &&
-                !PrivilegeController::hasPrivilege(['privilegeId' => 'sign_document', 'userId' => $value['item_id']])
-            ) {
+
+            $hasVisaPrivilege = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'visa_documents',
+                'userId'      => $value['item_id']
+            ]);
+            $hasSignPrivilege = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'sign_document',
+                'userId'      => $value['item_id']
+            ]);
+
+            if (empty($value['process_date']) && !$hasVisaPrivilege && !$hasSignPrivilege) {
                 $listInstances[$key]['hasPrivilege'] = false;
             }
         }
@@ -158,9 +185,9 @@ class ListInstanceController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -192,20 +219,25 @@ class ListInstanceController
         );
         foreach ($listInstances as $key => $value) {
             $primaryEntity = UserModel::getPrimaryEntityById(['select' => ['entity_label'], 'id' => $value['item_id']]);
-            $listInstances[$key]['item_entity'] = $primaryEntity['entity_label'] ?? '';
             $user = UserModel::getById(['id' => $value['item_id'], 'select' => ['status']]);
+
+            $listInstances[$key]['item_entity'] = $primaryEntity['entity_label'] ?? '';
             $listInstances[$key]['isValid'] = !empty($user) && !in_array($user['status'], ['SPD', 'DEL']);
-
+            $listInstances[$key]['status'] = $user['status'];
             $listInstances[$key]['item_type'] = 'user';
-            $itemLabel = $listInstances[$key]['item_firstname'] . ' ' . $listInstances[$key]['item_lastname'];
 
+            $itemLabel = $listInstances[$key]['item_firstname'] . ' ' . $listInstances[$key]['item_lastname'];
             $listInstances[$key]['labelToDisplay'] = $itemLabel;
             $listInstances[$key]['delegatedBy'] = null;
+
             if (!empty($listInstances[$key]['delegate'])) {
                 $listInstances[$key]['labelToDisplay'] = UserModel::getLabelledUserById(
                     ['id' => $listInstances[$key]['delegate']]
                 );
                 $listInstances[$key]['delegatedBy'] = $itemLabel;
+
+                $userDelegated = UserModel::getById(['id' => $listInstances[$key]['delegate'], 'select' => ['status']]);
+                $listInstances[$key]['status'] = $userDelegated['status'];
             }
 
             $listInstances[$key]['hasPrivilege'] = true;
@@ -221,9 +253,9 @@ class ListInstanceController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $aArgs
+     * @param Request $request
+     * @param Response $response
+     * @param array $aArgs
      * @return Response
      * @throws Exception
      */
@@ -271,6 +303,9 @@ class ListInstanceController
                     ['id' => $listInstances[$key]['delegate']]
                 );
                 $listInstances[$key]['delegatedBy'] = $itemLabel;
+
+                $userDelegated = UserModel::getById(['id' => $listInstances[$key]['delegate'], 'select' => ['status']]);
+                $listInstances[$key]['status'] = $userDelegated['status'];
             }
 
             $listInstances[$key]['hasPrivilege'] = true;
@@ -286,8 +321,8 @@ class ListInstanceController
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
+     * @param Request $request
+     * @param Response $response
      * @return Response
      * @throws Exception
      */
@@ -300,20 +335,18 @@ class ListInstanceController
             PrivilegeController::hasPrivilege(['privilegeId' => 'update_diffusion_details', 'userId' => $GLOBALS['id']])
         ) {
             $fullRight = true;
-        } else {
-            if (
-                !PrivilegeController::hasPrivilege(
-                    ['privilegeId' => 'update_diffusion_except_recipient_details', 'userId' => $GLOBALS['id']]
-                )
-                && !PrivilegeController::hasPrivilege(
-                    ['privilegeId' => 'update_diffusion_process', 'userId' => $GLOBALS['id']]
-                )
-                && !PrivilegeController::hasPrivilege(
-                    ['privilegeId' => 'update_diffusion_except_recipient_process', 'userId' => $GLOBALS['id']]
-                )
-            ) {
-                return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
-            }
+        } elseif (
+            !PrivilegeController::hasPrivilege(
+                ['privilegeId' => 'update_diffusion_except_recipient_details', 'userId' => $GLOBALS['id']]
+            )
+            && !PrivilegeController::hasPrivilege(
+                ['privilegeId' => 'update_diffusion_process', 'userId' => $GLOBALS['id']]
+            )
+            && !PrivilegeController::hasPrivilege(
+                ['privilegeId' => 'update_diffusion_except_recipient_process', 'userId' => $GLOBALS['id']]
+            )
+        ) {
+            return $response->withStatus(403)->withJson(['errors' => 'Service forbidden']);
         }
 
         $body = $request->getParsedBody();
@@ -378,7 +411,8 @@ class ListInstanceController
             ['data' => $body, 'userId' => $GLOBALS['id'], 'fullRight' => $fullRight]
         );
         if (!empty($controller['errors'])) {
-            return $response->withStatus($controller['code'])->withJson(['errors' => $controller['errors']]);
+            $httpCode = isset($controller['code']) ? (int)$controller['code'] : 400;
+            return $response->withStatus($httpCode)->withJson(['errors' => $controller['errors']]);
         }
 
         $resIds = array_column($body, 'resId');
@@ -398,6 +432,8 @@ class ListInstanceController
     }
 
     /**
+     * @param array $args
+     * @return array|string[]
      * @throws Exception
      */
     public static function updateListInstance(array $args): array
@@ -631,9 +667,9 @@ class ListInstanceController
 
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */
@@ -648,6 +684,10 @@ class ListInstanceController
         ) {
             return $response->withStatus(400)->withJson(['errors' => 'Route params type is empty or not valid']);
         }
+
+        $workflowSignatoryRole = null;
+        $minimumVisaRole = null;
+        $maximumSignRole = null;
 
         if ($args['type'] == 'visaCircuit') {
             $minimumVisaRole = ParameterModel::getById(['select' => ['param_value_int'], 'id' => 'minimumVisaRole']);
@@ -664,6 +704,7 @@ class ListInstanceController
             }
         }
 
+        $listInstancesForSignatureBook = [];
         DatabaseModel::beginTransaction();
 
         foreach ($body['resources'] as $resourceKey => $resource) {
@@ -795,16 +836,23 @@ class ListInstanceController
                     );
                 }
                 if ($args['type'] == 'visaCircuit') {
-                    if (
-                        !PrivilegeController::hasPrivilege(['privilegeId' => 'visa_documents', 'userId' => $user['id']]) &&
-                        !PrivilegeController::hasPrivilege(['privilegeId' => 'sign_document', 'userId' => $user['id']])
-                    ) {
+                    $hasVisaPrivilege = PrivilegeController::hasPrivilege([
+                        'privilegeId' => 'visa_documents',
+                        'userId'      => $user['id']
+                    ]);
+                    $hasSignPrivilege = PrivilegeController::hasPrivilege([
+                        'privilegeId' => 'sign_document',
+                        'userId'      => $user['id']
+                    ]);
+
+                    if (!$hasVisaPrivilege && !$hasSignPrivilege) {
                         $rawOriginalListInstances = array_column($originalListInstances, 'item_id');
                         if (!in_array($user['id'], $rawOriginalListInstances)) {
                             DatabaseModel::rollbackTransaction();
-                            return $response->withStatus(400)->withJson(
-                                ['errors' => "Body resources[{$resourceKey}] listInstances[{$key}] item_id has not enough privileges"]
-                            );
+                            return $response->withStatus(400)->withJson([
+                                'errors' => "Body resources[{$resourceKey}] listInstances[{$key}]" .
+                                    " item_id has not enough privileges"
+                            ]);
                         }
                     }
                     $listInstance['item_mode'] = $listInstance['requested_signature'] ? 'sign' : 'visa';
@@ -817,9 +865,10 @@ class ListInstanceController
                         !PrivilegeController::hasPrivilege(['privilegeId' => 'avis_documents', 'userId' => $user['id']])
                     ) {
                         DatabaseModel::rollbackTransaction();
-                        return $response->withStatus(400)->withJson(
-                            ['errors' => "Body resources[{$resourceKey}] listInstances[{$key}] item_id has not enough privileges"]
-                        );
+                        return $response->withStatus(400)->withJson([
+                            'errors' => "Body resources[{$resourceKey}] listInstances[{$key}]" .
+                                " item_id has not enough privileges"
+                        ]);
                     }
                     $listInstance['item_mode'] = 'avis';
                 }
@@ -828,11 +877,13 @@ class ListInstanceController
                     'item_id'             => $listInstance['item_id'],
                     'item_type'           => $listInstance['item_type'],
                     'item_mode'           => $listInstance['item_mode'],
+                    'sequence'            => $listInstance['sequence'],
                     'process_date'        => null,
                     'process_comment'     => $listInstance['process_comment'] ?? null,
                     'requested_signature' => $listInstance['requested_signature'] ?? false,
                     'signatory'           => $listInstance['signatory'] ?? false,
-                    'delegate'            => $listInstance['delegate'] ?? null
+                    'delegate'            => $listInstance['delegate'] ?? null,
+                    'signature_positions' => $listInstance['signaturePositions'] ?? [],
                 ];
 
                 if ($args['type'] == 'visaCircuit') {
@@ -841,6 +892,133 @@ class ListInstanceController
                     } else {
                         $hasVisa = true;
                     }
+                }
+            }
+
+            $signaturePositionsMainDocument = [];
+            $groupedByResId = [];
+            $resIdMainDocument = null;
+
+            $templateRepository = new TemplateRepository();
+            $mainResourceRepository = new MainResourceRepository(
+                new UserRepository(),
+                $templateRepository,
+                new EntityRepository()
+            );
+            $attachmentRepository = new AttachmentRepository(
+                new UserRepository(),
+                $mainResourceRepository,
+                $templateRepository,
+                new ContactRepository()
+            );
+            $currentMainResource = $mainResourceRepository->getMainResourceByResId($resource['resId']);
+
+            /* Retrieve current signature positions by main document and attachment */
+            $originMainDocumentSignaturePositions = $currentMainResource->getSignaturePositions();
+            $attachmentsPositionByResId = [];
+
+            $attachmentsForMainResource = $attachmentRepository->getAttachmentsInSignatureBookByMainResource(
+                $currentMainResource
+            );
+
+            foreach ($attachmentsForMainResource as $attachment) {
+                if (!empty($attachment->getSignaturePositions())) {
+                    $attachmentsPositionByResId[$attachment->getResId()] = $attachment->getSignaturePositions();
+                }
+            }
+
+            // Group signature positions by main document and attachment
+            foreach ($listInstances as $keyListinstance => $listInstanceSign) {
+                if (!empty($listInstanceSign['signature_positions'])) {
+                    foreach ($listInstanceSign['signature_positions'] as $signaturePosition) {
+                        if ($signaturePosition['mainDocument']) {
+                            $resIdMainDocument = $signaturePosition['resId'];
+                            $signaturePositionsMainDocument[] = [
+                                'page'      => $signaturePosition['page'],
+                                'sequence'  => $signaturePosition['sequence'],
+                                'positionX' => $signaturePosition['positionX'],
+                                'positionY' => $signaturePosition['positionY'],
+                                'userId'    => $listInstanceSign['item_id']
+                            ];
+                        } else {
+                            $resIdAttachments = $signaturePosition['resId'];
+                            $groupedByResId[$resIdAttachments][] = [
+                                'page'      => $signaturePosition['page'],
+                                'sequence'  => $signaturePosition['sequence'],
+                                'positionX' => $signaturePosition['positionX'],
+                                'positionY' => $signaturePosition['positionY'],
+                                'userId'    => $listInstanceSign['item_id']
+                            ];
+                        }
+                    }
+                } elseif (!empty($originMainDocumentSignaturePositions) || !empty($attachmentsPositionByResId)) {
+                    if (!empty($originMainDocumentSignaturePositions)) {
+                        $resIdMainDocument = $resource['resId'];
+
+                        foreach ($originMainDocumentSignaturePositions as $keyOriginalPos => $originalSignPosition) {
+                            if (
+                                $listInstanceSign['item_mode'] === 'sign' &&
+                                isset($originalSignPosition['userId']) &&
+                                $listInstanceSign['item_id'] == $originalSignPosition['userId']
+                            ) {
+                                $signaturePositionsMainDocument[] = [
+                                    'page'      => $originalSignPosition['page'],
+                                    'sequence'  => $keyListinstance,
+                                    'positionX' => $originalSignPosition['positionX'],
+                                    'positionY' => $originalSignPosition['positionY'],
+                                    'userId'    => $listInstanceSign['item_id']
+                                ];
+
+                                $originMainDocumentSignaturePositions[$keyOriginalPos] = [];
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!empty($attachmentsPositionByResId)) {
+                        foreach ($attachmentsPositionByResId as $attachResId => $attachToSign) {
+                            foreach ($attachToSign as $keyOriginalPos => $attachOriginalPos) {
+                                if (
+                                    $listInstanceSign['item_mode'] === 'sign' &&
+                                    isset($attachOriginalPos['userId']) &&
+                                    $listInstanceSign['item_id'] === $attachOriginalPos['userId']
+                                ) {
+                                    $groupedByResId[$attachResId][] = [
+                                        'page'      => $attachOriginalPos['page'],
+                                        'sequence'  => $keyListinstance,
+                                        'positionX' => $attachOriginalPos['positionX'],
+                                        'positionY' => $attachOriginalPos['positionY'],
+                                        'userId'    => $listInstanceSign['item_id']
+                                    ];
+
+                                    $attachmentsPositionByResId[$attachResId][$keyOriginalPos] = [];
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Update for the main document
+            if (!empty($signaturePositionsMainDocument && !is_null($resIdMainDocument))) {
+                $set['signature_positions'] = json_encode($signaturePositionsMainDocument);
+                ResModel::update([
+                    'set'   => $set,
+                    'where' => ['res_id = ?'],
+                    'data'  => [$resIdMainDocument]
+                ]);
+            }
+
+            // Update by resId for attachments
+            if (!empty($groupedByResId)) {
+                foreach ($groupedByResId as $resId => $signaturePositions) {
+                    $set['signature_positions'] = json_encode($signaturePositions);
+                    AttachmentModel::update([
+                        'set'   => $set,
+                        'where' => ['res_id in (?)'],
+                        'data'  => [(array)$resId]
+                    ]);
                 }
             }
 
@@ -915,6 +1093,12 @@ class ListInstanceController
                 ['resId' => $resource['resId'], 'userId' => $GLOBALS['id']]
             );
             foreach ($listInstances as $key => $listInstance) {
+                if (empty($listInstance['process_date'] ?? null)) {
+                    $listInstancesForSignatureBook[$resource['resId']][$key] = [
+                        'item_id'   => $listInstance['item_id'],
+                        'item_mode' => $listInstance['item_mode']
+                    ];
+                }
                 ListInstanceModel::create([
                     'res_id'              => $resource['resId'],
                     'sequence'            => $key,
@@ -966,15 +1150,26 @@ class ListInstanceController
             ]);
         }
 
+        $env = new Environment();
+        if ($args['type'] == 'visaCircuit' && $env->isNewInternalParapheurEnabled()) {
+            try {
+                $updateWorkflowInSignatureBook = (new UpdateWorkflowInSignatureBookFactory())->create();
+                $updateWorkflowInSignatureBook->update($listInstancesForSignatureBook);
+            } catch (Problem $problem) {
+                DatabaseModel::rollbackTransaction();
+                throw $problem;
+            }
+        }
+
         DatabaseModel::commitTransaction();
 
         return $response->withStatus(204);
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws Exception
      */

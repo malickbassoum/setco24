@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 
 @Component({
     templateUrl: 'notification-administration.component.html',
+    styleUrls: ['notification-administration.component.scss'],
     providers: [SortPipe]
 })
 export class NotificationAdministrationComponent implements OnInit {
@@ -35,11 +36,11 @@ export class NotificationAdministrationComponent implements OnInit {
     constructor(
         public translate: TranslateService,
         public http: HttpClient,
+        public headerService: HeaderService,
+        public appService: AppService,
         private route: ActivatedRoute,
         private router: Router,
         private notify: NotificationService,
-        private headerService: HeaderService,
-        public appService: AppService,
         private viewContainerRef: ViewContainerRef,
         private sortPipe: SortPipe
     ) { }
@@ -266,7 +267,7 @@ export class NotificationAdministrationComponent implements OnInit {
     onSubmit() {
         if (this.creationMode) {
             this.notification.is_enabled = 'Y';
-            if ((this.notification.event_id === 'baskets') && (!this.notification.hasOwnProperty('send_as_recap'))) {
+            if ((this.notification.event_id === 'baskets') && (!this.notification?.send_as_recap)) {
                 this.notification.send_as_recap = false;
             }
             this.http.post('../rest/notifications', this.notification)

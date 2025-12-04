@@ -14,12 +14,19 @@
 
 namespace User\models;
 
+use Exception;
 use SrcCore\models\ValidatorModel;
 use SrcCore\models\DatabaseModel;
 
 abstract class UserBasketPreferenceModelAbstract
 {
-    public static function get(array $aArgs = [])
+    /**
+     * @param  array  $aArgs
+     *
+     * @return array
+     * @throws Exception
+     */
+    public static function get(array $aArgs = []): array
     {
         ValidatorModel::arrayType($aArgs, ['select', 'where', 'data']);
 
@@ -33,7 +40,13 @@ abstract class UserBasketPreferenceModelAbstract
         return $aBasketPreferences;
     }
 
-    public static function create(array $aArgs)
+    /**
+     * @param  array  $aArgs
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function create(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['userSerialId', 'groupSerialId', 'basketId', 'display']);
         ValidatorModel::stringType($aArgs, ['basketId', 'display', 'color']);
@@ -46,14 +59,20 @@ abstract class UserBasketPreferenceModelAbstract
                 'group_serial_id'   => $aArgs['groupSerialId'],
                 'basket_id'         => $aArgs['basketId'],
                 'display'           => $aArgs['display'],
-                'color'             => $aArgs['color']
+                'color'             => $aArgs['color'] ?? null
             ]
         ]);
 
         return true;
     }
 
-    public static function update(array $aArgs)
+    /**
+     * @param  array  $aArgs
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function update(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['set', 'where', 'data']);
         ValidatorModel::arrayType($aArgs, ['set', 'where', 'data']);
@@ -69,7 +88,13 @@ abstract class UserBasketPreferenceModelAbstract
         return true;
     }
 
-    public static function delete(array $aArgs)
+    /**
+     * @param  array  $aArgs
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public static function delete(array $aArgs): bool
     {
         ValidatorModel::notEmpty($aArgs, ['where', 'data']);
         ValidatorModel::arrayType($aArgs, ['where', 'data']);

@@ -33,6 +33,7 @@ class InstallerController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getPrerequisites(Request $request, Response $response): Response
     {
@@ -49,6 +50,10 @@ class InstallerController
         exec('whereis unoconv', $output, $return);
         $output = explode(':', $output[0]);
         $unoconv = !empty($output[1]);
+
+        exec('whereis libreoffice', $output, $return);
+        $output = explode(':', $output[0]);
+        $libreoffice = !empty($output[1]);
 
         exec('whereis wkhtmltopdf', $outputWk, $returnWk);
         $outputWk = explode(':', $outputWk[0]);
@@ -83,6 +88,7 @@ class InstallerController
             'phpVersion'      => $phpVersion,
             'phpVersionValid' => $phpVersionValid,
             'unoconv'         => $unoconv,
+            'libreoffice'     => $libreoffice,
             'wkhtmlToPdf'     => $wkhtmlToPdf,
             'netcatOrNmap'    => $netcatOrNmap,
             'pdoPgsql'        => $pdoPgsql,
@@ -108,6 +114,7 @@ class InstallerController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function checkDatabaseConnection(Request $request, Response $response): Response
     {
@@ -184,6 +191,7 @@ class InstallerController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getSQLDataFiles(Request $request, Response $response): Response
     {
@@ -213,6 +221,7 @@ class InstallerController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function checkDocservers(Request $request, Response $response): Response
     {
@@ -241,9 +250,6 @@ class InstallerController
 
         while (!empty($multiplesPaths)) {
             $pathToTest = implode('/', $multiplesPaths);
-            if (empty($pathToTest)) {
-                $pathToTest = '/';
-            }
             if (is_dir($pathToTest)) {
                 if (!is_readable($pathToTest) || !is_writable($pathToTest)) {
                     return $response->withStatus(400)->withJson(
@@ -312,6 +318,7 @@ class InstallerController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function getCustoms(Request $request, Response $response): Response
     {
@@ -502,7 +509,7 @@ class InstallerController
             $dsn = "pgsql:host={$body['server']};port={$body['port']};dbname=postgres";
             try {
                 $db = new PDO($dsn, $body['user'], $body['password'], $options);
-            } catch (PDOException $PDOException) {
+            } catch (PDOException) {
                 return $response->withStatus(400)->withJson(['errors' => 'Database connection failed']);
             }
 
@@ -511,10 +518,6 @@ class InstallerController
 
             $dsn = "pgsql:host={$body['server']};port={$body['port']};dbname={$body['name']}";
             $db = new PDO($dsn, $body['user'], $body['password'], $options);
-        }
-
-        if (empty($db)) {
-            return $response->withStatus(400)->withJson(['errors' => 'Database instance is empty']);
         }
 
         if (!is_file('sql/structure.sql')) {
@@ -882,6 +885,7 @@ class InstallerController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function terminateInstaller(Request $request, Response $response): Response
     {
@@ -908,7 +912,7 @@ class InstallerController
 
         $url = UrlController::getCoreUrl();
 
-        $explodedUrl = explode('/', rtrim($url, '/'));
+        $explodedUrl = explode('/', $url);
         $lastPart = $explodedUrl[count($explodedUrl) - 1];
         if (is_file('custom/custom.json')) {
             $jsonFile = file_get_contents('custom/custom.json');
@@ -922,7 +926,7 @@ class InstallerController
             }
         }
 
-        $url .= $body['customId'] . '/dist/index.html';
+        $url .= '/' . $body['customId'] . '/dist/index.html';
 
         return $response->withJson(['url' => $url]);
     }

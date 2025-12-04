@@ -1,20 +1,44 @@
-import { Component, OnInit, ViewChild, EventEmitter, Inject, TemplateRef, ViewContainerRef, ViewChildren } from '@angular/core';
+import {
+    Component,
+    EventEmitter,
+    Inject,
+    OnInit,
+    TemplateRef,
+    ViewChild,
+    ViewChildren,
+    ViewContainerRef
+} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
 import { HeaderService } from '@service/header.service';
 import { MatSidenav } from '@angular/material/sidenav';
 import { AppService } from '@service/app.service';
-import { Observable, merge, Subject, of as observableOf, of } from 'rxjs';
-import { MatLegacyDialog as MatDialog, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
-import { MatLegacyPaginator as MatPaginator, LegacyPageEvent as PageEvent } from '@angular/material/legacy-paginator';
+import { merge, Observable, of as observableOf, of, Subject } from 'rxjs';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialog as MatDialog,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
+import { LegacyPageEvent as PageEvent, MatLegacyPaginator as MatPaginator } from '@angular/material/legacy-paginator';
 import { MatSort } from '@angular/material/sort';
-import { takeUntil, startWith, switchMap, map, catchError, filter, exhaustMap, tap, debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { ConfirmComponent } from '../../../../plugins/modal/confirm.component';
+import {
+    catchError,
+    debounceTime,
+    distinctUntilChanged,
+    exhaustMap,
+    filter,
+    map,
+    startWith,
+    switchMap,
+    takeUntil,
+    tap
+} from 'rxjs/operators';
+import { ConfirmComponent } from '@plugins/modal/confirm.component';
 import { UntypedFormControl } from '@angular/forms';
 import { FunctionsService } from '@service/functions.service';
 import { ContactExportComponent } from './export/contact-export.component';
-import { AdministrationService } from '../../../../app/administration/administration.service';
+import { AdministrationService } from '@appRoot/administration/administration.service';
 import { ContactImportComponent } from './import/contact-import.component';
 import { SelectionModel } from '@angular/cdk/collections';
 import { ContactsGroupFormModalComponent } from '../group/form/modal/contacts-group-form-modal.component';
@@ -22,6 +46,7 @@ import { MatLegacyMenuTrigger as MatMenuTrigger } from '@angular/material/legacy
 import { LatinisePipe } from 'ngx-pipes';
 import { ContactService } from '@service/contact.service';
 import { ManageDuplicateComponent } from '../contact-duplicate/manage-duplicate/manage-duplicate.component';
+import { AddressContactInterface } from "@models/contact.model";
 
 @Component({
     selector: 'app-contact-list',
@@ -29,6 +54,7 @@ import { ManageDuplicateComponent } from '../contact-duplicate/manage-duplicate/
     styleUrls: ['contacts-list-administration.component.scss'],
     providers: [ContactService]
 })
+
 export class ContactsListAdministrationComponent implements OnInit {
 
     @ViewChild('snav2', { static: true }) public sidenavRight: MatSidenav;
@@ -46,7 +72,7 @@ export class ContactsListAdministrationComponent implements OnInit {
 
     data: any;
 
-    displayedColumnsContact: string[] = ['filling', 'firstname', 'lastname', 'company', 'formatedAddress', 'actions'];
+    displayedColumnsContact: string[] = ['filling', 'confidentiality', 'firstname', 'lastname', 'company', 'formatedAddress', 'actions'];
 
     isLoadingResults = true;
     allContacts: any = [];
@@ -67,6 +93,7 @@ export class ContactsListAdministrationComponent implements OnInit {
     pageSize: number = 10;
 
     private destroy$ = new Subject<boolean>();
+
 
     constructor(
         public translate: TranslateService,
@@ -172,19 +199,16 @@ export class ContactsListAdministrationComponent implements OnInit {
 
     processPostData(data: any) {
         data.contacts.forEach((element: any) => {
-            const tmpFormatedAddress = [];
-            tmpFormatedAddress.push(element.addressNumber);
-            tmpFormatedAddress.push(element.addressStreet);
-            tmpFormatedAddress.push(element.addressPostcode);
-            tmpFormatedAddress.push(element.addressTown);
-            tmpFormatedAddress.push(element.addressCountry);
-            element.formatedAddress = tmpFormatedAddress.filter(address => !this.isEmptyValue(address)).join(' ');
+            const contactAddress: AddressContactInterface = this.contactService.setContactAddress(element);
+            const addressOnlyValues: { [key: string]: string } = this.contactService.getAddressValues(contactAddress);
+
+            element.formatedAddress = this.contactService.formatContactAddress(addressOnlyValues);
         });
 
         if (!this.functions.empty(data.contacts[0]) && !this.functions.empty(data.contacts[0].filling)) {
-            this.displayedColumnsContact = ['select', 'filling', 'firstname', 'lastname', 'company', 'formatedAddress', 'actions'];
+            this.displayedColumnsContact = ['select', 'filling', 'confidentiality', 'firstname', 'lastname', 'company', 'formatedAddress', 'actions'];
         } else {
-            this.displayedColumnsContact = ['select', 'firstname', 'lastname', 'company', 'formatedAddress', 'actions'];
+            this.displayedColumnsContact = ['select', 'confidentiality', 'firstname', 'lastname', 'company', 'formatedAddress', 'actions'];
         }
         return data;
     }
@@ -192,7 +216,10 @@ export class ContactsListAdministrationComponent implements OnInit {
     deleteContact(contact: any) {
 
         if (contact.isUsed) {
-            this.dialogRef = this.dialog.open(ContactsListAdministrationRedirectModalComponent, { panelClass: 'maarch-modal', autoFocus: false });
+            this.dialogRef = this.dialog.open(ContactsListAdministrationRedirectModalComponent, {
+                panelClass: 'maarch-modal',
+                autoFocus: false
+            });
             this.dialogRef.afterClosed().subscribe((result: any) => {
                 if (typeof result != 'undefined' && result != '') {
                     let queryparams = '';
@@ -210,7 +237,12 @@ export class ContactsListAdministrationComponent implements OnInit {
                 this.dialogRef = null;
             });
         } else {
-            const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.delete'), msg: this.translate.instant('lang.confirmAction') } });
+            const dialogRef = this.dialog.open(ConfirmComponent, {
+                panelClass: 'maarch-modal',
+                autoFocus: false,
+                disableClose: true,
+                data: { title: this.translate.instant('lang.delete'), msg: this.translate.instant('lang.confirmAction') }
+            });
             dialogRef.afterClosed().pipe(
                 filter((data: string) => data === 'ok'),
                 exhaustMap(() => this.http.delete(`../rest/contacts/${contact.id}`)),
@@ -227,7 +259,12 @@ export class ContactsListAdministrationComponent implements OnInit {
     }
 
     toggleContact(contact: any) {
-        const dialogRef = this.dialog.open(ConfirmComponent, { panelClass: 'maarch-modal', autoFocus: false, disableClose: true, data: { title: this.translate.instant('lang.suspend'), msg: this.translate.instant('lang.confirmAction') } });
+        const dialogRef = this.dialog.open(ConfirmComponent, {
+            panelClass: 'maarch-modal',
+            autoFocus: false,
+            disableClose: true,
+            data: { title: this.translate.instant('lang.suspend'), msg: this.translate.instant('lang.confirmAction') }
+        });
 
         dialogRef.afterClosed().pipe(
             filter((data: string) => data === 'ok'),
@@ -302,21 +339,12 @@ export class ContactsListAdministrationComponent implements OnInit {
     }
 
     isEmptyValue(value: string) {
-
         if (value === null) {
             return true;
 
         } else if (Array.isArray(value)) {
-            if (value.length > 0) {
-                return false;
-            } else {
-                return true;
-            }
-        } else if (String(value) !== '') {
-            return false;
-        } else {
-            return true;
-        }
+            return value.length <= 0;
+        } else return String(value) === '';
     }
 
     selectContact(contactId: any) {
@@ -396,18 +424,35 @@ export class ContactsListAdministrationComponent implements OnInit {
         ).subscribe();
     }
 
+    isConfidentialContact(contact: AddressContactInterface & { phone: Field, email: Field }): boolean {
+        const filteredFields: Field[] = [];
+
+        Object.keys(contact).forEach((key: string) => {
+            if (this.contactService.confidentialFields.includes(key)) {
+                const field = (contact as any)[key] as Field;
+                if (field) filteredFields.push(field);
+            }
+        });
+
+        return filteredFields.every((item: { confidential: boolean }) => item.confidential);
+    }
+
     private _filter(value: string): string[] {
         const filterValue = this.latinisePipe.transform(value.toLowerCase());
         return this.correspondentsGroups.filter((option: any) => this.latinisePipe.transform(this.translate.instant(option['label']).toLowerCase()).includes(filterValue));
     }
 }
 
+type Field = { confidential: boolean; value?: string | null };
+
 export interface ContactList {
     contacts: any[];
     count: number;
 }
+
 export class ContactListHttpDao {
-    constructor(private http: HttpClient) { }
+    constructor(private http: HttpClient) {
+    }
 
     getRepoIssues(sort: string, order: string, page: number, href: string, search: string, pageSize: number): Observable<ContactList> {
 
@@ -416,6 +461,7 @@ export class ContactListHttpDao {
         return this.http.get<ContactList>(requestUrl);
     }
 }
+
 @Component({
     templateUrl: 'contacts-list-administration-redirect-modal.component.html',
     styleUrls: [],

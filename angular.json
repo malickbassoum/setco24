@@ -45,7 +45,7 @@
               "./src/frontend/assets",
               { "glob": "**/*", "input": "node_modules/tinymce", "output": "/tinymce/" },
               { "glob": "**/*", "input": "node_modules/tinymce-i18n/langs", "output": "/tinymce-i18n/langs/"},
-              { "glob": "pdf.worker.min.js", "input": "node_modules/pdfjs-dist/build", "output": "/pdfjs/" },
+              { "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/build", "output": "/pdfjs/" },
               { "glob": "**/*", "input": "src/frontend/plugins/tinymce/maarch_b64image", "output": "/tinymce/maarch_b64image" },
               { "glob": ".htaccess", "input": "./src/frontend", "output": "/" }
             ],
@@ -108,7 +108,7 @@
               { "glob": "**/*", "input": "node_modules/tinymce/skins", "output": "/tinymce/skins/" },
               { "glob": "**/*", "input": "node_modules/tinymce/themes", "output": "/tinymce/themes/" },
               { "glob": "**/*", "input": "node_modules/tinymce/plugins", "output": "/tinymce/plugins/" },
-              { "glob": "pdf.worker.min.js", "input": "node_modules/pdfjs-dist/build", "output": "/pdfjs/" },
+              { "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/build", "output": "/pdfjs/" },
               { "glob": ".htaccess", "input": "./src/frontend", "output": "/" }
             ],
             "styles": [
@@ -134,127 +134,6 @@
               "./node_modules/tooltipster/dist/js/tooltipster.bundle.min.js",
               "./node_modules/tinymce/tinymce.min.js"
             ]
-          }
-        }
-      }
-    },
-    "addin-outlook": {
-      "projectType": "application",
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      },
-      "root": "",
-      "sourceRoot": "plugins/addin-outlook/src",
-      "prefix": "app",
-      "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-angular:browser",
-          "options": {
-            "outputPath": "dist-addin",
-            "index": "plugins/addin-outlook/src/index.html",
-            "main": "plugins/addin-outlook/src/main.ts",
-            "polyfills": "plugins/addin-outlook/src/polyfills.ts",
-            "tsConfig": "plugins/addin-outlook/tsconfig.app.json",
-            "assets": [
-              "plugins/addin-outlook/src/favicon.ico",
-              "plugins/addin-outlook/src/assets",
-              { "glob": "manifest.xml", "input": "plugins/addin-outlook/src/config/", "output": "/" },
-              { "glob": "**/*", "input": "plugins/addin-outlook/node_modules/@microsoft/office-js/dist/", "output": "assets/office-js/" }
-            ],
-            "styles": [
-              {
-                "input": "./src/frontend/css/vars.scss",
-                "inject": true
-              },
-              "./node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "./node_modules/@fortawesome/fontawesome-free/css/all.min.css",
-              "./src/frontend/css/maarch-material.scss"
-            ],
-            "scripts": [],
-            "vendorChunk": true,
-            "extractLicenses": false,
-            "buildOptimizer": false,
-            "sourceMap": true,
-            "optimization": false,
-            "namedChunks": true
-          },
-          "configurations": {
-            "production": {
-              "fileReplacements": [
-                {
-                  "replace": "plugins/addin-outlook/src/environments/environment.ts",
-                  "with": "plugins/addin-outlook/src/environments/environment.prod.ts"
-                }
-              ],
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "namedChunks": false,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
-                }
-              ]
-            }
-          },
-          "defaultConfiguration": ""
-        },
-        "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
-          "options": {
-            "buildTarget": "addin-outlook:build"
-          },
-          "configurations": {
-            "production": {
-              "buildTarget": "addin-outlook:build:production"
-            }
-          }
-        },
-        "extract-i18n": {
-          "builder": "@angular-devkit/build-angular:extract-i18n",
-          "options": {
-            "buildTarget": "addin-outlook:build"
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "plugins/addin-outlook/src/test.ts",
-            "polyfills": "plugins/addin-outlook/src/polyfills.ts",
-            "tsConfig": "plugins/addin-outlook/tsconfig.spec.json",
-            "karmaConfig": "karma.conf.js",
-            "assets": [
-              "plugins/addin-outlook/src/favicon.ico",
-              "plugins/addin-outlook/src/assets"
-            ],
-            "styles": [
-              "plugins/addin-outlook/src/app/styles.scss"
-            ],
-            "scripts": []
-          }
-        },
-        "e2e": {
-          "builder": "@angular-devkit/build-angular:protractor",
-          "options": {
-            "protractorConfig": "e2e/protractor.conf.js",
-            "devServerTarget": "addin-outlook:serve"
-          },
-          "configurations": {
-            "production": {
-              "devServerTarget": "addin-outlook:serve:production"
-            }
           }
         }
       }

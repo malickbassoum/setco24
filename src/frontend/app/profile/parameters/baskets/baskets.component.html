@@ -23,7 +23,7 @@
         </mat-list-item>
         <mat-divider></mat-divider>
         <ng-container *ngFor="let basket of userBaskets;let i = index">
-            <mat-list-item *ngIf="basket.userToDisplay == null"
+            <mat-list-item *ngIf="functionsService.empty(basket.userToDisplay)"
                 (mouseover)="showActions(basket)" (mouseout)="hideActions(basket)"
                 style="cursor: pointer;">
                 <mat-icon  mat-list-icon color="primary" *ngIf="basket.enabled">

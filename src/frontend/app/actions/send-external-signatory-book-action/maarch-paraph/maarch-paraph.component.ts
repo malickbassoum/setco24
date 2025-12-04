@@ -1,14 +1,16 @@
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
-import { SignaturePositionComponent } from './signature-position/signature-position.component';
+import { SignaturePositionComponent } from '@appRoot/visa/signature-position/signature-position.component';
 import { catchError, filter, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FunctionsService } from '@service/functions.service';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { ExternalVisaWorkflowComponent } from '@appRoot/visa/externalVisaWorkflow/external-visa-workflow.component';
-import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
+import {
+    ExternalSignatoryBookManagerService
+} from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { UserWorkflow } from '@models/user-workflow.model';
 
 @Component({
@@ -46,23 +48,28 @@ export class MaarchParaphComponent implements OnInit {
         private functions: FunctionsService,
         public dialog: MatDialog,
         public externalSignatoryBookManagerService: ExternalSignatoryBookManagerService
-    ) { }
+    ) {
+    }
 
     async ngOnInit(): Promise<void> {
         this.loading = true;
-        if (!this.functions.empty(this.additionalsInfos?.destinationId)) {
-            await this.appExternalVisaWorkflow.loadListModel(this.additionalsInfos.destinationId).finally(() => this.loading = false);
+        if (this.externalSignatoryBookManagerService.currentWorkflow !== null) {
+            this.appExternalVisaWorkflow.visaWorkflow.items = this.externalSignatoryBookManagerService.currentWorkflow;
+        } else {
+            if (!this.functions.empty(this.additionalsInfos?.destinationId)) {
+                await this.appExternalVisaWorkflow.loadListModel(this.additionalsInfos.destinationId).finally(() => this.loading = false);
+            }
         }
     }
 
     isValidParaph(): boolean {
-        return this.externalSignatoryBookManagerService.isValidParaph(this.additionalsInfos, this.appExternalVisaWorkflow.getWorkflow(), this.resourcesToSign, this.appExternalVisaWorkflow.getUserOtpsWorkflow());
+        return this.externalSignatoryBookManagerService.isValidParaph(this.additionalsInfos, this.appExternalVisaWorkflow.getWorkflow(), this.resourcesToSign, this.appExternalVisaWorkflow.getUsersMissingInSignatureBook());
     }
 
-    openSignaturePosition(resource: any) {
+    openSignaturePosition(resource: any): void {
         const dialogRef = this.dialog.open(SignaturePositionComponent, {
             height: '99vh',
-            panelClass: 'maarch-modal',
+            panelClass: ['maarch-modal', 'maarch-modal-template'],
             disableClose: true,
             data: {
                 resource: resource,
@@ -72,7 +79,7 @@ export class MaarchParaphComponent implements OnInit {
         dialogRef.afterClosed().pipe(
             filter((res: any) => !this.functions.empty(res)),
             tap((res: any) => {
-                this.appExternalVisaWorkflow.setPositionsWorkfow(resource, res);
+                this.appExternalVisaWorkflow.setPositionsWorkflow(resource, res);
             }),
             finalize(() => this.loading = false),
             catchError((err: any) => {
@@ -86,7 +93,11 @@ export class MaarchParaphComponent implements OnInit {
         return this.appExternalVisaWorkflow?.getDocumentsFromPositions().filter((document: any) => document.resId === resource.resId && document.mainDocument === resource.mainDocument).length > 0;
     }
 
-    getErrorMessage(): string {
-        return `${this.translate.instant('lang.usersMissingInSignatureBook')} ${this.translate.instant('lang.' + this.externalSignatoryBookManagerService.signatoryBookEnabled)}`;
+    getUsersMissingInSignatureBookErrorMessage(): string {
+        return `${this.translate.instant('lang.usersMissingInSignatureBook')} ${this.translate.instant('lang.' + this.externalSignatoryBookManagerService.signatoryBookEnabled)} !`;
+    }
+
+    setWorkflow(workflow: UserWorkflow[]): void {
+        this.externalSignatoryBookManagerService.currentWorkflow = JSON.parse(JSON.stringify(workflow));
     }
 }

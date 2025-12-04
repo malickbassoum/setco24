@@ -21,7 +21,7 @@ class ResourceAlreadySignProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Resource already signed",
+            _RESOURCE_ALREADY_SIGNED_ERROR,
             400
         );
     }

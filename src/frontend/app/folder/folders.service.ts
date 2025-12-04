@@ -5,7 +5,7 @@ import { Subject, Observable, of } from 'rxjs';
 import { NotificationService } from '@service/notification/notification.service';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { Router } from '@angular/router';
-import { map, tap, filter, exhaustMap, catchError, finalize } from 'rxjs/operators';
+import { tap, catchError, finalize } from 'rxjs/operators';
 
 
 @Injectable()
@@ -29,8 +29,6 @@ export class FoldersService {
         private router: Router
     ) {
     }
-
-    ngOnInit(): void { }
 
     initFolder() {
         this.currentFolder = { id: 0 };

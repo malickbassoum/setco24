@@ -164,6 +164,9 @@ class ActionController
             if (!empty($parameters['keepOtherRoleForRedirection'])) {
                 $parameters['keepOtherRoleForRedirection'] = false;
             }
+            if (!empty($parameters['filterAbsentUsers'])) {
+                $parameters['filterAbsentUsers'] = false;
+            }
         }
 
         $id = ActionModel::create([
@@ -330,12 +333,12 @@ class ActionController
     }
 
     /**
-     * @param $aArgs
-     * @param $mode
+     * @param array $aArgs
+     * @param string $mode
      * @return array
      * @throws Exception
      */
-    protected function control($aArgs, $mode): array
+    protected function control(array $aArgs, string $mode): array
     {
         $errors = [];
 
@@ -419,6 +422,7 @@ class ActionController
      * @param Request $request
      * @param Response $response
      * @return Response
+     * @throws Exception
      */
     public function initAction(Request $request, Response $response): Response
     {
@@ -431,6 +435,7 @@ class ActionController
         $obj['action']['parameters']['keepDestForRedirection'] = false;
         $obj['action']['parameters']['keepCopyForRedirection'] = false;
         $obj['action']['parameters']['keepOtherRoleForRedirection'] = false;
+        $obj['action']['parameters']['filterAbsentUsers'] = false;
 
         $obj['action']['actionCategories'] = array_column($obj['categoriesList'], 'id');
 
@@ -441,7 +446,12 @@ class ActionController
         return $response->withJson($obj);
     }
 
-    protected function manageValue($request)
+    /**
+     * @param array $request
+     *
+     * @return array
+     */
+    protected function manageValue(array $request): array
     {
         foreach ($request as $key => $value) {
             if ($key == 'history') {

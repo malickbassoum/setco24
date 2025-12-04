@@ -14,10 +14,11 @@
 
 namespace MaarchCourrier\SignatureBook\Infrastructure;
 
+use Exception;
 use MaarchCourrier\Core\Domain\Curl\CurlRequest;
 use MaarchCourrier\Core\Infrastructure\Curl\CurlService;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookProofServiceInterface;
-use MaarchCourrier\SignatureBook\Domain\Problem\CurlRequestErrorProblem;
+use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookCurlRequestErrorProblem;
 use MaarchCourrier\SignatureBook\Domain\SignatureBookServiceConfig;
 
 class MaarchParapheurProofService implements SignatureBookProofServiceInterface
@@ -32,15 +33,17 @@ class MaarchParapheurProofService implements SignatureBookProofServiceInterface
 
 
     /**
-     * @param  int  $documentId
-     * @param  string  $accessToken
+     * @param int $documentId
+     * @param string $accessToken
+     * @param string $mode
      * @return array
-     * @throws CurlRequestErrorProblem
+     * @throws SignatureBookCurlRequestErrorProblem
+     * @throws Exception
      */
-    public function retrieveProofFile(int $documentId, string $accessToken): array
+    public function retrieveProofFileFromApi(int $documentId, string $accessToken, string $mode = 'base64'): array
     {
         $urlGetProofFile = rtrim($this->config->getUrl(), '/') . '/rest/documents/' . $documentId .
-            '/proof?mode=base64&onlyProof=true';
+            '/proof?mode=' . $mode . '&onlyProof=true';
 
         $curlRequest = new CurlRequest();
         $curlRequest = $curlRequest->createFromArray([
@@ -53,7 +56,7 @@ class MaarchParapheurProofService implements SignatureBookProofServiceInterface
         $curlRequest = $curlService->call($curlRequest);
 
         if ($curlRequest->getCurlResponse()->getHttpCode() >= 400) {
-            throw new CurlRequestErrorProblem(
+            throw new SignatureBookCurlRequestErrorProblem(
                 $curlRequest->getCurlResponse()->getHttpCode(),
                 $curlRequest->getCurlResponse()->getContentReturn()
             );

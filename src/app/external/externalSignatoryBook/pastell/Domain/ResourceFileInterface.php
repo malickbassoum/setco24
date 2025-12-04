@@ -27,7 +27,7 @@ interface ResourceFileInterface
     /**
      * @param int $resId
      * @param string $fingerprint
-     * @return string
+     * @return string|null
      */
     public function getAttachmentFilePath(int $resId, string $fingerprint): ?string;
 }

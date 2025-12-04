@@ -151,13 +151,11 @@ export class PrerequisiteComponent implements OnInit {
     }
 
     initStep() {
-        let i = 0;
         Object.keys(this.packagesList).forEach(group => {
             this.packagesList[group].forEach((item: any, key: number) => {
                 if (this.packagesList[group][key].state === 'ko') {
                     this.packageItem.toArray().filter((itemKo: any) => itemKo._elementRef.nativeElement.id === this.packagesList[group][key].label)[0].toggle();
                 }
-                i++;
             });
         });
     }

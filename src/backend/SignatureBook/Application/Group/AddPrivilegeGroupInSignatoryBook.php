@@ -18,6 +18,7 @@ use MaarchCourrier\Core\Domain\Authorization\Port\PrivilegeInterface;
 use MaarchCourrier\Core\Domain\Group\Port\GroupInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureBookGroupServiceInterface;
 use MaarchCourrier\SignatureBook\Domain\Port\SignatureServiceConfigLoaderInterface;
+use MaarchCourrier\SignatureBook\Domain\Privilege\DownloadProofFilePrivilege;
 use MaarchCourrier\SignatureBook\Domain\Privilege\SignDocumentPrivilege;
 use MaarchCourrier\SignatureBook\Domain\Privilege\VisaDocumentPrivilege;
 use MaarchCourrier\SignatureBook\Domain\Problem\GetSignatureBookGroupPrivilegesFailedProblem;
@@ -59,16 +60,22 @@ class AddPrivilegeGroupInSignatoryBook
             if (!empty($groupPrivileges['errors'])) {
                 throw new GetSignatureBookGroupPrivilegesFailedProblem($groupPrivileges);
             }
-            if (!in_array('indexation', $groupPrivileges) || !in_array('manage_documents', $groupPrivileges)) {
-                $privileges = [];
-                if ($privilege instanceof SignDocumentPrivilege || $privilege instanceof VisaDocumentPrivilege) {
-                    $privileges = [
-                        'indexation',
-                        'manage_documents',
-                    ];
-                }
+            $privileges = [];
+            if ($privilege instanceof SignDocumentPrivilege || $privilege instanceof VisaDocumentPrivilege) {
+                $privileges = [
+                    'indexation',
+                    'manage_documents',
+                ];
+            }
 
-                foreach ($privileges as $privilege) {
+            if ($privilege instanceof DownloadProofFilePrivilege) {
+                $privileges = [
+                    'manage_documents',
+                ];
+            }
+
+            foreach ($privileges as $privilege) {
+                if (!in_array($privilege, $groupPrivileges)) {
                     $isPrivilegeUpdated = $this->signatureBookGroupService->updatePrivilege(
                         $group,
                         $privilege,

@@ -8,23 +8,32 @@
  */
 
 /**
- * @brief RetrieveProofFileController Controller
+ * @brief Retrieve Proof File Controller
  * @author dev@maarch.org
  */
 
 namespace MaarchCourrier\SignatureBook\Infrastructure\Controller;
 
+use MaarchCourrier\Attachment\Infrastructure\Repository\AttachmentRepository;
+use MaarchCourrier\Authorization\Infrastructure\PrivilegeChecker;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
 use MaarchCourrier\Core\Domain\MainResource\Problem\ResourceDoesNotExistProblem;
+use MaarchCourrier\MainResource\Infrastructure\Repository\MainResourceRepository;
 use MaarchCourrier\SignatureBook\Application\ProofFile\RetrieveProofFile;
 use MaarchCourrier\SignatureBook\Domain\Problem\DocumentIsNotSignedProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\ExternalIdNotFoundProblem;
 use MaarchCourrier\SignatureBook\Domain\Problem\SignatureBookNoConfigFoundProblem;
 use MaarchCourrier\SignatureBook\Infrastructure\MaarchParapheurProofService;
 use MaarchCourrier\SignatureBook\Infrastructure\Repository\ResourceToSignRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Repository\VisaWorkflowRepository;
+use MaarchCourrier\SignatureBook\Infrastructure\Service\ProofFileConstructorService;
 use MaarchCourrier\SignatureBook\Infrastructure\SignatureServiceJsonConfigLoader;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
+use MaarchCourrier\Entity\Infrastructure\Repository\EntityRepository;
 
 class RetrieveProofFileController
 {
@@ -33,23 +42,36 @@ class RetrieveProofFileController
      */
     private function retrieveProofFileConstruct(): RetrieveProofFile
     {
-        $currentUserInformations = new CurrentUserInformations();
-        $resourceToSignRepository = new ResourceToSignRepository();
-        $maarchParapheurProofService = new MaarchParapheurProofService();
-        $SignatureServiceConfigLoader = new SignatureServiceJsonConfigLoader();
-
+        $templateRepository = new TemplateRepository();
+        $userRepository = new UserRepository();
+        $mainResourceRepository = new MainResourceRepository(
+            $userRepository,
+            $templateRepository,
+            new EntityRepository()
+        );
         return new RetrieveProofFile(
-            $currentUserInformations,
-            $maarchParapheurProofService,
-            $resourceToSignRepository,
-            $SignatureServiceConfigLoader
+            new CurrentUserInformations(),
+            new PrivilegeChecker(),
+            new MaarchParapheurProofService(),
+            new ResourceToSignRepository(),
+            new SignatureServiceJsonConfigLoader(),
+            new VisaWorkflowRepository(new UserRepository()),
+            $mainResourceRepository,
+            new AttachmentRepository(
+                $userRepository,
+                $mainResourceRepository,
+                $templateRepository,
+                new ContactRepository()
+            ),
+            new UserRepository(),
+            new ProofFileConstructorService()
         );
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws DocumentIsNotSignedProblem
      * @throws ExternalIdNotFoundProblem
@@ -73,13 +95,13 @@ class RetrieveProofFileController
             "inline; filename=maarch_history_proof." . $result['format']
         );
 
-        return $response->withHeader('Content-Type', 'application/zip');
+        return $response->withHeader('Content-Type', 'application/' . $result['format']);
     }
 
     /**
-     * @param  Request  $request
-     * @param  Response  $response
-     * @param  array  $args
+     * @param Request $request
+     * @param Response $response
+     * @param array $args
      * @return Response
      * @throws SignatureBookNoConfigFoundProblem
      * @throws ResourceDoesNotExistProblem
@@ -103,6 +125,6 @@ class RetrieveProofFileController
             "inline; filename=maarch_history_proof." . $result['format']
         );
 
-        return $response->withHeader('Content-Type', 'application/zip');
+        return $response->withHeader('Content-Type', 'application/' . $result['format']);
     }
 }

@@ -1,17 +1,21 @@
-import { Component, OnInit, Inject, ViewChild, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, OnInit, Output, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '@service/notification/notification.service';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import {
+    MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA,
+    MatLegacyDialogRef as MatDialogRef
+} from '@angular/material/legacy-dialog';
 import { HttpClient } from '@angular/common/http';
 import { NoteEditorComponent } from '../../notes/note-editor.component';
-import { XParaphComponent } from './x-paraph/x-paraph.component';
 import { MaarchParaphComponent } from './maarch-paraph/maarch-paraph.component';
 import { IParaphComponent } from './i-paraph/i-paraph.component';
 import { IxbusParaphComponent } from './ixbus-paraph/ixbus-paraph.component';
-import { tap, finalize, catchError } from 'rxjs/operators';
+import { catchError, finalize, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SessionStorageService } from '@service/session-storage.service';
-import { ExternalSignatoryBookManagerService } from '@service/externalSignatoryBook/external-signatory-book-manager.service';
+import {
+    ExternalSignatoryBookManagerService
+} from '@service/externalSignatoryBook/external-signatory-book-manager.service';
 import { FunctionsService } from '@service/functions.service';
 import { FastParaphComponent } from './fast-paraph/fast-paraph.component';
 import { AuthService } from '@service/auth.service';
@@ -19,6 +23,7 @@ import { AppService } from '@service/app.service';
 import { AttachmentsListComponent } from '@appRoot/attachments/attachments-list.component';
 import { MatSidenav } from '@angular/material/sidenav';
 import { UserWorkflow } from '@models/user-workflow.model';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     templateUrl: 'send-external-signatory-book-action.component.html',
@@ -28,7 +33,6 @@ import { UserWorkflow } from '@models/user-workflow.model';
 export class SendExternalSignatoryBookActionComponent implements OnInit {
 
     @ViewChild('noteEditor', { static: false }) noteEditor: NoteEditorComponent;
-    @ViewChild('xParaph', { static: false }) xParaph: XParaphComponent;
     @ViewChild('externalSignatoryBookComponent', { static: false }) externalSignatoryBookComponent: MaarchParaphComponent;
     @ViewChild('fastParapheur', { static: false }) fastParapheur: FastParaphComponent;
     @ViewChild('iParapheur', { static: false }) iParapheur: IParaphComponent;
@@ -38,7 +42,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
 
     @Output() sidenavStateChanged = new EventEmitter<boolean>();
 
-    visaWorkflowClone: UserWorkflow[];
+    visaWorkflowClone: UserWorkflow[] = [];
 
     loading: boolean = false;
 
@@ -79,7 +83,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         public functions: FunctionsService,
         public authService: AuthService,
         public appService: AppService,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         private notify: NotificationService,
         private changeDetectorRef: ChangeDetectorRef,
         private sessionStorage: SessionStorageService
@@ -109,12 +113,12 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
             }
         } else {
             this.dialogRef.close();
-            this.notify.handleSoftErrors(this.translate.instant('lang.externalSignoryBookNotEnabled'));
+            this.notify.handleSoftErrors(this.translate.instant('lang.externalSignatoryBookNotEnabled'));
             this.loading = false;
         }
     }
 
-    async onSubmit() {
+    async onSubmit(): Promise<void> {
         if (this.hasEmptyOtpSignaturePosition()) {
             this.notify.error(this.translate.instant('lang.mustSign'));
         } else {
@@ -126,7 +130,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         }
     }
 
-    async checkExternalSignatureBook() {
+    async checkExternalSignatureBook(): Promise<void> {
         this.loading = true;
         const data: any = await this.externalSignatoryBook.checkExternalSignatureBook(this.data);
         if (!this.functions.empty(data)) {
@@ -147,7 +151,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         this.loading = false;
     }
 
-    executeAction() {
+    executeAction(): void {
         let realResSelected: string[];
         let datas: any;
         if (this.functions.empty(this.externalSignatoryBook.signatoryBookEnabled)) {
@@ -156,7 +160,11 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         } else {
             realResSelected = this.externalSignatoryBook.getRessources(this.additionalsInfos);
             const workflow: any[] = this.externalSignatoryBookComponent.appExternalVisaWorkflow.getWorkflow();
-            datas = this.externalSignatoryBook.getDatas(workflow, this.resourcesToSign, this.externalSignatoryBookComponent.appExternalVisaWorkflow.workflowType);
+            datas = this.externalSignatoryBook.getDatas(
+                workflow,
+                this.resourcesToSign,
+                this.externalSignatoryBookComponent.appExternalVisaWorkflow.workflowType
+            );
         }
 
         this.http.put(this.data.processActionRoute, {
@@ -174,7 +182,6 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
             }),
             finalize(() => this.loading = false),
             catchError((err: any) => {
-
                 this.notify.handleSoftErrors(err);
                 return of(false);
             })
@@ -187,7 +194,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
                 this.additionalsInfos,
                 this.externalSignatoryBookComponent?.appExternalVisaWorkflow.getWorkflow(),
                 this.resourcesToSign,
-                this.externalSignatoryBookComponent?.appExternalVisaWorkflow.getUserOtpsWorkflow()
+                this.externalSignatoryBookComponent?.appExternalVisaWorkflow.getUsersMissingInSignatureBook()
             );
         } else {
             if (this[this.authService.externalSignatoryBook?.id] !== undefined) {
@@ -198,7 +205,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         }
     }
 
-    toggleIntegration(integrationId: string) {
+    toggleIntegration(integrationId: string): void {
         this.resourcesToSign = [];
         this.http.put('../rest/resourcesList/integrations', {
             resources: this.data.resIds,
@@ -223,7 +230,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         ).subscribe();
     }
 
-    toggleDocToSign(state: boolean, document: any, mainDocument: boolean = true) {
+    toggleDocToSign(state: boolean, document: any, mainDocument: boolean = true): void {
         if (state) {
             if (this.resourcesToSign.find((resource: any) => resource.resId === document.resId) === undefined) {
                 this.resourcesToSign.push(
@@ -242,7 +249,7 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
 
     hasEmptyOtpSignaturePosition(): boolean {
         if (this.authService.externalSignatoryBook.integratedWorkflow && this.externalSignatoryBook.allowedSignatoryBook.indexOf(this.authService.externalSignatoryBook?.id) > -1) {
-            const externalUsers: any[] = this.externalSignatoryBookComponent.appExternalVisaWorkflow.visaWorkflow.items.filter((user: any) => user.item_id === null && user.role === 'sign' && user.externalInformations.type !== 'fast');
+            const externalUsers: any[] = this.externalSignatoryBookComponent.appExternalVisaWorkflow.visaWorkflow.items.filter((user: any) => user.item_id === null && user.role === 'sign' && ['fast', 'goodflag'].indexOf(user.externalInformations.type) === -1);
             if (externalUsers.length > 0) {
                 let state: boolean = false;
                 this.resourcesToSign.forEach((resource: any) => {
@@ -268,14 +275,18 @@ export class SendExternalSignatoryBookActionComponent implements OnInit {
         return this.translate.instant('lang.sendToExternalSignatoryBook');
     }
 
-    async afterAttachmentToggle(data: {id: string, attachment: any}) {
+    async afterAttachmentToggle(data: { id: string, attachments: any[] }): Promise<void> {
         await this.checkExternalSignatureBook();
         this.attachmentsList.setTaget(this.attachmentsList.currentIntegrationTarget);
-        if (!data.attachment.inSignatureBook) {
-            const resource: any = this.resourcesToSign.find((resource: any) => resource.resId === data.attachment.resId);
-            if (resource !== undefined) {
-                this.toggleDocToSign(false, resource, false);
-            }
+        if (data.id === 'setInSignatureBook') {
+            data.attachments.forEach((attachment: any) => {
+                if (!attachment.signable || !attachment.inSignatureBook) {
+                    const resource: any = this.resourcesToSign.find((resource: any) => resource.resId === attachment.resId);
+                    if (resource !== undefined) {
+                        this.toggleDocToSign(false, resource, false);
+                    }
+                }
+            });
         }
     }
 

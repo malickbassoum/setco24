@@ -19,6 +19,13 @@ use MaarchCourrier\Core\Domain\Port\EnvironmentInterface;
 class EnvironmentMock implements EnvironmentInterface
 {
     public bool $debug = false;
+    public string $tmpPath = '/tmp';
+    public array $pluginsLicense = [
+        'MAARCH_PLUGINS_TEST_LICENSE' => 'Hello World!'
+    ];
+    public string $loggingMethod = 'standard';
+    public bool $isLegacyConversionEnabled = true;
+    public bool $isPdfNormalizationEnabled = false;
 
     public function isDebug(): bool
     {
@@ -31,5 +38,63 @@ class EnvironmentMock implements EnvironmentInterface
     public function isNewInternalParapheurEnabled(): bool
     {
         return true;
+    }
+
+    public function getTmpDir(): string
+    {
+        return $this->tmpPath;
+    }
+
+    public function getPluginLicense(string $pluginEnvName): ?string
+    {
+        return $this->pluginsLicense[$pluginEnvName] ?? null;
+    }
+
+    public function getPluginsLicense(): array
+    {
+        return $this->pluginsLicense;
+    }
+
+    public function getServerVariables(): array
+    {
+        return $_SERVER;
+    }
+
+    public function getGlobalVariables(): array
+    {
+        return $GLOBALS;
+    }
+
+    public function setGlobalVariable(string $key, string|int $value): void
+    {
+        $GLOBALS[$key] = $value;
+    }
+
+    public function getLoggingMethod(): string
+    {
+        return $this->loggingMethod;
+    }
+
+    public function isLegacyConversionEnabled(): bool
+    {
+        return $this->isLegacyConversionEnabled;
+    }
+
+    public function getUniqueId(): string
+    {
+        return 'random-unique-id';
+    }
+
+    public function getLanguageType(): string
+    {
+        return "fr";
+    }
+
+    /**
+     * @return bool
+     */
+    public function isPdfNormalizationEnabled(): bool
+    {
+        return $this->isPdfNormalizationEnabled;
     }
 }

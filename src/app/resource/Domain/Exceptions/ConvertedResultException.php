@@ -20,6 +20,6 @@ class ConvertedResultException extends Exception
 {
     public function __construct(string $message) // TODO set message
     {
-        parent::__construct("Conversion error : $message", 500);
+        parent::__construct($message, 500);
     }
 }

@@ -19,6 +19,7 @@ use MaarchCourrier\DocumentConversion\Domain\Port\ConvertPdfServiceInterface;
 class ConvertPdfServiceMock implements ConvertPdfServiceInterface
 {
     public bool $isConvertable = true;
+    public bool $isConvertSuccessful = true;
 
     /**
      * @param string $extension
@@ -28,5 +29,19 @@ class ConvertPdfServiceMock implements ConvertPdfServiceInterface
     public function canConvert(string $extension): bool
     {
         return $this->isConvertable;
+    }
+
+    public function getAttachmentPdfById(int $id): array
+    {
+        if (!$this->isConvertSuccessful) {
+            return ['errors' => 'Error from test'];
+        }
+        return [
+            'id'           => $id,
+            'docserver_id' => 'DOCSERVER_OF_CONVERTED_DOCS',
+            'path'         => 'DOCSERVER_PATH_OF_CONVERTED_DOCS/',
+            'filename'     => 'CONVERTED_FILE_NAME',
+            'fingerprint'  => 'CONVERTED_FILE_FINGERPRINT'
+        ];
     }
 }

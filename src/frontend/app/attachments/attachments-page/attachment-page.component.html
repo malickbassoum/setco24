@@ -19,7 +19,7 @@
                             <mat-slide-toggle [checked]="newVersion" color="primary"
                                 (change)="newVersion = !newVersion;">{{'lang.newVersion' | translate}}</mat-slide-toggle>
                         </div>
-                        <div *ngIf="newVersion" class="attachment-form-item">
+                        <div *ngIf="editMode &&  newVersion" class="attachment-form-item">
                             <div class="alert-message alert-message-danger" role="alert"
                                 [innerHTML]="this.translate.instant('lang.mustEditDocument')"></div>
                         </div>
@@ -62,7 +62,7 @@
                             <app-maarch-message [content]="'lang.mailingMsg' | translate: {nbContacts: getNbContacts()}"></app-maarch-message>
                         </div>
                         <div class="attachment-form-item" *ngIf="!sendMassMode">
-                            <app-contact-autocomplete [control]="attachment['recipient']" style="width:100%;" [singleMode]="true">
+                            <app-contact-autocomplete [controlAutocomplete]="attachment['recipient']" style="width:100%;" [singleMode]="true">
                             </app-contact-autocomplete>
                             <div class="fieldState">
                                 <i class="fas fa-asterisk noMandatory"></i>
@@ -188,11 +188,20 @@
                             <ng-template mat-tab-label>
                                 <span style="color:#135f7f">{{'lang.attachment' | translate}}</span>
                             </ng-template>
-                            <app-document-viewer #appAttachmentViewer style="display:block;height:100%;width:100%;overflow: auto;" [editMode]="editMode"
-                                [resId]="data.resId" [resIdMaster]="attachment['resIdMaster'].value" [mode]="'attachment'"
-                                [format]="attachment['format'].value" [attachType]="attachment['type'].value"
-                                (triggerEvent)="setDatasViewer($event)" [newPjVersion] = "newVersion"
-                                [title]="attachment.chrono.value + ' - ' + attachment.title.value">
+                            <app-document-viewer #appAttachmentViewer style="display:block;height:100%;width:100%;overflow: auto;"
+                                [editMode]="editMode"
+                                [resId]="data.resId"
+                                [resIdMaster]="attachment['resIdMaster'].value"
+                                [mode]="'attachment'"
+                                [format]="attachment['format'].value"
+                                [attachType]="attachment['type'].value"
+                                [newPjVersion] = "newVersion"
+                                [title]="attachment.chrono.value + ' - ' + attachment.title.value"
+                                [isAnnotated]="isAnnotated"
+                                [lastUnannotatedVersionFormat]="lastUnannotatedVersionFormat"
+                                [isFromInternalParaph]="data.isFromInternalParaph"
+                                (triggerEvent)="setDatasViewer($event)"
+                            >
                             </app-document-viewer>
                         </mat-tab>
                         <mat-tab label="{{'lang.attachment' | translate}} ({{'lang.version' | translate}} {{version.relation}})"
@@ -205,8 +214,8 @@
                             </ng-template>
                         </mat-tab>
                     </mat-tab-group>
-                    <div *ngIf="!loading" id="appToolsInformations" style="position: absolute;right: 16px;top: 4px;width:40px;height:40px;">
-                        <app-tools-informations style="position: fixed; z-index:3; text-align: left; display: contents;" [resId]="attachment['resIdMaster'].value"></app-tools-informations>
+                    <div *ngIf="!loading" id="appToolsInformations" class="app-tools-information">
+                        <app-tools-informations class="app-tools-component" [resId]="attachment['resIdMaster'].value"></app-tools-informations>
                     </div>
     </mat-dialog-content>
     <div mat-dialog-actions class="actions">
@@ -218,7 +227,7 @@
             [disabled]="!editMode || !isEditing()">{{'lang.createNewVersion' | translate}}</button>
         <button mat-raised-button color="primary" *ngIf="newVersion && sendMassMode && !loading" (click)="createNewVersion('mailing')"
             [disabled]="!editMode || !isEditing()">{{'lang.mailing' | translate}}</button>
-        <button mat-raised-button color="warn" *ngIf="!loading && attachment.status.value === 'SIGN' && this.headerService.user.id == attachment.signatoryId.value && !signedByDefault"
+        <button mat-raised-button color="warn" *ngIf="!loading && attachment.status.value === 'SIGN' && this.headerService.user.id === attachment.signatoryId.value && !signedByDefault"
             (click)="deleteSignedVersion()">{{'lang.deleteSignedVersion' | translate}}</button>
         <button mat-raised-button mat-button [disabled]="loading" (click)="closeModal()">{{'lang.close' | translate}}</button>
     </div>

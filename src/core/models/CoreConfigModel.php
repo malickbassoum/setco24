@@ -17,11 +17,12 @@ namespace SrcCore\models;
 
 use Configuration\models\ConfigurationModel;
 use Exception;
+use MaarchCourrier\ExternalExport\Application\Maileva\MailevaConfiguration;
 use SimpleXMLElement;
 
 class CoreConfigModel
 {
-    protected static $customId;
+    protected static ?string $customId = null;
 
     /**
      * @return mixed|string
@@ -46,7 +47,7 @@ class CoreConfigModel
         $explodedUrl = explode('/rest/', $_SERVER['REQUEST_URI']);
         $path = $explodedUrl[0];
         $path = explode('/', $path);
-        $path = $path[1] ?? '';
+        $path = end($path);
 
         $jsonFile = file_get_contents('custom/custom.json');
         $jsonFile = json_decode($jsonFile, true);
@@ -54,10 +55,7 @@ class CoreConfigModel
             if (!empty($value['path']) && $value['path'] == $path) {
                 self::$customId = $value['id'];
                 return self::$customId;
-            } elseif (
-                $value['uri'] == $_SERVER['HTTP_HOST'] ||
-                ($_SERVER['HTTP_HOST'] == $_SERVER['SERVER_ADDR'] && $value['uri'] == $_SERVER['SERVER_ADDR'])
-            ) {
+            } elseif ($value['uri'] == $_SERVER['HTTP_HOST'] || $value['uri'] == $_SERVER['SERVER_ADDR']) {
                 self::$customId = $value['id'];
                 return self::$customId;
             }
@@ -122,9 +120,11 @@ class CoreConfigModel
      */
     public static function getLanguage(): mixed
     {
-        $availableLanguages = ['fr'];
+        $availableLanguages = ['fr', 'en'];
 
-        $file = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
+        $configPath = CoreConfigModel::getConfigPath();
+
+        $file = CoreConfigModel::getJsonLoaded(['path' => $configPath]);
 
         if (!empty($file['config']['lang'])) {
             $lang = $file['config']['lang'];
@@ -228,7 +228,7 @@ class CoreConfigModel
         $configPath = CoreConfigModel::getConfigPath();
         $config = json_decode(file_get_contents($configPath), true)['config'];
 
-        return !isset($config['privateKeyPath']) || empty($config['privateKeyPath']);
+        return empty($config['privateKeyPath'] ?? null);
     }
 
     /**
@@ -244,7 +244,7 @@ class CoreConfigModel
 
         if (empty($encryptKeyPath)) {
             $encryptKey = CoreConfigModel::getOldEncryptKey();
-        } elseif (!empty($encryptKeyPath) && is_file($encryptKeyPath) && is_readable($encryptKeyPath)) {
+        } elseif (is_file($encryptKeyPath) && is_readable($encryptKeyPath)) {
             $encryptKey = file_get_contents($encryptKeyPath);
             $encryptKey = trim($encryptKey);
         } else {
@@ -349,7 +349,8 @@ class CoreConfigModel
     }
 
     /**
-     * @return false[]
+     * @return array
+     * @throws Exception
      */
     public static function getMailevaConfiguration(): array
     {
@@ -363,13 +364,16 @@ class CoreConfigModel
             $mailevaConfig['connectionUri'] = rtrim($configuration['authUri'], '/');
             $mailevaConfig['uri'] = rtrim($configuration['uri'], '/');
 
-            if (!empty($mailevaConfig['uri']) && $mailevaConfig['uri'] == 'https://api.maileva.com') {
-                $mailevaConfig['clientId'] = 'MAARCH';
-                $mailevaConfig['clientSecret'] = '2GjUnmwE7e6U9WKovvAOUPA3WCJ1DaGi';
+            if (
+                !empty($mailevaConfig['uri'])
+                && $mailevaConfig['uri'] == MailevaConfiguration::MAILEVA_PRODUCTION_URI
+            ) {
+                $mailevaConfig['clientId'] = MailevaConfiguration::MAILEVA_PRODUCTION_CLIENT_ID;
+                $mailevaConfig['clientSecret'] = MailevaConfiguration::MAILEVA_PRODUCTION_CLIENT_SECRET;
             }
-            if (!empty($mailevaConfig['uri']) && $mailevaConfig['uri'] == 'https://api.sandbox.maileva.net') {
-                $mailevaConfig['clientId'] = 'MAARCH-sandbox';
-                $mailevaConfig['clientSecret'] = 'mWHPb3KDMvgHtuDJYCMgadxzi9i2PzDh';
+            if (!empty($mailevaConfig['uri']) && $mailevaConfig['uri'] == MailevaConfiguration::MAILEVA_SANDBOX_URI) {
+                $mailevaConfig['clientId'] = MailevaConfiguration::MAILEVA_SANDBOX_CLIENT_ID;
+                $mailevaConfig['clientSecret'] = MailevaConfiguration::MAILEVA_SANDBOX_CLIENT_SECRET;
             }
         }
 
@@ -378,10 +382,10 @@ class CoreConfigModel
 
     /**
      * @param array $args
-     * @return SimpleXMLElement|bool|null
+     * @return SimpleXMLElement|false|null
      * @throws Exception
      */
-    public static function getXmlLoaded(array $args): SimpleXMLElement|bool|null
+    public static function getXmlLoaded(array $args): SimpleXMLElement|false|null
     {
         ValidatorModel::notEmpty($args, ['path']);
         ValidatorModel::stringType($args, ['path']);
@@ -435,7 +439,7 @@ class CoreConfigModel
      */
     public static function uniqueId(): string
     {
-        $parts = explode('.', microtime(true));
+        $parts = explode('.', (string)microtime(true));
         $sec = $parts[0];
         if (!isset($parts[1])) {
             $msec = 0;
@@ -444,8 +448,8 @@ class CoreConfigModel
         }
 
         $uniqueId = str_pad(base_convert($sec, 10, 36), 6, '0', STR_PAD_LEFT);
-        $uniqueId .= str_pad(base_convert($msec, 10, 16), 4, '0', STR_PAD_LEFT);
-        $uniqueId .= str_pad(base_convert(mt_rand(), 10, 36), 6, '0', STR_PAD_LEFT);
+        $uniqueId .= str_pad(base_convert((string)$msec, 10, 16), 4, '0', STR_PAD_LEFT);
+        $uniqueId .= str_pad(base_convert((string)mt_rand(), 10, 36), 6, '0', STR_PAD_LEFT);
 
         return $uniqueId;
     }
@@ -523,9 +527,16 @@ class CoreConfigModel
         return $betaEncryptCheck['config']['enableDocserverEncryption'] ?? false;
     }
 
+    /**
+     * @return string|null
+     * @throws Exception
+     */
     public static function getApplicationUrl(): ?string
     {
         $customConfig = CoreConfigModel::getJsonLoaded(['path' => 'config/config.json']);
-        return $customConfig['config']['maarchUrl'] ?? null;
+        if (!empty($customConfig['config']['maarchUrl'] ?? null)) {
+            return trim($customConfig['config']['maarchUrl'], '/');
+        }
+        return null;
     }
 }

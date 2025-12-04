@@ -1,9 +1,9 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { AppService } from '@service/app.service';
-import { SortPipe } from '../../../plugins/sorting.pipe';
+import { SortPipe } from '@plugins/sorting.pipe';
 import { moveItemInArray, CdkDragDrop, transferArrayItem } from '@angular/cdk/drag-drop';
 
 @Component({
@@ -16,7 +16,7 @@ import { moveItemInArray, CdkDragDrop, transferArrayItem } from '@angular/cdk/dr
     providers: [SortPipe]
 })
 
-export class FieldListComponent implements OnInit {
+export class FieldListComponent {
 
     @Input() dataCustomFields: any[];
 
@@ -31,8 +31,6 @@ export class FieldListComponent implements OnInit {
         public dialog: MatDialog,
         public appService: AppService,
     ) { }
-
-    ngOnInit(): void { }
 
     drop(event: CdkDragDrop<string[]>) {
         event.item.data.unit = event.container.id.split('_')[1];

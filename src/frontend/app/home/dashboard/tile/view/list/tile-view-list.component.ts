@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { AppService } from '@service/app.service';
@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
     templateUrl: 'tile-view-list.component.html',
     styleUrls: ['tile-view-list.component.scss'],
 })
-export class TileViewListComponent implements OnInit, AfterViewInit {
+export class TileViewListComponent {
 
     @Input() displayColumns: string[];
 
@@ -32,10 +32,6 @@ export class TileViewListComponent implements OnInit, AfterViewInit {
         private dashboardService: DashboardService,
         public functionsService: FunctionsService
     ) { }
-
-    ngOnInit(): void { }
-
-    ngAfterViewInit(): void { }
 
     viewThumbnail(ev: any, resource: any) {
         const timeStamp = +new Date();

@@ -33,6 +33,7 @@ use SrcCore\controllers\CoreController;
 use SrcCore\controllers\PreparedClauseController;
 use Status\models\StatusModel;
 use Tag\models\TagModel;
+use Template\models\TemplateModel;
 use User\models\UserGroupModel;
 use User\models\UserModel;
 
@@ -58,6 +59,8 @@ class ResourceControlController
             return ['errors' => 'Body modelId is empty or not an integer'];
         } elseif ($isWebServiceUser && !Validator::stringType()->notEmpty()->validate($body['status'])) {
             return ['errors' => 'Body status is empty or not a string'];
+        } elseif (!empty($body['templateId']) && !Validator::intVal()->validate($body['templateId'])) {
+            return ['errors' => 'Body templateId is not an integer'];
         }
 
         if (!empty($body['doctype'])) {
@@ -79,6 +82,13 @@ class ResourceControlController
             return ['errors' => 'Body modelId is not a master model'];
         } elseif (empty($body['encodedFile']) && $indexingModel['mandatory_file']) {
             return ['errors' => 'File is mandatory for this indexing model'];
+        }
+
+        if (!empty($body['templateId'])) {
+            $template = TemplateModel::getById(['id' => $body['templateId']]);
+            if (empty($template)) {
+                return ['errors' => 'Body templateId does not exist'];
+            }
         }
 
         $control = ResourceControlController::controlFileData(['body' => $body]);

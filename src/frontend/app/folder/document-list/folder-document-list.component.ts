@@ -19,6 +19,7 @@ import { FiltersListService } from '@service/filtersList.service';
 import { FoldersService } from '../folders.service';
 import { FunctionsService } from '@service/functions.service';
 import { merge, Observable, of, Subject, Subscription } from 'rxjs';
+import { ContactResourceModalComponent } from '@appRoot/contact/contact-resource/modal/contact-resource-modal.component';
 
 declare let $: any;
 
@@ -99,6 +100,8 @@ export class FolderDocumentListComponent implements OnInit, OnDestroy {
     notAllowedResources: number[] = [];
 
     folderId: number = null;
+
+    templateColumns: number = 7;
 
     private destroy$ = new Subject<boolean>();
 
@@ -213,7 +216,8 @@ export class FolderDocumentListComponent implements OnInit, OnDestroy {
                     this.resultsLength = data.countResources;
                     this.allResInBasket = data.allResources;
                     // this.headerService.setHeader('Dossier : ' + this.folderInfo.label);
-                    this.notAllowedResources = data.resources.filter((resource: any) => !resource.allowed).map((item: any) => item.resId);                    
+                    this.notAllowedResources = data.resources.filter((resource: any) => !resource.allowed).map((item: any) => item.resId);
+                    this.templateColumns = data.templateColumns;
                     return data.resources;
                 }),
                 catchError((err: any) => {
@@ -330,9 +334,101 @@ export class FolderDocumentListComponent implements OnInit, OnDestroy {
             Object.keys(element).forEach((key) => {
                 if (key === 'statusImage' && element[key] == null) {
                     element[key] = 'fa-question undefined';
-                } else if ((element[key] == null || element[key] === '') && ['closingDate', 'countAttachments', 'countNotes', 'display', 'mailTracking', 'hasDocument', 'binding'].indexOf(key) === -1) {
+                } else if ((element[key] == null || element[key] === '') && ['closingDate', 'countAttachments', 'countNotes', 'display', 'folders', 'hasDocument', 'integrations', 'mailTracking'].indexOf(key) === -1) {
                     element[key] = this.translate.instant('lang.undefined');
                 }
+            });
+
+            // Process secondary datas
+            element.display.forEach((key: any) => {
+                key.event = false;
+                key.displayTitle = key.displayValue;
+                if ((key.displayValue == null || key.displayValue === '') && ['getCreationDate', 'getProcessLimitDate', 'getCreationAndProcessLimitDates', 'getParallelOpinionsNumber'].indexOf(key.value) === -1) {
+                    key.displayValue = this.translate.instant('lang.undefined');
+                    key.displayTitle = '';
+                } else if (['getSenders', 'getRecipients'].indexOf(key.value) > -1) {
+                    key.event = true;
+                    if (key.displayValue.length > 1) {
+                        key.displayTitle = key.displayValue.join(' - ');
+                        key.displayValue = '<b>' + key.displayValue.length + '</b> ' + this.translate.instant('lang.contactsAlt');
+                    } else if (key.displayValue.length === 1) {
+                        key.displayValue = key.displayValue[0];
+                    } else {
+                        key.displayValue = this.translate.instant('lang.undefined');
+                    }
+                } else if (key.value === 'getCreationAndProcessLimitDates') {
+                    key.icon = '';
+                } else if (key.value === 'getVisaWorkflow') {
+                    let formatWorkflow: any = [];
+                    let content = '';
+                    let user = '';
+                    const displayTitle: string[] = [];
+
+                    key.displayValue.forEach((visa: any, keyVis: number) => {
+                        content = '';
+                        user = visa.user;
+                        displayTitle.push(user);
+
+                        if (visa.mode === 'sign') {
+                            user = '<u>' + user + '</u>';
+                        }
+                        if (visa.date === '') {
+                            content = '<i class="fa fa-hourglass-half"></i> <span title="' + this.translate.instant('lang.' + visa.mode + 'User') + '">' + user + '</span>';
+                        } else {
+                            content = '<span color="accent" style=""><i class="fa fa-check"></i> <span title="' + this.translate.instant('lang.' + visa.mode + 'User') + '">' + user + '</span></span>';
+                        }
+
+                        if (visa.current && keyVis >= 0) {
+                            content = '<b color="primary">' + content + '</b>';
+                        }
+
+                        formatWorkflow.push(content);
+
+                    });
+
+                    // TRUNCATE DISPLAY LIST
+                    const index = key.displayValue.map((e: any) => e.current).indexOf(true);
+                    if (index > 0) {
+                        formatWorkflow = formatWorkflow.slice(index - 1);
+                        formatWorkflow = formatWorkflow.reverse();
+                        const indexReverse = key.displayValue.map((e: any) => e.current).reverse().indexOf(true);
+                        if (indexReverse > 1) {
+                            formatWorkflow = formatWorkflow.slice(indexReverse - 1);
+                        }
+                        formatWorkflow = formatWorkflow.reverse();
+                    } else if (index === 0) {
+                        formatWorkflow = formatWorkflow.reverse();
+                        formatWorkflow = formatWorkflow.slice(index - 2);
+                        formatWorkflow = formatWorkflow.reverse();
+                    } else if (index === -1) {
+                        formatWorkflow = formatWorkflow.slice(formatWorkflow.length - 2);
+                    }
+                    if (index >= 2 || (index === -1 && key.displayValue.length >= 3)) {
+                        formatWorkflow.unshift('...');
+                    }
+                    if (index !== -1 && index - 2 <= key.displayValue.length && index + 2 < key.displayValue.length && key.displayValue.length >= 3) {
+                        formatWorkflow.push('...');
+                    }
+
+                    key.displayValue = formatWorkflow.join(' <i class="fas fa-long-arrow-alt-right"></i> ');
+                    key.displayTitle = displayTitle.join(' - ');
+                } else if (key.value === 'getSignatories') {
+                    const userList: any[] = [];
+                    key.displayValue.forEach((visa: any) => {
+                        userList.push(visa.user);
+                    });
+                    key.displayValue = userList.join(', ');
+                    key.displayTitle = userList.join(', ');
+                } else if (key.value === 'getParallelOpinionsNumber') {
+                    key.displayTitle = key.displayValue + ' ' + this.translate.instant('lang.opinionsSent');
+
+                    if (key.displayValue > 0) {
+                        key.displayValue = '<b color="primary">' + key.displayValue + '</b> ' + this.translate.instant('lang.opinionsSent');
+                    } else {
+                        key.displayValue = key.displayValue + ' ' + this.translate.instant('lang.opinionsSent');
+                    }
+                }
+                key.label = key.displayLabel === undefined ? this.translate.instant('lang.' + key.value) : key.displayLabel;
             });
 
             element['checked'] = this.selectedRes.indexOf(element['resId']) !== -1;
@@ -435,6 +531,29 @@ export class FolderDocumentListComponent implements OnInit, OnDestroy {
                 return of(false);
             })
         ).subscribe();
+    }
+
+    launchEventSubData(data: any, row: any): void {
+        if (data.event) {
+            if (['getSenders', 'getRecipients'].indexOf(data.value) > -1 && data.displayValue !== this.translate.instant('lang.undefined')) {
+                const mode = data.value === 'getSenders' ? 'senders' : 'recipients';
+                this.openContact(row, mode);
+            }
+        }
+    }
+
+    openContact(row: any, mode: string): void {
+        this.dialog.open(ContactResourceModalComponent,
+            {
+                panelClass: 'maarch-modal',
+                data: {
+                    title: `${row.chrono} - ${row.subject}`,
+                    mode: mode,
+                    resId: row.resId
+                }
+            }
+        );
+
     }
 }
 export interface BasketList {

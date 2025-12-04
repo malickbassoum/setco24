@@ -23,26 +23,26 @@ use ZipArchive;
 
 class SendMessageController
 {
-    public static function send($messageObject, $messageId, $type)
+    /**
+     * @throws Exception
+     */
+    public static function send(stdClass $messageObject, string $messageId, string $type): bool|array
     {
         $channel = $messageObject->ArchivalAgency->OrganizationDescriptiveMetadata->Communication[0]->Channel;
 
-        $adapter = '';
         if ($channel == 'url') {
             $adapter = new AdapterWSController();
+            return $adapter->send($messageObject, $messageId, $type);
         } elseif ($channel == 'email') {
             $adapter = new AdapterEmailController();
+            return $adapter->send($messageObject, $messageId);
         } else {
             return false;
         }
-
-        $res = $adapter->send($messageObject, $messageId, $type);
-
-        return $res;
     }
 
 
-    public static function generateMessageFile($aArgs = [], $isForSeda = false): string
+    public static function generateMessageFile(array $aArgs = [], bool $isForSeda = false): string
     {
         $messageObject = $aArgs['messageObject'];
         $type = $aArgs['type'];
@@ -74,7 +74,7 @@ class SendMessageController
     /**
      * @throws Exception
      */
-    public static function generateSedaFile($aArgs = []): array
+    public static function generateSedaFile(array $aArgs = []): array
     {
         $tmpPath = CoreConfigModel::getTmpPath();
 
@@ -123,17 +123,22 @@ class SendMessageController
             } else {
                 if (!isset($attachment->retentionRule)) {
                     $attachment->retentionRule = $messageObject->dataObjectPackage->retentionRule;
-                    $attachment->retentionFinalDisposition = $messageObject->dataObjectPackage->retentionFinalDisposition;
+                    $attachment->retentionFinalDisposition = $messageObject->dataObjectPackage
+                        ->retentionFinalDisposition;
                 }
 
-                $seda2Message->DataObjectPackage->DescriptiveMetadata->ArchiveUnit[0]->ArchiveUnit[] = self::getArchiveUnit(
-                    $attachment->type,
-                    $attachment,
-                    null,
-                    $attachment->id,
-                    "res_" . $attachment->id,
-                    null
-                );
+                $seda2Message
+                    ->DataObjectPackage
+                    ->DescriptiveMetadata
+                    ->ArchiveUnit[0]
+                    ->ArchiveUnit[] = self::getArchiveUnit(
+                        $attachment->type,
+                        $attachment,
+                        null,
+                        $attachment->id,
+                        "res_" . $attachment->id,
+                        null
+                    );
             }
         }
 
@@ -148,18 +153,24 @@ class SendMessageController
         return $arrayReturn;
     }
 
-    private static function generateZip($seda2Message, $tmpPath): string
+    private static function generateZip(stdClass $seda2Message, string $tmpPath): string
     {
         $zip = new ZipArchive();
         $filename = $tmpPath . $seda2Message->MessageIdentifier->value . ".zip";
 
         $zip->open($filename, ZipArchive::CREATE);
 
-        $zip->addFile($tmpPath . $seda2Message->MessageIdentifier->value . ".xml", $seda2Message->MessageIdentifier->value . ".xml");
+        $zip->addFile(
+            $tmpPath . $seda2Message->MessageIdentifier->value . ".xml",
+            $seda2Message->MessageIdentifier->value . ".xml"
+        );
 
         if (isset($seda2Message->DataObjectPackage) && $seda2Message->DataObjectPackage) {
             foreach ($seda2Message->DataObjectPackage->BinaryDataObject as $binaryDataObject) {
-                $zip->addFile($tmpPath . $binaryDataObject->Attachment->filename, $binaryDataObject->Attachment->filename);
+                $zip->addFile(
+                    $tmpPath . $binaryDataObject->Attachment->filename,
+                    $binaryDataObject->Attachment->filename
+                );
             }
         }
 
@@ -167,7 +178,7 @@ class SendMessageController
         return $filename;
     }
 
-    private static function initMessage($messageObject)
+    private static function initMessage(stdClass $messageObject): stdClass
     {
         $date = new DateTime();
         $messageObject->Date = $date->format(DateTime::ATOM);
@@ -190,11 +201,13 @@ class SendMessageController
         return $messageObject;
     }
 
-    private static function getBinaryDataObject($filePath, $id): stdClass
+    private static function getBinaryDataObject(string $filePath, mixed $id): stdClass
     {
         $binaryDataObject = new stdClass();
 
         $pathInfo = pathinfo($filePath);
+        $filename = '';
+
         if ($filePath) {
             $filename = $pathInfo["basename"];
         }
@@ -221,12 +234,12 @@ class SendMessageController
      * @throws Exception
      */
     private static function getArchiveUnit(
-        $type,
-        $object = null,
-        $attachments = null,
-        $archiveUnitId = null,
-        $dataObjectReferenceId = null,
-        $relatedObjectReference = null
+        string $type,
+        ?stdClass $object = null,
+        mixed $attachments = null,
+        ?string $archiveUnitId = null,
+        ?string $dataObjectReferenceId = null,
+        ?array $relatedObjectReference = null
     ): stdClass {
         $archiveUnit = new stdClass();
 
@@ -284,8 +297,11 @@ class SendMessageController
     /**
      * @throws Exception
      */
-    private static function getContent($type, $object = null, $relatedObjectReference = null): stdClass
-    {
+    private static function getContent(
+        string $type,
+        ?stdClass $object = null,
+        ?array $relatedObjectReference = null
+    ): stdClass {
         $content = new stdClass();
 
         switch ($type) {
@@ -417,7 +433,7 @@ class SendMessageController
         return $content;
     }
 
-    private static function getManagement($valueInData = null): stdClass
+    private static function getManagement(?stdClass $valueInData = null): stdClass
     {
         $management = new stdClass();
 
@@ -426,7 +442,10 @@ class SendMessageController
         if ($valueInData->retentionRule) {
             $management->AppraisalRule->Rule->value = $valueInData->retentionRule;
             $management->AppraisalRule->StartDate = date("Y-m-d");
-            if (isset($valueInData->retentionFinalDisposition) && $valueInData->retentionFinalDisposition == "Conservation") {
+            if (
+                isset($valueInData->retentionFinalDisposition) &&
+                $valueInData->retentionFinalDisposition == "Conservation"
+            ) {
                 $management->AppraisalRule->FinalAction = "Keep";
             } else {
                 $management->AppraisalRule->FinalAction = "Destroy";
@@ -446,7 +465,7 @@ class SendMessageController
     /**
      * @throws Exception
      */
-    private static function getCustodialHistoryItem($history): stdClass
+    private static function getCustodialHistoryItem(stdClass $history): stdClass
     {
         $date = new DateTime($history->event_date);
 
@@ -457,7 +476,7 @@ class SendMessageController
         return $custodialHistoryItem;
     }
 
-    private static function getContactData($informations): stdClass
+    private static function getContactData(stdClass $informations): stdClass
     {
         $contactData = new stdClass();
 

@@ -12,9 +12,21 @@
  * @author dev@maarch.org
  */
 
+use MaarchCourrier\Authentication\Infrastructure\AuthenticationMiddleware;
 use MaarchCourrier\Core\Infrastructure\Error\ErrorHandler;
+use MaarchCourrier\Core\Infrastructure\Plugin\Controller\FetchPluginsController;
+use MaarchCourrier\DocumentConversion\Infrastructure\Controller\ConvertPdfToThumbnailController;
+use MaarchCourrier\ExternalExport\Infrastructure\MaarchMobile\Controller\MaarchMobileController;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Fast\FastParapheurController;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Goodflag\Controller\GoodflagController;
+use MaarchCourrier\ExternalSignatureBook\Infrastructure\Ixbus\Controller\IxbusNaturesController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveConfigController;
 use MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveSignatureBookController;
+use MaarchCourrier\User\Infrastructure\Controller\ApiTokenController;
+use MaarchCourrier\User\Infrastructure\Controller\SignatorySubstituteController;
+use MaarchCourrier\Watermark\Infrastructure\WatermarkController;
+use SrcCore\controllers\LogsController;
+use Template\controllers\TemplateController;
 
 require '../vendor/autoload.php';
 
@@ -47,36 +59,8 @@ $versionUpdateMiddleware = new \VersionUpdate\middlewares\VersionUpdateMiddlewar
 $app->add($versionUpdateMiddleware);
 
 //Authentication
-$app->add(function (\Slim\Psr7\Request $request, \Psr\Http\Server\RequestHandlerInterface $requestHandler) {
-    $response = new \SrcCore\http\Response();
-
-    $routeContext = \Slim\Routing\RouteContext::fromRequest($request);
-    $route = $routeContext->getRoute();
-    $route->getPattern();
-
-    $currentMethod = $route->getMethods()[0];
-    $currentRoute = $route->getPattern();
-
-    if (!in_array($currentMethod . $currentRoute, \SrcCore\controllers\AuthenticationController::ROUTES_WITHOUT_AUTHENTICATION)) {
-        if (!\SrcCore\controllers\AuthenticationController::canAccessInstallerWithoutAuthentication(['route' => $currentMethod.$currentRoute])) {
-            $authorizationHeaders = $request->getHeader('Authorization');
-            $userId = \SrcCore\controllers\AuthenticationController::authentication($authorizationHeaders);
-            if (!empty($userId)) {
-                \SrcCore\controllers\CoreController::setGlobals(['userId' => $userId]);
-                if (!empty($currentRoute)) {
-                    $r = \SrcCore\controllers\AuthenticationController::isRouteAvailable(['userId' => $userId, 'currentRoute' => $currentRoute, 'currentMethod' => $currentMethod]);
-                    if (!$r['isRouteAvailable']) {
-                        return $response->withStatus(403)->withJson(['errors' => $r['errors']]);
-                    }
-                }
-            } else {
-                return $response->withStatus(401)->withJson(['errors' => 'Authentication Failed']);
-            }
-        }
-    }
-
-    return $requestHandler->handle($request);
-});
+$authenticationMiddle = new AuthenticationMiddleware();
+$app->add($authenticationMiddle);
 
 // Add Routing Middleware
 $app->addRoutingMiddleware();
@@ -94,6 +78,7 @@ $app->get('/authenticate/token', \SrcCore\controllers\AuthenticationController::
 
 //Initialize
 $app->get('/images', \SrcCore\controllers\CoreController::class . ':getImages');
+$app->get('/plugins', FetchPluginsController::class . ':get');
 
 //Acknowledgement Receipt
 $app->post('/acknowledgementReceipts', \AcknowledgementReceipt\controllers\AcknowledgementReceiptController::class . ':createPaperAcknowledgement');
@@ -139,6 +124,7 @@ $app->delete('/attachmentsTypes/{id}', \Attachment\controllers\AttachmentTypeCon
 $app->get('/autocomplete/users', \SrcCore\controllers\AutoCompleteController::class . ':getUsers');
 $app->get('/autocomplete/maarchParapheurUsers', \SrcCore\controllers\AutoCompleteController::class . ':getMaarchParapheurUsers');
 $app->get('/autocomplete/fastParapheurUsers', \SrcCore\controllers\AutoCompleteController::class . ':getFastParapheurUsers');
+$app->get('/autocomplete/goodflag', GoodflagController::class . ':getCorrespondents');
 $app->get('/autocomplete/correspondents', \SrcCore\controllers\AutoCompleteController::class . ':getCorrespondents');
 $app->get('/autocomplete/contacts', \SrcCore\controllers\AutoCompleteController::class . ':getContacts');
 $app->get('/autocomplete/contacts/company', \SrcCore\controllers\AutoCompleteController::class . ':getContactsCompany');
@@ -175,8 +161,8 @@ $app->put('/configurations/{privilege}', \Configuration\controllers\Configuratio
 
 $app->get('/m2m/configuration', \Configuration\controllers\ConfigurationController::class . ':getM2MConfiguration');
 $app->put('/m2m/configuration', \Configuration\controllers\ConfigurationController::class . ':updateM2MConfiguration');
-$app->get('/watermark/configuration', \Configuration\controllers\ConfigurationController::class . ':getWatermarkConfiguration');
-$app->put('/watermark/configuration', \Configuration\controllers\ConfigurationController::class . ':updateWatermarkConfiguration');
+$app->get('/watermark/configuration', WatermarkController::class . ':getWatermarkConfiguration');
+$app->put('/watermark/configuration', WatermarkController::class . ':updateWatermarkConfiguration');
 $app->get('/seda/configuration', \Configuration\controllers\ConfigurationController::class . ':getSedaExportConfiguration');
 $app->put('/seda/configuration', \Configuration\controllers\ConfigurationController::class . ':updateSedaExportConfiguration');
 
@@ -228,6 +214,7 @@ $app->get('/contactsGroupsCorrespondents', \Contact\controllers\ContactGroupCont
 $app->post('/convertedFile', \Convert\controllers\ConvertPdfController::class . ':convertedFile');
 $app->get('/convertedFile/{filename}', \Convert\controllers\ConvertPdfController::class . ':getConvertedFileByFilename');
 $app->post('/convertedFile/encodedFile', \Convert\controllers\ConvertPdfController::class . ':getConvertedFileFromEncodedFile');
+$app->post('/content/thumbnail/{page}', ConvertPdfToThumbnailController::class . ':getFileContentByPage');
 
 //ContentManagement
 $app->post('/jnlp', \ContentManagement\controllers\JnlpController::class . ':generateJnlp');
@@ -307,14 +294,10 @@ $app->put('/entities/{id}/annuaries', \MessageExchange\controllers\AnnuaryContro
 $app->get('/entityTypes', \Entity\controllers\EntityController::class . ':getTypes');
 $app->post('/entitySeparators', \Entity\controllers\EntitySeparatorController::class . ':create');
 
-//ExternalSignatoryBook
-$app->get('/xParaphWorkflow', \ExternalSignatoryBook\controllers\XParaphController::class . ':getWorkflow');
-$app->post('/xParaphAccount', \ExternalSignatoryBook\controllers\XParaphController::class . ':createXparaphAccount');
-$app->delete('/xParaphAccount', \ExternalSignatoryBook\controllers\XParaphController::class . ':deleteXparaphAccount');
-
 //Folders
 $app->get('/folders', \Folder\controllers\FolderController::class . ':get');
 $app->post('/folders', \Folder\controllers\FolderController::class . ':create');
+$app->get('/folders/configuration', \Folder\controllers\FolderController::class . ':getConfiguration');
 $app->get('/folders/{id}', \Folder\controllers\FolderController::class . ':getById');
 $app->put('/folders/{id}', \Folder\controllers\FolderController::class . ':update');
 $app->delete('/folders/{id}', \Folder\controllers\FolderController::class . ':delete');
@@ -473,8 +456,8 @@ $app->get('/resources/{resId}/attachments', \Attachment\controllers\AttachmentCo
 $app->get('/resources/{resId}/contacts', \Contact\controllers\ContactController::class . ':getByResId');
 $app->get('/resources/{resId}/emails', \Email\controllers\EmailController::class . ':getByResId');
 $app->get('/resources/{resId}/notes', \Note\controllers\NoteController::class . ':getByResId');
-$app->get('/resources/{resId}/templates', \Template\controllers\TemplateController::class . ':getByResId');
-$app->get('/resources/{resId}/emailTemplates', \Template\controllers\TemplateController::class . ':getEmailTemplatesByResId');
+$app->get('/resources/{resId}/templates', TemplateController::class . ':getByResId');
+$app->get('/resources/{resId}/emailTemplates', TemplateController::class . ':getEmailTemplatesByResId');
 $app->get('/resources/{resId}/listInstance', \Entity\controllers\ListInstanceController::class . ':getByResId');
 $app->get('/resources/{resId}/listInstanceHistory', \Entity\controllers\ListInstanceHistoryController::class . ':getDiffusionListByResId');
 $app->get('/resources/{resId}/visaCircuit', \Entity\controllers\ListInstanceController::class . ':getVisaCircuitByResId');
@@ -487,7 +470,7 @@ $app->post('/resources/{resId}/linkedResources', \Resource\controllers\LinkContr
 $app->put('/resources/{resId}/sign', \SignatureBook\controllers\SignatureBookController::class . ':signResource');
 $app->put('/resources/{resId}/unsign', \SignatureBook\controllers\SignatureBookController::class . ':unsignResource');
 $app->get('/resources/{resId}/acknowledgementReceipts', \AcknowledgementReceipt\controllers\AcknowledgementReceiptController::class . ':getByResId');
-$app->get('/resources/{resId}/shippings', \Shipping\controllers\ShippingController::class . ':getByResId');
+$app->get('/resources/{resId}/shippings', \Shipping\controllers\ShippingController::class . ':getMailevaShippingInfoByResId');
 $app->get('/resources/{resId}/messageExchanges', \MessageExchange\controllers\MessageExchangeController::class . ':getByResId');
 $app->get('/resources/{resId}/emailsInitialization', \Email\controllers\EmailController::class . ':getInitializationByResId');
 $app->get('/resources/{resId}/fields/{fieldId}', \Resource\controllers\ResController::class . ':getField');
@@ -562,8 +545,11 @@ $app->delete('/administration/shippings/{id}', \Shipping\controllers\ShippingTem
 $app->post('/administration/shippings/{id}/subscriptions', \Shipping\controllers\ShippingTemplateController::class . ':subscribeToNotifications');
 $app->delete('/administration/shippings/{id}/subscriptions', \Shipping\controllers\ShippingTemplateController::class . ':unsubscribeFromNotifications');
 $app->post('/administration/shippings/{id}/notifications', \Shipping\controllers\ShippingTemplateController::class . ':receiveNotification');
-$app->get('/shippings/{shippingId}/attachments', \Shipping\controllers\ShippingController::class . ':getShippingAttachmentsList');
-$app->get('/shippings/{shippingId}/history', \Shipping\controllers\ShippingController::class . ':getHistory');
+$app->get('/shippings/{sendingId}/attachments', \Shipping\controllers\ShippingController::class . ':getShippingAttachmentsList');
+$app->get('/shippings/{sendingId}/history', \Shipping\controllers\ShippingController::class . ':getHistory');
+$app->get('/shippings/senders', \MaarchCourrier\ExternalExport\Infrastructure\Maileva\Controller\MailevaController::class . ':getMailevaEreSenders');
+$app->get('/shippings/{sendingId}/recipient/{recipientId}/downloadDepositProof', \MaarchCourrier\ExternalExport\Infrastructure\Maileva\Controller\MailevaController::class . ':downloadDepositProof');
+$app->get('/shippings/{sendingId}/recipient/{recipientId}/downloadProofOfReceipt', \MaarchCourrier\ExternalExport\Infrastructure\Maileva\Controller\MailevaController::class . ':downloadProofOfReceipt');
 
 //SignatureBook
 $app->get('/signatureBook/config', RetrieveConfigController::class . ':getConfig');
@@ -572,6 +558,7 @@ $app->get('/signatureBook/users/{userId}/groups/{groupId}/baskets/{basketId}/res
 $app->get('/signatureBook/{resId}/attachments', \SignatureBook\controllers\SignatureBookController::class . ':getAttachmentsById');
 $app->get('/signatureBook/{resId}/incomingMailAttachments', \SignatureBook\controllers\SignatureBookController::class . ':getIncomingMailAndAttachmentsById');
 $app->post('/signatureBook/webhook', \MaarchCourrier\SignatureBook\Infrastructure\Controller\WebhookController::class . ':fetchAndStoreSignedDocumentOnWebhookTrigger');
+$app->get('/signatureBook/version', \MaarchCourrier\SignatureBook\Infrastructure\Controller\GetSignatureBookServiceVersionController::class . ':getVersion');
 
 //statuses
 $app->get('/statuses', \Status\controllers\StatusController::class . ':get');
@@ -591,15 +578,15 @@ $app->put('/mergeTags', \Tag\controllers\TagController::class . ':merge');
 $app->delete('/tags/{id}', \Tag\controllers\TagController::class . ':delete');
 
 //Templates
-$app->get('/templates', \Template\controllers\TemplateController::class . ':get');
-$app->post('/templates', \Template\controllers\TemplateController::class . ':create');
-$app->get('/templates/{id}/details', \Template\controllers\TemplateController::class . ':getDetailledById');
-$app->get('/templates/{id}/content', \Template\controllers\TemplateController::class . ':getContentById');
-$app->put('/templates/{id}', \Template\controllers\TemplateController::class . ':update');
-$app->delete('/templates/{id}', \Template\controllers\TemplateController::class . ':delete');
-$app->post('/templates/{id}/duplicate', \Template\controllers\TemplateController::class . ':duplicate');
-$app->get('/administration/templates/new', \Template\controllers\TemplateController::class . ':initTemplates');
-$app->post('/templates/{id}/mergeEmail', \Template\controllers\TemplateController::class . ':mergeEmailTemplate');
+$app->get('/templates', TemplateController::class . ':get');
+$app->post('/templates', TemplateController::class . ':create');
+$app->get('/templates/{id}/details', TemplateController::class . ':getDetailledById');
+$app->get('/templates/{id}/content', TemplateController::class . ':getContentById');
+$app->put('/templates/{id}', TemplateController::class . ':update');
+$app->delete('/templates/{id}', TemplateController::class . ':delete');
+$app->post('/templates/{id}/duplicate', TemplateController::class . ':duplicate');
+$app->get('/administration/templates/new', TemplateController::class . ':initTemplates');
+$app->post('/templates/{id}/mergeEmail', TemplateController::class . ':mergeEmailTemplate');
 
 //Tiles
 $app->get('/tiles', \Home\controllers\TileController::class . ':get');
@@ -650,7 +637,15 @@ $app->put('/users/{id}/baskets', \User\controllers\UserController::class . ':upd
 $app->put('/users/{id}/accountActivationNotification', \User\controllers\UserController::class . ':sendAccountActivationNotification');
 $app->put('/users/{id}/absence', \User\controllers\UserController::class . ':setAbsenceRange');
 $app->get('/users/{id}/visaSignatures', \MaarchCourrier\SignatureBook\Infrastructure\Controller\RetrieveUserStampsController::class . ':getUserSignatureStamps');
-
+$app->put('/users/{id}/signatorySubstitute', SignatorySubstituteController::class . ':addSignatorySubstitute');
+$app->delete('/users/{id}/signatorySubstitute', SignatorySubstituteController::class . ':deleteSignatorySubstitute');
+$app->post('/users/{id}/tokens', ApiTokenController::class . ':create');
+$app->delete('/users/{id}/tokens', ApiTokenController::class . ':revoke');
+$app->get('/users/{id}/tokens', ApiTokenController::class . ':getToken');
+$app->put('/users/{id}/tokens/lastUse', ApiTokenController::class . ':updateLastUse');
+$app->patch('/users/{id}/maarchCourrierMobile/link', MaarchMobileController::class . ':linkToken');
+$app->patch('/users/{id}/maarchCourrierMobile/unlink', MaarchMobileController::class . ':unLinkToken');
+$app->delete('/users/{id}/maarchCourrierMobile/unlinkPreferenceNotification', MaarchMobileController::class . ':unlinkPreferenceNotification');
 $app->post('/password', \User\controllers\UserController::class . ':forgotPassword');
 $app->put('/password', \User\controllers\UserController::class . ':passwordInitialization');
 
@@ -704,13 +699,26 @@ $app->get('/messageExchangesInitialization', \MessageExchange\controllers\SendMe
 
 //ExternalSignatoryBooks
 $app->get('/documents/{id}/maarchParapheurWorkflow', \ExternalSignatoryBook\controllers\MaarchParapheurController::class . ':getWorkflow');
-$app->get('/documents/{id}/fastParapheurWorkflow', \ExternalSignatoryBook\controllers\FastParapheurController::class . ':getWorkflow');
+$app->get('/documents/{id}/goodFlagWorkflow', GoodflagController::class . ':getWorkflow');
+$app->get('/documents/{id}/fastParapheurWorkflow', FastParapheurController::class . ':getWorkflow');
 $app->get('/fastParapheurWorkflowDetails', \ExternalSignatoryBook\controllers\FastParapheurController::class . ':getWorkflowDetails');
 $app->get('/maarchParapheurOtp', \ExternalSignatoryBook\controllers\MaarchParapheurController::class . ':getOtpList');
 $app->get('/maarchParapheur/user/{id}/picture', \ExternalSignatoryBook\controllers\MaarchParapheurController::class . ':getUserPicture');
 $app->get('/externalSignatureBooks/enabled', \ExternalSignatoryBook\controllers\ExternalSignatureBookController::class . ':getEnabledSignatureBook');
 $app->get('/externalSummary/{resId}', \ExternalSummary\controllers\SummaryController::class . ':getByResId');
-$app->get('/ixbus/natureDetails/{natureId}', \ExternalSignatoryBook\controllers\IxbusController::class . ':getNatureDetails');
+$app->get('/externalSignatureBook/ixbus/instance/{instanceId}/natures', IxbusNaturesController::class . ':get');
+$app->get('/ixbus/natureDetails/{natureId}', IxbusNaturesController::class . ':getById');
+$app->get('/goodflag/configuration', GoodflagController::class . ':getConfiguration');
+$app->put('/goodflag/configuration', GoodflagController::class . ':updateConfiguration');
+$app->get('/goodflag/templates', GoodflagController::class . ':getTemplates');
+$app->post('/goodflag/templates', GoodflagController::class . ':createTemplate');
+$app->get('/goodflag/templates/{id}', GoodflagController::class . ':getTemplateById');
+$app->put('/goodflag/templates/{id}', GoodflagController::class . ':updateTemplate');
+$app->delete('/goodflag/templates/{id}', GoodflagController::class . ':deleteTemplate');
+$app->get('/goodflag/consentPages', GoodflagController::class . ':getConsentPages');
+$app->get('/goodflag/signatureProfiles', GoodflagController::class . ':getSignatureProfiles');
+$app->post('/goodflag/webhook', GoodflagController::class . ':processWebhook');
+$app->get('/goodflag/{goodflagWorkflowId}/downloadEvidenceCertificate', GoodflagController::class . ':downloadEvidenceCertificate');
 
 $app->get('/externalConnectionsEnabled', \SrcCore\controllers\CoreController::class . ':externalConnectionsEnabled');
 
@@ -797,8 +805,13 @@ $app->add($contentLengthMiddleware);
  * Note: This middleware should be added last. It will not handle any exceptions/errors
  * for middleware added after it.
  */
-$errorMiddleware = $app->addErrorMiddleware(true, true, true); // TODO use monolog to log errors
-$errorMiddleware->setDefaultErrorHandler(ErrorHandler::class);
+
+$logConfig = LogsController::getLogConfig();
+$logTypeInfo = LogsController::getLogType('logTechnique');
+$logger = LogsController::initMonologLogger($logConfig, $logTypeInfo, false, 'Slim');
+
+$errorMiddleware = $app->addErrorMiddleware(true, true, true, $logger);
+$errorMiddleware->setDefaultErrorHandler(new ErrorHandler(logger: $logger));
 
 // Get the default error handler and register my custom error renderer.
 //$errorHandler = $errorMiddleware->getDefaultErrorHandler();

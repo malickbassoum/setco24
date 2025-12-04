@@ -21,6 +21,8 @@ export class MaarchParapheurService {
     canAddExternalUser: boolean = true;
     canManageSignaturesPositions: boolean = true;
     canAddDateBlock: boolean = true;
+    canAddSteps: boolean = false;
+    isMappingWithTechnicalStatus: boolean = true;
 
     otpConnectors: any [] = [];
 
@@ -29,7 +31,8 @@ export class MaarchParapheurService {
         public translate: TranslateService,
         private http: HttpClient,
         private notify: NotificationService
-    ) { }
+    ) {
+    }
 
     getWorkflowDetails(): Promise<any> {
         return new Promise((resolve) => {
@@ -118,7 +121,12 @@ export class MaarchParapheurService {
 
     getAutocompleteDatas(data: any): Promise<any> {
         return new Promise((resolve) => {
-            this.http.get(`..${this.autocompleteUsersRoute}`, { params: { 'search': data.user.mail, 'excludeAlreadyConnected': 'true' } })
+            this.http.get(`..${this.autocompleteUsersRoute}`, {
+                params: {
+                    'search': data.user.mail,
+                    'excludeAlreadyConnected': 'true'
+                }
+            })
                 .pipe(
                     tap((result: any) => {
                         resolve(result);
@@ -209,11 +217,7 @@ export class MaarchParapheurService {
     }
 
     isValidParaph(additionalsInfos: any = null, workflow: any[] = [], resourcesToSign = [], userOtps = []) {
-        if (additionalsInfos.attachments.length === 0 || workflow.length === 0 || userOtps.length > 0 || resourcesToSign.length === 0) {
-            return false;
-        } else {
-            return true;
-        }
+        return !(additionalsInfos.attachments.length === 0 || workflow.length === 0 || userOtps.length > 0 || resourcesToSign.length === 0);
     }
 
     synchronizeSignatures(data: any) {
@@ -235,5 +239,12 @@ export class MaarchParapheurService {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     canAttachSummarySheet(visaWorkflow: any[]): boolean {
         return true;
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    downloadProof(maarchParapheurWorkflowId: string): Promise<boolean> {
+        return new Promise((resolve) => {
+            resolve(true);
+        })
     }
 }

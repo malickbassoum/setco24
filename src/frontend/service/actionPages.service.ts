@@ -1,19 +1,12 @@
 import { Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { ActionPagesInterface } from '@models/actions.model';
 
-interface actionPages {
-    'id': string; // identifier
-    'label': string; // title
-    'name': string; // name
-    'component': string; // action service component
-    'category': 'application' | 'acknowledgementReceipt' | 'externalSignatoryBook' | 'visa' | 'avis' | 'maileva' | 'alfresco' | 'multigest' | 'registeredMail' | 'recordManagement'; // category
-    'description': string; // description
-}
 
 @Injectable()
 export class ActionPagesService {
 
-    private actionPages: actionPages[] = [
+    private actionPages: ActionPagesInterface[] = [
         {
             'id': 'redirect',
             'label': this.translate.instant('lang.redirection'),
@@ -317,6 +310,14 @@ export class ActionPagesService {
             'component': 'resetRecordManagementAction',
             'category': 'recordManagement',
             'description': this.translate.instant('lang.resetRecordManagement')
+        },
+        {
+            'id': 'addUserEntityAsCopy',
+            'label': this.translate.instant('lang.addUserEntityAsCopy'),
+            'name': 'addUserEntityAsCopy',
+            'component': 'addUserEntityAsCopyAction',
+            'category': 'diffusionList',
+            'description': this.translate.instant('lang.addUserEntityAsCopy')
         }
     ];
 

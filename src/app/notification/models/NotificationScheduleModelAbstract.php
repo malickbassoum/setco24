@@ -49,7 +49,7 @@ abstract class NotificationScheduleModelAbstract
 
         $output = '';
 
-        if (isset($file)) {
+        if (!empty($file)) {
             foreach ($file as $l) {
                 $output .= "$l\n";
             }
@@ -119,8 +119,18 @@ abstract class NotificationScheduleModelAbstract
             if ($cronLine[0] == '@') {
                 $explodeCronLine = explode(' ', $cronLine, 2);
                 $cmd = $explodeCronLine[1];
+                $m = '*';
+                $h = '*';
+                $dom = '*';
+                $mon = '*';
+                $dow = '*';
             } else {
-                list($m, $h, $dom, $mon, $dow, $cmd) = explode(' ', $cronLine, 6);
+                $parts = explode(' ', $cronLine, 6);
+                if (count($parts) >= 6) {
+                    list($m, $h, $dom, $mon, $dow, $cmd) = $parts;
+                } else {
+                    continue;
+                }
             }
 
             if ($customId != '') {
@@ -201,7 +211,10 @@ abstract class NotificationScheduleModelAbstract
         fwrite($file_open, 'cd $path');
         fwrite($file_open, "\n");
         if ($event_id == 'baskets') {
-            fwrite($file_open, 'php \'basket_event_stack.php\' -c ' . $ConfigNotif . ' -n ' . $notification_id);
+            //Need to replace 'basket_event_stack.php' with 'BasketEventStackNotificationScript.php'
+            $filename = str_contains($notification_id, 'MCM') ?
+                'MaarchCourrierMobileNotificationScript.php' : 'basket_event_stack.php';
+            fwrite($file_open, "php '$filename' -c $ConfigNotif -n $notification_id");
         } elseif (
             $notification_id == 'RELANCE1' || $notification_id == 'RELANCE2' || $event_id == 'alert1' ||
             $event_id == 'alert2'
@@ -212,10 +225,12 @@ abstract class NotificationScheduleModelAbstract
         } else {
             fwrite($file_open, 'php \'process_event_stack.php\' -c ' . $ConfigNotif . ' -n ' . $notification_id);
         }
-        fwrite($file_open, "\n");
-        fwrite($file_open, 'cd $path');
-        fwrite($file_open, "\n");
-        fwrite($file_open, 'php \'process_email_stack.php\' -c ' . $ConfigNotif);
+        if (!str_contains($notification_id, 'MCM')) {
+            fwrite($file_open, "\n");
+            fwrite($file_open, 'cd $path');
+            fwrite($file_open, "\n");
+            fwrite($file_open, 'php \'process_email_stack.php\' -c ' . $ConfigNotif);
+        }
         fwrite($file_open, "\n");
         fclose($file_open);
         shell_exec('chmod +x ' . escapeshellarg($pathToFollow . 'bin/notification/scripts/' . $filename));

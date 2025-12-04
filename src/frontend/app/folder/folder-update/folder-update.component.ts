@@ -145,7 +145,7 @@ export class FolderUpdateComponent implements OnInit {
             .on('select_node.jstree', (e: any, data: any) => {
                 this.folder.parent_id = data.node.original.id;
 
-            }).on('deselect_node.jstree', (e: any, data: any) => {
+            }).on('deselect_node.jstree', () => {
                 this.folder.parent_id = '';
             })
             // create the instance

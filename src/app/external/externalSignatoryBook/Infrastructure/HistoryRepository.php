@@ -14,16 +14,18 @@
 
 namespace ExternalSignatoryBook\Infrastructure;
 
+use Exception;
 use ExternalSignatoryBook\Domain\Ports\HistoryRepositoryInterface;
 use History\controllers\HistoryController;
 
 class HistoryRepository implements HistoryRepositoryInterface
 {
     /**
-     * @param string    $recordId
-     * @param int       $userId
-     * @param string    $info
+     * @param string $recordId
+     * @param int $userId
+     * @param string $info
      * @return void
+     * @throws Exception
      */
     public function addHistoryForResource(string $recordId, int $userId, string $info): void
     {

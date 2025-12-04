@@ -55,6 +55,7 @@ class Office365SharepointController
         $configuration = $configuration['office365sharepoint'];
 
         $body = $request->getParsedBody();
+
         if (!Validator::notEmpty()->intVal()->validate($body['resId'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body resId is empty or not an integer']);
         }
@@ -72,10 +73,11 @@ class Office365SharepointController
         }
         if (empty($body['encodedContent'])) {
             $document = CollaboraOnlineController::getDocument([
-                'id'     => $body['resId'],
-                'type'   => $body['type'],
-                'format' => $body['format'],
-                'path'   => $body['path'] ?? null
+                'id'                    => $body['resId'],
+                'type'                  => $body['type'],
+                'format'                => $body['format'],
+                'path'                  => $body['path'] ?? null,
+                'getUnannotatedVersion' => $body['unannotatedVersion'] ?? false,
             ]);
 
             if (!empty($document['errors'])) {
@@ -495,18 +497,26 @@ class Office365SharepointController
             'url'        => 'https://graph.microsoft.com/v1.0/sites/' .
                 $configuration['siteId'] . '/drive/items/' . $args['documentId'],
             'bearerAuth' => ['token' => $args['token']],
-            'method'     => 'DELETE'
+            'method'     => 'DELETE',
+            'headers'    => ['"IF-MATCH": "*"'],
         ]);
 
         if ($result['code'] != 204) {
+            if (!empty($result['response']['errors'])) {
+                $info = json_encode($result['response']['errors']);
+            } elseif (!empty($result['message'])) {
+                $info = json_encode($result['errors']);
+            } else {
+                $info = 'No errors from curl -> response -> errors and in curl -> errors';
+            }
+
             LogsController::add([
                 'isTech'    => true,
                 'moduleId'  => 'resource',
                 'level'     => 'ERROR',
                 'tableName' => 'letterbox_coll',
                 'recordId'  => $args['resId'],
-                'eventType' => "Failed to delete document {$args['documentId']} : " .
-                    json_encode($result['response']['error']),
+                'eventType' => "Failed to delete document {$args['documentId']} : $info",
                 'eventId'   => "resId : {$args['resId']}"
             ]);
         }

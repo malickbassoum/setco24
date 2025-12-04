@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
@@ -11,7 +11,7 @@ import { PrivilegeService } from '@service/privileges.service';
     templateUrl: 'add-private-indexing-model-modal.component.html',
     styleUrls: ['add-private-indexing-model-modal.component.scss'],
 })
-export class AddPrivateIndexingModelModalComponent implements OnInit {
+export class AddPrivateIndexingModelModalComponent {
 
 
     constructor(
@@ -22,8 +22,6 @@ export class AddPrivateIndexingModelModalComponent implements OnInit {
         private notify: NotificationService,
         public privilegeService: PrivilegeService) {
     }
-
-    ngOnInit(): void { }
 
     onSubmit() {
         this.http.post('../rest/indexingModels', this.data.indexingModel).pipe(

@@ -133,7 +133,8 @@ describe('SignatureBookComponent', () => {
                 "canSignResources": true,
                 "canUpdateResources": true,
                 "hasActiveWorkflow": true,
-                "isCurrentWorkflowUser": true
+                "isCurrentWorkflowUser": true,
+                "currentWorkflowRole": "sign"
             });
             fixture.detectChanges();
             tick();
@@ -157,7 +158,8 @@ describe('SignatureBookComponent', () => {
                         "typeLabel": "Pièce jointe",
                         "isConverted": true,
                         "canModify": true,
-                        "canDelete": true
+                        "canDelete": true,
+                        "hasDigitalSignature": false
                     },
                     {
                         "resId": 190,
@@ -169,13 +171,15 @@ describe('SignatureBookComponent', () => {
                         "typeLabel": "Pièce jointe",
                         "isConverted": true,
                         "canModify": true,
-                        "canDelete": true
+                        "canDelete": true,
+                        "hasDigitalSignature": false
                     }
                 ],
                 "canSignResources": true,
                 "canUpdateResources": true,
                 "hasActiveWorkflow": true,
-                "isCurrentWorkflowUser": true
+                "isCurrentWorkflowUser": true,
+                "currentWorkflowRole": "sign"
             });
             fixture.detectChanges();
             tick();

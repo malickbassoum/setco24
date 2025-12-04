@@ -122,7 +122,7 @@ export class DiffusionsListComponent implements OnInit {
         if (this.resId !== null && this.resId != 0 && this.target !== 'redirect') {
             this.loadListinstance(this.resId);
         } else if (((this.resId === null || this.resId == 0) && !this.functions.empty(this.entityId)) && this.customDiffusion.length === 0) {
-            this.loadListModel(this.entityId, false, this.selfDest);
+            this.loadListModel(this.entityId, this.selfDest);
         } else if (this.customDiffusion.length > 0) {
             this.loadCustomDiffusion();
         }
@@ -170,7 +170,7 @@ export class DiffusionsListComponent implements OnInit {
         }
     }
 
-    async loadListModel(entityId: number, destResource: boolean = false, destCurrentUser: boolean = false) {
+    async loadListModel(entityId: number, destCurrentUser: boolean = false) {
         this.loading = true;
         this.currentEntityId = entityId;
         this.userDestList = [];
@@ -253,6 +253,7 @@ export class DiffusionsListComponent implements OnInit {
                             difflist_type: 'entity_id',
                             process_date: null,
                             process_comment: null,
+                            status: item.status ?? ''
                         };
                         return obj;
                     }));
@@ -288,6 +289,7 @@ export class DiffusionsListComponent implements OnInit {
                                 difflist_type: item.difflist_type,
                                 process_date: null,
                                 process_comment: null,
+                                status: item.status ?? ''
                             };
                             return obj;
                         });
@@ -502,6 +504,7 @@ export class DiffusionsListComponent implements OnInit {
             difflist_type: 'entity_id',
             process_date: null,
             process_comment: null,
+            status: element.status ?? ''
         };
 
         if (!this.isItemInThisRole(newElemListModel, 'cc')) {
@@ -634,9 +637,9 @@ export class DiffusionsListComponent implements OnInit {
     }
 
     changeUserRole(user: any, oldRole: any, newRole: any) {
-        let indexFound: number;
 
-        indexFound = this.diffList[oldRole.id].items.map((item: any) => item.itemSerialId).indexOf(user.itemSerialId);
+        const indexFound: number = this.diffList[oldRole.id].items.map((item: any) => item.itemSerialId).indexOf(user.itemSerialId);
+
         if (indexFound > -1) {
             this.diffList[oldRole.id].items.splice(indexFound, 1);
         }

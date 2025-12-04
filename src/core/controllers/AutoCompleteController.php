@@ -1,16 +1,16 @@
 <?php
 
 /**
-* Copyright Maarch since 2008 under licence GPLv3.
-* See LICENCE.txt file at the root folder for more details.
-* This file is part of Maarch software.
-*
-*/
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
+ * This file is part of Maarch software.
+ *
+ */
 
 /**
-* @brief Auto Complete Controller
-* @author dev@maarch.org
-*/
+ * @brief Auto Complete Controller
+ * @author dev@maarch.org
+ */
 
 namespace SrcCore\controllers;
 
@@ -19,9 +19,11 @@ use Contact\models\ContactGroupModel;
 use Contact\models\ContactModel;
 use Contact\models\ContactParameterModel;
 use Entity\models\EntityModel;
+use Exception;
 use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use Group\models\PrivilegeModel;
+use MaarchCourrier\Core\Infrastructure\Environment;
 use Respect\Validation\Validator;
 use Slim\Psr7\Request;
 use SrcCore\http\Response;
@@ -39,13 +41,24 @@ use Folder\controllers\FolderController;
 use MessageExchange\controllers\AnnuaryController;
 use Contact\models\ContactAddressSectorModel;
 use ExternalSignatoryBook\controllers\FastParapheurController;
+use Zend_Search_Lucene;
+use Zend_Search_Lucene_Analysis_Analyzer;
+use Zend_Search_Lucene_Analysis_Analyzer_Common_Utf8Num_CaseInsensitive;
+use Zend_Search_Lucene_Exception;
+use Zend_Search_Lucene_Search_QueryParser;
 
 class AutoCompleteController
 {
     public const LIMIT = 50;
     public const TINY_LIMIT = 10;
 
-    public static function getUsers(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getUsers(Request $request, Response $response): Response
     {
         $queryParams = $request->getQueryParams();
         $check = Validator::stringType()->notEmpty()->validate($queryParams['search']);
@@ -67,43 +80,50 @@ class AutoCompleteController
             $data[] = $queryParams['inEntity'];
         }
         $requestData = AutoCompleteController::getDataForRequest([
-            'search'        => $queryParams['search'],
-            'fields'        => $fields,
-            'where'         => $where,
-            'data'          => $data,
-            'fieldsNumber'  => 2,
+            'search'       => $queryParams['search'],
+            'fields'       => $fields,
+            'where'        => $where,
+            'data'         => $data,
+            'fieldsNumber' => 2,
         ]);
 
         $users = UserModel::get([
-            'select'    => ['id', 'user_id', 'firstname', 'lastname'],
-            'where'     => $requestData['where'],
-            'data'      => $requestData['data'],
-            'orderBy'   => ['lastname'],
-            'limit'     => self::LIMIT
+            'select'  => ['id', 'user_id', 'firstname', 'lastname', 'status'],
+            'where'   => $requestData['where'],
+            'data'    => $requestData['data'],
+            'orderBy' => ['lastname'],
+            'limit'   => self::LIMIT
         ]);
 
         $data = [];
         foreach ($users as $value) {
             $primaryEntity = UserModel::getPrimaryEntityById(
                 [
-                    'id' => $value['id'],
+                    'id'     => $value['id'],
                     'select' => ['entities.entity_label']
                 ]
             );
             $data[] = [
-                'type'                  => 'user',
-                'id'                    => empty($queryParams['serial']) ? $value['user_id'] : $value['id'],
-                'serialId'              => $value['id'],
-                'idToDisplay'           => "{$value['firstname']} {$value['lastname']}",
-                'descriptionToDisplay'  => empty($primaryEntity) ? '' : $primaryEntity['entity_label'],
-                'otherInfo'             => ''
+                'type'                 => 'user',
+                'id'                   => empty($queryParams['serial']) ? $value['user_id'] : $value['id'],
+                'serialId'             => $value['id'],
+                'idToDisplay'          => "{$value['firstname']} {$value['lastname']}",
+                'descriptionToDisplay' => empty($primaryEntity) ? '' : $primaryEntity['entity_label'],
+                'otherInfo'            => '',
+                'status'               => $value['status']
             ];
         }
 
         return $response->withJson($data);
     }
 
-    public static function getMaarchParapheurUsers(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getMaarchParapheurUsers(Request $request, Response $response): Response
     {
         $data = $request->getQueryParams();
         $check = Validator::stringType()->notEmpty()->validate($data['search']);
@@ -111,10 +131,11 @@ class AutoCompleteController
             return $response->withStatus(400)->withJson(['errors' => 'search is empty']);
         }
 
-        if (!empty($data['exludeAlreadyConnected'])) {
+        $excludedUsers = [];
+        if (!empty($data['excludeAlreadyConnected'])) {
             $usersAlreadyConnected = UserModel::get([
                 'select' => ['external_id->>\'maarchParapheur\' as external_id'],
-                'where' => ['external_id->>\'maarchParapheur\' is not null']
+                'where'  => ['external_id->>\'maarchParapheur\' is not null']
             ]);
             $excludedUsers = array_column($usersAlreadyConnected, 'external_id');
         }
@@ -124,8 +145,8 @@ class AutoCompleteController
         if ($loadedXml->signatoryBookEnabled == 'maarchParapheur') {
             foreach ($loadedXml->signatoryBook as $value) {
                 if ($value->id == "maarchParapheur") {
-                    $url      = $value->url;
-                    $userId   = $value->userId;
+                    $url = $value->url;
+                    $userId = $value->userId;
                     $password = $value->password;
                     break;
                 }
@@ -139,28 +160,28 @@ class AutoCompleteController
             }
 
             $curlResponse = CurlModel::exec([
-                'url'           => rtrim($url, '/')
+                'url'       => rtrim($url, '/')
                     . '/rest/autocomplete/users?search='
                     . urlencode($data['search']),
-                'basicAuth'     => ['user' => $userId, 'password' => $password],
-                'headers'       => ['content-type:application/json'],
-                'method'        => 'GET'
+                'basicAuth' => ['user' => $userId, 'password' => $password],
+                'headers'   => ['content-type:application/json'],
+                'method'    => 'GET'
             ]);
 
             if ($curlResponse['code'] != '200') {
                 if (!empty($curlResponse['response']['errors'])) {
-                    $errors =  $curlResponse['response']['errors'];
+                    $errors = $curlResponse['response']['errors'];
                 } else {
-                    $errors =  $curlResponse['errors'];
+                    $errors = $curlResponse['errors'];
                 }
                 if (empty($errors)) {
-                    $errors = 'An error occured. Please check your configuration file.';
+                    $errors = 'An error occurred. Please check your configuration file.';
                 }
                 return $response->withStatus(400)->withJson(['errors' => $errors]);
             }
 
             foreach ($curlResponse['response'] ?? [] as $key => $value) {
-                if (!empty($data['exludeAlreadyConnected']) && in_array($value['id'], $excludedUsers)) {
+                if (!empty($data['excludeAlreadyConnected']) && in_array($value['id'], $excludedUsers)) {
                     unset($curlResponse['response'][$key]);
                     continue;
                 }
@@ -182,7 +203,13 @@ class AutoCompleteController
         }
     }
 
-    public function getFastParapheurUsers(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public function getFastParapheurUsers(Request $request, Response $response): Response
     {
         $queryParams = $request->getQueryParams();
         if (!Validator::notEmpty()->stringType()->length(2)->validate($queryParams['search'])) {
@@ -196,7 +223,6 @@ class AutoCompleteController
         }
 
         $fpUsers = [];
-        $excludedEmails = [];
         $alreadyConnectedUsers = UserModel::get([
             'select' => [
                 'external_id->>\'fastParapheur\' as "fastParapheurEmail"',
@@ -229,7 +255,8 @@ class AutoCompleteController
                 $subscriberUsers = FastParapheurController::getUsers(
                     [
                         'subscriberId' => $subscriberId,
-                        'config' => $config]
+                        'config'       => $config
+                    ]
                 );
                 if (!empty($subscriberUsers['errors'])) {
                     return $response->withStatus(400)->withJson(['errors' => $subscriberUsers['errors']]);
@@ -271,7 +298,13 @@ class AutoCompleteController
         return $response->withJson($fpUsers);
     }
 
-    public static function getCorrespondents(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getCorrespondents(Request $request, Response $response): Response
     {
         $queryParams = $request->getQueryParams();
 
@@ -279,7 +312,7 @@ class AutoCompleteController
             return $response->withStatus(400)->withJson(['errors' => 'Query params search is empty']);
         }
 
-        $limit = self::TINY_LIMIT;
+        $limit = 30;
         if (!empty($queryParams['limit']) && is_numeric($queryParams['limit'])) {
             $limit = (int)$queryParams['limit'];
         } elseif (!empty($queryParams['limit']) && $queryParams['limit'] == 'none') {
@@ -293,13 +326,15 @@ class AutoCompleteController
         if (empty($queryParams['noContacts'])) {
             $searchableParameters = ContactParameterModel::get(
                 [
-                    'select' => ['identifier'], 'where' => ['searchable = ?'], 'data' => [true]
+                    'select' => ['identifier'],
+                    'where'  => ['searchable = ?'],
+                    'data'   => [true]
                 ]
             );
 
             $fields = [];
             foreach ($searchableParameters as $searchableParameter) {
-                if (strpos($searchableParameter['identifier'], 'contactCustomField_') !== false) {
+                if (str_contains($searchableParameter['identifier'], 'contactCustomField_')) {
                     $customFieldId = explode('_', $searchableParameter['identifier'])[1];
                     $fields[] = "custom_fields->>'{$customFieldId}'";
                 } else {
@@ -315,26 +350,50 @@ class AutoCompleteController
             $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => $fields]);
 
             $requestData = AutoCompleteController::getDataForRequest([
-                'search'        => $queryParams['search'],
-                'fields'        => $fields,
-                'where'         => ['enabled = ?'],
-                'data'          => [true],
-                'fieldsNumber'  => $fieldsNumber
+                'search'       => $queryParams['search'],
+                'fields'       => $fields,
+                'where'        => ['enabled = ?'],
+                'data'         => [true],
+                'fieldsNumber' => $fieldsNumber
             ]);
 
             $contacts = ContactModel::get([
-                'select'    => ['id', 'email'],
-                'where'     => $requestData['where'],
-                'data'      => $requestData['data'],
-                'orderBy'   => ['company', 'lastname NULLS FIRST'],
-                'limit'     => $limit
+                'select'  => ['id', 'email', 'is_confidential'],
+                'where'   => $requestData['where'],
+                'data'    => $requestData['data'],
+                'orderBy' => ['company', 'lastname NULLS FIRST'],
+                'limit'   => $limit
             ]);
 
             foreach ($contacts as $contact) {
                 $autoContact = ContactController::getAutocompleteFormat(['id' => $contact['id']]);
+                $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+                    'privilegeId' => 'view_confidential_contact_information',
+                    'userId'      => $GLOBALS['id']
+                ]);
+
+                $hasService = PrivilegeController::hasPrivilege([
+                    'privilegeId' => 'admin_contacts',
+                    'userId'      => $GLOBALS['id']
+                ]);
+
+                if (
+                    $contact['is_confidential'] &&
+                    !$canViewConfidentialContactInformation &&
+                    !$hasService &&
+                    $searchOnEmails
+                ) {
+                    continue;
+                }
+
+                $emailValue = $contact['email'];
 
                 if ($searchOnEmails && empty($autoContact['email'])) {
-                    $autoContact['email'] = $contact['email'];
+                    $autoContact['email'] = [
+                        'value'        => !$contact['is_confidential'] ||
+                        ($canViewConfidentialContactInformation || $hasService) ? $emailValue : null,
+                        'confidential' => $contact['is_confidential']
+                    ];
                 }
 
                 $autocompleteContacts[] = $autoContact;
@@ -354,27 +413,27 @@ class AutoCompleteController
 
             $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => $fields]);
             $requestData = AutoCompleteController::getDataForRequest([
-                'search'        => $queryParams['search'],
-                'fields'        => $fields,
-                'where'         => ['status not in (?)', 'mode not in (?)'],
-                'data'          => [['DEL', 'SPD'], ['root_invisible', 'rest']],
-                'fieldsNumber'  => $nbFields,
+                'search'       => $queryParams['search'],
+                'fields'       => $fields,
+                'where'        => ['status not in (?)', 'mode not in (?)'],
+                'data'         => [['DEL', 'SPD'], ['root_invisible', 'rest']],
+                'fieldsNumber' => $nbFields,
             ]);
 
             $users = UserModel::get([
-                'select'    => ['id', 'firstname', 'lastname', 'mail'],
-                'where'     => $requestData['where'],
-                'data'      => $requestData['data'],
-                'orderBy'   => ['lastname'],
-                'limit'     => $limit
+                'select'  => ['id', 'firstname', 'lastname', 'mail'],
+                'where'   => $requestData['where'],
+                'data'    => $requestData['data'],
+                'orderBy' => ['lastname'],
+                'limit'   => $limit
             ]);
 
             foreach ($users as $user) {
                 $autoUser = [
-                    'type'          => 'user',
-                    'id'            => $user['id'],
-                    'firstname'     => $user['firstname'],
-                    'lastname'      => $user['lastname']
+                    'type'      => 'user',
+                    'id'        => $user['id'],
+                    'firstname' => $user['firstname'],
+                    'lastname'  => $user['lastname']
                 ];
 
                 if ($searchOnEmails) {
@@ -398,38 +457,47 @@ class AutoCompleteController
 
             $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => $fields]);
             $requestData = AutoCompleteController::getDataForRequest([
-                'search'        => $queryParams['search'],
-                'fields'        => $fields,
-                'where'         => ['enabled = ?'],
-                'data'          => ['Y'],
-                'fieldsNumber'  => $nbFields,
+                'search'       => $queryParams['search'],
+                'fields'       => $fields,
+                'where'        => ['enabled = ?'],
+                'data'         => ['Y'],
+                'fieldsNumber' => $nbFields,
             ]);
 
             $entities = EntityModel::get([
-                'select'    => [
-                    'id', 'entity_id', 'entity_label', 'short_label', 'email',
-                    'address_number', 'address_street', 'address_additional1',
-                    'address_additional2', 'address_postcode', 'address_town', 'address_country'
+                'select'  => [
+                    'id',
+                    'entity_id',
+                    'entity_label',
+                    'short_label',
+                    'email',
+                    'address_number',
+                    'address_street',
+                    'address_additional1',
+                    'address_additional2',
+                    'address_postcode',
+                    'address_town',
+                    'address_country'
                 ],
-                'where'     => $requestData['where'],
-                'data'      => $requestData['data'],
-                'orderBy'   => ['entity_label'],
-                'limit'     => $limit
+                'where'   => $requestData['where'],
+                'data'    => $requestData['data'],
+                'orderBy' => ['entity_label'],
+                'limit'   => $limit
             ]);
 
             foreach ($entities as $value) {
                 $entity = [
-                    'type'                  => 'entity',
-                    'id'                    => $value['id'],
-                    'lastname'              => $value['entity_label'],
-                    'firstname'             => '',
-                    'addressNumber'         => $value['address_number'],
-                    'addressStreet'         => $value['address_street'],
-                    'addressAdditional1'    => $value['address_additional1'],
-                    'addressAdditional2'    => $value['address_additional2'],
-                    'addressPostcode'       => $value['address_postcode'],
-                    'addressTown'           => $value['address_town'],
-                    'addressCountry'        => $value['address_country']
+                    'type'               => 'entity',
+                    'id'                 => $value['id'],
+                    'lastname'           => $value['entity_label'],
+                    'firstname'          => '',
+                    'addressNumber'      => $value['address_number'],
+                    'addressStreet'      => $value['address_street'],
+                    'addressAdditional1' => $value['address_additional1'],
+                    'addressAdditional2' => $value['address_additional2'],
+                    'addressPostcode'    => $value['address_postcode'],
+                    'addressTown'        => $value['address_town'],
+                    'addressCountry'     => $value['address_country']
                 ];
 
                 if ($searchOnEmails) {
@@ -447,7 +515,8 @@ class AutoCompleteController
             $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => $fields]);
             $hasService = PrivilegeController::hasPrivilege(
                 [
-                    'privilegeId' => 'admin_contacts', 'userId' => $GLOBALS['id']
+                    'privilegeId' => 'admin_contacts',
+                    'userId'      => $GLOBALS['id']
                 ]
             );
 
@@ -465,27 +534,27 @@ class AutoCompleteController
             }
 
             $requestData = AutoCompleteController::getDataForRequest([
-                'search'        => $queryParams['search'],
-                'fields'        => $fields,
-                'where'         => $where,
-                'data'          => $data,
-                'fieldsNumber'  => 1,
+                'search'       => $queryParams['search'],
+                'fields'       => $fields,
+                'where'        => $where,
+                'data'         => $data,
+                'fieldsNumber' => 1,
             ]);
 
             $contactsGroups = ContactGroupModel::get([
-                'select'    => ['id', 'label'],
-                'where'     => $requestData['where'],
-                'data'      => $requestData['data'],
-                'orderBy'   => ['label'],
-                'limit'     => $limit
+                'select'  => ['id', 'label'],
+                'where'   => $requestData['where'],
+                'data'    => $requestData['data'],
+                'orderBy' => ['label'],
+                'limit'   => $limit
             ]);
 
             foreach ($contactsGroups as $value) {
                 $autocompleteContactsGroups[] = [
-                    'type'          => 'contactGroup',
-                    'id'            => $value['id'],
-                    'lastname'      => $value['label'],
-                    'firstname'     => ''
+                    'type'      => 'contactGroup',
+                    'id'        => $value['id'],
+                    'lastname'  => $value['label'],
+                    'firstname' => ''
                 ];
             }
         }
@@ -496,25 +565,25 @@ class AutoCompleteController
             + count($autocompleteContactsGroups);
         if ($total > $limit) {
             $divider = $total / $limit;
-            $autocompleteContacts       = array_slice(
+            $autocompleteContacts = array_slice(
                 $autocompleteContacts,
                 0,
-                round(count($autocompleteContacts) / $divider)
+                (int)round(count($autocompleteContacts) / (int)$divider)
             );
-            $autocompleteUsers          = array_slice(
+            $autocompleteUsers = array_slice(
                 $autocompleteUsers,
                 0,
-                round(count($autocompleteUsers) / $divider)
+                (int)round(count($autocompleteUsers) / (int)$divider)
             );
-            $autocompleteEntities       = array_slice(
+            $autocompleteEntities = array_slice(
                 $autocompleteEntities,
                 0,
-                round(count($autocompleteEntities) / $divider)
+                (int)round(count($autocompleteEntities) / (int)$divider)
             );
             $autocompleteContactsGroups = array_slice(
                 $autocompleteContactsGroups,
                 0,
-                round(count($autocompleteContactsGroups) / $divider)
+                (int)round(count($autocompleteContactsGroups) / (int)$divider)
             );
         }
         $autocompleteData = array_merge(
@@ -527,7 +596,13 @@ class AutoCompleteController
         return $response->withJson($autocompleteData);
     }
 
-    public static function getUsersForAdministration(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getUsersForAdministration(Request $request, Response $response): Response
     {
         $data = $request->getQueryParams();
         $check = Validator::stringType()->notEmpty()->validate($data['search']);
@@ -542,23 +617,23 @@ class AutoCompleteController
             $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => $fields]);
 
             $requestData = AutoCompleteController::getDataForRequest([
-                'search'        => $data['search'],
-                'fields'        => $fields,
-                'where'         => [
+                'search'       => $data['search'],
+                'fields'       => $fields,
+                'where'        => [
                     'users.id = users_entities.user_id',
                     'users_entities.entity_id in (?)',
                     'users.status not in (?)'
                 ],
-                'data'          => [$entities, ['DEL', 'SPD']],
-                'fieldsNumber'  => 2,
+                'data'         => [$entities, ['DEL', 'SPD']],
+                'fieldsNumber' => 2,
             ]);
 
             $users = DatabaseModel::select([
-                'select'    => ['DISTINCT users.user_id', 'users.id', 'users.firstname', 'users.lastname'],
-                'table'     => ['users, users_entities'],
-                'where'     => $requestData['where'],
-                'data'      => $requestData['data'],
-                'limit'     => self::LIMIT
+                'select' => ['DISTINCT users.user_id', 'users.id', 'users.firstname', 'users.lastname'],
+                'table'  => ['users, users_entities'],
+                'where'  => $requestData['where'],
+                'data'   => $requestData['data'],
+                'limit'  => self::LIMIT
             ]);
 
             if (count($users) < self::LIMIT) {
@@ -566,15 +641,15 @@ class AutoCompleteController
                 $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => $fields]);
 
                 $requestData = AutoCompleteController::getDataForRequest([
-                    'search'        => $data['search'],
-                    'fields'        => $fields,
-                    'where'         => [
+                    'search'       => $data['search'],
+                    'fields'       => $fields,
+                    'where'        => [
                         'users_entities IS NULL',
                         'users.mode not in (?)',
                         'users.status not in (?)'
                     ],
-                    'data'          => [['root_invisible'], ['DEL', 'SPD']],
-                    'fieldsNumber'  => 2,
+                    'data'         => [['root_invisible'], ['DEL', 'SPD']],
+                    'fieldsNumber' => 2,
                 ]);
 
                 $usersNoEntities = DatabaseModel::select([
@@ -590,37 +665,44 @@ class AutoCompleteController
             }
         } else {
             $requestData = AutoCompleteController::getDataForRequest([
-                'search'        => $data['search'],
-                'fields'        => '(firstname ilike ? OR lastname ilike ?)',
-                'where'         => ['status not in (?)', 'mode not in (?)'],
-                'data'          => [['DEL', 'SPD'], ['root_invisible']],
-                'fieldsNumber'  => 2,
+                'search'       => $data['search'],
+                'fields'       => '(firstname ilike ? OR lastname ilike ?)',
+                'where'        => ['status not in (?)', 'mode not in (?)'],
+                'data'         => [['DEL', 'SPD'], ['root_invisible']],
+                'fieldsNumber' => 2,
             ]);
 
             $users = UserModel::get([
-                'select'    => ['id', 'user_id', 'firstname', 'lastname'],
-                'where'     => $requestData['where'],
-                'data'      => $requestData['data'],
-                'orderBy'   => ['lastname'],
-                'limit'     => self::LIMIT
+                'select'  => ['id', 'user_id', 'firstname', 'lastname'],
+                'where'   => $requestData['where'],
+                'data'    => $requestData['data'],
+                'orderBy' => ['lastname'],
+                'limit'   => self::LIMIT
             ]);
         }
 
         $data = [];
         foreach ($users as $value) {
             $data[] = [
-                'type'          => 'user',
-                'id'            => $value['id'],
-                'idToDisplay'   => "{$value['firstname']} {$value['lastname']}",
-                'otherInfo'     => $value['user_id']
+                'type'        => 'user',
+                'id'          => $value['id'],
+                'idToDisplay' => "{$value['firstname']} {$value['lastname']}",
+                'otherInfo'   => $value['user_id']
             ];
         }
 
         return $response->withJson($data);
     }
 
-    public static function getUsersForCircuit(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getUsersForCircuit(Request $request, Response $response): Response
     {
+        $env = new Environment();
         $queryParams = $request->getQueryParams();
 
         $services = ['visa_documents', 'sign_document'];
@@ -631,7 +713,9 @@ class AutoCompleteController
         $allowedGroups = [0];
         $groups = PrivilegeModel::get(
             [
-                'select' => ['DISTINCT group_id'], 'where' => ['service_id in (?)'], 'data' => [$services]
+                'select' => ['DISTINCT group_id'],
+                'where'  => ['service_id in (?)'],
+                'data'   => [$services]
             ]
         );
         if (!empty($groups)) {
@@ -651,37 +735,70 @@ class AutoCompleteController
             $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => $fields]);
 
             $requestData = AutoCompleteController::getDataForRequest([
-                'search'        => $queryParams['search'],
-                'fields'        => $fields,
-                'where'         => $requestData['where'],
-                'data'          => $requestData['data'],
-                'fieldsNumber'  => 2,
+                'search'       => $queryParams['search'],
+                'fields'       => $fields,
+                'where'        => $requestData['where'],
+                'data'         => $requestData['data'],
+                'fieldsNumber' => 2,
             ]);
         }
 
         $users = DatabaseModel::select([
-            'select'    => ['DISTINCT users.id', 'users.firstname', 'users.lastname'],
-            'table'     => ['users, usergroup_content'],
-            'where'     => $requestData['where'],
-            'data'      => $requestData['data'],
-            'order_by'  => ['users.lastname']
+            'select'   => [
+                'DISTINCT users.id',
+                'users.firstname',
+                'users.lastname',
+                'users.external_id',
+                'users.status'
+            ],
+            'table'    => ['users, usergroup_content'],
+            'where'    => $requestData['where'],
+            'data'     => $requestData['data'],
+            'order_by' => ['users.lastname']
         ]);
 
         $data = [];
-        foreach ($users as $value) {
-            $entity = UserModel::getPrimaryEntityById(['id' => $value['id'], 'select' => ['entities.short_label']]);
-            $data[] = [
-                'type'          => 'user',
-                'id'            => $value['id'],
-                'idToDisplay'   => "{$value['firstname']} {$value['lastname']}",
-                'otherInfo'     => $entity['short_label'] ?? null
-            ];
+        if (!$env->isNewInternalParapheurEnabled()) {
+            foreach ($users as $value) {
+                $entity = UserModel::getPrimaryEntityById(['id' => $value['id'], 'select' => ['entities.short_label']]);
+                $data[] = [
+                    'type'        => 'user',
+                    'id'          => $value['id'],
+                    'idToDisplay' => "{$value['firstname']} {$value['lastname']}",
+                    'otherInfo'   => $entity['short_label'] ?? null,
+                    'status'      => $value['status']
+                ];
+            }
+        } else {
+            foreach ($users as $value) {
+                $externalId = json_decode($value['external_id'], true);
+                if (isset($externalId['internalParapheur'])) {
+                    $externalId = $externalId['internalParapheur'];
+                    $entity = UserModel::getPrimaryEntityById(
+                        ['id' => $value['id'], 'select' => ['entities.short_label']]
+                    );
+                    $data[] = [
+                        'type'        => 'user',
+                        'id'          => $value['id'],
+                        'idToDisplay' => "{$value['firstname']} {$value['lastname']}",
+                        'otherInfo'   => $entity['short_label'] ?? null,
+                        'externalId'  => $externalId,
+                        'status'      => $value['status']
+                    ];
+                }
+            }
         }
 
         return $response->withJson($data);
     }
 
-    public static function getEntities(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getEntities(Request $request, Response $response): Response
     {
         $queryParams = $request->getQueryParams();
         if (!Validator::stringType()->notEmpty()->validate($queryParams['search'])) {
@@ -692,53 +809,66 @@ class AutoCompleteController
         $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => $fields]);
 
         $requestData = AutoCompleteController::getDataForRequest([
-            'search'        => $queryParams['search'],
-            'fields'        => $fields,
-            'where'         => ['enabled = ?'],
-            'data'          => ['Y'],
-            'fieldsNumber'  => 1,
+            'search'       => $queryParams['search'],
+            'fields'       => $fields,
+            'where'        => ['enabled = ?'],
+            'data'         => ['Y'],
+            'fieldsNumber' => 1,
         ]);
 
         $entities = EntityModel::get([
-            'select'    => ['id', 'entity_id', 'entity_label', 'short_label'],
-            'where'     => $requestData['where'],
-            'data'      => $requestData['data'],
-            'orderBy'   => ['entity_label'],
-            'limit'     => self::LIMIT
+            'select'  => ['id', 'entity_id', 'entity_label', 'short_label'],
+            'where'   => $requestData['where'],
+            'data'    => $requestData['data'],
+            'orderBy' => ['entity_label'],
+            'limit'   => self::LIMIT
         ]);
 
         $data = [];
         foreach ($entities as $value) {
             $data[] = [
-                'type'          => 'entity',
-                'id'            => empty($queryParams['serial']) ? $value['entity_id'] : $value['id'],
-                'serialId'      => $value['id'],
-                'idToDisplay'   => $value['entity_label'],
-                'otherInfo'     => $value['short_label']
+                'type'        => 'entity',
+                'id'          => empty($queryParams['serial']) ? $value['entity_id'] : $value['id'],
+                'serialId'    => $value['id'],
+                'idToDisplay' => $value['entity_label'],
+                'otherInfo'   => $value['short_label']
             ];
         }
 
         return $response->withJson($data);
     }
 
-    public static function getStatuses(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     *
+     * @return Response
+     * @throws Exception
+     */
+    public static function getStatuses(Request $request, Response $response): Response
     {
         $statuses = StatusModel::get(['select' => ['id', 'label_status', 'img_filename']]);
 
         $data = [];
         foreach ($statuses as $value) {
             $data[] = [
-                'type'          => 'status',
-                'id'            => $value['id'],
-                'idToDisplay'   => $value['label_status'],
-                'otherInfo'     => $value['img_filename']
+                'type'        => 'status',
+                'id'          => $value['id'],
+                'idToDisplay' => $value['label_status'],
+                'otherInfo'   => $value['img_filename']
             ];
         }
 
         return $response->withJson($data);
     }
 
-    public static function getContacts(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getContacts(Request $request, Response $response): Response
     {
         $data = $request->getQueryParams();
 
@@ -750,14 +880,14 @@ class AutoCompleteController
         $searchableParameters = ContactParameterModel::get(
             [
                 'select' => ['identifier'],
-                'where' => ['searchable = ?'],
-                'data' => [true]
+                'where'  => ['searchable = ?'],
+                'data'   => [true]
             ]
         );
 
         $fields = [];
         foreach ($searchableParameters as $searchableParameter) {
-            if (strpos($searchableParameter['identifier'], 'contactCustomField_') !== false) {
+            if (str_contains($searchableParameter['identifier'], 'contactCustomField_')) {
                 $customFieldId = explode('_', $searchableParameter['identifier'])[1];
                 $fields[] = "custom_fields->>'{$customFieldId}'";
             } else {
@@ -769,22 +899,30 @@ class AutoCompleteController
         $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => $fields]);
 
         $requestData = AutoCompleteController::getDataForRequest([
-            'search'        => $data['search'],
-            'fields'        => $fields,
-            'where'         => ['enabled = ?'],
-            'data'          => [true],
-            'fieldsNumber'  => $fieldsNumber
+            'search'       => $data['search'],
+            'fields'       => $fields,
+            'where'        => ['enabled = ?'],
+            'data'         => [true],
+            'fieldsNumber' => $fieldsNumber
         ]);
 
         $contacts = ContactModel::get([
-            'select'    => [
-                'id', 'firstname', 'lastname', 'company',
-                'address_number', 'address_street', 'address_town', 'address_postcode'
+            'select'  => [
+                'id',
+                'firstname',
+                'lastname',
+                'company',
+                'address_number',
+                'address_street',
+                'address_town',
+                'address_postcode',
+                'email',
+                'is_confidential'
             ],
-            'where'     => $requestData['where'],
-            'data'      => $requestData['data'],
-            'orderBy'   => ['company', 'lastname NULLS FIRST'],
-            'limit'     => 1000
+            'where'   => $requestData['where'],
+            'data'    => $requestData['data'],
+            'orderBy' => ['company', 'lastname NULLS FIRST'],
+            'limit'   => 1000
         ]);
 
         $data = [];
@@ -795,7 +933,13 @@ class AutoCompleteController
         return $response->withJson($data);
     }
 
-    public static function getContactsCompany(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getContactsCompany(Request $request, Response $response): Response
     {
         $queryParams = $request->getQueryParams();
 
@@ -805,22 +949,53 @@ class AutoCompleteController
 
         $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => ['company']]);
         $contacts = ContactModel::get([
-            'select'    => [
-                'id', 'company', 'address_number as "addressNumber"', 'address_street as "addressStreet"',
-                'address_additional1 as "addressAdditional1"', 'address_additional2 as "addressAdditional2"',
-                'address_postcode as "addressPostcode"', 'address_town as "addressTown"',
-                'address_country as "addressCountry"'
+            'select'  => [
+                'id',
+                'company',
+                'address_number as "addressNumber"',
+                'address_street as "addressStreet"',
+                'address_additional1 as "addressAdditional1"',
+                'address_additional2 as "addressAdditional2"',
+                'address_postcode as "addressPostcode"',
+                'address_town as "addressTown"',
+                'address_country as "addressCountry"',
+                'is_confidential'
             ],
-            'where'     => ['enabled = ?', $fields],
-            'data'      => [true, $queryParams['search'] . '%'],
-            'orderBy'   => ['company', 'lastname'],
-            'limit'     => 1
+            'where'   => ['enabled = ?', $fields],
+            'data'    => [true, $queryParams['search'] . '%'],
+            'orderBy' => ['company', 'lastname'],
+            'limit'   => 1
         ]);
+
+        if (!empty($contacts)) {
+            $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'view_confidential_contact_information',
+                'userId'      => $GLOBALS['id']
+            ]);
+            $isConfidentialContact = $contacts[0]['is_confidential'];
+
+            if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
+                unset($contacts[0]['addressNumber']);
+                unset($contacts[0]['addressStreet']);
+                unset($contacts[0]['addressAdditional1']);
+                unset($contacts[0]['addressAdditional2']);
+                unset($contacts[0]['addressPostcode']);
+                unset($contacts[0]['addressTown']);
+                unset($contacts[0]['addressCountry']);
+            }
+            unset($contacts[0]['is_confidential']);
+        }
 
         return $response->withJson($contacts);
     }
 
-    public static function getContactsByName(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getContactsByName(Request $request, Response $response): Response
     {
         $queryParams = $request->getQueryParams();
 
@@ -841,22 +1016,57 @@ class AutoCompleteController
         $firstnameField = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => ['firstname']]);
         $lastnameField = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => ['lastname']]);
         $contacts = ContactModel::get([
-            'select'    => [
-                'id', 'company', 'firstname', 'lastname', 'address_number as "addressNumber"',
-                'address_street as "addressStreet"', 'address_additional1 as "addressAdditional1"',
-                'address_additional2 as "addressAdditional2"', 'address_postcode as "addressPostcode"',
-                'address_town as "addressTown"', 'address_country as "addressCountry"'
+            'select'  => [
+                'id',
+                'company',
+                'firstname',
+                'lastname',
+                'address_number as "addressNumber"',
+                'address_street as "addressStreet"',
+                'address_additional1 as "addressAdditional1"',
+                'address_additional2 as "addressAdditional2"',
+                'address_postcode as "addressPostcode"',
+                'address_town as "addressTown"',
+                'address_country as "addressCountry"',
+                'is_confidential'
             ],
-            'where'     => ['enabled = ?', $firstnameField, $lastnameField],
-            'data'      => [true, $queryParams['firstname'] . '%', $queryParams['lastname'] . '%'],
-            'orderBy'   => ['company', 'lastname'],
-            'limit'     => AutoCompleteController::TINY_LIMIT
+            'where'   => ['enabled = ?', $firstnameField, $lastnameField],
+            'data'    => [true, $queryParams['firstname'] . '%', $queryParams['lastname'] . '%'],
+            'orderBy' => ['company', 'lastname'],
+            'limit'   => AutoCompleteController::TINY_LIMIT
         ]);
+
+        //Delete informations for confidential contact
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId'      => $GLOBALS['id']
+        ]);
+        foreach ($contacts as $key => $contact) {
+            $isConfidentialContact = $contact['is_confidential'];
+
+            if (!$canViewConfidentialContactInformation && $isConfidentialContact) {
+                unset($contacts[$key]['addressNumber']);
+                unset($contacts[$key]['addressStreet']);
+                unset($contacts[$key]['addressAdditional1']);
+                unset($contacts[$key]['addressAdditional2']);
+                unset($contacts[$key]['addressPostcode']);
+                unset($contacts[$key]['addressTown']);
+                unset($contacts[$key]['addressCountry']);
+            }
+            unset($contacts[$key]['is_confidential']);
+        }
 
         return $response->withJson($contacts);
     }
 
-    public static function getBanAddresses(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Zend_Search_Lucene_Exception
+     * @throws Exception
+     */
+    public static function getBanAddresses(Request $request, Response $response): Response
     {
         $data = $request->getQueryParams();
 
@@ -870,7 +1080,16 @@ class AutoCompleteController
             [
                 'string' => str_replace(
                     [
-                        '*', '~', '-', '\'', '"', '(', ')', ';', '/', '\\'
+                        '*',
+                        '~',
+                        '-',
+                        '\'',
+                        '"',
+                        '(',
+                        ')',
+                        ';',
+                        '/',
+                        '\\'
                     ],
                     ' ',
                     $data['address']
@@ -881,7 +1100,6 @@ class AutoCompleteController
         foreach ($addressWords as $key => $value) {
             if (mb_strlen($value) <= 2 && !is_numeric($value)) {
                 unset($addressWords[$key]);
-                continue;
             }
         }
         $data['address'] = implode(' ', $addressWords);
@@ -889,60 +1107,60 @@ class AutoCompleteController
             return $response->withJson([]);
         }
 
-            $addressFieldNames = ['address_number', 'address_street', 'address_postcode', 'address_town'];
-            $fields = AutoCompleteController::getInsensitiveFieldsForRequest([
-                'fields' => $addressFieldNames
-            ]);
-            $requestData = AutoCompleteController::getDataForRequest([
-                'search'        => $data['address'],
-                'fields'        => $fields,
-                'fieldsNumber'  => count($addressFieldNames),
-                'where'         => [],
-                'data'          => [],
-                'itemMinLength' => 1
-            ]);
+        $addressFieldNames = ['address_number', 'address_street', 'address_postcode', 'address_town'];
+        $fields = AutoCompleteController::getInsensitiveFieldsForRequest([
+            'fields' => $addressFieldNames
+        ]);
+        $requestData = AutoCompleteController::getDataForRequest([
+            'search'        => $data['address'],
+            'fields'        => $fields,
+            'fieldsNumber'  => count($addressFieldNames),
+            'where'         => [],
+            'data'          => [],
+            'itemMinLength' => 1
+        ]);
         $department = $data['department'];
         $department = ($department === '2A' || $department === '2B') ? '20' : $department;
         $requestData['where'][] = 'address_postcode LIKE ?';
         $requestData['data'][] = $department . '%';
         $hits = ContactAddressSectorModel::get([
-                'select'  => [
-                    'address_number',
-                    'address_street',
-                    'address_postcode',
-                    'address_town',
-                    'label',
-                    'ban_id'
-                ],
-                'where'   => $requestData['where'],
-                'data'    => $requestData['data'],
-                'orderBy' => [
-                    'substring(address_number from \'^\d+\')::integer asc',
-                    'length(replace(address_number, \' \', \'\')) asc',
-                    'address_street asc'
-                ],
-                'limit'   => 10
-            ]);
-            $addresses = [];
+            'select'  => [
+                'address_number',
+                'address_street',
+                'address_postcode',
+                'address_town',
+                'label',
+                'ban_id'
+            ],
+            'where'   => $requestData['where'],
+            'data'    => $requestData['data'],
+            'orderBy' => [
+                'substring(address_number from \'^\d+\')::integer asc',
+                'length(replace(address_number, \' \', \'\')) asc',
+                'address_street asc'
+            ],
+            'limit'   => 10
+        ]);
+        $addresses = [];
         foreach ($hits as $hit) {
             if (count($addresses) >= self::TINY_LIMIT) {
                 break;
             }
             $afnorName = ContactController::getAfnorName($hit['address_street']);
             $addresses [] = [
-                'banId'         => $hit['ban_id'],
-                'lon'           => null,
-                'lat'           => null,
-                'number'        => $hit['address_number'],
-                'afnorName'     => $afnorName,
-                'postalCode'    => $hit['address_postcode'],
-                'city'          => $hit['address_town'],
-                'address'       => mb_strtoupper(
+                'banId'      => $hit['ban_id'],
+                'lon'        => null,
+                'lat'        => null,
+                'number'     => $hit['address_number'],
+                'afnorName'  => $afnorName,
+                'postalCode' => $hit['address_postcode'],
+                'city'       => $hit['address_town'],
+                'address'    => mb_strtoupper(
                     "{$hit['address_number']} {$afnorName}, 
                     {$hit['address_town']} ({$hit['address_postcode']})"
                 ),
-                'sector'        => $hit['label'],
-                'indicator'     => 'sector'
+                'sector'     => $hit['label'],
+                'indicator'  => 'sector'
             ];
         }
 
@@ -955,16 +1173,16 @@ class AutoCompleteController
             return $response->withStatus(400)->withJson(['errors' => 'Department indexes do not exist']);
         }
 
-        \Zend_Search_Lucene_Analysis_Analyzer::setDefault(
-            new \Zend_Search_Lucene_Analysis_Analyzer_Common_Utf8Num_CaseInsensitive()
+        Zend_Search_Lucene_Analysis_Analyzer::setDefault(
+            new Zend_Search_Lucene_Analysis_Analyzer_Common_Utf8Num_CaseInsensitive()
         );
-        \Zend_Search_Lucene_Search_QueryParser::setDefaultOperator(
-            \Zend_Search_Lucene_Search_QueryParser::B_AND
+        Zend_Search_Lucene_Search_QueryParser::setDefaultOperator(
+            Zend_Search_Lucene_Search_QueryParser::B_AND
         );
-        \Zend_Search_Lucene_Search_QueryParser::setDefaultEncoding('utf-8');
+        Zend_Search_Lucene_Search_QueryParser::setDefaultEncoding('utf-8');
 
-        $index = \Zend_Search_Lucene::open($path);
-        \Zend_Search_Lucene::setResultSetLimit(10);
+        $index = Zend_Search_Lucene::open($path);
+        Zend_Search_Lucene::setResultSetLimit(10);
 
         foreach ($addressWords as $key => $value) {
             if (mb_strlen($value) <= 2 && !is_numeric($value)) {
@@ -994,16 +1212,16 @@ class AutoCompleteController
                 'addressTown'     => $hit->city
             ]);
             $addresses[] = [
-                'banId'         => $hit->banId,
-                'lon'           => $hit->lon,
-                'lat'           => $hit->lat,
-                'number'        => $hit->streetNumber,
-                'afnorName'     => $hit->afnorName,
-                'postalCode'    => $hit->postalCode,
-                'city'          => $hit->city,
-                'address'       => "{$hit->streetNumber} {$hit->afnorName}, {$hit->city} ({$hit->postalCode})",
-                'sector'        => $sector['label'] ?? null,
-                'indicator'     => 'ban'
+                'banId'      => $hit->banId,
+                'lon'        => $hit->lon,
+                'lat'        => $hit->lat,
+                'number'     => $hit->streetNumber,
+                'afnorName'  => $hit->afnorName,
+                'postalCode' => $hit->postalCode,
+                'city'       => $hit->city,
+                'address'    => "{$hit->streetNumber} {$hit->afnorName}, {$hit->city} ({$hit->postalCode})",
+                'sector'     => $sector['label'] ?? null,
+                'indicator'  => 'ban'
             ];
         }
 
@@ -1019,7 +1237,13 @@ class AutoCompleteController
         return $response->withJson($addresses2);
     }
 
-    public static function getOuM2MAnnuary(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getOuM2MAnnuary(Request $request, Response $response): Response
     {
         $data = $request->getQueryParams();
 
@@ -1091,7 +1315,13 @@ class AutoCompleteController
         return $response->withJson($unitOrganizations);
     }
 
-    public static function getAvailableContactsForM2M(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getAvailableContactsForM2M(Request $request, Response $response): Response
     {
         $queryParams = $request->getQueryParams();
         if (!Validator::stringType()->notEmpty()->validate($queryParams['search'])) {
@@ -1102,14 +1332,14 @@ class AutoCompleteController
         $searchableParameters = ContactParameterModel::get(
             [
                 'select' => ['identifier'],
-                'where' => ['searchable = ?'],
-                'data' => [true]
+                'where'  => ['searchable = ?'],
+                'data'   => [true]
             ]
         );
 
         $fields = [];
         foreach ($searchableParameters as $searchableParameter) {
-            if (strpos($searchableParameter['identifier'], 'contactCustomField_') !== false) {
+            if (str_contains($searchableParameter['identifier'], 'contactCustomField_')) {
                 $customFieldId = explode('_', $searchableParameter['identifier'])[1];
                 $fields[] = "custom_fields->>'{$customFieldId}'";
             } else {
@@ -1121,24 +1351,24 @@ class AutoCompleteController
         $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => $fields]);
 
         $requestData = AutoCompleteController::getDataForRequest([
-            'search'        => $queryParams['search'],
-            'fields'        => $fields,
-            'where'         => [
+            'search'       => $queryParams['search'],
+            'fields'       => $fields,
+            'where'        => [
                 'enabled = ?',
                 "external_id->>'m2m' is not null",
                 "external_id->>'m2m' != ''",
                 "(communication_means->>'url' is not null OR communication_means->>'email' is not null)"
             ],
-            'data'          => [true],
-            'fieldsNumber'  => $fieldsNumber
+            'data'         => [true],
+            'fieldsNumber' => $fieldsNumber
         ]);
 
         $contacts = ContactModel::get([
-            'select'    => ['id', 'communication_means', 'external_id'],
-            'where'     => $requestData['where'],
-            'data'      => $requestData['data'],
-            'orderBy'   => ['company', 'lastname NULLS FIRST'],
-            'limit'     => self::TINY_LIMIT
+            'select'  => ['id', 'communication_means', 'external_id'],
+            'where'   => $requestData['where'],
+            'data'    => $requestData['data'],
+            'orderBy' => ['company', 'lastname NULLS FIRST'],
+            'limit'   => self::TINY_LIMIT
         ]);
 
 
@@ -1156,7 +1386,13 @@ class AutoCompleteController
         return $response->withJson($autocompleteData);
     }
 
-    public static function getBusinessIdM2MAnnuary(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getBusinessIdM2MAnnuary(Request $request, Response $response): Response
     {
         $data = $request->getQueryParams();
 
@@ -1209,8 +1445,8 @@ class AutoCompleteController
                 if (!is_numeric($keyOu)) {
                     continue;
                 }
-                $siret   = $valueOu['destinationindicator'][0];
-                $search  = @ldap_search($ldap, $valueOu['dn'], "(cn=*)", ['cn', 'initials', 'entryUUID']);
+                $siret = $valueOu['destinationindicator'][0];
+                $search = @ldap_search($ldap, $valueOu['dn'], "(cn=*)", ['cn', 'initials', 'entryUUID']);
                 $entries = ldap_get_entries($ldap, $search);
 
                 foreach ($entries as $key => $value) {
@@ -1228,7 +1464,13 @@ class AutoCompleteController
         return $response->withJson($unitOrganizations);
     }
 
-    public static function getFolders(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getFolders(Request $request, Response $response): Response
     {
         $data = $request->getQueryParams();
 
@@ -1246,25 +1488,31 @@ class AutoCompleteController
         $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => ['label']]);
 
         $selectedFolders = FolderModel::get([
-            'where'    => ["{$fields} AND id in (?)"],
-            'data'     => [ '%' . $data['search'] . '%', $arrScopedFoldersIds],
-            'orderBy'  => ['label']
+            'where'   => ["{$fields} AND id in (?)"],
+            'data'    => ['%' . $data['search'] . '%', $arrScopedFoldersIds],
+            'orderBy' => ['label']
         ]);
 
         $data = [];
         foreach ($selectedFolders as $value) {
             $data[] = [
-                'id'            => $value['id'],
-                'idToDisplay'   => $value['label'],
-                'isPublic'      => $value['public'],
-                'otherInfo'     => ''
+                'id'          => $value['id'],
+                'idToDisplay' => $value['label'],
+                'isPublic'    => $value['public'],
+                'otherInfo'   => ''
             ];
         }
 
         return $response->withJson($data);
     }
 
-    public static function getTags(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public static function getTags(Request $request, Response $response): Response
     {
         $data = $request->getQueryParams();
 
@@ -1276,33 +1524,39 @@ class AutoCompleteController
         $fields = AutoCompleteController::getInsensitiveFieldsForRequest(['fields' => $fields]);
 
         $requestData = AutoCompleteController::getDataForRequest([
-            'search'        => $data['search'],
-            'fields'        => $fields,
-            'where'         => ['1 = ?'],
-            'data'          => ['1'],
-            'fieldsNumber'  => 1,
+            'search'       => $data['search'],
+            'fields'       => $fields,
+            'where'        => ['1 = ?'],
+            'data'         => ['1'],
+            'fieldsNumber' => 1,
         ]);
 
         $tags = TagModel::get([
-            'select'    => ['id', 'label'],
-            'where'     => $requestData['where'],
-            'data'      => $requestData['data'],
-            'orderBy'   => ['label'],
-            'limit'     => self::LIMIT
+            'select'  => ['id', 'label'],
+            'where'   => $requestData['where'],
+            'data'    => $requestData['data'],
+            'orderBy' => ['label'],
+            'limit'   => self::LIMIT
         ]);
 
         $data = [];
         foreach ($tags as $value) {
             $data[] = [
-                'id'            => $value['id'],
-                'idToDisplay'   => $value['label']
+                'id'          => $value['id'],
+                'idToDisplay' => $value['label']
             ];
         }
 
         return $response->withJson($data);
     }
 
-    public function getPostcodes(Request $request, Response $response)
+    /**
+     * @param Request $request
+     * @param Response $response
+     * @return Response
+     * @throws Exception
+     */
+    public function getPostcodes(Request $request, Response $response): Response
     {
         $queryParams = $request->getQueryParams();
 
@@ -1353,26 +1607,26 @@ class AutoCompleteController
             foreach ($searchTowns as $searchTown) {
                 if ($searchTown == 'ST' || $searchTown == 'SAINT') {
                     if (
-                        strpos($code['label'], 'ST') === false
-                        && strpos($code['label'], 'SAINT') === false
+                        !str_contains($code['label'], 'ST')
+                        && !str_contains($code['label'], 'SAINT')
                     ) {
                         $townFound = false;
                         break;
                     }
                 } elseif ($searchTown == 'STE' || $searchTown == 'SAINTE') {
                     if (
-                        strpos($code['label'], 'STE') === false
-                        && strpos($code['label'], 'SAINTE') === false
+                        !str_contains($code['label'], 'STE')
+                        && !str_contains($code['label'], 'SAINTE')
                     ) {
                         $townFound = false;
                         break;
                     }
-                } elseif (strpos($code['label'], $searchTown) === false) {
+                } elseif (!str_contains($code['label'], $searchTown)) {
                     $townFound = false;
                     break;
                 }
             }
-            return $townFound || (!empty($searchPostcode) && strpos($code['postcode'], $searchPostcode) === 0);
+            return $townFound || (!empty($searchPostcode) && str_starts_with($code['postcode'], $searchPostcode));
         }));
 
         $postcodes = array_slice($postcodes, 0, AutoCompleteController::LIMIT);
@@ -1380,7 +1634,12 @@ class AutoCompleteController
         return $response->withJson(['postcodes' => $postcodes]);
     }
 
-    public static function getDataForRequest(array $args)
+    /**
+     * @param array $args
+     * @return array
+     * @throws Exception
+     */
+    public static function getDataForRequest(array $args): array
     {
         ValidatorModel::notEmpty($args, ['search', 'fields', 'fieldsNumber']);
         ValidatorModel::stringType($args, ['search', 'fields']);
@@ -1388,7 +1647,7 @@ class AutoCompleteController
         ValidatorModel::intType($args, ['fieldsNumber', 'itemMinLength']);
         ValidatorModel::boolType($args, ['longField']);
 
-        $searchItems   = preg_split('/\s+/', $args['search']);
+        $searchItems = preg_split('/\s+/', $args['search']);
         $itemMinLength = $args['itemMinLength'] ?? 2;
 
         foreach ($searchItems as $keyItem => $item) {
@@ -1400,7 +1659,7 @@ class AutoCompleteController
                     if ($keyItem == $key) {
                         continue;
                     }
-                    if (strpos($value, $item) === 0) {
+                    if (str_starts_with($value, $item)) {
                         $isIncluded = true;
                     }
                 }
@@ -1417,7 +1676,12 @@ class AutoCompleteController
         return ['where' => $args['where'], 'data' => $args['data']];
     }
 
-    public static function getInsensitiveFieldsForRequest(array $args)
+    /**
+     * @param array $args
+     * @return string
+     * @throws Exception
+     */
+    public static function getInsensitiveFieldsForRequest(array $args): string
     {
         ValidatorModel::notEmpty($args, ['fields']);
         ValidatorModel::arrayType($args, ['fields']);

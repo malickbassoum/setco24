@@ -29,8 +29,13 @@ class PastellStates
      * @param string $refusedVisa
      * @param string $refusedSign
      */
-    public function __construct(string $errorCode, string $visaState, string $signState, string $refusedVisa, string $refusedSign)
-    {
+    public function __construct(
+        string $errorCode,
+        string $visaState,
+        string $signState,
+        string $refusedVisa,
+        string $refusedSign
+    ) {
         $this->errorCode = $errorCode;
         $this->visaState = $visaState;
         $this->signState = $signState;

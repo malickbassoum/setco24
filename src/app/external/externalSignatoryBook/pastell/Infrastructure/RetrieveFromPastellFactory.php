@@ -30,11 +30,24 @@ class RetrieveFromPastellFactory
         $pastellConfig = new PastellXmlConfig();
         $pastellConfigCheck = new PastellConfigurationCheck($pastellApi, $pastellConfig);
         $processVisaWorkflow = new ProcessVisaWorkflow();
-        $parseIParapheurLog = new ParseIParapheurLog($pastellApi, $pastellConfig, $pastellConfigCheck, $processVisaWorkflow);
+        $parseIParapheurLog = new ParseIParapheurLog(
+            $pastellApi,
+            $pastellConfig,
+            $pastellConfigCheck,
+            $processVisaWorkflow
+        );
         $resourceData = new ResourceDataDb();
         $historyRepository = new HistoryRepository();
         $documentLink = DocumentLinkFactory::createDocumentLink();
 
-        return new RetrieveFromPastell($pastellApi, $pastellConfig, $pastellConfigCheck, $parseIParapheurLog, $resourceData, $historyRepository, $documentLink);
+        return new RetrieveFromPastell(
+            $pastellApi,
+            $pastellConfig,
+            $pastellConfigCheck,
+            $parseIParapheurLog,
+            $resourceData,
+            $historyRepository,
+            $documentLink
+        );
     }
 }

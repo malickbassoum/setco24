@@ -12,6 +12,13 @@
  * @author dev@maarch.org
  */
 
+use Entity\models\EntityModel;
+use Respect\Validation\Validator;
+use SrcCore\controllers\LogsController;
+use SrcCore\models\CurlModel;
+use SrcCore\models\DatabasePDO;
+use User\models\UserModel;
+
 chdir('../..');
 
 require 'vendor/autoload.php';
@@ -32,7 +39,22 @@ if (!empty($xmlfile->synchronizeEntities) && (string)$xmlfile->synchronizeEntiti
 }
 
 if ($synchronizeUsers) {
-    $maarchUsers = \User\models\UserModel::get(['select' => ['id', 'user_id', 'firstname', 'lastname', 'phone', 'mail', 'preferences', 'status', 'mode']]);
+    $maarchUsers = UserModel::get(
+        [
+            'select' => [
+                'id',
+                'user_id',
+                'firstname',
+                'lastname',
+                'phone',
+                'mail',
+                'preferences',
+                'status',
+                'mode',
+                'external_id'
+            ]
+        ]
+    );
     $ldapUsers = getUsersEntries($xmlfile);
     if (!empty($ldapUsers['errors'])) {
         writeLog(['message' => "[ERROR] {$ldapUsers['errors']}"]);
@@ -41,7 +63,9 @@ if ($synchronizeUsers) {
     }
 }
 if ($synchronizeEntities) {
-    $maarchEntities = \Entity\models\EntityModel::get(['select' => ['id', 'entity_id', 'entity_label', 'short_label', 'entity_type', 'parent_entity_id']]);
+    $maarchEntities = EntityModel::get(
+        ['select' => ['id', 'entity_id', 'entity_label', 'short_label', 'entity_type', 'parent_entity_id']]
+    );
     $ldapEntities = getEntitiesEntries($xmlfile);
     if (!empty($ldapEntities['errors'])) {
         writeLog(['message' => "[ERROR] {$ldapEntities['errors']}"]);
@@ -74,10 +98,13 @@ if ($synchronizeEntities) {
     synchronizeEntities($ldapEntities, $maarchEntities);
 }
 
+/**
+ * @throws Exception
+ */
 function initialize($customId)
 {
-    \SrcCore\models\DatabasePDO::reset();
-    new \SrcCore\models\DatabasePDO(['customId' => $customId]);
+    DatabasePDO::reset();
+    new DatabasePDO(['customId' => $customId]);
 
 
     $path = 'modules/ldap/xml/config.xml';
@@ -115,7 +142,7 @@ function initialize($customId)
     return $xmlfile;
 }
 
-function getUsersEntries($xmlfile)
+function getUsersEntries($xmlfile): array
 {
     $domain = (string)$xmlfile->config->ldap->domain;
     $ssl = (string)$xmlfile->config->ldap->ssl;
@@ -130,12 +157,12 @@ function getUsersEntries($xmlfile)
         return ['errors' => 'No mapping configurations (user_id)'];
     }
     $mapping = [
-        'user_id'       => (string)$xmlfile->mapping->user->user_id,
-        'firstname'     => (string)$xmlfile->mapping->user->firstname,
-        'lastname'      => (string)$xmlfile->mapping->user->lastname,
-        'phone'         => (string)$xmlfile->mapping->user->phone,
-        'mail'          => (string)$xmlfile->mapping->user->mail,
-        'entityId'      => (string)$xmlfile->mapping->user->user_entity ?? null
+        'user_id'   => (string)$xmlfile->mapping->user->user_id,
+        'firstname' => (string)$xmlfile->mapping->user->firstname,
+        'lastname'  => (string)$xmlfile->mapping->user->lastname,
+        'phone'     => (string)$xmlfile->mapping->user->phone,
+        'mail'      => (string)$xmlfile->mapping->user->mail,
+        'entityId'  => (string)$xmlfile->mapping->user->user_entity ?? null
     ];
     $defaultEntity = (string)$xmlfile->mapping->user->defaultEntity ?? null;
     $arrayAttributes = ['entityId']; // other attributes are scalar: only first value is taken
@@ -185,7 +212,8 @@ function getUsersEntries($xmlfile)
                 continue;
             }
             if (isset($entry[$ldapField]) && is_array($entry[$ldapField])) {
-                if (count($entry[$ldapField]) === 1 || (isset($entry[$ldapField]['count']) && $entry[$ldapField]['count'] === 1)) {
+                if (count($entry[$ldapField]) === 1 ||
+                    (isset($entry[$ldapField]['count']) && $entry[$ldapField]['count'] === 1)) {
                     $user[$mcField] = $entry[$ldapField][0];
                 } elseif (count($entry[$ldapField]) > 1) {
                     if (in_array($mcField, $arrayAttributes)) {
@@ -207,7 +235,7 @@ function getUsersEntries($xmlfile)
     return $ldapEntries;
 }
 
-function getEntitiesEntries($xmlfile)
+function getEntitiesEntries($xmlfile): array
 {
     $domain = (string)$xmlfile->config->ldap->domain;
     $ssl = (string)$xmlfile->config->ldap->ssl;
@@ -222,9 +250,9 @@ function getEntitiesEntries($xmlfile)
         return ['errors' => 'No mapping configurations (entity_id)'];
     }
     $mapping = [
-        'entity_id'         => (string)$xmlfile->mapping->entity->entity_id,
-        'entity_label'      => (string)$xmlfile->mapping->entity->entity_label,
-        'parent_entity_id'  => (string)$xmlfile->mapping->entity->parent_entity_id
+        'entity_id'        => (string)$xmlfile->mapping->entity->entity_id,
+        'entity_label'     => (string)$xmlfile->mapping->entity->entity_label,
+        'parent_entity_id' => (string)$xmlfile->mapping->entity->parent_entity_id
     ];
 
     foreach ($xmlfile->filter->dn as $valueDN) {
@@ -268,7 +296,8 @@ function getEntitiesEntries($xmlfile)
                 continue;
             }
             if (isset($entry[$ldapField]) && is_array($entry[$ldapField])) {
-                if (count($entry[$ldapField]) === 1 || (isset($entry[$ldapField]['count']) && $entry[$ldapField]['count'] === 1)) {
+                if (count($entry[$ldapField]) === 1 ||
+                    (isset($entry[$ldapField]['count']) && $entry[$ldapField]['count'] === 1)) {
                     $entity[$mcField] = $entry[$ldapField][0];
                 } elseif (count($entry[$ldapField]) > 1) {
                     $entity[$mcField] = $entry[$ldapField];
@@ -289,7 +318,7 @@ function getEntitiesEntries($xmlfile)
                 unset($ldapEntries[$key]['parent_entity_id']);
                 continue;
             }
-            foreach ($ldapEntries as $parentKey => $parentEntry) {
+            foreach ($ldapEntries as $parentEntry) {
                 if ($entry['parent_entity_id'] === $parentEntry['dn']) {
                     $ldapEntries[$key]['parent_entity_id'] = $parentEntry['entity_id'];
                     break;
@@ -301,67 +330,81 @@ function getEntitiesEntries($xmlfile)
     return $ldapEntries;
 }
 
-function synchronizeUsers(array $ldapUsers, array $maarchUsers)
+/**
+ * @throws Exception
+ */
+function synchronizeUsers(array $ldapUsers, array $maarchUsers): bool
 {
     $maarchUsersLogin = [];
     foreach ($maarchUsers as $maarchUser) {
-        $maarchUsersLogin[$maarchUser['user_id']] = $maarchUser;
+        $maarchUsersLogin[strtolower($maarchUser['user_id'])] = $maarchUser;
     }
     $ldapUsersLogin = [];
     foreach ($ldapUsers as $ldapUser) {
-        $ldapUsersLogin[$ldapUser['user_id']] = $ldapUser;
+        $ldapUsersLogin[strtolower($ldapUser['user_id'])] = $ldapUser;
     }
 
     foreach ($ldapUsers as $user) {
-        $user['userId'] = $user['user_id'];
+        $user['userId'] = strtolower($user['user_id']);
         if (!empty($maarchUsersLogin[$user['userId']]) && $maarchUsersLogin[$user['userId']]['status'] != 'DEL') {
             if ($maarchUsersLogin[$user['userId']]['status'] == 'SPD') {
-                $curlResponse = \SrcCore\models\CurlModel::exec([
-                    'url'           => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users/' . $maarchUsersLogin[$user['user_id']]['id'] . '/status',
-                    'basicAuth'     => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
-                    'headers'       => ['content-type:application/json'],
-                    'method'        => 'PUT',
-                    'body'          => json_encode(['status' => 'OK'])
+                $curlResponse = CurlModel::exec([
+                    'url'       => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users/' .
+                        $maarchUsersLogin[$user['userId']]['id'] . '/status',
+                    'basicAuth' => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
+                    'headers'   => ['content-type:application/json'],
+                    'method'    => 'PUT',
+                    'body'      => json_encode(['status' => 'OK'])
                 ]);
                 if ($curlResponse['code'] != 200) {
-                    writeLog(['message' => "[ERROR] Update user [{$maarchUsersLogin[$user['user_id']]['user_id']}] status failed : {$curlResponse['response']['errors']}"]);
+                    writeLog(
+                        ['message' => "[ERROR] Update user [{$maarchUsersLogin[$user['userId']]['user_id']}] status failed : {$curlResponse['response']['errors']}"]
+                    );
                     continue;
                 }
             }
-            if ($user['firstname'] != $maarchUsersLogin[$user['user_id']]['firstname']
-                || $user['lastname'] != $maarchUsersLogin[$user['user_id']]['lastname']
-                || $user['phone'] != $maarchUsersLogin[$user['user_id']]['phone']
-                || $user['mail'] != $maarchUsersLogin[$user['user_id']]['mail']
+            if ($user['firstname'] != $maarchUsersLogin[$user['userId']]['firstname']
+                || $user['lastname'] != $maarchUsersLogin[$user['userId']]['lastname']
+                || $user['phone'] != $maarchUsersLogin[$user['userId']]['phone']
+                || $user['mail'] != $maarchUsersLogin[$user['userId']]['mail']
             ) {
-                $curlResponse = \SrcCore\models\CurlModel::exec([
-                    'url'           => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users/' . $maarchUsersLogin[$user['user_id']]['id'],
-                    'basicAuth'     => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
-                    'headers'       => ['content-type:application/json'],
-                    'method'        => 'PUT',
-                    'body'          => json_encode($user)
+                $user['external_id'] = $maarchUsersLogin[$user['userId']]['external_id'];
+                $curlResponse = CurlModel::exec([
+                    'url'       => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users/' .
+                        $maarchUsersLogin[$user['userId']]['id'],
+                    'basicAuth' => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
+                    'headers'   => ['content-type:application/json'],
+                    'method'    => 'PUT',
+                    'body'      => json_encode($user)
                 ]);
                 if ($curlResponse['code'] != 204) {
-                    writeLog(['message' => "[ERROR] Update user [{$maarchUsersLogin[$user['user_id']]['user_id']}] failed : {$curlResponse['response']['errors']}"]);
+                    writeLog(
+                        ['message' => "[ERROR] Update user [{$maarchUsersLogin[$user['userId']]['user_id']}] failed : {$curlResponse['response']['errors']}"]
+                    );
                     continue;
                 }
-                userAddEntity($maarchUsersLogin[$user['user_id']]['id'], $user);
+                userAddEntity($maarchUsersLogin[$user['userId']]['id'], $user);
             }
         } else {
             $control = controlUser($user);
             if (!empty($control['errors'])) {
-                writeLog(['message' => "[ERROR] Control create user [{$maarchUsersLogin[$user['user_id']]['user_id']}] failed : {$control['errors']}"]);
+                writeLog(
+                    ['message' => "[ERROR] Control create user [{$user['user_id']}] failed : {$control['errors']}"]
+                );
                 continue;
             }
 
-            $curlResponse = \SrcCore\models\CurlModel::exec([
-                'url'           => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users',
-                'basicAuth'     => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
-                'headers'       => ['content-type:application/json'],
-                'method'        => 'POST',
-                'body'          => json_encode($user)
+            $curlResponse = CurlModel::exec([
+                'url'       => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users',
+                'basicAuth' => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
+                'headers'   => ['content-type:application/json'],
+                'method'    => 'POST',
+                'body'      => json_encode($user)
             ]);
             if ($curlResponse['code'] != 200) {
-                writeLog(['message' => "[ERROR] Create user [{$maarchUsersLogin[$user['user_id']]['user_id']}] failed : {$curlResponse['response']['errors']}"]);
+                writeLog(
+                    ['message' => "[ERROR] Create user [{$user['user_id']}] failed : {$curlResponse['response']['errors']}"]
+                );
                 continue;
             }
 
@@ -370,15 +413,23 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers)
     }
 
     foreach ($maarchUsers as $user) {
-        if (empty($ldapUsersLogin[$user['user_id']]) && $user['status'] != 'DEL' && $user['mode'] != 'rest') {
-            $curlResponse = \SrcCore\models\CurlModel::exec([
-                'url'           => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users/' . $user['id'] . '/suspend',
-                'basicAuth'     => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
-                'headers'       => ['content-type:application/json'],
-                'method'        => 'PUT'
+        $userIdLower = strtolower($user['user_id']);
+        if (
+            empty($ldapUsersLogin[$userIdLower]) &&
+            $user['status'] != 'DEL' &&
+            $user['status'] != 'SPD' &&
+            $user['mode'] != 'rest'
+        ) {
+            $curlResponse = CurlModel::exec([
+                'url'       => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users/' . $user['id'] . '/suspend',
+                'basicAuth' => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
+                'headers'   => ['content-type:application/json'],
+                'method'    => 'PUT'
             ]);
             if ($curlResponse['code'] != 204) {
-                writeLog(['message' => "[ERROR] Suspend user [{$maarchUsersLogin[$user['user_id']]['user_id']}] failed  : {$curlResponse['response']['errors']}"]);
+                writeLog(
+                    ['message' => "[ERROR] Suspend user [{$user['user_id']}] failed  : {$curlResponse['response']['errors']}"]
+                );
             }
         }
     }
@@ -386,7 +437,10 @@ function synchronizeUsers(array $ldapUsers, array $maarchUsers)
     return true;
 }
 
-function synchronizeEntities(array $ldapEntities, array $maarchEntities)
+/**
+ * @throws Exception
+ */
+function synchronizeEntities(array $ldapEntities, array $maarchEntities): bool
 {
     $maarchEntitiesId = [];
     foreach ($maarchEntities as $maarchEntity) {
@@ -404,12 +458,12 @@ function synchronizeEntities(array $ldapEntities, array $maarchEntities)
             ) {
                 $entity['short_label'] = $maarchEntitiesId[$entity['entity_id']]['short_label'];
                 $entity['entity_type'] = $maarchEntitiesId[$entity['entity_id']]['entity_type'];
-                $curlResponse = \SrcCore\models\CurlModel::exec([
-                    'url'           => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/entities/' . $entity['entity_id'],
-                    'basicAuth'     => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
-                    'headers'       => ['content-type:application/json'],
-                    'method'        => 'PUT',
-                    'body'          => json_encode($entity)
+                $curlResponse = CurlModel::exec([
+                    'url'       => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/entities/' . $entity['entity_id'],
+                    'basicAuth' => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
+                    'headers'   => ['content-type:application/json'],
+                    'method'    => 'PUT',
+                    'body'      => json_encode($entity)
                 ]);
                 if ($curlResponse['code'] != 200) {
                     writeLog(['message' => "[ERROR] Update entity failed : {$curlResponse['response']['errors']}"]);
@@ -418,12 +472,12 @@ function synchronizeEntities(array $ldapEntities, array $maarchEntities)
         } else {
             $entity['short_label'] = $entity['entity_label'];
             $entity['entity_type'] = 'Service';
-            $curlResponse = \SrcCore\models\CurlModel::exec([
-                'url'           => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/entities',
-                'basicAuth'     => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
-                'headers'       => ['content-type:application/json'],
-                'method'        => 'POST',
-                'body'          => json_encode($entity)
+            $curlResponse = CurlModel::exec([
+                'url'       => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/entities',
+                'basicAuth' => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
+                'headers'   => ['content-type:application/json'],
+                'method'    => 'POST',
+                'body'      => json_encode($entity)
             ]);
             if ($curlResponse['code'] != 200) {
                 writeLog(['message' => "[ERROR] Create entity failed : {$curlResponse['response']['errors']}"]);
@@ -433,11 +487,11 @@ function synchronizeEntities(array $ldapEntities, array $maarchEntities)
 
     foreach ($maarchEntities as $entity) {
         if (empty($ldapEntitiesId[$entity['entity_id']])) {
-            $curlResponse = \SrcCore\models\CurlModel::exec([
-                'url'           => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/entities/' . $entity['entity_id'],
-                'basicAuth'     => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
-                'headers'       => ['content-type:application/json'],
-                'method'        => 'DELETE'
+            $curlResponse = CurlModel::exec([
+                'url'       => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/entities/' . $entity['entity_id'],
+                'basicAuth' => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
+                'headers'   => ['content-type:application/json'],
+                'method'    => 'DELETE'
             ]);
             if ($curlResponse['code'] != 200) {
                 writeLog(['message' => "[ERROR] Delete entity failed : {$curlResponse['response']['errors']}"]);
@@ -448,10 +502,13 @@ function synchronizeEntities(array $ldapEntities, array $maarchEntities)
     return true;
 }
 
-function writeLog(array $args)
+/**
+ * @throws Exception
+ */
+function writeLog(array $args): void
 {
-    if (strpos($args['message'], '[ERROR]') === 0) {
-        \SrcCore\controllers\LogsController::add([
+    if (str_starts_with($args['message'], '[ERROR]')) {
+        LogsController::add([
             'isTech'    => true,
             'moduleId'  => 'synchronizationLddap',
             'level'     => 'ERROR',
@@ -461,7 +518,7 @@ function writeLog(array $args)
             'eventId'   => $args['message']
         ]);
     } else {
-        \SrcCore\controllers\LogsController::add([
+        LogsController::add([
             'isTech'    => true,
             'moduleId'  => 'synchronizationLddap',
             'level'     => 'INFO',
@@ -473,52 +530,66 @@ function writeLog(array $args)
     }
 }
 
-function controlUser(array $user)
+function controlUser(array $user): array|bool
 {
-    if (!\Respect\Validation\Validator::stringType()->length(1, 128)->notEmpty()->validate($user['userId'] ?? null) || !preg_match("/^[\w.@-]*$/", $user['userId'])) {
+    if (!Validator::stringType()->length(1, 128)->notEmpty()->validate($user['userId'] ?? null) ||
+        !preg_match("/^[\w.@-]*$/", $user['userId'])) {
         return ['errors' => 'Body userId is empty, not a string or not valid'];
-    } elseif (!\Respect\Validation\Validator::stringType()->length(1, 255)->notEmpty()->validate($user['firstname'] ?? null)) {
+    } elseif (!Validator::stringType()->length(1, 255)->notEmpty()->validate(
+        $user['firstname'] ?? null
+    )) {
         return ['errors' => 'Body firstname is empty or not a string'];
-    } elseif (!\Respect\Validation\Validator::stringType()->length(1, 255)->notEmpty()->validate($user['lastname'] ?? null)) {
+    } elseif (!Validator::stringType()->length(1, 255)->notEmpty()->validate(
+        $user['lastname'] ?? null
+    )) {
         return ['errors' => 'Body lastname is empty or not a string'];
-    } elseif (!\Respect\Validation\Validator::stringType()->length(1, 255)->notEmpty()->validate($user['mail'] ?? null) || !filter_var($user['mail'], FILTER_VALIDATE_EMAIL)) {
+    } elseif (!Validator::stringType()->length(1, 255)->notEmpty()->validate(
+            $user['mail'] ?? null
+        ) || !filter_var($user['mail'], FILTER_VALIDATE_EMAIL)) {
         return ['errors' => 'Body mail is empty or not valid'];
-    } elseif (!empty($user['phone']) && (!preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $user['phone']) || !\Respect\Validation\Validator::stringType()->length(0, 32)->validate($user['phone'] ?? ''))) {
+    } elseif (!empty($user['phone']) && (!preg_match("/\+?((|\ |\.|\(|\)|\-)?(\d)*)*\d$/", $user['phone']) ||
+            !Validator::stringType()->length(0, 32)->validate($user['phone']))) {
         return ['errors' => 'Body phone is not valid'];
     }
 
     return true;
 }
 
-function userAddEntity($userId, $user)
+/**
+ * @throws Exception
+ */
+function userAddEntity($userId, $user): void
 {
     $entityId = null;
     if (!empty($user['entityId'])) {
-        $entityExists = \Entity\models\EntityModel::getByEntityId(['entityId' => $user['entityId'], 'select' => [1]]);
+        $entityExists = EntityModel::getByEntityId(['entityId' => $user['entityId'], 'select' => [1]]);
     }
     if (!empty($user['defaultEntity'])) {
-        $defaultEntityExists = \Entity\models\EntityModel::getByEntityId(['entityId' => $user['defaultEntity'], 'select' => [1]]);
+        $defaultEntityExists = EntityModel::getByEntityId(
+            ['entityId' => $user['defaultEntity'], 'select' => [1]]
+        );
     }
 
-    if(!empty($entityExists)) {
+    if (!empty($entityExists)) {
         $entityId = $user['entityId'];
     } elseif (!empty($defaultEntityExists)) {
         $entityId = $user['defaultEntity'];
     }
 
-    if(!empty($entityId)) {
-        $curlResponse = \SrcCore\models\CurlModel::exec([
-            'url'           => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users/' . $userId . '/entities',
-            'basicAuth'     => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
-            'headers'       => ['content-type:application/json'],
-            'method'        => 'POST',
-            'body'          => json_encode(['entityId' => $entityId])
+    if (!empty($entityId)) {
+        $curlResponse = CurlModel::exec([
+            'url'       => rtrim($GLOBALS['maarchUrl'], '/') . '/rest/users/' . $userId . '/entities',
+            'basicAuth' => ['user' => $GLOBALS['user'], 'password' => $GLOBALS['password']],
+            'headers'   => ['content-type:application/json'],
+            'method'    => 'POST',
+            'body'      => json_encode(['entityId' => $entityId])
         ]);
         if ($curlResponse['code'] != 200) {
-            writeLog(['message' => "[ERROR] Add entity to user failed : {$curlResponse['response']['errors']}"]);
+            writeLog(
+                ['message' => "[ERROR] Add entity ({$entityId}) to user failed : {$curlResponse['response']['errors']}"]
+            );
         }
-    }
-    else{
+    } else {
         writeLog(['message' => "[ERROR] Add entity to user failed : {Entity not found}"]);
     }
 }

@@ -75,12 +75,25 @@ abstract class AttachmentModelAbstract
     public static function create(array $args): int
     {
         ValidatorModel::notEmpty($args, [
-            'format', 'typist', 'creation_date', 'docserver_id', 'path',
-            'filename', 'fingerprint', 'filesize', 'status', 'relation'
+            'format',
+            'typist',
+            'creation_date',
+            'docserver_id',
+            'path',
+            'filename',
+            'fingerprint',
+            'filesize',
+            'status',
+            'relation'
         ]);
         ValidatorModel::stringType($args, [
-            'format', 'creation_date', 'docserver_id', 'path',
-            'filename', 'fingerprint', 'status'
+            'format',
+            'creation_date',
+            'docserver_id',
+            'path',
+            'filename',
+            'fingerprint',
+            'status'
         ]);
         ValidatorModel::intVal($args, ['filesize', 'relation', 'typist']);
 
@@ -219,8 +232,8 @@ abstract class AttachmentModelAbstract
         $attachments = DatabaseModel::select([
             'select' => [1],
             'table'  => ['res_attachments'],
-            'where'  => ['res_id_master = ?', 'signatory_user_serial_id = ?'],
-            'data'   => [$args['resId'], $args['userId']],
+            'where'  => ['res_id_master = ?', 'signatory_user_serial_id = ?', 'status <> ?'],
+            'data'   => [$args['resId'], $args['userId'], 'DEL'],
         ]);
 
         if (empty($attachments)) {
@@ -295,5 +308,33 @@ abstract class AttachmentModelAbstract
         ]);
 
         return true;
+    }
+
+    /**
+     * @throws Exception
+     */
+    public static function getWithRecursive(array $aArgs): array
+    {
+        ValidatorModel::notEmpty($aArgs, ['select', 'where', 'data', 'recursiveKey']);
+        ValidatorModel::arrayType($aArgs, ['select', 'where', 'data']);
+        ValidatorModel::stringType($aArgs, ['recursiveKey']);
+
+        if (!empty($aArgs['orderBy'])) {
+            ValidatorModel::arrayType($aArgs, ['orderBy']);
+        }
+
+        if (!empty($aArgs['limit'])) {
+            ValidatorModel::intType($aArgs, ['limit']);
+        }
+
+        return DatabaseModel::selectRecursive([
+            'select'       => $aArgs['select'],
+            'table'        => 'res_attachments',
+            'recursiveKey' => $aArgs['recursiveKey'],
+            'where'        => $aArgs['where'],
+            'data'         => $aArgs['data'],
+            'order_by'     => empty($aArgs['orderBy']) ? [] : $aArgs['orderBy'],
+            'limit'        => empty($aArgs['limit']) ? null : $aArgs['limit']
+        ]);
     }
 }

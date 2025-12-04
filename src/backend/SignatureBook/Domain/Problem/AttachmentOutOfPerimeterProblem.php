@@ -21,7 +21,7 @@ class AttachmentOutOfPerimeterProblem extends Problem
     public function __construct()
     {
         parent::__construct(
-            "Attachment out of perimeter",
+            _ATTACHMENT_OUT_PERIMETER,
             403
         );
     }

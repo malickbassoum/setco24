@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -19,6 +19,7 @@ use Contact\models\ContactModel;
 use Docserver\models\DocserverModel;
 use Exception;
 use finfo;
+use Group\controllers\PrivilegeController;
 use History\controllers\HistoryController;
 use Resource\controllers\ResController;
 use Resource\controllers\StoreController;
@@ -71,17 +72,36 @@ class AcknowledgementReceiptController
 
         $acknowledgementReceipts = [];
 
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId'      => $GLOBALS['id']
+        ]);
+
         foreach ($acknowledgementReceiptsModel as $acknowledgementReceipt) {
             $contact = ContactModel::getById(
                 [
                     'id'     => $acknowledgementReceipt['contact_id'],
-                    'select' => ['firstname', 'lastname', 'company', 'email']
+                    'select' => ['firstname', 'lastname', 'company', 'email', 'is_confidential']
                 ]
             );
 
+            $contactEmail = $contact['email'];
+            $contact['email'] = [
+                'confidential' => $contact['is_confidential']
+            ];
+            if (!$contact['is_confidential'] || $canViewConfidentialContactInformation) {
+                $contact['email']['value'] = $contactEmail;
+            }
+            unset($contact['is_confidential']);
+
+            $contact['labelToDisplay'] = (!empty($contact['lastname']))
+                ? $contact['firstname'] . ' ' . $contact['lastname']
+                : $contact['company'];
+            $contact['id'] = $acknowledgementReceipt['contact_id'];
+
             $userLabel = UserModel::getLabelledUserById(['id' => $acknowledgementReceipt['user_id']]);
 
-            $acknowledgementReceipts[] = [
+            $currentAcknowledgementReceipt = [
                 'id'           => $acknowledgementReceipt['id'],
                 'resId'        => $acknowledgementReceipt['res_id'],
                 'type'         => $acknowledgementReceipt['type'],
@@ -94,6 +114,8 @@ class AcknowledgementReceiptController
                 'cc'           => json_decode($acknowledgementReceipt['cc'], true),
                 'cci'          => json_decode($acknowledgementReceipt['cci'], true),
             ];
+
+            $acknowledgementReceipts[] = $this->reformatAckReturnUsingConfidentiality($currentAcknowledgementReceipt);
         }
 
         return $response->withJson($acknowledgementReceipts);
@@ -143,9 +165,32 @@ class AcknowledgementReceiptController
             return $response->withStatus(403)->withJson(['errors' => 'Document out of perimeter']);
         }
 
-        $contact = ContactModel::getById(
-            ['id' => $acknowledgementReceipt['contact_id'], 'select' => ['firstname', 'lastname', 'company', 'email']]
-        );
+        $contact = ContactModel::getById([
+            'id'     => $acknowledgementReceipt['contact_id'],
+            'select' => ['firstname', 'lastname', 'company', 'email', 'is_confidential']
+        ]);
+
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId'      => $GLOBALS['id']
+        ]);
+
+        $contactEmail = $contact['email'];
+        $contact['email'] = [
+            'confidential' => $contact['is_confidential']
+        ];
+
+        if (!$contact['is_confidential'] || $canViewConfidentialContactInformation) {
+            $contact['email']['value'] = $contactEmail;
+        }
+        unset($contact['is_confidential']);
+
+        $contact['labelToDisplay'] = (!empty($contact['lastname']))
+            ? $contact['firstname'] . ' ' . $contact['lastname']
+            : $contact['company'];
+
+        $contact['id'] = $acknowledgementReceipt['contact_id'];
+
 
         $userLabel = UserModel::getLabelledUserById(['id' => $acknowledgementReceipt['user_id']]);
 
@@ -162,6 +207,8 @@ class AcknowledgementReceiptController
             'cc'           => json_decode($acknowledgementReceipt['cc'], true),
             'cci'          => json_decode($acknowledgementReceipt['cci'], true),
         ];
+
+        $acknowledgementReceipt = $this->reformatAckReturnUsingConfidentiality($acknowledgementReceipt);
 
         return $response->withJson(['acknowledgementReceipt' => $acknowledgementReceipt]);
     }
@@ -314,5 +361,74 @@ class AcknowledgementReceiptController
         ]);
 
         return $response->withJson(['encodedDocument' => base64_encode($fileContent), 'format' => $document['format']]);
+    }
+
+    /**
+     * @param array $ack
+     * @return array
+     * @throws Exception
+     */
+    private function reformatAckReturnUsingConfidentiality(array $ack): array
+    {
+        $returnAck = $ack;
+        $canViewConfidentialContactInformation = PrivilegeController::hasPrivilege([
+            'privilegeId' => 'view_confidential_contact_information',
+            'userId'      => $GLOBALS['id']
+        ]);
+
+        foreach ($returnAck['cc'] as $key => $recipient) {
+            if ($recipient['type'] == 'user') {
+                $returnAck['cc'][$key]['labelToDisplay'] =
+                    UserModel::getLabelledUserById(['id' => $recipient['id']]);
+                unset($returnAck['cc'][$key]['confidential']);
+            } elseif ($recipient['type'] == 'contact') {
+                $contact = ContactModel::getById([
+                    'select' => ['firstname', 'lastname', 'company', 'email', 'is_confidential'],
+                    'id'     => $recipient['id']
+                ]);
+
+                $isConfidential = $contact['is_confidential'];
+
+                $returnAck['cc'][$key]['email'] = [
+                    'confidential' => $isConfidential
+                ];
+                if (!$isConfidential || $canViewConfidentialContactInformation) {
+                    $returnAck['cc'][$key]['email']['value'] = $recipient['email'] ?? $contact['email'];
+                }
+                $returnAck['cc'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
+                    ? $contact['firstname'] . ' ' . $contact['lastname']
+                    : $contact['company'];
+
+                unset($returnAck['cc'][$key]['confidential']);
+            }
+        }
+
+        foreach ($returnAck['cci'] as $key => $recipient) {
+            if ($recipient['type'] == 'user') {
+                $returnAck['cci'][$key]['labelToDisplay'] =
+                    UserModel::getLabelledUserById(['id' => $recipient['id']]);
+
+                unset($returnAck['cci'][$key]['confidential']);
+            } elseif ($recipient['type'] == 'contact') {
+                $contact = ContactModel::getById([
+                    'select' => ['firstname', 'lastname', 'company', 'email', 'is_confidential'],
+                    'id'     => $recipient['id']
+                ]);
+                $isConfidential = $contact['is_confidential'];
+
+                $returnAck['cci'][$key]['email'] = [
+                    'confidential' => $isConfidential
+                ];
+                if (!$isConfidential || $canViewConfidentialContactInformation) {
+                    $returnAck['cci'][$key]['email']['value'] = $recipient['email'] ?? $contact['email'];
+                }
+                $returnAck['cci'][$key]['labelToDisplay'] = (!empty($contact['lastname']))
+                    ? $contact['firstname'] . ' ' . $contact['lastname']
+                    : $contact['company'];
+
+                unset($returnAck['cci'][$key]['confidential']);
+            }
+        }
+        return $returnAck;
     }
 }

@@ -32,11 +32,12 @@ use Entity\models\ListInstanceModel;
 use Exception;
 use Folder\models\FolderModel;
 use Group\models\GroupModel;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\MailevaTemplateRepository;
+use MaarchCourrier\ExternalExport\Infrastructure\Maileva\Repository\ShippingRepository;
+use MaarchCourrier\Template\Infrastructure\Repository\TemplateRepository;
 use Note\models\NoteModel;
 use Email\models\EmailModel;
-use Shipping\models\ShippingModel;
 use MessageExchange\models\MessageExchangeModel;
-use AcknowledgementReceipt\models\AcknowledgementReceiptModel;
 use Priority\models\PriorityModel;
 use RegisteredMail\models\IssuingSiteModel;
 use RegisteredMail\models\RegisteredMailModel;
@@ -151,6 +152,10 @@ class ResourceListController
                 $order .= "WHEN {$resId} THEN {$key} ";
             }
             $order .= 'END';
+
+            if (!in_array('template_id', $selectData['select'])) {
+                $selectData['select'][] = 'template_id';
+            }
 
             $resources = ResourceListModel::getOnResource([
                 'select'   => $selectData['select'],
@@ -494,7 +499,7 @@ class ResourceListController
         if (!empty($actions)) {
             $actions = ActionModel::get(
                 [
-                    'select'  => ['id', 'label_action', 'component'],
+                    'select'  => ['id', 'label_action', 'component', 'parameters'],
                     'where'   => ['id in (?)'],
                     'data'    => [$actions],
                     'orderBy' => ["id = {$defaultAction} DESC", 'label_action']
@@ -527,6 +532,7 @@ class ResourceListController
                     }
                 }
                 $actions[$key]['label'] = $action['label_action'];
+                $actions[$key]['parameters'] = json_decode($action['parameters']);
                 unset($actions[$key]['label_action']);
             }
         }
@@ -583,7 +589,10 @@ class ResourceListController
         if (empty($action['component'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Action component does not exist']);
         }
-        if (!array_key_exists($action['component'], ActionMethodController::COMPONENTS_ACTIONS)) {
+        if (
+            !array_key_exists($action['component'], ActionMethodController::COMPONENTS_ACTIONS) &&
+            !array_key_exists($action['component'], ActionMethodController::COMPONENTS_ACTIONS_REQUIRE_ALL_RESOURCES)
+        ) {
             return $response->withStatus(400)->withJson(['errors' => 'Action method does not exist']);
         }
         $action['parameters'] = json_decode($action['parameters'], true);
@@ -627,75 +636,108 @@ class ResourceListController
         $body['data'] = empty($body['data']) ? [] : $body['data'];
         $body['note'] = empty($body['note']) ? [] : $body['note'];
 
-        $method = ActionMethodController::COMPONENTS_ACTIONS[$action['component']];
         $methodResponses = [];
-        foreach ($resourcesForAction as $key => $resId) {
-            if (!empty($actionRequiredFields)) {
-                $requiredFieldsValid = ActionController::checkRequiredFields(
-                    ['resId' => $resId, 'actionRequiredFields' => $actionRequiredFields]
-                );
-                if (!empty($requiredFieldsValid['errors'])) {
-                    if (empty($methodResponses['errors'])) {
-                        $methodResponses['errors'] = [];
-                    }
-                    $methodResponses['errors'] = array_merge(
-                        $methodResponses['errors'],
-                        [$requiredFieldsValid['errors']]
-                    );
-                    continue;
-                }
-            }
-            if (!empty($fillRequiredFields)) {
-                $replaceFieldsData = ActionController::replaceFieldsData(
-                    ['resId' => $resId, 'fillRequiredFields' => $fillRequiredFields]
-                );
-                if (!empty($replaceFieldsData['errors'])) {
-                    if (empty($methodResponses['errors'])) {
-                        $methodResponses['errors'] = [];
-                    }
-                    $methodResponses['errors'] = array_merge(
-                        $methodResponses['errors'],
-                        [$replaceFieldsData['errors']]
-                    );
-                    continue;
-                }
-            }
-            $control = ResourceListController::controlFingerprints(['resId' => $resId]);
-            if (!$control) {
-                if (empty($methodResponses['errors'])) {
-                    $methodResponses['errors'] = [];
-                }
-                $methodResponses['errors'] = array_merge(
-                    $methodResponses['errors'],
-                    ['Fingerprints do not match for resource ' . $resId]
-                );
-                continue;
-            }
+
+        if (
+            in_array(
+                $action['component'],
+                array_keys(ActionMethodController::COMPONENTS_ACTIONS_REQUIRE_ALL_RESOURCES)
+            )
+        ) {
+            $method = ActionMethodController::COMPONENTS_ACTIONS_REQUIRE_ALL_RESOURCES[$action['component']];
 
             if (!empty($method)) {
-                $methodResponse = ActionMethodController::$method(
-                    [
-                        'resId'     => $resId,
-                        'data'      => $body['data'],
-                        'note'      => $body['note'],
-                        'action'    => $action,
-                        'resources' => $resourcesForAction,
-                        'userId'    => $aArgs['userId']
-                    ]
-                );
+                $methodResponse = ActionMethodController::$method([
+                    'data'      => $body['data'],
+                    'note'      => $body['note'],
+                    'action'    => $action,
+                    'resources' => $resourcesForAction,
+                    'userId'    => $aArgs['userId'],
+                    'basketId'  => $aArgs['basketId'],
+                    'groupId'   => $aArgs['groupId']
+                ]);
 
                 if (!empty($methodResponse['errors'])) {
+                    $methodResponses['errors'] = $methodResponse['errors'];
+                    $resourcesForAction = []; // unset all resources
+                }
+                if (!empty($methodResponse['data'])) {
+                    $methodResponses['data'] = $methodResponse['data'];
+                }
+            }
+        } else {
+            $method = ActionMethodController::COMPONENTS_ACTIONS[$action['component']];
+
+            foreach ($resourcesForAction as $key => $resId) {
+                if (!empty($actionRequiredFields)) {
+                    $requiredFieldsValid = ActionController::checkRequiredFields(
+                        ['resId' => $resId, 'actionRequiredFields' => $actionRequiredFields]
+                    );
+                    if (!empty($requiredFieldsValid['errors'])) {
+                        if (empty($methodResponses['errors'])) {
+                            $methodResponses['errors'] = [];
+                        }
+                        $methodResponses['errors'] = array_merge(
+                            $methodResponses['errors'],
+                            [$requiredFieldsValid['errors']]
+                        );
+                        continue;
+                    }
+                }
+                if (!empty($fillRequiredFields)) {
+                    $replaceFieldsData = ActionController::replaceFieldsData(
+                        ['resId' => $resId, 'fillRequiredFields' => $fillRequiredFields]
+                    );
+                    if (!empty($replaceFieldsData['errors'])) {
+                        if (empty($methodResponses['errors'])) {
+                            $methodResponses['errors'] = [];
+                        }
+                        $methodResponses['errors'] = array_merge(
+                            $methodResponses['errors'],
+                            [$replaceFieldsData['errors']]
+                        );
+                        continue;
+                    }
+                }
+                $control = ResourceListController::controlFingerprints(['resId' => $resId]);
+                if (!$control) {
                     if (empty($methodResponses['errors'])) {
                         $methodResponses['errors'] = [];
                     }
-                    $methodResponses['errors'] = array_merge($methodResponses['errors'], $methodResponse['errors']);
-                    unset($resourcesForAction[$key]);
+                    $methodResponses['errors'] = array_merge(
+                        $methodResponses['errors'],
+                        ['Fingerprints do not match for resource ' . $resId]
+                    );
+                    continue;
                 }
-                if (!empty($methodResponse['data'])) {
-                    if (empty($methodResponses['data'])) {
-                        $methodResponses['data'] = [];
+
+                if (!empty($method)) {
+                    $methodResponse = ActionMethodController::$method(
+                        [
+                            'resId'     => $resId,
+                            'data'      => $body['data'],
+                            'note'      => $body['note'],
+                            'action'    => $action,
+                            'resources' => $resourcesForAction,
+                            'userId'    => $aArgs['userId'],
+                            'basketId'  => $aArgs['basketId'],
+                            'groupId'   => $aArgs['groupId']
+                        ]
+                    );
+
+                    if (!empty($methodResponse['errors'])) {
+                        if (empty($methodResponses['errors'])) {
+                            $methodResponses['errors'] = [];
+                        }
+                        $methodResponses['errors'] = array_merge($methodResponses['errors'], $methodResponse['errors']);
+                        unset($resourcesForAction[$key]);
                     }
-                    $methodResponses['data'] = array_merge($methodResponses['data'], $methodResponse['data']);
+                    if (!empty($methodResponse['data'])) {
+                        if (empty($methodResponses['data'])) {
+                            $methodResponses['data'] = [];
+                        }
+                        $methodResponses['data'] = array_merge($methodResponses['data'], $methodResponse['data']);
+                    }
                 }
             }
         }
@@ -947,7 +989,7 @@ class ResourceListController
 
     /**
      * @param array $aArgs
-     * @return array|string[]
+     * @return array
      * @throws Exception
      */
     public static function listControl(array $aArgs): array
@@ -1180,6 +1222,8 @@ class ResourceListController
         ValidatorModel::intVal($args, ['userId']);
         ValidatorModel::boolType($args, ['checkLocked']);
 
+        $templateRepository = new TemplateRepository();
+
         $formattedResources = [];
 
         $resources = $args['resources'];
@@ -1219,13 +1263,7 @@ class ResourceListController
             $formattedResources[$key]['countNotes'] = NoteModel::countByResId(
                 ['resId' => [$resource['res_id']], 'userId' => $args['userId']]
             )[$resource['res_id']];
-            $acknowledgementReceipts = count(
-                AcknowledgementReceiptModel::get([
-                    'select' => [1],
-                    'where'  => ['res_id = ?'],
-                    'data'   => [$resource['res_id']]
-                ])
-            );
+
             $messagesExchange = count(
                 MessageExchangeModel::get([
                     'select' => [1],
@@ -1233,13 +1271,10 @@ class ResourceListController
                     'data'   => [$resource['res_id']]
                 ])
             );
-            $shippings = count(
-                ShippingModel::get([
-                    'select' => [1],
-                    'where'  => ['document_id = ? and document_type = ?'],
-                    'data'   => [$resource['res_id'], 'resource']
-                ])
-            );
+
+            $shippingRepository = new ShippingRepository(new MailevaTemplateRepository());
+            $shippings = count($shippingRepository->getMailevaShippingInfoByResId($resource['res_id']));
+
             $emails = count(
                 EmailModel::get([
                     'select' => [1],
@@ -1247,7 +1282,7 @@ class ResourceListController
                     'data'   => [$resource['res_id'], $args['userId']],
                 ])
             );
-            $formattedResources[$key]['countSentResources'] = $acknowledgementReceipts + $messagesExchange +
+            $formattedResources[$key]['countSentResources'] = $messagesExchange +
                 $shippings + $emails;
 
             if (!empty($args['checkLocked'])) {
@@ -1265,6 +1300,12 @@ class ResourceListController
                     );
                 }
                 $formattedResources[$key]['isLocked'] = $isLocked;
+            }
+
+            if (!empty($resource['template_id'])) {
+                $formattedResources[$key]['template'] = $templateRepository->getById($resource['template_id']);
+            } else {
+                $formattedResources[$key]['template'] = null;
             }
 
             if (isset($args['listDisplay'])) {

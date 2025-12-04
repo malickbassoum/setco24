@@ -36,8 +36,10 @@ use SrcCore\models\CoreConfigModel;
 use stdClass;
 use User\models\UserModel;
 
-// phpcs:ignore
+// phpcs:disable
 require_once 'modules/export_seda/Controllers/ReceiveMessage.php';
+
+// phpcs:enable
 
 class ReceiveMessageExchangeController
 {
@@ -106,15 +108,13 @@ class ReceiveMessageExchangeController
         if (!empty($resLetterboxReturn['errors'])) {
             return $response->withStatus(400)->withJson(["errors" => $resLetterboxReturn['errors']]);
         }
+        $resLetterboxReturn = (int)$resLetterboxReturn['resId'];
 
         self::$aComments[] = '[' . date("d/m/Y H:i:s") . '] Message enregistré';
         /************** NOTES *****************/
-        $notesReturn = self::saveNotes(
+        self::saveNotes(
             ["dataObject" => $sDataObject, "resId" => $resLetterboxReturn, "userId" => $GLOBALS['id']]
         );
-        if (!empty($notesReturn['errors'])) {
-            return $response->withStatus(400)->withJson(["errors" => $notesReturn['errors']]);
-        }
         /************** RES ATTACHMENT *****************/
         $resAttachmentReturn = self::saveResAttachment(
             ["dataObject" => $sDataObject, "resId" => $resLetterboxReturn, "defaultConfig" => $aDefaultConfig]
@@ -280,6 +280,7 @@ class ReceiveMessageExchangeController
         $archivalAgency = $dataObject->ArchivalAgency;
         $destination = EntityModel::getByBusinessId(['businessId' => $archivalAgency->Identifier->value]);
         $Communication = $archivalAgency->OrganizationDescriptiveMetadata->Contact[0]->Communication;
+        $destUser = [];
 
         foreach ($Communication as $value) {
             if ($value->Channel == 'email') {
@@ -346,18 +347,22 @@ class ReceiveMessageExchangeController
             );
         }
 
-        return $storeResource['resId'];
+        return $storeResource;
     }
 
     /**
      * @param array $aArgs
      * @return array
+     * @throws Exception
      */
     protected static function saveContact(array $aArgs = []): array
     {
         $dataObject = $aArgs['dataObject'];
         $transferringAgency = $dataObject->TransferringAgency;
         $transferringAgencyMetadata = $transferringAgency->OrganizationDescriptiveMetadata;
+
+        $whereAlreadyExist = '';
+        $aCommunicationMeans = [];
 
         if (strrpos($transferringAgencyMetadata->Communication[0]->value, "/rest/") !== false) {
             $contactCommunicationValue = substr(
@@ -449,10 +454,10 @@ class ReceiveMessageExchangeController
 
     /**
      * @param array $aArgs
-     * @return int|mixed|string[]
+     * @return array|int
      * @throws Exception
      */
-    protected static function saveResAttachment(array $aArgs = []): mixed
+    protected static function saveResAttachment(array $aArgs = []): array|int
     {
         $dataObject = $aArgs['dataObject'];
         $resIdMaster = $aArgs['resId'];
@@ -464,6 +469,8 @@ class ReceiveMessageExchangeController
         // First one is the main document. Already added
         unset($attachments[0]);
         $countAttachment = 0;
+        $storeAttachmentResult = [];
+
         if (!empty($attachments)) {
             foreach ($attachments as $value) {
                 $attachmentContent = $value->Content;
@@ -496,17 +503,18 @@ class ReceiveMessageExchangeController
                     'type'        => $defaultConfig['attachment_type']
                 ];
 
-                $resId = StoreController::storeAttachment($allDatas);
+                $storeAttachmentResult = StoreController::storeAttachment($allDatas);
                 ConvertPdfController::convert([
-                    'resId'  => $resId,
+                    'resId'  => $storeAttachmentResult,
                     'collId' => 'attachments_coll'
                 ]);
                 $countAttachment++;
             }
         }
+
         self::$aComments[] = '[' . date("d/m/Y H:i:s") . '] ' .
             $countAttachment . ' attachement(s) enregistré(s)';
-        return $resId;
+        return $storeAttachmentResult;
     }
 
     /**
@@ -529,6 +537,7 @@ class ReceiveMessageExchangeController
     /**
      * @param array $aArgs
      * @return array|Exception[]|string[]
+     * @throws Exception
      */
     protected function sendAcknowledgement(array $aArgs = []): array
     {
@@ -588,6 +597,7 @@ class ReceiveMessageExchangeController
     /**
      * @param array $aArgs
      * @return void
+     * @throws Exception
      */
     protected function sendReply(array $aArgs = []): void
     {
@@ -709,10 +719,10 @@ class ReceiveMessageExchangeController
     }
 
     /**
-     * @param $str
+     * @param string $str
      * @return void
      */
-    protected function addComment($str): void
+    protected function addComment(string $str): void
     {
         $comment = new stdClass();
         $comment->value = $str;

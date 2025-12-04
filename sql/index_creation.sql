@@ -52,6 +52,7 @@ CREATE INDEX entity_folder_import_idx ON entities (folder_import);
 -- folders
 CREATE INDEX user_id_folders_idx ON folders (user_id);
 CREATE INDEX parent_id_idx ON folders (parent_id);
+
 -- resources_folders
 CREATE INDEX folder_id_idx ON resources_folders (folder_id);
 CREATE INDEX res_id_folders_idx ON resources_folders (res_id);
@@ -81,3 +82,6 @@ CREATE INDEX user_id_res_mark_as_read_idx ON res_mark_as_read (user_id);
 
 -- resource_contacts
 CREATE INDEX resource_contacts_res_id_idx ON resource_contacts (res_id);
+
+--note_entities
+CREATE INDEX note_entities_note_id_idx ON note_entities (note_id);

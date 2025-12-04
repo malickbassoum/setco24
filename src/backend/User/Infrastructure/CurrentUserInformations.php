@@ -14,19 +14,32 @@
 
 namespace MaarchCourrier\User\Infrastructure;
 
+use Exception;
 use MaarchCourrier\Core\Domain\User\Port\CurrentUserInterface;
+use MaarchCourrier\Core\Domain\User\Port\UserInterface;
 use MaarchCourrier\User\Domain\User;
 use SrcCore\controllers\AuthenticationController;
 use SrcCore\controllers\CoreController;
+use User\models\UserModel;
 
 class CurrentUserInformations implements CurrentUserInterface
 {
-    public function getCurrentUser(): User
+    /**
+     * @throws Exception
+     */
+    public function getCurrentUser(): UserInterface
     {
+        $user = UserModel::getById(['id' => $GLOBALS['id']]);
         return User::createFromArray([
-            'id' => $GLOBALS['id']
+            'id'        => $GLOBALS['id'],
+            'login'     => $user['user_id'],
+            'firstname' => $user['firstname'],
+            'lastname'  => $user['lastname'],
+            'mail'      => $user['mail'],
+            'phone'     => $user['phone']
         ]);
     }
+
     public function getCurrentUserId(): int
     {
         return $GLOBALS['id'];
@@ -45,11 +58,17 @@ class CurrentUserInformations implements CurrentUserInterface
         return $GLOBALS['token'];
     }
 
+    /**
+     * @throws Exception
+     */
     public function generateNewToken(): string
     {
         return AuthenticationController::getJWT();
     }
 
+    /**
+     * @throws Exception
+     */
     public function setCurrentUser(int $userId): void
     {
         CoreController::setGlobals(['userId' => $userId]);

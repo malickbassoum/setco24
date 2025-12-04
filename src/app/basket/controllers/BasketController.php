@@ -354,9 +354,10 @@ class BasketController
             $redirects = [];
             if (!empty($actionIds)) {
                 $redirects = GroupBasketRedirectModel::get([
-                    'select' => ['entity_id', 'action_id', 'keyword', 'redirect_mode'],
-                    'where'  => ['basket_id = ?', 'group_id = ?', 'action_id in (?)'],
-                    'data'   => [$aArgs['id'], $group['group_id'], $actionIds]
+                    'select'  => ['entity_id', 'action_id', 'keyword', 'redirect_mode'],
+                    'where'   => ['basket_id = ?', 'group_id = ?', 'action_id in (?)'],
+                    'data'    => [$aArgs['id'], $group['group_id'], $actionIds],
+                    'orderBy' => ['system_id']
                 ]);
             }
             foreach ($actions as $actionKey => $action) {
@@ -468,8 +469,8 @@ class BasketController
             ];
         } elseif ($body['list_event'] == 'signatureBookAction') {
             $listEventData = [
-                'canUpdateDocuments'    => !empty($body['list_event_data']['canUpdateDocuments']),
-                'actions'               => $body['list_event_data']['actions'] ?? []
+                'canUpdateDocuments' => !empty($body['list_event_data']['canUpdateDocuments']),
+                'actions'            => $body['list_event_data']['actions'] ?? []
             ];
         }
 
@@ -664,6 +665,7 @@ class BasketController
                 ]);
             }
         }
+
         $data['list_display'] = json_encode($data['list_display']);
         if (($data['list_event'] ?? null) == 'processDocument') {
             $listEventData = [
@@ -674,9 +676,10 @@ class BasketController
             ];
         } elseif (($data['list_event'] ?? null) == 'signatureBookAction') {
             $listEventData = [
+                'canAddAttachments'  => !empty($data['list_event_data']['canAddAttachments']),
                 'canUpdateDocuments' => !empty($data['list_event_data']['canUpdateDocuments']),
                 'goToNextDocument'   => !empty($data['list_event_data']['goToNextDocument']),
-                'actions'            => $data['list_event_data']['actions']
+                'actions'            => $data['list_event_data']['actions'] ?? []
             ];
         }
 

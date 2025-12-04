@@ -8,6 +8,7 @@ import { NotificationService } from '@service/notification/notification.service'
 import { SessionStorageService } from '@service/session-storage.service';
 import { of } from 'rxjs';
 import { catchError, finalize, tap } from 'rxjs/operators';
+import { DatasActionSendInterface } from "@models/actions.model";
 
 @Component({
     selector: 'app-check-acknowledgment-record-management',
@@ -32,7 +33,7 @@ export class CheckAcknowledgmentRecordManagementComponent implements OnInit {
         public http: HttpClient,
         private notify: NotificationService,
         public dialogRef: MatDialogRef<CheckAcknowledgmentRecordManagementComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public data: DatasActionSendInterface,
         public functions: FunctionsService,
         private sessionStorage: SessionStorageService
     ) { }
