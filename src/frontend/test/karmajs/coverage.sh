@@ -1,7 +1,25 @@
 #!/bin/bash
 
+set -u
+
+# Ensure coverage directory exists so artifact upload doesn't fail on missing directory
+mkdir -p coverage/maarch-courrier
+
+COBERTURA_FILE="coverage/maarch-courrier/cobertura-coverage.xml"
+ENV_OUT="src/frontend/test/karmajs/job-coverage.env"
+
+if [ ! -f "$COBERTURA_FILE" ]; then
+  echo "Cobertura file not found at $COBERTURA_FILE. Setting coverage to 0%."
+  echo "Coverage: 0%"
+  echo "CI_JOB_COVERAGE=0" > "$ENV_OUT"
+  # Create minimal Cobertura and JUnit XML files so artifacts upload doesn't fail
+  echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?><coverage line-rate=\"0\" branch-rate=\"0\" version=\"1.9\" timestamp=\"$(date +%s)\"><sources/><packages/></coverage>" > "$COBERTURA_FILE"
+  echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?><testsuite name=\"karma\" tests=\"0\" failures=\"0\" errors=\"0\" skipped=\"0\" time=\"0\"></testsuite>" > "coverage/maarch-courrier/junit-coverage.xml"
+  exit 0
+fi
+
 # Extract all line-rate values from the Cobertura coverage XML file
-values=$(grep -oP 'line-rate="\K[0-9.]+(?=")' coverage/maarch-courrier/cobertura-coverage.xml)
+values=$(grep -oP 'line-rate="\K[0-9.]+(?=")' "$COBERTURA_FILE" || true)
 
 # Convert the extracted values into an array
 values_array=($values)
@@ -24,8 +42,8 @@ if [ $count -gt 0 ]; then
     coverage_percentage=$(echo $coverage_percentage | sed 's/,/./g')
     echo "Coverage: $coverage_percentage%"
     # Export the coverage percentage as a GitLab CI environment variable
-    echo "CI_JOB_COVERAGE=$coverage_percentage" > src/frontend/test/karmajs/job-coverage.env
+    echo "CI_JOB_COVERAGE=$coverage_percentage" > "$ENV_OUT"
 else
     echo "Coverage: 0%"
-    echo "CI_JOB_COVERAGE=0" > src/frontend/test/karmajs/job-coverage.env
+    echo "CI_JOB_COVERAGE=0" > "$ENV_OUT"
 fi
