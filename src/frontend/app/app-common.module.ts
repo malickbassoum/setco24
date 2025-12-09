@@ -12,22 +12,26 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { AppServiceModule } from './app-service.module';
 import { NotificationModule } from '@service/notification/notification.module';
 
-import { MaarchTreeComponent } from '../plugins/tree/maarch-tree.component';
-import { MaarchFlatTreeComponent } from '../plugins/tree/maarch-flat-tree.component';
-import { AutocompleteListComponent } from '../plugins/autocomplete-list/autocomplete-list.component';
-import { MessageBoxComponent } from '../plugins/messageBox/message-box.component';
+import { MaarchTreeComponent } from '@plugins/tree/maarch-tree.component';
+import { MaarchFlatTreeComponent } from '@plugins/tree/maarch-flat-tree.component';
+import { AutocompleteListComponent } from '@plugins/autocomplete-list/autocomplete-list.component';
+import { MessageBoxComponent } from '@plugins/messageBox/message-box.component';
 
 /* FRONT IMPORTS*/
 import { AppMaterialModule } from './app-material.module';
 
-import { SmdFabSpeedDialComponent, SmdFabSpeedDialTriggerComponent, SmdFabSpeedDialActionsComponent } from '../plugins/fab-speed-dial';
+import {
+    SmdFabSpeedDialActionsComponent,
+    SmdFabSpeedDialComponent,
+    SmdFabSpeedDialTriggerComponent
+} from '../plugins/fab-speed-dial';
 
 /* MENU COMPONENT*/
 import { HeaderRightComponent } from './header/header-right.component';
 import { HeaderLeftComponent } from './header/header-left.component';
 import { HeaderPanelComponent } from './header/header-panel.component';
 import { MenuNavComponent } from './menu/menu-nav.component';
-import { MenuShortcutComponent, IndexingGroupModalComponent } from './menu/menu-shortcut.component';
+import { IndexingGroupModalComponent, MenuShortcutComponent } from './menu/menu-shortcut.component';
 
 import { BasketHomeComponent } from './basket/basket-home.component';
 
@@ -37,8 +41,12 @@ import { FieldListComponent } from './indexation/field-list/field-list.component
 import { IndexingFormComponent } from './indexation/indexing-form/indexing-form.component';
 import { TagInputComponent } from './tag/indexing/tag-input.component';
 import { FolderInputComponent } from '../app/folder/indexing/folder-input.component';
-import { IssuingSiteInputComponent } from '../app/administration/registered-mail/issuing-site/indexing/issuing-site-input.component';
-import { RegisteredMailRecipientInputComponent } from '../app/administration/registered-mail/indexing/recipient-input.component';
+import {
+    IssuingSiteInputComponent
+} from '../app/administration/registered-mail/issuing-site/indexing/issuing-site-input.component';
+import {
+    RegisteredMailRecipientInputComponent
+} from '../app/administration/registered-mail/indexing/recipient-input.component';
 
 /* MODAL*/
 import { AlertComponent } from '../plugins/modal/alert.component';
@@ -52,7 +60,9 @@ import { NoteEditorComponent } from './notes/note-editor.component';
 
 import { PluginAutocompleteComponent } from '../plugins/autocomplete/autocomplete.component';
 import { PluginSelectSearchComponent } from '../plugins/select-search/select-search.component';
-import { PluginSelectAutocompleteSearchComponent } from '../plugins/select-autocomplete-search/plugin-select-autocomplete-search.component';
+import {
+    PluginSelectAutocompleteSearchComponent
+} from '../plugins/select-autocomplete-search/plugin-select-autocomplete-search.component';
 
 import { DragDropDirective } from '../app/viewer/upload-file-dnd.directive';
 import { AddressBanAutocompleteComponent } from './contact/ban-autocomplete/address-ban-autocomplete.component';
@@ -72,10 +82,16 @@ import { ContactResourceComponent } from './contact/contact-resource/contact-res
 import { ContactDetailComponent } from './contact/contact-detail/contact-detail.component';
 import { ContactsGroupFormComponent } from './administration/contact/group/form/contacts-group-form.component';
 import { ContactsGroupsListComponent } from './administration/contact/group/list/contacts-groups-list.component';
-import { ContactsGroupFormModalComponent } from './administration/contact/group/form/modal/contacts-group-form-modal.component';
-import { ContactsGroupMergeModalComponent } from './administration/contact/group/list/merge-modal/contacts-group-merge-modal.component';
+import {
+    ContactsGroupFormModalComponent
+} from './administration/contact/group/form/modal/contacts-group-form-modal.component';
+import {
+    ContactsGroupMergeModalComponent
+} from './administration/contact/group/list/merge-modal/contacts-group-merge-modal.component';
 import { ContactsFormModalComponent } from './administration/contact/page/form/modal/contacts-form-modal.component';
-import { InputCorrespondentGroupComponent } from './administration/contact/group/inputCorrespondent/input-correspondent-group.component';
+import {
+    InputCorrespondentGroupComponent
+} from './administration/contact/group/inputCorrespondent/input-correspondent-group.component';
 
 
 import { AttachmentsListComponent } from './attachments/attachments-list.component';
@@ -87,8 +103,10 @@ import { LinkedResourceListComponent } from './linkedResource/linked-resource-li
 
 import { RegisteredMailImportComponent } from '@appRoot/registeredMail/import/registered-mail-import.component';
 import { CriteriaToolComponent } from '@appRoot/search/criteria-tool/criteria-tool.component';
-import { ColorGithubModule } from 'ngx-color/github';
-import { MailSignaturesAdministrationComponent } from './administration/organizationEmailSignatures/mailSignatures/mail-signatures-administration.component';
+import { ColorPickerModule } from 'ngx-color-picker';
+import {
+    MailSignaturesAdministrationComponent
+} from './administration/organizationEmailSignatures/mailSignatures/mail-signatures-administration.component';
 import { SelectPageComponent } from '@plugins/list/select-page/select-page.component';
 import { MailEditorComponent } from '@plugins/mail-editor/mail-editor.component';
 import { SelectWithFilterComponent } from '@plugins/select-with-filter/select-with-filter.component';
@@ -112,7 +130,7 @@ import { ProfileHistoryComponent } from "@appRoot/profile/history/history.compon
         AppServiceModule,
         NotificationModule,
         TranslateModule,
-        ColorGithubModule,
+        ColorPickerModule,
         NgScrollbarModule,
     ],
     declarations: [
@@ -230,7 +248,6 @@ import { ProfileHistoryComponent } from "@appRoot/profile/history/history.compon
         CriteriaToolComponent,
         InputCorrespondentGroupComponent,
         MessageBoxComponent,
-        ColorGithubModule,
         MailSignaturesAdministrationComponent,
         SelectPageComponent,
         SetPageComponent,
@@ -240,8 +257,10 @@ import { ProfileHistoryComponent } from "@appRoot/profile/history/history.compon
         TranslateModule,
         NgScrollbarModule,
         ScrollableDirective,
-        ProfileHistoryComponent
+        ProfileHistoryComponent,
+        ColorPickerModule
     ],
     providers: []
 })
-export class SharedModule {}
+export class SharedModule {
+}
