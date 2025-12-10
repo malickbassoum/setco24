@@ -769,7 +769,12 @@ class ContactController
             return $response->withStatus(400)->withJson(['errors' => 'Route id is not an integer']);
         }
 
-        $contact = ContactModel::getById(['id' => $args['id'], 'select' => ['lastname', 'firstname', 'company']]);
+        $contact = ContactModel::getById(
+            [
+                'id'     => $args['id'],
+                'select' => ['lastname', 'firstname', 'company', 'lad_indexation']
+            ]
+        );
         if (empty($contact)) {
             return $response->withStatus(400)->withJson(['errors' => 'Contact does not exist']);
         }
@@ -848,7 +853,9 @@ class ContactController
             'data'  => [$args['id']]
         ]);
 
-        $this->deleteContactInLadIndex($args['id']);
+        if ($contact['lad_indexation']) {
+            $this->deleteContactInLadIndex($args['id']);
+        }
 
         ContactModel::delete([
             'where' => ['id = ?'],
@@ -2887,16 +2894,16 @@ class ContactController
                         Zend_Search_Lucene_Analysis_Analyzer::setDefault(
                             new Zend_Search_Lucene_Analysis_Analyzer_Common_Utf8Num_CaseInsensitive()
                         );
+
+                        $term = new Zend_Search_Lucene_Index_Term($contactId, 'Idx');
+                        $terms = $index->termDocs($term);
+                        foreach ($terms as $value) {
+                            $index->delete($value);
+                        }
+                        $index->optimize();
                     } catch (Exception $e) {
                         echo $e->getMessage();
                     }
-
-                    $term = new Zend_Search_Lucene_Index_Term($contactId, 'Idx');
-                    $terms = $index->termDocs($term);
-                    foreach ($terms as $value) {
-                        $index->delete($value);
-                    }
-                    $index->optimize();
                 }
             }
         }
