@@ -248,6 +248,7 @@ export class AuthService {
                     externalId: data.external_id,
                     nbResourcesFollowed: data.nbFollowedResources,
                 };
+                this.headerService.nbResourcesFollowed = data.nbFollowedResources;
 
                 return data.privileges[0] === 'ALL_PRIVILEGES'
                     ? from(this.privilegeService.getAllPrivileges(!data.lockAdvancedPrivileges, this.authMode, data.groups)).pipe(
