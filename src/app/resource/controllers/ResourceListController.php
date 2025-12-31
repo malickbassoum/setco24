@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -429,40 +429,40 @@ class ResourceListController
             $orderDir = $orderParts[1] ?? 'ASC';
 
             $sortConfigs = [
-                'dest_user' => [
+                'dest_user'          => [
                     'order' => '(us.lastname, us.firstname)',
                     'table' => '(SELECT firstname, lastname, id from users) AS us',
-                    'join' => 'us.id = res_view_letterbox.dest_user'
+                    'join'  => 'us.id = res_view_letterbox.dest_user'
                 ],
-                'category_id' => [
+                'category_id'        => [
                     'order' => 'indexing_models.label',
                     'table' => 'indexing_models',
-                    'join' => 'res_view_letterbox.category_id = indexing_models.category'
+                    'join'  => 'res_view_letterbox.category_id = indexing_models.category'
                 ],
-                'creation_date' => ['order' => 'creation_date'],
+                'creation_date'      => ['order' => 'creation_date'],
                 'process_limit_date' => ['order' => 'process_limit_date'],
-                'entity_label' => [
+                'entity_label'       => [
                     'order' => 'entities.entity_label',
                     'table' => 'entities',
-                    'join' => 'res_view_letterbox.destination = entities.entity_id'
+                    'join'  => 'res_view_letterbox.destination = entities.entity_id'
                 ],
-                'res_id' => ['order' => 'res_id'],
-                'alt_identifier' => ['order' => 'order_alphanum(alt_identifier)'],
-                'subject' => ['order' => 'lower(subject)'],
-                'priority' => [
+                'res_id'             => ['order' => 'res_id'],
+                'alt_identifier'     => ['order' => 'order_alphanum(alt_identifier)'],
+                'subject'            => ['order' => 'lower(subject)'],
+                'priority'           => [
                     'order' => 'priorities.order',
                     'table' => 'priorities',
-                    'join' => 'res_view_letterbox.priority = priorities.id'
+                    'join'  => 'res_view_letterbox.priority = priorities.id'
                 ],
-                'status' => [
+                'status'             => [
                     'order' => 'status.label_status',
                     'table' => 'status',
-                    'join' => 'res_view_letterbox.status = status.id'
+                    'join'  => 'res_view_letterbox.status = status.id'
                 ],
-                'type_label' => [
+                'type_label'         => [
                     'order' => 'doctypes.description',
                     'table' => 'doctypes',
-                    'join' => 'res_view_letterbox.type_id = doctypes.type_id'
+                    'join'  => 'res_view_letterbox.type_id = doctypes.type_id'
                 ],
             ];
 
