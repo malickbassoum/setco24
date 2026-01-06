@@ -37,7 +37,9 @@ use Firebase\JWT\Key;
 use Group\controllers\PrivilegeController;
 use Group\models\GroupModel;
 use History\controllers\HistoryController;
+use MaarchCourrier\Basket\Infrastructure\Repository\RedirectBasketRepository;
 use MaarchCourrier\Core\Domain\Problem\Problem;
+use MaarchCourrier\Core\Infrastructure\Database\DatabaseService;
 use MaarchCourrier\Core\Infrastructure\Environment;
 use MaarchCourrier\Group\Domain\Group;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\AddUserToAGroupInSignatoryBookFactory;
@@ -46,7 +48,9 @@ use MaarchCourrier\SignatureBook\Infrastructure\Factory\DeleteUserInSignatoryBoo
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\DeleteUserToAGroupInSignatoryBookFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\AddSubstituteInSignatoryBookFactory;
 use MaarchCourrier\SignatureBook\Infrastructure\Factory\User\DeleteSubstituteInSignatoryBookFactory;
+use MaarchCourrier\User\Application\DeleteSignatorySubstitute;
 use MaarchCourrier\User\Domain\User;
+use MaarchCourrier\User\Infrastructure\CurrentUserInformations;
 use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Notification\controllers\NotificationsEventsController;
 use Parameter\models\ParameterModel;
@@ -937,6 +941,21 @@ class UserController
         $env = new Environment();
         $externalId = json_decode($user['external_id'], true);
         if ($env->isNewInternalParapheurEnabled()) {
+            $userRepository = new UserRepository();
+            $ownersIdSubstitute = $userRepository->getOwnerIdsBySignatorySubstituteId($args['id']);
+            if (!empty($ownersIdSubstitute)) {
+                $deleteSignatorySubstituteAndSynchro = (new DeleteSignatorySubstitute(
+                    $userRepository,
+                    new CurrentUserInformations(),
+                    new RedirectBasketRepository(),
+                    new DeleteSubstituteInSignatoryBookFactory(),
+                    new DatabaseService()
+                ));
+                foreach ($ownersIdSubstitute as $ownerIdSubstitute) {
+                    $deleteSignatorySubstituteAndSynchro->execute($ownerIdSubstitute, $args['id'], true);
+                }
+            }
+
             if ($externalId['internalParapheur'] !== null) {
                 $userDel = (new User())
                     ->setExternalId($externalId);

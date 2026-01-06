@@ -49,7 +49,8 @@ class DeleteSignatorySubstitute
      */
     public function execute(
         int $ownerSignatoryId,
-        int $signatorySubstituteId
+        int $signatorySubstituteId,
+        bool $skipCheckCurrentUser = false
     ): void {
         $ownerSignatory = $this->userRepository->getUserById($ownerSignatoryId);
         if (empty($ownerSignatory)) {
@@ -61,7 +62,7 @@ class DeleteSignatorySubstitute
             throw new UserDoesNotExistProblem($signatorySubstituteId);
         }
 
-        if ($this->currentUserInformations->getCurrentUserId() !== $ownerSignatory->getId()) {
+        if ($this->currentUserInformations->getCurrentUserId() !== $ownerSignatory->getId() && !$skipCheckCurrentUser) {
             throw new NotCurrentUserProblem();
         }
 

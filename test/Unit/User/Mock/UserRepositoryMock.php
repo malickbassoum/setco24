@@ -175,6 +175,12 @@ class UserRepositoryMock implements UserRepositoryInterface
         $this->signatorySubstituteRemoved = true;
     }
 
+    public function getOwnerIdsBySignatorySubstituteId(int $substituteId): array
+    {
+        return [1];
+    }
+
+
     public function getSuperAdmin(): UserInterface
     {
         return User::createFromArray([
