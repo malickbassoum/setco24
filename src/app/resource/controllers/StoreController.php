@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -612,10 +612,11 @@ class StoreController
 
         $relation = 1;
         $templateId = $args['templateId'] ?? null;
+        $signaturePositions = $args['signature_positions'] ?? [];
         if (!empty($args['originId'])) {
             $relations = AttachmentModel::get(
                 [
-                    'select'  => ['relation', 'in_signature_book', 'template_id'],
+                    'select'  => ['relation', 'in_signature_book', 'template_id', 'signature_positions'],
                     'where'   => ['(origin_id = ? or res_id = ?)'],
                     'data'    => [$args['originId'], $args['originId']],
                     'orderBy' => ['relation DESC'],
@@ -637,6 +638,10 @@ class StoreController
                 $templateId = $relations[0]['template_id'];
             } elseif (!empty($queryParams) && $queryParams['withTemplate'] === 'false') {
                 $templateId = null;
+            }
+
+            if (empty($signaturePositions)) {
+                $signaturePositions = json_decode($relations[0]['signature_positions'], true);
             }
         }
 
@@ -673,7 +678,7 @@ class StoreController
                 ? $args['signatory_user_serial_id']
                 : null,
             'template_id'              => $templateId,
-            'signature_positions'      => json_encode($args['signature_positions'] ?? []),
+            'signature_positions'      => json_encode($signaturePositions),
             'is_annotated'             => ($args['is_annotated'] ?? false) ? 'true' : 'false'
         ];
     }
