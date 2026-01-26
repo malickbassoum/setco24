@@ -87,6 +87,18 @@ class DeleteSignatorySubstituteTest extends TestCase
         $this->deleteSignatorySubstitute->execute(1,2);
     }
 
+    public function testCanDeleteSubstituteIfOwnerIsDifferentThanCurrentUserAndSkipCheckingIsSet(): void
+    {
+        $this->currentUserInformations->userId = 100;
+        $this->userRepository->signatorySubstitutes = '[2]';
+        $this->userRepository->doesInternalParapheurExist = true;
+
+        $this->deleteSignatorySubstitute->execute(1,2, true);
+        $this->assertTrue($this->userRepository->signatorySubstituteRemoved);
+        $this->assertTrue($this->maarchParapheurUserServiceMock->substituteDeleted);
+        $this->assertTrue($this->databaseService->commitTransactionCalled);
+    }
+
     public function testCannotDeleteSubstituteIfSubstituteUserNotInSignatorySubstituteUserOfOwner(): void
     {
         $this->userRepository->signatorySubstitutes = '[]';

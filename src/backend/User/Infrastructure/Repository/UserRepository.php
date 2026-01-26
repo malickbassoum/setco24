@@ -187,6 +187,23 @@ class UserRepository implements UserRepositoryInterface
     }
 
     /**
+     * @param int $substituteId
+     * @return array
+     * @throws Exception
+     */
+    public function getOwnerIdsBySignatorySubstituteId(int $substituteId): array
+    {
+        $usersDB = UserModel::get([
+            'select' => ['id'],
+            'where'  => ["? IN (SELECT jsonb_array_elements_text(signature_substitutes))"],
+            'data'   => [(string)$substituteId]
+        ]);
+
+        return array_column($usersDB, 'id');
+    }
+
+
+    /**
      * @return UserInterface
      * @throws Exception
      */
