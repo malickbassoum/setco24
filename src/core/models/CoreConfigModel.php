@@ -65,8 +65,10 @@ class CoreConfigModel
             if (!empty($configPath) && $configPath == $path) {
                 self::$customId = $value['id'];
                 return self::$customId;
-            } elseif (!empty($configUri) &&
-                ($configUri == $_SERVER['HTTP_HOST'] || $configUri == $_SERVER['SERVER_ADDR'])) {
+            } elseif (
+                !empty($configUri) &&
+                ($configUri == $_SERVER['HTTP_HOST'] || $configUri == $_SERVER['SERVER_ADDR'])
+            ) {
                 self::$customId = $value['id'];
                 return self::$customId;
             }
