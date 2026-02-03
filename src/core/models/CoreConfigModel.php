@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -52,10 +52,20 @@ class CoreConfigModel
         $jsonFile = file_get_contents('custom/custom.json');
         $jsonFile = json_decode($jsonFile, true);
         foreach ($jsonFile as $value) {
-            if (!empty($value['path']) && $value['path'] == $path) {
+            $configPath = $value['path'] ?? null;
+            $configUri = $value['uri'] ?? null;
+
+            // Strictness rule application:
+            // We ignore the configuration if BOTH Path and Uri are set (ambiguity),
+            // or if NEITHER of them is set.
+            if ((!empty($configPath) && !empty($configUri)) || (empty($configPath) && empty($configUri))) {
+                continue;
+            }
+
+            if (!empty($configPath) && $configPath == $path) {
                 self::$customId = $value['id'];
                 return self::$customId;
-            } elseif ($value['uri'] == $_SERVER['HTTP_HOST'] || $value['uri'] == $_SERVER['SERVER_ADDR']) {
+            } elseif (!empty($configUri) && ($configUri == $_SERVER['HTTP_HOST'] || $configUri == $_SERVER['SERVER_ADDR'])) {
                 self::$customId = $value['id'];
                 return self::$customId;
             }

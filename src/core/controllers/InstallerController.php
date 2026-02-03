@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  */
 
@@ -400,11 +400,15 @@ class InstallerController
         }
 
         $customFile = CoreConfigModel::getJsonLoaded(['path' => 'custom/custom.json']);
-        $customFile[] = [
+
+        $newCustomEntry = [
             'id'   => $body['customId'],
             'uri'  => null,
             'path' => $body['customId']
         ];
+
+        array_unshift($customFile, $newCustomEntry);
+
         $fp = fopen('custom/custom.json', 'w');
         fwrite($fp, json_encode($customFile, JSON_PRETTY_PRINT));
         fclose($fp);
