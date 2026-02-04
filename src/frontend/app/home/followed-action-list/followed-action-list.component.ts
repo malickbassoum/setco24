@@ -69,8 +69,9 @@ export class FollowedActionListComponent {
         // Adjust the menu anchor position
         this.contextMenuPosition.x = x + 'px';
         this.contextMenuPosition.y = y + 'px';
+
         this.currentResource = row;
-        this.contextMenuTitle = row.chrono.replace('<span class=\'highlightResult\'>', '').replace('</span>', '');
+        this.contextMenuTitle = row.chrono;
         this.contextResId = row.resId;
 
         this.folderList = row.folders !== undefined ? row.folders : [];
