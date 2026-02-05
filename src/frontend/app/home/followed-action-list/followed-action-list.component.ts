@@ -71,7 +71,7 @@ export class FollowedActionListComponent {
         this.contextMenuPosition.y = y + 'px';
 
         this.currentResource = row;
-        this.contextMenuTitle = row.chrono;
+        this.contextMenuTitle = this.stripHtml(row.chrono);
         this.contextResId = row.resId;
 
         this.folderList = row.folders !== undefined ? row.folders : [];
@@ -186,4 +186,9 @@ export class FollowedActionListComponent {
         this.isSelectedFreeze = this.currentResource.retentionFrozen;
         this.isSelectedBinding = this.currentResource.binding;
     }
+
+    stripHtml(value: string): string {
+        return value.replace(/<[^>]*>/g, '');
+    }
+
 }
