@@ -19,10 +19,12 @@ use MaarchCourrier\DocumentStorage\Domain\Port\PdfFileNormalizationServiceInterf
 use SetaPDF_Core_Document;
 use SetaPDF_Core_Document_Page_Contents;
 use SetaPDF_Core_Reader_String;
+use SetaPDF_Core_Writer_String;
 use SetaPDF_Core_Type_Array;
 use SetaPDF_Core_Type_IndirectObject;
 use SetaPDF_Core_Type_IndirectReference;
 use SetaPDF_Core_Type_Stream;
+use SetaPDF_FormFiller;
 use SrcCore\models\CoreConfigModel;
 use setasign\Fpdi\Tcpdf\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
@@ -280,8 +282,62 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
         return ($el instanceof SetaPDF_Core_Type_Stream) ? $el : null;
     }
 
+    private function pdfHasForm(string $pdfBytes): bool
+    {
+        $libPath = CoreConfigModel::getSetaPdfFormFillerLibrary();
+        if (!file_exists($libPath)) {
+            return false;
+        }
+        require_once($libPath);
+
+        $reader = new SetaPDF_Core_Reader_String($pdfBytes);
+        $doc = SetaPDF_Core_Document::load($reader);
+
+        $acroForm = $doc->getCatalog()->getAcroForm();
+
+        if ($acroForm === null) {
+            return false;
+        }
+
+        $fields = $acroForm->getFieldsArray();
+
+        if (!$fields) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private function flattenForm(string $pdfBytes): string
+    {
+        $libPath = CoreConfigModel::getSetaPdfFormFillerLibrary();
+        if (!file_exists($libPath)) {
+            return $pdfBytes;
+        }
+        require_once($libPath);
+
+        $reader = new SetaPDF_Core_Reader_String($pdfBytes);
+        $writer = new SetaPDF_Core_Writer_String();
+        $doc = SetaPDF_Core_Document::load($reader, $writer);
+
+        $formFiller = new SetaPDF_FormFiller($doc);
+        $fields = $formFiller->getFields()->getAll();
+
+        foreach ($fields as $field) {
+            $field->flatten();
+        }
+
+        $doc->save()->finish();
+
+        return $writer->getBuffer();
+    }
+
     public function normalize(string $pdfBytes): string
     {
+        if ($this->pdfHasForm($pdfBytes)) {
+            $pdfBytes = $this->flattenForm($pdfBytes);
+        }
+
         if ($this->pdfHasTransformations($pdfBytes)) {
             return $this->normalizePdfWithFpdi($pdfBytes);
         }
