@@ -327,7 +327,6 @@ export class AttachmentsListComponent implements OnInit {
                     }[] = this.dialogRef.componentInstance.attachmentDetails;
                     this.attachmentsCreationSb.emit(attachments)
                 }
-                this.afterActionAttachment.emit({ id: 'setInSignatureBook', attachments: this.attachments });
             }),
             catchError((err: any) => {
                 this.notify.handleErrors(err);
@@ -347,8 +346,12 @@ export class AttachmentsListComponent implements OnInit {
             filter((data: string) => data === 'ok'),
             exhaustMap(() => this.http.delete(`../rest/attachments/${attachment.resId}`)),
             tap(() => {
+                this.attachmentsClone = JSON.parse(JSON.stringify(this.attachments));
+                const cloneAttachment = this.attachmentsClone.find((a: any) => a.resId === attachment.resId);
+                cloneAttachment && (cloneAttachment.signable = false);
+                this.afterActionAttachment.emit({ id: 'setInSignatureBook', attachments: this.attachmentsClone });
+
                 this.loadAttachments(this.resId);
-                this.afterActionAttachment.emit({ id: 'setInSignatureBook', attachments: this.attachments });
                 this.notify.success(this.translate.instant('lang.attachmentDeleted'));
                 if (this.isFromInternalParaph) {
                     this.attachmentsDeletionSb.emit(attachment.resId);
