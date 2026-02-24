@@ -693,7 +693,7 @@ class StoreController
         $attachment = AttachmentModel::getById(['id' => $args['id'], 'select' => ['identifier', 'res_id_master']]);
         $attachmentsTypes = AttachmentTypeModel::get(['select' => ['type_id', 'chrono']]);
         $attachmentsTypes = array_column($attachmentsTypes, 'chrono', 'type_id');
-        if ($attachmentsTypes[$args['type']] && empty($attachment['identifier'])) {
+        if (!empty($args['type']) && $attachmentsTypes[$args['type']] && empty($attachment['identifier'])) {
             $resource = ResModel::getById(
                 ['select' => ['destination', 'type_id'], 'resId' => $attachment['res_id_master']]
             );
