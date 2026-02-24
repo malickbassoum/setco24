@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Copyright Maarch since 2008 under licence GPLv3.
- * See LICENCE.txt file at the root folder for more details.
+ * Copyright Maarch since 2008 under license GPLv3.
+ * See the LICENSE.txt file in the root folder for more details.
  * This file is part of Maarch software.
  *
  */
@@ -1568,9 +1568,18 @@ class SearchController
 
         $matchingResources = [];
         if (!empty($args['body']['fulltext']['values'])) {
+            $rawFulltext = $args['body']['fulltext']['values'];
+
             $args['body']['fulltext']['values'] = TextFormatModel::normalize(
                 ['string' => $args['body']['fulltext']['values']]
             );
+
+            if (is_string($rawFulltext) && str_contains($rawFulltext, '@')) {
+                $emailLikeQuery = preg_replace('/[@._+\-]+/u', ' ', $rawFulltext);
+                $emailLikeQuery = TextFormatModel::normalize(['string' => $emailLikeQuery]);
+                $args['body']['fulltext']['values'] = $emailLikeQuery;
+            }
+
             // regex /\b[^"*~\s]{1,2}\b/
             // \b: word boundary
             // [^...]: reverse character class (captures only what is not ...)
@@ -1578,7 +1587,7 @@ class SearchController
             // \s: blank space
             // {1,2}: 1 or 2 characters of this character class
             // result: captures words of 1 or 2 characters that are not space,
-            // not counting Zend Lucene Search meta characters
+            // not counting Zend Lucene Search meta-characters
             $args['body']['fulltext']['values'] = preg_replace(
                 '/\b[^"*~\s]{1,2}\b/u',
                 '',
