@@ -39,12 +39,18 @@ class CheckDocumentSignatureFieldService implements CheckDocumentSignatureFields
             $fields = $formFiller->getFields();
             $allFields = $fields->getAll();
 
-            foreach ($allFields as $fieldValue) {
-                if ($fieldValue instanceof SetaPDF_FormFiller_Field_Signature) {
+            foreach ($allFields as $field) {
+                if (!$field instanceof SetaPDF_FormFiller_Field_Signature) {
+                    continue;
+                }
+
+                // /V du champ signature (null si non signé)
+                $sigDict = $field->getValue(); // en v2: ?PdfDictionary :contentReference[oaicite:2]{index=2}
+                if ($sigDict) {
                     $alreadySigned = true;
-                    break;
                 }
             }
+
             // Release objects to free memory and cycled references.
             // After calling this method the instance of $document is unusable!
             $document->cleanUp();

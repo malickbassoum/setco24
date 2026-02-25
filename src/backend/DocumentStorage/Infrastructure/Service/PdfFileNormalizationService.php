@@ -19,10 +19,12 @@ use MaarchCourrier\DocumentStorage\Domain\Port\PdfFileNormalizationServiceInterf
 use SetaPDF_Core_Document;
 use SetaPDF_Core_Document_Page_Contents;
 use SetaPDF_Core_Reader_String;
+use SetaPDF_Core_Writer_String;
 use SetaPDF_Core_Type_Array;
 use SetaPDF_Core_Type_IndirectObject;
 use SetaPDF_Core_Type_IndirectReference;
 use SetaPDF_Core_Type_Stream;
+use SetaPDF_FormFiller;
 use SrcCore\models\CoreConfigModel;
 use setasign\Fpdi\Tcpdf\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
@@ -280,11 +282,170 @@ class PdfFileNormalizationService implements PdfFileNormalizationServiceInterfac
         return ($el instanceof SetaPDF_Core_Type_Stream) ? $el : null;
     }
 
+    /**
+     * Extracts annotations from a PDF document provided as a binary string.
+     * It processes each page of the PDF and retrieves any annotations present,
+     * organizing them by page number.
+     *
+     * @param string $pdfBytes The binary content of the PDF as a string.
+     * @return array An associative array where keys are page numbers (int) and
+     *               values are arrays of annotations for the corresponding page.
+     *               If no annotations are found or the required library is missing,
+     *               an empty array is returned.
+     */
+    private function extractAnnotations(string $pdfBytes): array
+    {
+        $libPath = CoreConfigModel::getSetaPdfFormFillerLibrary();
+        if (!file_exists($libPath)) {
+            return [];
+        }
+        require_once($libPath);
+
+        $reader = new SetaPDF_Core_Reader_String($pdfBytes);
+        $document = SetaPDF_Core_Document::load($reader);
+
+        $pages = $document->getCatalog()->getPages();
+        $pageCount = $pages->count();
+
+        $annotations = [];
+
+        for ($i = 1; $i <= $pageCount; $i++) {
+            $page = $pages->getPage($i);
+            $annotsObj = $page->getAnnotations();
+
+            if ($annotsObj === null) {
+                continue;
+            }
+
+            $annots = $annotsObj->getAll(); // ✅ la bonne API en SetaPDF2
+
+            if (empty($annots)) {
+                continue;
+            }
+
+            foreach ($annots as $annot) {
+                $annotations[$i][] = $annot;
+            }
+        }
+
+        return $annotations;
+    }
+
+    /**
+     * Reapplies annotations to a normalized PDF document using the SetaPDF library.
+     * This method iterates through the given annotations and reinserts them into their
+     * respective pages in the normalized PDF. If the SetaPDF library is unavailable,
+     * the original normalized PDF is returned without modifications.
+     *
+     * @param string $normalizedPdf The binary content of the normalized PDF as a string.
+     * @param array $annotations An associative array of annotations to reapply, where:
+     *                           - The key is the page number (int), starting from 1.
+     *                           - The value is an array of annotation objects to add to the page.
+     * @return string The PDF content with reapplied annotations as a binary string.
+     */
+    private function reapplyAnnotations(string $normalizedPdf, array $annotations): string
+    {
+        $libPath = CoreConfigModel::getSetaPdfFormFillerLibrary();
+        if (!file_exists($libPath)) {
+            return $normalizedPdf;
+        }
+        require_once($libPath);
+
+        $reader = new SetaPDF_Core_Reader_String($normalizedPdf);
+        $writer = new SetaPDF_Core_Writer_String();
+
+        $doc = SetaPDF_Core_Document::load($reader, $writer);
+        $pages = $doc->getCatalog()->getPages();
+
+        foreach ($annotations as $pageNum => $annots) {
+            if ($pageNum > $pages->count()) {
+                continue;
+            }
+
+            $page = $pages->getPage($pageNum);
+            $pageAnnots = $page->getAnnotations(true); // crée /Annots si absent
+
+            foreach ($annots as $annotRef) {
+                $pageAnnots->add($annotRef);
+            }
+        }
+
+        $doc->save()->finish();
+        return $writer->getBuffer();
+    }
+
+
+    private function pdfHasForm(string $pdfBytes): bool
+    {
+        $libPath = CoreConfigModel::getSetaPdfFormFillerLibrary();
+        if (!file_exists($libPath)) {
+            return false;
+        }
+        require_once($libPath);
+
+        $reader = new SetaPDF_Core_Reader_String($pdfBytes);
+        $doc = SetaPDF_Core_Document::load($reader);
+
+        $acroForm = $doc->getCatalog()->getAcroForm();
+
+        if ($acroForm === null) {
+            return false;
+        }
+
+        $fields = $acroForm->getFieldsArray();
+
+        if (!$fields) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private function flattenForm(string $pdfBytes): string
+    {
+        $libPath = CoreConfigModel::getSetaPdfFormFillerLibrary();
+        if (!file_exists($libPath)) {
+            return $pdfBytes;
+        }
+        require_once($libPath);
+
+        $reader = new SetaPDF_Core_Reader_String($pdfBytes);
+        $writer = new SetaPDF_Core_Writer_String();
+        $doc = SetaPDF_Core_Document::load($reader, $writer);
+
+        $formFiller = new SetaPDF_FormFiller($doc);
+        $fields = $formFiller->getFields()->getAll();
+
+        foreach ($fields as $field) {
+            $field->flatten();
+        }
+
+        $doc->save()->finish();
+
+        return $writer->getBuffer();
+    }
+
     public function normalize(string $pdfBytes): string
     {
-        if ($this->pdfHasTransformations($pdfBytes)) {
-            return $this->normalizePdfWithFpdi($pdfBytes);
+        if ($this->pdfHasForm($pdfBytes)) {
+            $pdfBytes = $this->flattenForm($pdfBytes);
         }
-        return $pdfBytes;
+
+        if (!$this->pdfHasTransformations($pdfBytes)) {
+            return $pdfBytes;
+        }
+
+        // 1. Extraire les annotations
+        $annotations =  $this->extractAnnotations($pdfBytes);
+
+        // 2. Normalisation FPDI
+        $normalized = $this->normalizePdfWithFpdi($pdfBytes);
+
+        // 3. Réinjection annotations
+        if (!empty($annotations)) {
+            return $this->reapplyAnnotations($normalized, $annotations);
+        }
+
+        return $normalized;
     }
 }
