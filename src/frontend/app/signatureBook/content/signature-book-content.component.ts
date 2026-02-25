@@ -183,13 +183,21 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         this.pluginInstance = await this.pluginManagerService.initPlugin('maarch-plugins-pdftron', this.myPlugin, data);
         this.documentChangeEnd.pipe(
             tap(async (data: { stamps: StampInterface[], fileContent: Blob, isAnnotated: boolean }) => {
-                const index: number = this.signatureBookService.docsToSign.indexOf(this.documentData);
-                this.signatureBookService.docsToSign[index].stamps = data.stamps;
+                this.signatureBookService.docsToSign.find(
+                    (doc: AttachmentInterface) =>
+                        doc.resId === this.documentData.resId
+                ).stamps = data.stamps;
                 if (!this.functionsService.empty(data.fileContent)) {
-                    this.signatureBookService.docsToSign[index].fileContentWithAnnotations = data.fileContent;
+                    this.signatureBookService.docsToSign.find(
+                        (doc: AttachmentInterface) =>
+                            doc.resId === this.documentData.resId
+                    ).fileContentWithAnnotations = data.fileContent;
                 }
 
-                this.signatureBookService.docsToSign[index].isAnnotated = data.isAnnotated;
+                this.signatureBookService.docsToSign.find(
+                    (doc: AttachmentInterface) =>
+                        doc.resId === this.documentData.resId
+                ).isAnnotated = data.isAnnotated;
                 this.documentData.isAnnotated = data.isAnnotated;
                 this.documentData.stamps = data.stamps;
                 if (this.signatureBookService.docsToSignWithStamps.find((attachment: Attachment) => attachment.resId === this.documentData.resId) !== undefined) {
@@ -238,10 +246,12 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
         this.documentLoaded.pipe(
             tap((event: boolean) => {
                 if (event) {
-                    const index: number = this.signatureBookService.docsToSign.indexOf(this.documentData);
                     const docWithStamp: Attachment = this.signatureBookService.docsToSignWithStamps.find((attachment: Attachment) => attachment.resId === this.documentData.resId);
                     if (!this.functionsService.empty(docWithStamp)) {
-                        this.signatureBookService.docsToSign[index].stamps = docWithStamp.stamps;
+                        this.signatureBookService.docsToSign.find(
+                            (doc: AttachmentInterface) =>
+                                doc.resId === this.documentData.resId
+                        ).stamps = docWithStamp.stamps;
                         this.pluginInstance.loadStamps(docWithStamp.stamps);
                     }
 
