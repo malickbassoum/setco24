@@ -21,6 +21,7 @@ use Email\controllers\EmailController;
 use Exception;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use History\controllers\HistoryController;
 use League\OAuth2\Client\Token\AccessToken;
@@ -919,17 +920,18 @@ class AuthenticationController
         $provider = new Keycloak($keycloakConfig);
 
         try {
+            /** @var AccessToken $token */
             $token = $provider->getAccessToken('authorization_code', ['code' => $args['code']]);
         } catch (Exception) {
             return ['errors' => 'Authentication Failed'];
         }
 
         try {
-            $token = new AccessToken($token->jsonSerialize());
             $user = $provider->getResourceOwner($token);
 
             $login = $user->getUsername();
-            $keycloakAccessToken = $token->getToken();
+            $idToken = $token->getValues()['id_token'] ?? null;
+            $refreshToken = $token->getRefreshToken();
 
             $userMaarch = UserModel::getByLogin(['login' => $login, 'select' => ['id', 'external_id']]);
 
@@ -937,13 +939,28 @@ class AuthenticationController
                 return ['errors' => 'Authentication Failed'];
             }
 
-            $userMaarch['external_id'] = json_decode($userMaarch['external_id'], true);
-            $userMaarch['external_id']['keycloakAccessToken'] = $keycloakAccessToken;
-            $userMaarch['external_id'] = json_encode($userMaarch['external_id']);
+            $externalId = json_decode($userMaarch['external_id'], true) ?: [];
+            unset($externalId['keycloakAccessToken']);
 
-            UserModel::updateExternalId(['id' => $userMaarch['id'], 'externalId' => $userMaarch['external_id']]);
+            if (!empty($idToken)) {
+                $externalId['keycloakIdToken'] = $idToken;
+            }
+            if (!empty($refreshToken)) {
+                $externalId['keycloakRefreshToken'] = $refreshToken;
+            }
 
-            return ['login' => $login];
+            UserModel::updateExternalId(['id' => $userMaarch['id'], 'externalId' => json_encode($externalId)]);
+
+            $ssoIdentity = null;
+            if ($idToken) {
+                $idTokenParts = explode('.', $idToken);
+                if (count($idTokenParts) === 3) {
+                    $payload = json_decode(base64_decode(str_replace(['-', '_'], ['+', '/'], $idTokenParts[1])), true);
+                    $ssoIdentity = $payload['sub'] ?? null;
+                }
+            }
+
+            return ['login' => $login, 'sso_identity' => $ssoIdentity ?? $login];
         } catch (Exception) {
             return ['errors' => 'Authentication Failed'];
         }
@@ -951,25 +968,58 @@ class AuthenticationController
 
     /**
      * @return array
-     * @throws Exception
+     * @throws Exception|GuzzleException
      */
     private static function keycloakDisconnection(): array
     {
         $keycloakConfig = CoreConfigModel::getKeycloakConfiguration();
-
         $provider = new Keycloak($keycloakConfig);
 
         $externalId = UserModel::getById(['id' => $GLOBALS['id'], 'select' => ['external_id']]);
-        $externalId = json_decode($externalId['external_id'], true);
-        $accessToken = $externalId['keycloakAccessToken'];
-        unset($externalId['keycloakAccessToken']);
+        $externalId = json_decode($externalId['external_id'], true) ?: [];
+
+        $idToken = $externalId['keycloakIdToken'] ?? null;
+        $refreshToken = $externalId['keycloakRefreshToken'] ?? null;
+
+        $logoutOptions = [];
+        // The redirectUri from config should be registered as a valid post-logout redirect URI in Keycloak.
+        if (!empty($keycloakConfig['redirectUri'])) {
+            $logoutOptions['post_logout_redirect_uri'] = $keycloakConfig['redirectUri'];
+        }
+        if (!empty($idToken)) {
+            $logoutOptions['id_token_hint'] = $idToken;
+        }
+
+        $url = $provider->getLogoutUrl($logoutOptions);
+
+        if ($refreshToken) {
+            try {
+                $revocationEndpoint = rtrim(
+                        $provider->getBaseAuthorizationUrl(),
+                        '/'
+                    ) . '/protocol/openid-connect/revoke';
+                $httpClient = new Client();
+                $httpClient->post($revocationEndpoint, [
+                    'form_params' => [
+                        'token'           => $refreshToken,
+                        'token_type_hint' => 'refresh_token',
+                        'client_id'       => $keycloakConfig['clientId'],
+                        'client_secret'   => $keycloakConfig['clientSecret'],
+                    ]
+                ]);
+            } catch (Exception $e) {
+                // Optional: log the error but don't block the logout flow
+                error_log('Keycloak refresh token revocation failed: ' . $e->getMessage());
+            }
+        }
+
+        unset($externalId['keycloakIdToken'], $externalId['keycloakRefreshToken']);
+
         UserModel::update([
             'set'   => ['external_id' => json_encode($externalId)],
             'where' => ['id = ?'],
             'data'  => [$GLOBALS['id']]
         ]);
-
-        $url = $provider->getLogoutUrl(['client_id' => $keycloakConfig['clientId'], 'refresh_token' => $accessToken]);
 
         session_destroy();
         return ['logoutUrl' => $url];
