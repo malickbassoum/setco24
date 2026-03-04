@@ -270,7 +270,8 @@ class AuthenticationController
 
         if ($user['mode'] == 'rest') {
             $authorizedApi = json_decode($user['authorized_api'], true);
-            if (!empty($authorizedApi)
+            if (
+                !empty($authorizedApi)
                 && !in_array(
                     $args['currentMethod'] .
                     $args['currentRoute'],
@@ -280,7 +281,8 @@ class AuthenticationController
                 return ['isRouteAvailable' => false, 'errors' => 'This route is not authorized for this user'];
             }
             return ['isRouteAvailable' => true];
-        } elseif ($user['status'] == 'ABS'
+        } elseif (
+            $user['status'] == 'ABS'
             && !in_array(
                 $args['currentRoute'],
                 [
@@ -361,7 +363,8 @@ class AuthenticationController
                 ]
             );
 
-            if (!empty($user['failed_authentication'])
+            if (
+                !empty($user['failed_authentication'])
                 && ($user['failed_authentication'] + 1) >= $passwordRules['lockAttempts']
                 && !empty($passwordRules['lockTime'])
             ) {
@@ -397,7 +400,8 @@ class AuthenticationController
 
         $loggingMethod = CoreConfigModel::getLoggingMethod();
         if (in_array($loggingMethod['id'], ['standard', 'ldap']) && !$proConnectAuthentication) {
-            if (!Validator::stringType()->notEmpty()->validate($body['login'] ?? null)
+            if (
+                !Validator::stringType()->notEmpty()->validate($body['login'] ?? null)
                 || !Validator::stringType()->notEmpty()->validate($body['password'])
             ) {
                 return $response->withStatus(400)->withJson(['errors' => 'Bad Request']);
@@ -569,8 +573,8 @@ class AuthenticationController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response $response
      * @return Response
      * @throws Exception
      * @throws GuzzleException
@@ -914,7 +918,8 @@ class AuthenticationController
     {
         $keycloakConfig = CoreConfigModel::getKeycloakConfiguration();
 
-        if (empty($keycloakConfig)
+        if (
+            empty($keycloakConfig)
             || empty($keycloakConfig['authServerUrl'])
             || empty($keycloakConfig['realm'])
             || empty($keycloakConfig['clientId'])
@@ -1009,16 +1014,14 @@ class AuthenticationController
                     '/'
                 ) . '/protocol/openid-connect/revoke';
                 $httpClient = new Client();
-                $httpClient->post(
-                    $revocationEndpoint, [
+                $httpClient->post($revocationEndpoint, [
                     'form_params' => [
                         'token'           => $refreshToken,
                         'token_type_hint' => 'refresh_token',
                         'client_id'       => $keycloakConfig['clientId'],
                         'client_secret'   => $keycloakConfig['clientSecret'],
                     ]
-                    ]
-                );
+                ]);
             } catch (Exception $e) {
                 // Optional: log the error but don't block the logout flow
                 error_log('Keycloak refresh token revocation failed: ' . $e->getMessage());
