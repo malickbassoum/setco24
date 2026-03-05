@@ -21,6 +21,7 @@ use Email\controllers\EmailController;
 use Exception;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use History\controllers\HistoryController;
 use League\OAuth2\Client\Token\AccessToken;
@@ -72,8 +73,8 @@ class AuthenticationController
     ];
 
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response $response
      * @return Response
      * @throws Exception
      */
@@ -206,9 +207,11 @@ class AuthenticationController
                         $proconnectConfiguration['url'] :
                         'https://' . $proconnectConfiguration['url'],
                     'scope'        => 'openid given_name usual_name email',
-                    'clientId'     => PasswordController::decrypt([
+                    'clientId'     => PasswordController::decrypt(
+                        [
                         'encryptedData' => $proconnectConfiguration['clientId']
-                    ]),
+                        ]
+                    ),
                     'redirect_uri' => CoreConfigModel::getApplicationUrl() . "/dist/index.html"
                 ];
             }
@@ -218,8 +221,8 @@ class AuthenticationController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response $response
      * @return Response
      */
     public function getValidUrl(Request $request, Response $response): Response
@@ -248,7 +251,7 @@ class AuthenticationController
     }
 
     /**
-     * @param array $args
+     * @param  array $args
      * @return array
      * @throws Exception
      */
@@ -316,7 +319,7 @@ class AuthenticationController
     }
 
     /**
-     * @param array $args
+     * @param  array $args
      * @return array|true
      * @throws Exception
      */
@@ -366,11 +369,13 @@ class AuthenticationController
                 && !empty($passwordRules['lockTime'])
             ) {
                 $lockedUntil = time() + 60 * $passwordRules['lockTime'];
-                UserModel::update([
+                UserModel::update(
+                    [
                     'set'   => ['locked_until' => date('Y-m-d H:i:s', $lockedUntil)],
                     'where' => ['id = ?'],
                     'data'  => [$args['userId']]
-                ]);
+                    ]
+                );
                 return ['accountLocked' => true, 'lockedDate' => date('Y-m-d H:i:s', $lockedUntil)];
             }
         }
@@ -379,8 +384,8 @@ class AuthenticationController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response $response
      * @return Response
      * @throws Exception|GuzzleException
      */
@@ -534,7 +539,8 @@ class AuthenticationController
 
         $refreshToken = AuthenticationController::getRefreshJWT();
         $user['refresh_token'][] = $refreshToken;
-        UserModel::update([
+        UserModel::update(
+            [
             'set'   => [
                 'reset_token'           => null,
                 'refresh_token'         => json_encode($user['refresh_token']),
@@ -543,7 +549,8 @@ class AuthenticationController
             ],
             'where' => ['id = ?'],
             'data'  => [$user['id']]
-        ]);
+            ]
+        );
 
         $response = $response->withHeader('Token', AuthenticationController::getJWT());
         $response = $response->withHeader('Refresh-Token', $refreshToken);
@@ -551,23 +558,26 @@ class AuthenticationController
             $response = $response->withHeader('Proconnect-idToken', $proConnectIdToken);
         }
 
-        HistoryController::add([
+        HistoryController::add(
+            [
             'tableName' => 'users',
             'recordId'  => $user['id'],
             'eventType' => 'LOGIN',
             'info'      => _LOGIN . ' : ' . $login,
             'moduleId'  => 'authentication',
             'eventId'   => 'userlogin'
-        ]);
+            ]
+        );
 
         return $response->withStatus(204);
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response $response
      * @return Response
      * @throws Exception
+     * @throws GuzzleException
      */
     public function logout(Request $request, Response $response): Response
     {
@@ -588,20 +598,22 @@ class AuthenticationController
             $logoutUrl = $disconnection['logoutUrl'];
         }
 
-        HistoryController::add([
+        HistoryController::add(
+            [
             'tableName' => 'users',
             'recordId'  => $GLOBALS['id'],
             'eventType' => 'LOGOUT',
             'info'      => _LOGOUT . ' : ' . $GLOBALS['login'],
             'moduleId'  => 'authentication',
             'eventId'   => 'userlogout'
-        ]);
+            ]
+        );
 
         return $response->withJson(['logoutUrl' => $logoutUrl]);
     }
 
     /**
-     * @param array $args
+     * @param  array $args
      * @return array|string[]|true
      * @throws Exception
      */
@@ -624,7 +636,7 @@ class AuthenticationController
     }
 
     /**
-     * @param array $args
+     * @param  array $args
      * @return array|bool
      * @throws Exception
      */
@@ -878,13 +890,15 @@ class AuthenticationController
 
         // Delete user refresh-tokens
         if (!empty($GLOBALS['id'])) {
-            UserModel::update([
+            UserModel::update(
+                [
                 'set'   => [
                     'refresh_token' => json_encode([])
                 ],
                 'where' => ['id = ?'],
                 'data'  => [$GLOBALS['id']]
-            ]);
+                ]
+            );
         }
 
         if (!empty($_COOKIE['mod_auth_openidc_session'])) {
@@ -896,7 +910,7 @@ class AuthenticationController
     }
 
     /**
-     * @param array $args
+     * @param  array $args
      * @return array|string[]
      * @throws Exception|GuzzleException
      */
@@ -919,17 +933,20 @@ class AuthenticationController
         $provider = new Keycloak($keycloakConfig);
 
         try {
+            /**
+ * @var AccessToken $token
+*/
             $token = $provider->getAccessToken('authorization_code', ['code' => $args['code']]);
         } catch (Exception) {
             return ['errors' => 'Authentication Failed'];
         }
 
         try {
-            $token = new AccessToken($token->jsonSerialize());
             $user = $provider->getResourceOwner($token);
 
             $login = $user->getUsername();
-            $keycloakAccessToken = $token->getToken();
+            $idToken = $token->getValues()['id_token'] ?? null;
+            $refreshToken = $token->getRefreshToken();
 
             $userMaarch = UserModel::getByLogin(['login' => $login, 'select' => ['id', 'external_id']]);
 
@@ -937,13 +954,28 @@ class AuthenticationController
                 return ['errors' => 'Authentication Failed'];
             }
 
-            $userMaarch['external_id'] = json_decode($userMaarch['external_id'], true);
-            $userMaarch['external_id']['keycloakAccessToken'] = $keycloakAccessToken;
-            $userMaarch['external_id'] = json_encode($userMaarch['external_id']);
+            $externalId = json_decode($userMaarch['external_id'], true) ?: [];
+            unset($externalId['keycloakAccessToken']);
 
-            UserModel::updateExternalId(['id' => $userMaarch['id'], 'externalId' => $userMaarch['external_id']]);
+            if (!empty($idToken)) {
+                $externalId['keycloakIdToken'] = $idToken;
+            }
+            if (!empty($refreshToken)) {
+                $externalId['keycloakRefreshToken'] = $refreshToken;
+            }
 
-            return ['login' => $login];
+            UserModel::updateExternalId(['id' => $userMaarch['id'], 'externalId' => json_encode($externalId)]);
+
+            $ssoIdentity = null;
+            if ($idToken) {
+                $idTokenParts = explode('.', $idToken);
+                if (count($idTokenParts) === 3) {
+                    $payload = json_decode(base64_decode(str_replace(['-', '_'], ['+', '/'], $idTokenParts[1])), true);
+                    $ssoIdentity = $payload['sub'] ?? null;
+                }
+            }
+
+            return ['login' => $login, 'sso_identity' => $ssoIdentity ?? $login];
         } catch (Exception) {
             return ['errors' => 'Authentication Failed'];
         }
@@ -951,25 +983,60 @@ class AuthenticationController
 
     /**
      * @return array
-     * @throws Exception
+     * @throws Exception|GuzzleException
      */
     private static function keycloakDisconnection(): array
     {
         $keycloakConfig = CoreConfigModel::getKeycloakConfiguration();
-
         $provider = new Keycloak($keycloakConfig);
 
         $externalId = UserModel::getById(['id' => $GLOBALS['id'], 'select' => ['external_id']]);
-        $externalId = json_decode($externalId['external_id'], true);
-        $accessToken = $externalId['keycloakAccessToken'];
-        unset($externalId['keycloakAccessToken']);
-        UserModel::update([
+        $externalId = json_decode($externalId['external_id'], true) ?: [];
+
+        $idToken = $externalId['keycloakIdToken'] ?? null;
+        $refreshToken = $externalId['keycloakRefreshToken'] ?? null;
+
+        $logoutOptions = [];
+        // The redirectUri from config should be registered as a valid post-logout redirect URI in Keycloak.
+        if (!empty($keycloakConfig['redirectUri'])) {
+            $logoutOptions['post_logout_redirect_uri'] = $keycloakConfig['redirectUri'];
+        }
+        if (!empty($idToken)) {
+            $logoutOptions['id_token_hint'] = $idToken;
+        }
+
+        $url = $provider->getLogoutUrl($logoutOptions);
+
+        if ($refreshToken) {
+            try {
+                $revocationEndpoint = rtrim(
+                    $provider->getBaseAuthorizationUrl(),
+                    '/'
+                ) . '/protocol/openid-connect/revoke';
+                $httpClient = new Client();
+                $httpClient->post($revocationEndpoint, [
+                    'form_params' => [
+                        'token'           => $refreshToken,
+                        'token_type_hint' => 'refresh_token',
+                        'client_id'       => $keycloakConfig['clientId'],
+                        'client_secret'   => $keycloakConfig['clientSecret'],
+                    ]
+                ]);
+            } catch (Exception $e) {
+                // Optional: log the error but don't block the logout flow
+                error_log('Keycloak refresh token revocation failed: ' . $e->getMessage());
+            }
+        }
+
+        unset($externalId['keycloakIdToken'], $externalId['keycloakRefreshToken']);
+
+        UserModel::update(
+            [
             'set'   => ['external_id' => json_encode($externalId)],
             'where' => ['id = ?'],
             'data'  => [$GLOBALS['id']]
-        ]);
-
-        $url = $provider->getLogoutUrl(['client_id' => $keycloakConfig['clientId'], 'refresh_token' => $accessToken]);
+            ]
+        );
 
         session_destroy();
         return ['logoutUrl' => $url];
@@ -985,12 +1052,14 @@ class AuthenticationController
             return ['errors' => 'Library simplesamlphp not present'];
         }
 
-        require_once($libDir . 'simplesamlphp/lib/_autoload.php');
+        include_once $libDir . 'simplesamlphp/lib/_autoload.php';
         $as = new Simple('default-sp');
-        $as->requireAuth([
+        $as->requireAuth(
+            [
             'ReturnTo'        => UrlController::getCoreUrl() . '/',
             'skipRedirection' => true
-        ]);
+            ]
+        );
 
         $attributes = $as->getAttributes();
         $login = $attributes['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'][0];
@@ -1011,7 +1080,7 @@ class AuthenticationController
             return ['errors' => 'Library simplesamlphp not present'];
         }
 
-        require_once($libDir . 'simplesamlphp/lib/_autoload.php');
+        include_once $libDir . 'simplesamlphp/lib/_autoload.php';
         $as = new Simple('default-sp');
         $url = $as->getLogoutURL();
 
@@ -1020,8 +1089,8 @@ class AuthenticationController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
+     * @param  Request  $request
+     * @param  Response $response
      * @return Response
      * @throws Exception
      */
@@ -1139,7 +1208,7 @@ class AuthenticationController
     }
 
     /**
-     * @param array $args
+     * @param  array $args
      * @return string
      */
     public static function getResetJWT(array $args = []): string
@@ -1155,7 +1224,7 @@ class AuthenticationController
     }
 
     /**
-     * @param array $args
+     * @param  array $args
      * @return bool
      * @throws Exception
      */
@@ -1190,7 +1259,8 @@ class AuthenticationController
             $sender = $args['userEmail'];
         }
         $user = UserModel::getById(['select' => ['user_id'], 'id' => $args['userId']]);
-        EmailController::createEmail([
+        EmailController::createEmail(
+            [
             'userId' => $args['userId'],
             'data'   => [
                 'sender'     => ['email' => $sender],
@@ -1209,13 +1279,14 @@ class AuthenticationController
                 'isHtml'     => true,
                 'status'     => 'WAITING'
             ]
-        ]);
+            ]
+        );
 
         return true;
     }
 
     /**
-     * @param array $args
+     * @param  array $args
      * @return bool
      * @throws Exception
      */
@@ -1230,7 +1301,7 @@ class AuthenticationController
     }
 
     /**
-     * @param array $args
+     * @param  array $args
      * @return bool
      */
     public static function canAccessInstallerWithoutAuthentication(array $args): bool
