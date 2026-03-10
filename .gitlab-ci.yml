@@ -194,6 +194,11 @@ analyse:
         - $APP_PATH/phpstan-report.json
     when: always
 
+.composer-cve-dependency-check-script:
+  image: composer:2
+  variables:
+    APP_PATH: $CI_PROJECT_DIR
+
 check_branch_releases:
   image: debian:12-slim
   stage: after_deploy
