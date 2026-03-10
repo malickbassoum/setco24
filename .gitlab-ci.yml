@@ -11,6 +11,9 @@ include:
   - project: 'devteam/ci-templates'
     file: '/composer-cve-check.yml'
     ref: 'main'
+  - project: 'devteam/ci-templates'
+    file: '/angular-tests.yml'
+    ref: 'main'
 
 variables:
   APP_PATH: /var/www/html/MaarchCourrier
@@ -228,13 +231,14 @@ lint:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   script:
-    - npm i -g npm@$NPM_VERSION
-    - npm i --legacy-peer-deps
-    - npm run lint
-  allow_failure: true
+    - composer run phpcs -- --report=full --report-\\Micheh\\PhpCodeSniffer\\Report\\Gitlab=$APP_PATH/phpcs-quality-report.json || true
+    - composer run phpstan -- --error-format=gitlab > $APP_PATH/phpstan-report.json || true
   artifacts:
     reports:
-      codequality: gl-codequality.json
+      codequality:
+        - $APP_PATH/phpcs-quality-report.json
+        - $APP_PATH/phpstan-report.json
+    when: always
 
 check_branch_releases:
   image: debian:12-slim
