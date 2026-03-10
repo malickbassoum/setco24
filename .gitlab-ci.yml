@@ -149,6 +149,8 @@ test-functional-unit:
         - "phpunit.xml"
         - "sql/**/*"
   script:
+    - cp $CI_PROJECT_DIR/phpunit.xml $APP_PATH/phpunit.xml || true
+    - cp -r $CI_PROJECT_DIR/test $APP_PATH/test || true
     - vendor/bin/phpunit --configuration phpunit.xml --testsuite=MaarchAcceptanceTest
     - php -dpcov.enabled=1 -dpcov.directory=. vendor/bin/phpunit --configuration phpunit.xml --log-junit $APP_PATH/test/unitTests/build/phpunit.xml --coverage-cobertura=$APP_PATH/test/unitTests/build/coverage.cobertura.xml --testsuite=MaarchTestSuite
     - mkdir -p $CI_PROJECT_DIR/test/unitTests/build
