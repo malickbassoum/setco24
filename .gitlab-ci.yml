@@ -151,8 +151,11 @@ test-functional-unit:
   script:
     - cp $CI_PROJECT_DIR/phpunit.xml $APP_PATH/phpunit.xml || true
     - cp -r $CI_PROJECT_DIR/test $APP_PATH/test || true
-    - vendor/bin/phpunit --configuration phpunit.xml --testsuite=MaarchAcceptanceTest
-    - php -dpcov.enabled=1 -dpcov.directory=. vendor/bin/phpunit --configuration phpunit.xml --log-junit $APP_PATH/test/unitTests/build/phpunit.xml --coverage-cobertura=$APP_PATH/test/unitTests/build/coverage.cobertura.xml --testsuite=MaarchTestSuite
+    - cd $APP_PATH
+    - curl --location -s --output /usr/local/bin/phpunit https://phar.phpunit.de/phpunit-9.phar
+    - chmod +x /usr/local/bin/phpunit
+    - phpunit --configuration phpunit.xml --testsuite=MaarchAcceptanceTest
+    - php -dpcov.enabled=1 -dpcov.directory=. /usr/local/bin/phpunit --configuration phpunit.xml --log-junit $APP_PATH/test/unitTests/build/phpunit.xml --coverage-cobertura=$APP_PATH/test/unitTests/build/coverage.cobertura.xml --testsuite=MaarchTestSuite
     - mkdir -p $CI_PROJECT_DIR/test/unitTests/build
     - cp $APP_PATH/test/unitTests/build/phpunit.xml $CI_PROJECT_DIR/test/unitTests/build/ || true
     - cp $APP_PATH/test/unitTests/build/coverage.cobertura.xml $CI_PROJECT_DIR/test/unitTests/build/ || true
@@ -199,6 +202,13 @@ analyse:
   image: composer:2
   variables:
     APP_PATH: $CI_PROJECT_DIR
+  before_script:
+    - git config --global --add safe.directory $CI_PROJECT_DIR
+
+.npm-cve-dependency-check-script:
+  script:
+    - npm i -g audit-ci@^7
+    - audit-ci -m --report-type important | sed '1,/^}/d'
 
 check_branch_releases:
   image: debian:12-slim
