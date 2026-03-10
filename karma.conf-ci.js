@@ -29,7 +29,7 @@ module.exports = function (config) {
             suppressAll: true // removes the duplicated traces
         },
         coverageReporter: {
-            dir: require('path').join(__dirname, './coverage/maarch-courrier'),
+            dir: require('path').join(__dirname, './coverage/front'),
             subdir: '.',
             reporters: [
                 { type: 'cobertura', file: 'cobertura-coverage.xml' },      // Cobertura report for CI (explicit filename for GitLab artifacts)
@@ -38,12 +38,12 @@ module.exports = function (config) {
         },
         reporters: ['progress', 'junit', 'spec'],
         junitReporter: {
-            outputDir: require('path').join(__dirname, './coverage/maarch-courrier'),
+            outputDir: require('path').join(__dirname, './coverage/front'),
             outputFile: 'junit-coverage.xml',
             useBrowserName: false
         },
         specReporter: {
-            maxLogLines: 5,             // limit number of lines logged per test
+            maxLogLines: 5,             // limit the number of lines logged per test
             suppressSummary: true,      // do not print summary
             suppressErrorSummary: true, // do not print error summary
             suppressFailed: false,      // do not print information about failed tests
@@ -51,7 +51,7 @@ module.exports = function (config) {
             suppressSkipped: true,      // do not print information about skipped tests
             showBrowser: false,         // print the browser for each spec
             showSpecTiming: false,      // print the time elapsed for each spec
-            failFast: true,             // test would finish with error when a first fail occurs
+            failFast: true,             // the test would finish with an error when a first fail occurs
             prefixes: {
               success: '    OK: ',      // override prefix for passed tests, default is '✓ '
               failure: 'FAILED: ',      // override prefix for failed tests, default is '✗ '

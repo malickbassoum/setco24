@@ -26,7 +26,7 @@ module.exports = function (config) {
         suppressAll: true // removes the duplicated traces
       },
       coverageReporter: {
-        dir: require('path').join(__dirname, './coverage/maarch-courrier'),
+        dir: require('path').join(__dirname, './coverage/front'),
         outputFile: 'junit-coverage.xml',
         subdir: '.',
         reporters: [
