@@ -154,7 +154,7 @@ test-functional-unit:
     - cd $APP_PATH
     - curl --location -s --output /usr/local/bin/phpunit https://phar.phpunit.de/phpunit-9.phar
     - chmod +x /usr/local/bin/phpunit
-    - phpunit --configuration phpunit.xml --testsuite=MaarchAcceptanceTest
+    - /usr/local/bin/phpunit --configuration phpunit.xml --testsuite=MaarchAcceptanceTest
     - php -dpcov.enabled=1 -dpcov.directory=. /usr/local/bin/phpunit --configuration phpunit.xml --log-junit $APP_PATH/test/unitTests/build/phpunit.xml --coverage-cobertura=$APP_PATH/test/unitTests/build/coverage.cobertura.xml --testsuite=MaarchTestSuite
     - mkdir -p $CI_PROJECT_DIR/test/unitTests/build
     - cp $APP_PATH/test/unitTests/build/phpunit.xml $CI_PROJECT_DIR/test/unitTests/build/ || true
@@ -209,6 +209,13 @@ analyse:
   script:
     - npm i -g audit-ci@^7
     - audit-ci -m --report-type important | sed '1,/^}/d'
+
+front-test:
+  before_script:
+    - !reference [.npm-dependencies, before_script]
+    - apt-get update && apt-get install -y chromium
+    - mkdir -p /tmp/chrome
+    - export CHROME_BIN=/usr/bin/chromium
 
 check_branch_releases:
   image: debian:12-slim
