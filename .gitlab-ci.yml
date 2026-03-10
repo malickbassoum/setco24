@@ -78,8 +78,7 @@ cache:
     - echo "PostgreSQL is ready"
     - psql -q -h "postgres" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f sql/structure.sql > /dev/null
     - psql -q -h "postgres" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f sql/index_creation.sql > /dev/null
-    - psql -q -h "postgres" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f test/sql/data_fr.sql > /dev/null
-
+    - psql -q -h "postgres" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f $CI_PROJECT_DIR/test/sql/data_fr.sql > /dev/null
 build-test:
   extends: .docker_build_template
   stage: build-test
