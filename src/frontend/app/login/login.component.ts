@@ -191,12 +191,14 @@ export class LoginComponent implements OnInit, OnDestroy {
                     const keycloakState = this.localStorage.get('keycloakState');
                     const paramState = params.get('state');
 
-                    this.localStorage.save('keycloakState', null);
-
                     if (keycloakState !== paramState && keycloakState !== null) {
+                        const redirectState = new URL(this.authService.authUri).searchParams.get('state');
+                        this.localStorage.save('keycloakState', redirectState);
                         window.location.href = this.authService.authUri;
                         return;
                     }
+
+                    this.localStorage.save('keycloakState', null);
                 }
 
                 window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
