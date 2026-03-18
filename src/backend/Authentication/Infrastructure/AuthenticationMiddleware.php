@@ -154,7 +154,7 @@ class AuthenticationMiddleware implements MiddlewareInterface
             $currentSSOIdentity = self::getCurrentSSOIdentity($request, $loggingMethod['id']);
 
             if ($currentSSOIdentity === null) {
-                return ['valid' => false, 'error' => 'Current SSO identity not found'];
+                return ['valid' => true];
             }
 
             $jwtSSOIdentity = $jwtPayload['sso_identity'] ?? null;
