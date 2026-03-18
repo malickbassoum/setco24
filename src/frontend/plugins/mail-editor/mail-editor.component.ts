@@ -761,7 +761,7 @@ export class MailEditorComponent implements OnInit, OnDestroy {
                 rawAddress = rawAddress.match(/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/gi);
 
                 if (!this.functions.empty(rawAddress)) {
-                    this[type].push({ label: rawAddress[0], email: rawAddress[0] });
+                    this[type].push({ label: rawAddress[0], email: rawAddress[0], type: 'email' });
                 }
             });
         }
