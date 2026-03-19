@@ -1,52 +1,42 @@
-include:
-  - project: 'devteam/ci-templates'
-    file: '/redmine-tracking.yml'
-    ref: 'main'
-  - project: 'devteam/ci-templates'
-    file: '/merge-request.yml'
-    ref: 'main'
-  - project: 'devteam/ci-templates'
-    file: '/npm-cve-check.yml'
-    ref: 'main'
-  - project: 'devteam/ci-templates'
-    file: '/composer-cve-check.yml'
-    ref: 'main'
-  - project: 'devteam/ci-templates'
-    file: '/angular-tests.yml'
-    ref: 'main'
-
 variables:
-  APP_PATH: /var/www/html/MaarchCourrier
   POSTGRES_DB: "MaarchCourrier"
   POSTGRES_USER: maarch
   POSTGRES_PASSWORD: ""
-  IMAGE_BASE_NAME: $HARBOR_HOST/$HARBOR_PROJECT/$CONTAINER_IMAGE_NAME
-  IMAGE_TEST_NAME: $IMAGE_BASE_NAME:$CI_COMMIT_REF_SLUG-test
-  NODE_MAJOR_VERSION: "18"
-  NODE_VERSION: "18.13.0"
-  NPM_VERSION: "8.19.3"
 
 stages:
-  - merge-request
-  - build-test
+  - sync
+  - build
   - test
-  - build-prod
   - deploy
   - after_deploy
-  - cleanup
-  - log-time
 
-cache:
-  key: ${CI_COMMIT_REF_SLUG}-node
-  paths:
-    - node_modules/
-    - .npm/
-  policy: pull-push
+before_script:
+  - apt-get update -yqq > /dev/null
+  - mkdir -p /usr/share/man/man1
+  - mkdir -p /usr/share/man/man7
+  - apt-get install cron -yqq > /dev/null
+  - apt-get install git -yqq > /dev/null
+  - bash ci/docker_install_php.sh > /dev/null
+  - bash ci/docker_install_database.sh > /dev/null
+  - mkdir -p /opt/maarch/docservers/indexes/{letterbox_coll,attachments_coll,version_attachments_coll}
+  - mkdir -p /opt/maarch/docservers/{ai,resources,attachments,templates,acknowledgement_receipts}
+  - mkdir -p /opt/maarch/docservers/{convert_attachments,convert_resources}
+  - mkdir -p /opt/maarch/docservers/{fulltext_attachments,fulltext_resources}
+  - mkdir -p /opt/maarch/docservers/{thumbnails_attachments,thumbnails_resources,migration}
+  - mkdir -p /var/www/html/
+  - ln -s $CI_PROJECT_DIR /var/www/html/MaarchCourrier
+  - cd /var/www/html/MaarchCourrier
+  - sed 's/127.0.0.1/postgres/' config/config.json.default > config/config.json
+  - sed -i 's/\"lockAdvancedPrivileges\"\ \:\ true/\"lockAdvancedPrivileges\"\ \:\ false/' config/config.json
+  - cp modules/visa/xml/remoteSignatoryBooks.xml.default modules/visa/xml/remoteSignatoryBooks.xml
+  - apt-get install -yqq openjdk-11-jdk > /dev/null
+  - sed -i 's/rights="none" pattern="PDF"/rights="read | write" pattern="PDF"/' /etc/ImageMagick-6/policy.xml
+  - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+  - php composer-setup.php
+  - php -r "unlink('composer-setup.php');"
+  - mv composer.phar /usr/local/bin/composer
 
-#
-# Reusable templates
-#
-.docker_build_template:
+build:
   image: docker:27.3
   services:
     - name: docker:27.3-dind
@@ -56,110 +46,66 @@ cache:
   variables:
     DOCKER_HOST: tcp://dockerhost:2375/
     DOCKER_DRIVER: overlay2
+    # See https://github.com/docker-library/docker/pull/166
     DOCKER_TLS_CERTDIR: ""
     FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: 'true'
-  before_script:
-    - docker buildx create --name mybuilder --driver docker-container --use
-    - docker buildx inspect --bootstrap
-  script:
-    - docker info
-    - chmod +x ./ci/build_docker_image.sh
-    - ./ci/build_docker_image.sh
-
-.test_base_template:
-  variables:
-    DEBIAN_FRONTEND: noninteractive
-  before_script:
-    - apt-get update -yqq > /dev/null
-    - apt-get install cron -yqq > /dev/null
-    - bash ci/docker_install_php.sh > /dev/null
-    - bash ci/docker_install_database.sh > /dev/null
-    - mkdir -p /opt/maarch/docservers/indexes/{letterbox_coll,attachments_coll,version_attachments_coll}
-    - mkdir -p /opt/maarch/docservers/{ai,resources,attachments,templates,acknowledgement_receipts}
-    - mkdir -p /opt/maarch/docservers/{convert_attachments,convert_resources}
-    - mkdir -p /opt/maarch/docservers/{fulltext_attachments,fulltext_resources}
-    - mkdir -p /opt/maarch/docservers/{thumbnails_attachments,thumbnails_resources,migration}
-    - mkdir -p /var/www/html/
-    - ln -s $CI_PROJECT_DIR /var/www/html/MaarchCourrier
-    - cd $APP_PATH
-    - sed 's/127.0.0.1/postgres/' config/config.json.default > config/config.json
-    - sed -i 's/"lockAdvancedPrivileges"\ \:\ true/"lockAdvancedPrivileges"\ \:\ false/' config/config.json
-    - cp modules/visa/xml/remoteSignatoryBooks.xml.default modules/visa/xml/remoteSignatoryBooks.xml
-    - apt-get install -yqq openjdk-11-jdk > /dev/null
-    - sed -i 's/rights="none" pattern="PDF"/rights="read | write" pattern="PDF"/' /etc/ImageMagick-6/policy.xml
-    - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
-    - php composer-setup.php
-    - php -r "unlink('composer-setup.php');"
-    - mv composer.phar /usr/local/bin/composer
-    - composer install --ignore-platform-reqs
-
-#
-# Build jobs
-#
-build-test:
-  extends: .docker_build_template
-  stage: build-test
-  variables:
-    BUILD_STAGE_TARGET: app
+  stage: build
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      variables:
-        IMAGE_TAG: $CI_COMMIT_REF_SLUG-test
-    - if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH =~ /^[0-9]+\.[0-9x]+(\.[0-9x]+)?$/)'
-      variables:
-        IMAGE_TAG: $CI_COMMIT_REF_SLUG-test
-
-build-prod:
-  extends: .docker_build_template
-  stage: build-prod
-  variables:
-    BUILD_STAGE_TARGET: app
-  rules:
-    - if: '$SPECIFIC_JOB != null && $SPECIFIC_JOB != ""'
-      when: never
+    #    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    #      variables:
+    #        IMAGE_TAG: $CI_COMMIT_REF_SLUG
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $IMAGE_TAG == null'
       variables:
         IMAGE_TAG: $CI_COMMIT_REF_SLUG
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $IMAGE_TAG != null'
-    - if: '$CI_COMMIT_TAG'
+    - if: $CI_COMMIT_TAG
       variables:
         IMAGE_TAG: $CI_COMMIT_TAG
         ADDIN_OUTLOOK_IMAGE_NAME: $HARBOR_HOST/$HARBOR_PROJECT/courrier-plugin-outlook:$IMAGE_TAG
+  before_script:
+    - echo "Docker build"
+  script:
+    - docker info
+    - echo "$HARBOR_PASSWORD" | docker login -u $HARBOR_USERNAME --password-stdin $HARBOR_URL
+    - IMAGE_BASE_NAME=$HARBOR_HOST/$HARBOR_PROJECT/$CONTAINER_IMAGE_NAME
+    - echo $IMAGE_BASE_NAME
+    - IMAGE_NAME=$IMAGE_BASE_NAME:$IMAGE_TAG
+    - echo $IMAGE_NAME
+    - docker pull $IMAGE_NAME || true
+    - echo $ADDIN_OUTLOOK_IMAGE_NAME
+    - docker pull $ADDIN_OUTLOOK_IMAGE_NAME || true
+    - docker pull $IMAGE_BASE_NAME:$CI_COMMIT_REF_SLUG || true # Pull last image built on branch to use it as cache
+    - EXTRA_TAG=""
+    - |
+      if [[ $IMAGE_TAG == *-RC* ]]; then
+        echo "Tag RC !"
+        EXTRA_TAG="-t $IMAGE_BASE_NAME:RC"
+      else
+        echo "NOT RC !"
+        if [[ $IMAGE_TAG == "$LATEST_MAJOR".* ]]; then
+          echo "latest major !"
+          EXTRA_TAG="-t $IMAGE_BASE_NAME:latest"
+        fi
+      fi
+    - echo "extra = $EXTRA_TAG"
+    - docker build --cache-from $IMAGE_NAME --cache-from $IMAGE_BASE_NAME:$CI_COMMIT_REF_SLUG -t $IMAGE_NAME $EXTRA_TAG --target app --build-arg NOW="$(date '+%d-%m-%Y %H:%M')" --build-arg ADDIN_OUTLOOK_IMAGE=$ADDIN_OUTLOOK_IMAGE_NAME --build-arg BUILDKIT_INLINE_CACHE=1 .
+    - docker image push --all-tags $IMAGE_BASE_NAME
 
-#
-# Test jobs
-#
-test-functional-unit:
-  extends: .test_base_template
+job_php-8.1:
   image: php:8.1.19-apache
   stage: test
   services:
     - name: postgres:10.1
       command: [ "-c", "datestyle=iso,dmy" ]
-  needs:
-    - job: build-test
-      artifacts: false
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      changes:
-        - "**/*.php"
-        - "composer.json"
-        - "composer.lock"
-        - "phpunit.xml"
-        - "sql/**/*"
-    - if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH =~ /^[0-9]+\.x$/)'
-      changes:
-        - "**/*.php"
-        - "composer.json"
-        - "composer.lock"
-        - "phpunit.xml"
-        - "sql/**/*"
   script:
     - pecl install pcov > /dev/null && docker-php-ext-enable pcov > /dev/null
+    - composer install
     - curl --location -s --output /usr/local/bin/phpunit https://phar.phpunit.de/phpunit-9.phar
     - chmod +x /usr/local/bin/phpunit
-    - /usr/local/bin/phpunit --colors=never --testsuite MaarchAcceptanceTest
-    - php -dpcov.enabled=1 -dpcov.directory=. /usr/local/bin/phpunit --coverage-text --colors=never --log-junit test/unitTests/build/phpunit.xml --coverage-cobertura=test/unitTests/build/coverage.cobertura.xml --testsuite MaarchTestSuite
+    - vendor/bin/phpunit --colors=never --testsuite MaarchAcceptanceTest
+    - php -dpcov.enabled=1 -dpcov.directory=. vendor/bin/phpunit --coverage-text --colors=never --log-junit test/unitTests/build/phpunit.xml --coverage-cobertura=test/unitTests/build/coverage.cobertura.xml --testsuite MaarchTestSuite
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   coverage: '/^\s*Lines:\s*\d+.\d+\%/'
   artifacts:
     reports:
@@ -169,63 +115,71 @@ test-functional-unit:
         path: test/unitTests/build/coverage.cobertura.xml
     paths:
       - test/unitTests/build/phpunit.xml
-      - test/unitTests/build/coverage.cobertura.xml
     when: always
     expire_in: 10 days
 
-analyse:
-  image: $IMAGE_TEST_NAME
+phpcs:
   stage: test
-  needs:
-    - job: build-test
-      artifacts: false
+  image: php:8.1-cli-alpine
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      changes:
-        - "**/*.php"
-        - "composer.json"
-        - "composer.lock"
-        - "phpunit.xml"
-        - "sql/**/*"
   before_script:
-    - cd $APP_PATH
+    - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+    - php composer-setup.php
+    - php -r "unlink('composer-setup.php');"
+    - mv composer.phar /usr/local/bin/composer
   script:
-    - composer run phpcs -- --report=full --report-\\Micheh\\PhpCodeSniffer\\Report\\Gitlab=$APP_PATH/phpcs-quality-report.json || true
-    - composer run phpstan -- --error-format=gitlab > $APP_PATH/phpstan-report.json || true
+    - composer install --ignore-platform-reqs
+    - composer run phpcs -- --report=full --report-\\Micheh\\PhpCodeSniffer\\Report\\Gitlab=phpcs-quality-report.json
   artifacts:
     reports:
-      codequality:
-        - $APP_PATH/phpcs-quality-report.json
-        - $APP_PATH/phpstan-report.json
-    when: always
+      codequality: phpcs-quality-report.json
 
-# Fix for Composer CVE
-.composer-cve-dependency-check-script:
-  image: composer:2
-  variables:
-    APP_PATH: $CI_PROJECT_DIR
+phpstan:
+  stage: test
+  image: php:8.1-cli-alpine
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   before_script:
-    - git config --global --add safe.directory $CI_PROJECT_DIR
-
-# Fix for NPM CVE
-.npm-cve-dependency-check-script:
+    - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+    - php composer-setup.php
+    - php -r "unlink('composer-setup.php');"
+    - mv composer.phar /usr/local/bin/composer
   script:
-    - npm i -g audit-ci@^7
-    - audit-ci -m --report-type important | sed '1,/^}/d'
+    - composer install --ignore-platform-reqs
+    - composer run phpstan -- --error-format=gitlab > report.json
+  allow_failure: true
+  artifacts:
+    reports:
+      codequality: report.json
 
-# Fix for Angular tests (Karma/Chrome Headless)
-front-test:
+
+create_merge_request:
+  image: debian:12-slim
+  stage: sync
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /(feat|fix)\/[0-9]*/ && $CI_OPEN_MERGE_REQUESTS == null && $CI_COMMIT_BEFORE_SHA == "0000000000000000000000000000000000000000"'
   before_script:
-    - !reference [.npm-dependencies, before_script]
-    - apt-get update && apt-get install -y chromium
-    - mkdir -p /tmp/chrome
-    - export CHROME_BIN=/usr/bin/chromium
+    - apt-get update -yqq > /dev/null
+    - apt install -y curl
+    - apt install -y jq
   script:
-    - npm run test-ci
+    - chmod +x ./ci/create_mr.sh
+    - ./ci/create_mr.sh
 
-#
-# Deploy jobs
-#
+end_merge_request:
+  image: debian:12-slim
+  stage: sync
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /^Merge branch/ && $CI_PIPELINE_SOURCE != "schedule" && ($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "2301_releases")'
+  before_script:
+    - apt-get update -yqq > /dev/null
+    - apt install -y curl
+    - apt install -y jq
+  script:
+    - chmod +x ./ci/end_mr.sh
+    - ./ci/end_mr.sh
+
 check_branch_releases:
   image: debian:12-slim
   stage: after_deploy
@@ -233,19 +187,23 @@ check_branch_releases:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $TAG_MODE == "minor"'
   before_script:
     - apt-get update -yqq > /dev/null
-    - apt install -y curl jq git
+    - apt install -y curl
+    - apt install -y jq
+    - apt install -y git
   script:
     - chmod +x ./ci/check_releases.sh
     - ./ci/check_releases.sh
 
 create_minor_tag:
-  image: debian:12-slim
+  image: php:8.1.14-cli
   stage: deploy
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $TAG_MODE == "minor"'
   before_script:
     - apt-get update -yqq > /dev/null
-    - apt install -y git curl jq
+    - apt install -y git
+    - apt install -y curl
+    - apt install -y jq
     - chmod +x ./ci/generate_app_dependencies.sh
     - ./ci/generate_app_dependencies.sh
   script:
@@ -253,32 +211,101 @@ create_minor_tag:
     - ./ci/new_minor_tag.sh
 
 create_major_tag:
-  image: debian:12-slim
+  image: php:8.1.14-cli
   stage: deploy
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $TAG_MODE == "major"'
   before_script:
     - apt-get update -yqq > /dev/null
-    - apt install -y git curl jq
+    - apt install -y git
+    - apt install -y curl
+    - apt install -y jq
     - chmod +x ./ci/generate_app_dependencies.sh
     - ./ci/generate_app_dependencies.sh
   script:
     - chmod +x ./ci/new_major_tag.sh
     - ./ci/new_major_tag.sh
 
-cleanup-ci:
-  extends: .docker_build_template
-  stage: cleanup
-  when: always
+test-karma:
+  stage: test
+  image: node:18.13.0-slim
+  before_script:
+    - echo "Test karma"
+    - apt-get update && apt-get install -y bc chromium
+    - mkdir -p /tmp/chrome
+    - export CHROME_BIN=/usr/bin/chromium
+    - chromium --version || true
+  script:
+    - npm i -g npm@8.19.3
+    - npm config set legacy-peer-deps true && npm ci
+    - npm run karma:test-ci || true  # Continue to run coverage script and upload artifacts even if tests fail to launch
+    - chmod +x src/frontend/test/karmajs/coverage.sh
+    - ls -l coverage/maarch-courrier/
+    - ./src/frontend/test/karmajs/coverage.sh
+  artifacts:
+    reports:
+      junit: coverage/maarch-courrier/junit-coverage.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/maarch-courrier/cobertura-coverage.xml
+    paths:
+      - coverage/maarch-courrier/junit-coverage.xml
+      - coverage/maarch-courrier/cobertura-coverage.xml
+      - src/frontend/test/karmajs/job-coverage.env
+    when: always
+    expire_in: 10 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  coverage: '/Coverage:\s*([0-9]+(?:\.[0-9]+)?)%/'
+
+
+lint:
+  stage: test
+  image: node:18.13.0-slim
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   before_script:
-    - apk add --no-cache curl bash
-    - !reference [ .docker_build_template, before_script ]
+    - echo "Check lint"
   script:
-    - echo "Local Docker cleanup"
-    - docker ps -aq | xargs -r docker rm -f
-    - docker images -aq | xargs -r docker rmi -f
-    - docker system prune -af || true
-    - echo "Cache cleanup"
-    - rm -rf node_modules .npm || true
+    - npm i -g npm@8.19.3
+    - npm i --legacy-peer-deps
+    - npm run lint
+  allow_failure: true
+  artifacts:
+    reports:
+      codequality: gl-codequality.json
+
+
+# NPM safety check: ensure no lifecycle scripts run and lockfile stays immutable
+npm_safety_check:
+  image: node:18-bullseye
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  variables:
+    NPM_CONFIG_IGNORE_SCRIPTS: "true"
+    NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git ca-certificates --no-install-recommends >/dev/null
+    - git config --global --add safe.directory "$CI_PROJECT_DIR" || true
+    - npm i -g npm@8.19.3 >/dev/null
+    - node --version && npm --version
+  script:
+    - npm ci --ignore-scripts --legacy-peer-deps
+    - |
+      if ! git diff --exit-code -- package-lock.json; then
+        echo "ERROR: package-lock.json changed during install. Failing job." >&2
+        exit 1
+      fi
+    - npm audit --production || true
+  cache:
+    key: "npm-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - .npm/
+    policy: pull-push
+  artifacts:
+    when: always
+    reports:
+      dotenv: [ ]

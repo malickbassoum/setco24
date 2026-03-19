@@ -942,6 +942,7 @@ class AuthenticationController
         }
 
         try {
+            $token = new AccessToken($token->jsonSerialize());
             $user = $provider->getResourceOwner($token);
 
             $login = $user->getUsername();

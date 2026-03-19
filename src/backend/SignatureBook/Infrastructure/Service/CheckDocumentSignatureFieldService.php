@@ -48,6 +48,7 @@ class CheckDocumentSignatureFieldService implements CheckDocumentSignatureFields
                 $sigDict = $field->getValue(); // en v2: ?PdfDictionary :contentReference[oaicite:2]{index=2}
                 if ($sigDict) {
                     $alreadySigned = true;
+                    break;
                 }
             }
 

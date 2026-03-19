@@ -2322,7 +2322,7 @@ class UserController
                             "item_mode = 'cc'",
                             "process_date IS NULL",
                             "EXISTS (
-                                SELECT 1 
+                                SELECT 1
                                 FROM listinstance li2
                                 WHERE li2.res_id = listinstance.res_id
                                   AND li2.item_mode = 'cc'

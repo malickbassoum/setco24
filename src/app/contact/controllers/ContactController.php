@@ -167,6 +167,10 @@ class ContactController
 
             $contacts[$key]['isUsed'] = $contactsUsed[$contact['id']];
             $contacts[$key]['filling'] = $filling;
+
+            $this->hideConfidentialFields($contact);
+
+            $contacts[$key] = $contact;
         }
         if (!empty($queryParams['orderBy']) && $queryParams['orderBy'] == 'filling') {
             usort($contacts, function ($a, $b) {
