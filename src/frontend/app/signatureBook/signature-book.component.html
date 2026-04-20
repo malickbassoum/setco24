@@ -132,7 +132,7 @@
                                     #actionsList
                                     (docsToSignUpdated)="docsToSignUpdated($event)"
                                     (openPanelSignatures)="drawerStamps.toggle()"
-                                    *ngIf="!loadingDocsToSign"
+                                    *ngIf="!loadingDocsToSign && !maarchSbTabsRight?.loadingDocument"
                                     [attr.aria-label]="'lang.internalParaphActions' | translate"
                                     [basketId]="basketId"
                                     [groupId]="groupId"

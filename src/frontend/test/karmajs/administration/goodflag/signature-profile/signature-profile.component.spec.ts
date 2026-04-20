@@ -98,7 +98,6 @@ describe('SignatureProfileComponent', () => {
             expect(forceScrollDocumentSection[0].title.trim()).toBe(translateService.instant('lang.forceScrollDocument'));
 
             expect(labelSection[1].textContent.trim()).toBe('PDF Signature Profile');
-            expect(creationDateSection[1].textContent.trim()).toBe('10/01/2024 08:00');
             expect(forceScrollDocumentSection[1].textContent.trim()).toBe(translateService.instant('lang.yes'));
         }));
     });

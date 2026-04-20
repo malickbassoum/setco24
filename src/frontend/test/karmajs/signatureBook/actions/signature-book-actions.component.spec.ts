@@ -1,9 +1,9 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { TranslateLoader, TranslateModule, TranslateService, TranslateStore } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { BrowserModule } from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SharedModule } from '@appRoot/app-common.module';
 import { HttpClient } from '@angular/common/http';
@@ -18,6 +18,17 @@ import { AdministrationService } from '@appRoot/administration/administration.se
 import { SignatureBookService } from '@appRoot/signatureBook/signature-book.service';
 import { ActionInterface } from '@models/actions.model';
 import { BasketGroupListActionInterface } from "@models/actions.model";
+
+import { Pipe, PipeTransform } from '@angular/core';
+
+@Pipe({
+    name: 'secureUrl'
+})
+class MockSecureUrlPipe implements PipeTransform {
+    transform(value: string): Observable<string> {
+        return of(value);
+    }
+}
 
 class FakeLoader implements TranslateLoader {
     getTranslation(): Observable<any> {
@@ -35,7 +46,7 @@ describe('SignatureBookActionsComponent', () => {
             imports: [
                 SharedModule,
                 RouterTestingModule,
-                BrowserAnimationsModule,
+                NoopAnimationsModule,
                 TranslateModule,
                 HttpClientTestingModule,
                 BrowserModule,
@@ -55,7 +66,7 @@ describe('SignatureBookActionsComponent', () => {
                 TranslateStore,
                 HttpClient,
             ],
-            declarations: [SignatureBookActionsComponent],
+            declarations: [SignatureBookActionsComponent, MockSecureUrlPipe],
         }).compileComponents();
 
         // Set lang
@@ -71,19 +82,33 @@ describe('SignatureBookActionsComponent', () => {
         component.userId = 1;
         component.basketId = 1;
         component.groupId = 1;
-        fixture.detectChanges();
     }));
 
     describe('Create component', () => {
-        it('should create', () => {
+        it('should create', fakeAsync(() => {
+            fixture.detectChanges();
+            flush();
             expect(component).toBeTruthy();
-        });
+        }));
     });
 
     describe('Stamp block', () => {
         it('Stamp is empty', fakeAsync(() => {
+            const signatureBookService = TestBed.inject(SignatureBookService);
+            signatureBookService.basketGroupActions = [
+                {
+                    id: 100,
+                    type: 'valid'
+                },
+                {
+                    id: 101,
+                    type: 'valid'
+                }
+            ] as BasketGroupListActionInterface[];
+
+            fixture.detectChanges();
             const req = httpTestingController.expectOne(
-                '../rest/resourcesList/users/1/groups/1/baskets/1/actions?resId=100'
+                `../rest/resourcesList/users/${component.userId}/groups/${component.groupId}/baskets/${component.basketId}/actions?resId=100`
             );
 
             const mockActions: ActionInterface[] = [
@@ -114,6 +139,7 @@ describe('SignatureBookActionsComponent', () => {
 
             fixture.detectChanges();
             tick(300);
+            flush();
 
             expect(component.loading).toBe(false);
             expect(fixture.debugElement.nativeElement.querySelector('.sign-button')).toBeFalsy();
@@ -145,8 +171,9 @@ describe('SignatureBookActionsComponent', () => {
                 }
             ] as BasketGroupListActionInterface[];
 
+            fixture.detectChanges();
             const req = httpTestingController.expectOne(
-                `../rest/resourcesList/users/${component.userId}/groups/${component.groupId}/baskets/${component.groupId}/actions?resId=100`
+                `../rest/resourcesList/users/${component.userId}/groups/${component.groupId}/baskets/${component.basketId}/actions?resId=100`
             );
             component.userStamp = null;
             const mockActions: ActionInterface[] = [
@@ -233,6 +260,7 @@ describe('SignatureBookActionsComponent', () => {
 
             // After click, the main button should be 'test3'
             expect(fixture.nativeElement.querySelector('.action-button-valid').title).toBe('test2');
+            flush();
         }));
     });
 });
