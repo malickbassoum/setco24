@@ -262,6 +262,28 @@ class Contact implements ContactInterface, JsonSerializable
         return $this->isConfidential;
     }
 
+    public function getFullName(bool $includeCompany = false): string
+    {
+        $fullName = '';
+        if (!empty($this->getFirstname())) {
+            $fullName .= $this->getFirstname() . ' ';
+        }
+        if (!empty($this->getLastname())) {
+            $fullName .= $this->getLastname() . ' ';
+        }
+
+        $company = '';
+        if ($includeCompany && !empty($this->getCompany())) {
+            $company = $this->getCompany();
+
+            if (!empty($fullName)) {
+                $company = '(' . $company . ')';
+            }
+        }
+
+        return trim($fullName . $company);
+    }
+
     public function setId(int $id): self
     {
         $this->id = $id;

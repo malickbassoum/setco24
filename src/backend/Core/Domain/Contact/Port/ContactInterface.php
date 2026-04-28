@@ -75,6 +75,8 @@ interface ContactInterface
 
     public function isConfidential(): bool;
 
+    public function getFullName(bool $includeCompany = false): string;
+
     //Setters
     public function setId(int $id): self;
 

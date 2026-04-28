@@ -759,3 +759,4 @@ or less</b>.";
 const _CONTACT_YOUR_ADMIN_TO_RENEW_YOUR_TOKEN = "<br/>Contact your administrator to renew your token, 
 if necessary.<br/><br/>";
 const _SING_REQUEST_CANCELLED = "Signature request cancelled";
+const _CONFIDENTIAL = "Confidential";
