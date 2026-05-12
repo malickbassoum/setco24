@@ -1852,11 +1852,11 @@ class FolderPrintController
             if ($contact === null) {
                 return _UNDEFINED;
             } elseif (empty($contact->getEmail())) {
-                return $contact->getFullName() . ' (' . _UNDEFINED . ')';
+                return $contact->getFullName(true, true) . ' (' . _UNDEFINED . ')';
             }
 
-            $confidentialResult = $contact->getFullName() . ' (' . _CONFIDENTIAL . ')';
-            $emailResult = $contact->getFullName() . ' (' . $contact->getEmail() . ')';
+            $confidentialResult = $contact->getFullName(true, true) . ' (' . _CONFIDENTIAL . ')';
+            $emailResult = $contact->getFullName(true, true) . ' (' . $contact->getEmail() . ')';
 
             if (!$contact->isConfidential()) {
                 return $emailResult;
