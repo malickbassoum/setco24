@@ -68,7 +68,7 @@ interface UserInterface extends JsonSerializable
      */
     public function setLastname(string $lastname): UserInterface;
 
-    public function getFullName(): ?string;
+    public function getFullName(): string;
 
     public function getMail(): ?string;
 

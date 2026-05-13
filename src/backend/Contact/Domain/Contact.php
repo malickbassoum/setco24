@@ -262,6 +262,34 @@ class Contact implements ContactInterface, JsonSerializable
         return $this->isConfidential;
     }
 
+    /**
+     * @param bool $includeCompany
+     * @param bool $useDoubleQuotes Use double quotes around the company name or parentheses.
+     * By default, parentheses are used.
+     * @return string
+     */
+    public function getFullName(bool $includeCompany = false, bool $useDoubleQuotes = false): string
+    {
+        $fullName = '';
+        if (!empty($this->getFirstname())) {
+            $fullName .= $this->getFirstname() . ' ';
+        }
+        if (!empty($this->getLastname())) {
+            $fullName .= $this->getLastname() . ' ';
+        }
+
+        $company = '';
+        if ($includeCompany && !empty($this->getCompany())) {
+            $company = $this->getCompany();
+
+            if (!empty($fullName)) {
+                $company = $useDoubleQuotes ? '"' . $company . '"' : '(' . $company . ')';
+            }
+        }
+
+        return trim($fullName . $company);
+    }
+
     public function setId(int $id): self
     {
         $this->id = $id;
