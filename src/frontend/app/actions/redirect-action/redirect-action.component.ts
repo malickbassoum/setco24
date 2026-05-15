@@ -127,6 +127,7 @@ export class RedirectActionComponent implements OnInit {
                     this.keepDestForRedirection = data.keepDestForRedirection;
                     this.keepCopyForRedirection = data.keepCopyForRedirection;
                     this.keepOtherRoleForRedirection = data.keepOtherRoleForRedirection;
+                    this.filterAbsentUsers = data.filterAbsentUsers;
                     this.injectDatasParam.keepDestForRedirection = data.keepDestForRedirection;
                     this.injectDatasParam.keepCopyForRedirection = data.keepCopyForRedirection;
                     this.injectDatasParam.keepOtherRoleForRedirection = data.keepOtherRoleForRedirection;

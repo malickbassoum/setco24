@@ -39,6 +39,11 @@ export class DiffusionsListComponent implements OnInit {
     @Input() keepOtherRoleForRedirection: boolean = false;
 
     /**
+    * filter absent users
+    */
+    @Input() filterAbsentUsers: boolean = true;
+
+    /**
       * Entity identifier to load listModel of entity (Incompatible with resId)
       */
     @Input() entityId: any = null;
@@ -442,7 +447,7 @@ export class DiffusionsListComponent implements OnInit {
 
     loadDestUserList() {
         if (this.currentEntityId > 0 && this.userDestList.length == 0) {
-            this.http.get('../rest/entities/' + this.currentEntityId + '/users')
+            this.http.get('../rest/entities/' + this.currentEntityId + '/users', { params: { filterAbsentUsers: this.filterAbsentUsers } })
                 .subscribe((data: any) => {
                     this.userDestList = data.users;
                     this.loading = false;

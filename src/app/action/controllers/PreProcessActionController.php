@@ -179,7 +179,7 @@ class PreProcessActionController
                 if (!empty($allowedEntities)) {
                     $excludedStatus = ['DEL', 'SPD'];
                     $parameters = json_decode($action['parameters'], true);
-                    if (!$parameters['filterAbsentUsers']) {
+                    if (empty($parameters['filterAbsentUsers'])) {
                         $excludedStatus[] = 'ABS';
                     }
 

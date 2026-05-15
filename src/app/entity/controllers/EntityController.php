@@ -884,10 +884,16 @@ class EntityController
             return $response->withStatus(400)->withJson(['errors' => 'Entity not found']);
         }
 
+        $queryParams = $request->getQueryParams();
+        $filtersStatus = ['DEL', 'SPD'];
+        if (empty($queryParams['filterAbsentUsers']) || $queryParams['filterAbsentUsers'] == 'false') {
+            $filtersStatus[] = 'ABS';
+        }
+
         $users = UserEntityModel::getWithUsers([
             'select'  => ['DISTINCT users.id', 'users.user_id', 'firstname', 'lastname'],
             'where'   => ['users_entities.entity_id = ?', 'status not in (?)'],
-            'data'    => [$entity['entity_id'], ['DEL', 'ABS']],
+            'data'    => [$entity['entity_id'], $filtersStatus],
             'orderBy' => ['lastname', 'firstname']
         ]);
 
