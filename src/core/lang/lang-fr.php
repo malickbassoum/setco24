@@ -786,3 +786,5 @@ const _CONTACT_YOUR_ADMIN_TO_RENEW_YOUR_TOKEN = "<br/><br/>Contactez votre admin
 si nécessaire.<br/><br/>";
 const _SING_REQUEST_CANCELLED = "Demande de signature annulée";
 const _CONFIDENTIAL = "Confidentiel";
+const _BODY_TYPE_ID_EMPTY_OR_NOT_STRING = 'Le typeId du body (' . _ID . ') est vide ou n’est pas une
+ chaîne de caractères';
