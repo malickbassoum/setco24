@@ -125,9 +125,11 @@ class AttachmentTypeController
 
         if (empty($body)) {
             return $response->withStatus(400)->withJson(['errors' => 'Body is not set or empty']);
-        } elseif (!Validator::stringType()->notEmpty()->validate($body['typeId'])) {
-            return $response->withStatus(400)->withJson(['errors' => 'Body typeId is empty or not a string']);
-        } elseif (!Validator::stringType()->notEmpty()->validate($body['label'])) {
+        } elseif (!Validator::stringType()->notEmpty()->validate($body['typeId']) || is_numeric($body['typeId'])) {
+            return $response->withStatus(400)->withJson([
+                'errors' => _BODY_TYPE_ID_EMPTY_OR_NOT_STRING
+            ]);
+        } elseif (!Validator::stringType()->notEmpty()->validate($body['label']) || is_numeric($body['typeId'])) {
             return $response->withStatus(400)->withJson(['errors' => 'Body label is empty or not a string']);
         }
 

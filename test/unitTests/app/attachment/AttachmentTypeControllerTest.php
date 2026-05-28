@@ -76,7 +76,15 @@ class AttachmentTypeControllerTest extends CourrierTestCase
 
         $response     = $attachmentTypeController->create($fullRequest, new Response());
         $responseBody = json_decode((string)$response->getBody(), true);
-        $this->assertSame('Body typeId is empty or not a string', $responseBody['errors']);
+        $this->assertSame(_BODY_TYPE_ID_EMPTY_OR_NOT_STRING, $responseBody['errors']);
+        $this->assertSame(400, $response->getStatusCode());
+
+        $body = ['label' => 'Type TU', 'typeId' => '99'];
+        $fullRequest = $this->createRequestWithBody('POST', $body);
+
+        $response     = $attachmentTypeController->create($fullRequest, new Response());
+        $responseBody = json_decode((string)$response->getBody(), true);
+        $this->assertSame(_BODY_TYPE_ID_EMPTY_OR_NOT_STRING, $responseBody['errors']);
         $this->assertSame(400, $response->getStatusCode());
 
         $body = ['typeId' => 'type_test'];
