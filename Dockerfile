@@ -9,6 +9,7 @@ COPY ./container/dependences.apt ./container/dependences.php /mnt/
 ## Dependencies
 # Binaries dependencies + configuration
 RUN apt-get update \
+    && apt-get install --only-upgrade -y apache2 \
     && apt-get install --no-install-recommends -y debsecan \
     && apt-get install --no-install-recommends -y $(debsecan --suite buster --format packages --only-fixed) \
     && apt-get purge -y debsecan \
