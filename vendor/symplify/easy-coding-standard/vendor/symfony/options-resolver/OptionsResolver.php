@@ -8,15 +8,15 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\OptionsResolver;
+namespace ECSPrefix202510\Symfony\Component\OptionsResolver;
 
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\AccessException;
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\InvalidArgumentException;
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\NoSuchOptionException;
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\OptionDefinitionException;
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\AccessException;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\InvalidArgumentException;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\NoSuchOptionException;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\OptionDefinitionException;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 /**
  * Validates options and merges them with default values.
  *
@@ -42,6 +42,12 @@ class OptionsResolver implements Options
      * @var \Closure[][]
      */
     private $nested = [];
+    /**
+     * BC layer. Remove in Symfony 8.0.
+     *
+     * @var array<string, true>
+     */
+    private $deprecatedNestedOptions = [];
     /**
      * The names of required options.
      * @var mixed[]
@@ -157,20 +163,6 @@ class OptionsResolver implements Options
      * is spread across different locations of your code, such as base and
      * sub-classes.
      *
-     * If you want to define nested options, you can pass a closure with the
-     * following signature:
-     *
-     *     $options->setDefault('database', function (OptionsResolver $resolver) {
-     *         $resolver->setDefined(['dbname', 'host', 'port', 'user', 'pass']);
-     *     }
-     *
-     * To get access to the parent options, add a second argument to the closure's
-     * signature:
-     *
-     *     function (OptionsResolver $resolver, Options $parent) {
-     *         // 'default' === $parent['connection']
-     *     }
-     *
      * @return $this
      *
      * @throws AccessException If called from a lazy option or normalizer
@@ -201,11 +193,18 @@ class OptionsResolver implements Options
                 // Store closure for later evaluation
                 $this->lazy[$option][] = $value;
                 $this->defined[$option] = \true;
-                // Make sure the option is processed and is not nested anymore
-                unset($this->resolved[$option], $this->nested[$option]);
+                // Make sure the option is processed
+                unset($this->resolved[$option]);
+                // BC layer. Remove in Symfony 8.0.
+                if (isset($this->deprecatedNestedOptions[$option])) {
+                    unset($this->nested[$option]);
+                }
                 return $this;
             }
+            // Remove in Symfony 8.0.
             if (isset($params[0]) && ($type = $params[0]->getType()) instanceof \ReflectionNamedType && self::class === $type->getName() && (!isset($params[1]) || ($type = $params[1]->getType()) instanceof \ReflectionNamedType && Options::class === $type->getName())) {
+                trigger_deprecation('symfony/options-resolver', '7.3', 'Defining nested options via "%s()" is deprecated and will be removed in Symfony 8.0, use "setOptions()" method instead.', __METHOD__);
+                $this->deprecatedNestedOptions[$option] = \true;
                 // Store closure for later evaluation
                 $this->nested[$option][] = $value;
                 $this->defaults[$option] = [];
@@ -215,8 +214,12 @@ class OptionsResolver implements Options
                 return $this;
             }
         }
-        // This option is not lazy nor nested anymore
-        unset($this->lazy[$option], $this->nested[$option]);
+        // This option is not lazy anymore
+        unset($this->lazy[$option]);
+        // BC layer. Remove in Symfony 8.0.
+        if (isset($this->deprecatedNestedOptions[$option])) {
+            unset($this->nested[$option]);
+        }
         // Yet undefined options can be marked as resolved, because we only need
         // to resolve options with lazy closures, normalizers or validation
         // rules, none of which can exist for undefined options
@@ -353,6 +356,26 @@ class OptionsResolver implements Options
     public function getDefinedOptions() : array
     {
         return \array_keys($this->defined);
+    }
+    /**
+     * Defines nested options.
+     *
+     * @param \Closure(self $resolver, Options $parent): void $nested
+     *
+     * @return $this
+     */
+    public function setOptions(string $option, \Closure $nested)
+    {
+        if ($this->locked) {
+            throw new AccessException('Nested options cannot be defined from a lazy option or normalizer.');
+        }
+        // Store closure for later evaluation
+        $this->nested[$option][] = $nested;
+        $this->defaults[$option] = [];
+        $this->defined[$option] = \true;
+        // Make sure the option is processed
+        unset($this->resolved[$option]);
+        return $this;
     }
     public function isNested(string $option) : bool
     {
@@ -819,6 +842,21 @@ class OptionsResolver implements Options
             throw new NoSuchOptionException(\sprintf('The optional option "%s" has no value set. You should make sure it is set with "isset" before reading it.', $this->formatOptions([$option])));
         }
         $value = $this->defaults[$option];
+        // Resolve the option if the default value is lazily evaluated
+        if (isset($this->lazy[$option])) {
+            // If the closure is already being called, we have a cyclic dependency
+            if (isset($this->calling[$option])) {
+                throw new OptionDefinitionException(\sprintf('The options "%s" have a cyclic dependency.', $this->formatOptions(\array_keys($this->calling))));
+            }
+            $this->calling[$option] = \true;
+            try {
+                foreach ($this->lazy[$option] as $closure) {
+                    $value = $closure($this, $value);
+                }
+            } finally {
+                unset($this->calling[$option]);
+            }
+        }
         // Resolve the option if it is a nested definition
         if (isset($this->nested[$option])) {
             // If the closure is already being called, we have a cyclic dependency
@@ -828,7 +866,6 @@ class OptionsResolver implements Options
             if (!\is_array($value)) {
                 throw new InvalidOptionsException(\sprintf('The nested option "%s" with value %s is expected to be of type array, but is of type "%s".', $this->formatOptions([$option]), $this->formatValue($value), \get_debug_type($value)));
             }
-            // The following section must be protected from cyclic calls.
             $this->calling[$option] = \true;
             try {
                 $resolver = new self();
@@ -855,27 +892,6 @@ class OptionsResolver implements Options
                 $resolver->prototypeIndex = null;
                 unset($this->calling[$option]);
             }
-        }
-        // Resolve the option if the default value is lazily evaluated
-        if (isset($this->lazy[$option])) {
-            // If the closure is already being called, we have a cyclic
-            // dependency
-            if (isset($this->calling[$option])) {
-                throw new OptionDefinitionException(\sprintf('The options "%s" have a cyclic dependency.', $this->formatOptions(\array_keys($this->calling))));
-            }
-            // The following section must be protected from cyclic
-            // calls. Set $calling for the current $option to detect a cyclic
-            // dependency
-            // BEGIN
-            $this->calling[$option] = \true;
-            try {
-                foreach ($this->lazy[$option] as $closure) {
-                    $value = $closure($this, $value);
-                }
-            } finally {
-                unset($this->calling[$option]);
-            }
-            // END
         }
         // Validate the type of the resolved option
         if (isset($this->allowedTypes[$option])) {
@@ -980,10 +996,27 @@ class OptionsResolver implements Options
     /**
      * @param mixed $value
      */
-    private function verifyTypes(string $type, $value, array &$invalidTypes, int $level = 0) : bool
+    private function verifyTypes(string $type, $value, ?array &$invalidTypes = null, int $level = 0) : bool
     {
+        $type = \trim($type);
+        $allowedTypes = $this->splitOutsideParenthesis($type);
+        if (\count($allowedTypes) > 1) {
+            foreach ($allowedTypes as $allowedType) {
+                if ($this->verifyTypes($allowedType, $value)) {
+                    return \true;
+                }
+            }
+            if (\is_array($invalidTypes) && (!$invalidTypes || $level > 0)) {
+                $invalidTypes[\get_debug_type($value)] = \true;
+            }
+            return \false;
+        }
+        $type = $allowedTypes[0];
+        if (\strncmp($type, '(', \strlen('(')) === 0 && \substr_compare($type, ')', -\strlen(')')) === 0) {
+            return $this->verifyTypes((string) \substr($type, 1, -1), $value, $invalidTypes, $level);
+        }
         if (\is_array($value) && \substr_compare($type, '[]', -\strlen('[]')) === 0) {
-            $type = \substr($type, 0, -2);
+            $type = (string) \substr($type, 0, -2);
             $valid = \true;
             foreach ($value as $val) {
                 if (!$this->verifyTypes($type, $val, $invalidTypes, $level + 1)) {
@@ -995,10 +1028,38 @@ class OptionsResolver implements Options
         if ('null' === $type && null === $value || (isset(self::VALIDATION_FUNCTIONS[$type]) ? self::VALIDATION_FUNCTIONS[$type]($value) : $value instanceof $type)) {
             return \true;
         }
-        if (!$invalidTypes || $level > 0) {
+        if (\is_array($invalidTypes) && (!$invalidTypes || $level > 0)) {
             $invalidTypes[\get_debug_type($value)] = \true;
         }
         return \false;
+    }
+    /**
+     * @return list<string>
+     */
+    private function splitOutsideParenthesis(string $type) : array
+    {
+        $parts = [];
+        $currentPart = '';
+        $parenthesisLevel = 0;
+        $typeLength = \strlen($type);
+        for ($i = 0; $i < $typeLength; ++$i) {
+            $char = $type[$i];
+            if ('(' === $char) {
+                ++$parenthesisLevel;
+            } elseif (')' === $char) {
+                --$parenthesisLevel;
+            }
+            if ('|' === $char && 0 === $parenthesisLevel) {
+                $parts[] = $currentPart;
+                $currentPart = '';
+            } else {
+                $currentPart .= $char;
+            }
+        }
+        if ('' !== $currentPart) {
+            $parts[] = $currentPart;
+        }
+        return $parts;
     }
     /**
      * Returns whether a resolved option with the given name exists.

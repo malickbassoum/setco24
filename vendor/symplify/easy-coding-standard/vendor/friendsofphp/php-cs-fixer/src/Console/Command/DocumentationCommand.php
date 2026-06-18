@@ -17,19 +17,23 @@ use PhpCsFixer\Documentation\FixerDocumentGenerator;
 use PhpCsFixer\Documentation\RuleSetDocumentationGenerator;
 use PhpCsFixer\FixerFactory;
 use PhpCsFixer\RuleSet\RuleSets;
-use ECSPrefix202412\Symfony\Component\Console\Attribute\AsCommand;
-use ECSPrefix202412\Symfony\Component\Console\Command\Command;
-use ECSPrefix202412\Symfony\Component\Console\Input\InputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
-use ECSPrefix202412\Symfony\Component\Filesystem\Filesystem;
-use ECSPrefix202412\Symfony\Component\Finder\Finder;
-use ECSPrefix202412\Symfony\Component\Finder\SplFileInfo;
+use ECSPrefix202510\Symfony\Component\Console\Attribute\AsCommand;
+use ECSPrefix202510\Symfony\Component\Console\Command\Command;
+use ECSPrefix202510\Symfony\Component\Console\Input\InputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Output\OutputInterface;
+use ECSPrefix202510\Symfony\Component\Filesystem\Filesystem;
+use ECSPrefix202510\Symfony\Component\Finder\Finder;
 /**
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class DocumentationCommand extends Command
 {
+    /** @TODO PHP 8.0 - remove the property */
     protected static $defaultName = 'documentation';
+    /** @TODO PHP 8.0 - remove the property */
+    protected static $defaultDescription = 'Dumps the documentation of the project into its "/doc" directory.';
     /**
      * @var \Symfony\Component\Filesystem\Filesystem
      */
@@ -41,7 +45,7 @@ final class DocumentationCommand extends Command
     }
     protected function configure() : void
     {
-        $this->setAliases(['doc'])->setDescription('Dumps the documentation of the project into its "/doc" directory.');
+        $this->setAliases(['doc']);
     }
     protected function execute(InputInterface $input, OutputInterface $output) : int
     {
@@ -49,7 +53,7 @@ final class DocumentationCommand extends Command
         $fixerFactory = new FixerFactory();
         $fixerFactory->registerBuiltInFixers();
         $fixers = $fixerFactory->getFixers();
-        $setDefinitions = RuleSets::getSetDefinitions();
+        $setDefinitions = RuleSets::getBuiltInSetDefinitions();
         $fixerDocumentGenerator = new FixerDocumentGenerator($locator);
         $ruleSetDocumentationGenerator = new RuleSetDocumentationGenerator($locator);
         // Array of existing fixer docs.
@@ -61,14 +65,12 @@ final class DocumentationCommand extends Command
             $docForFixerRelativePaths[] = $locator->getFixerDocumentationFileRelativePath($fixer);
             $this->filesystem->dumpFile($locator->getFixerDocumentationFilePath($fixer), $fixerDocumentGenerator->generateFixerDocumentation($fixer));
         }
-        /** @var SplFileInfo $file */
         foreach ((new Finder())->files()->in($locator->getFixersDocumentationDirectoryPath())->notPath($docForFixerRelativePaths) as $file) {
             $this->filesystem->remove($file->getPathname());
         }
         // Fixer doc. index
         $this->filesystem->dumpFile($locator->getFixersDocumentationIndexFilePath(), $fixerDocumentGenerator->generateFixersDocumentationIndex($fixers));
         // RuleSet docs.
-        /** @var SplFileInfo $file */
         foreach ((new Finder())->files()->in($locator->getRuleSetsDocumentationDirectoryPath()) as $file) {
             $this->filesystem->remove($file->getPathname());
         }

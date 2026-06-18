@@ -12,7 +12,7 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\Runner\Parallel;
 
-use ECSPrefix202412\React\Socket\ServerInterface;
+use ECSPrefix202510\React\Socket\ServerInterface;
 /**
  * Represents collection of active processes that are being run in parallel.
  * Inspired by {@see https://github.com/phpstan/phpstan-src/blob/ed68345a82992775112acc2c2bd639d1bd3a1a02/src/Parallel/ProcessPool.php}.
@@ -20,6 +20,8 @@ use ECSPrefix202412\React\Socket\ServerInterface;
  * @author Greg Korba <greg@codito.dev>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ProcessPool
 {
@@ -66,7 +68,7 @@ final class ProcessPool
     }
     public function endAll() : void
     {
-        foreach (\array_keys($this->processes) as $identifier) {
+        foreach ($this->processes as $identifier => $process) {
             $this->endProcessIfKnown(\PhpCsFixer\Runner\Parallel\ProcessIdentifier::fromRaw($identifier));
         }
     }

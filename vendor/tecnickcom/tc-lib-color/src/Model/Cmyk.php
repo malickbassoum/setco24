@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Cmyk.php
  *
@@ -7,8 +9,8 @@
  * @category  Library
  * @package   Color
  * @author    Nicola Asuni <info@tecnick.com>
- * @copyright 2015-2024 Nicola Asuni - Tecnick.com LTD
- * @license   http://www.gnu.org/copyleft/lesser.html GNU-LGPL v3 (see LICENSE.TXT)
+ * @copyright 2015-2026 Nicola Asuni - Tecnick.com LTD
+ * @license   https://www.gnu.org/copyleft/lesser.html GNU-LGPL v3 (see LICENSE.TXT)
  * @link      https://github.com/tecnickcom/tc-lib-color
  *
  * This file is part of tc-lib-color software library.
@@ -25,8 +27,8 @@ namespace Com\Tecnick\Color\Model;
  * @category  Library
  * @package   Color
  * @author    Nicola Asuni <info@tecnick.com>
- * @copyright 2015-2024 Nicola Asuni - Tecnick.com LTD
- * @license   http://www.gnu.org/copyleft/lesser.html GNU-LGPL v3 (see LICENSE.TXT)
+ * @copyright 2015-2026 Nicola Asuni - Tecnick.com LTD
+ * @license   https://www.gnu.org/copyleft/lesser.html GNU-LGPL v3 (see LICENSE.TXT)
  * @link      https://github.com/tecnickcom/tc-lib-color
  */
 class Cmyk extends \Com\Tecnick\Color\Model
@@ -43,31 +45,31 @@ class Cmyk extends \Com\Tecnick\Color\Model
      *
      * @var float
      */
-    protected $cmp_cyan = 0.0;
+    protected float $cmp_cyan = 0.0;
 
     /**
      * Value of the Magenta color component [0..1]
      *
      * @var float
      */
-    protected $cmp_magenta = 0.0;
+    protected float $cmp_magenta = 0.0;
 
     /**
      * Value of the Yellow color component [0..1]
      *
      * @var float
      */
-    protected $cmp_yellow = 0.0;
+    protected float $cmp_yellow = 0.0;
 
     /**
      * Value of the Key (Black) color component [0..1]
      *
      * @var float
      */
-    protected $cmp_key = 0.0;
+    protected float $cmp_key = 0.0;
 
     /**
-     * Get an array with all color components
+     * Get an array with all color components.
      *
      * @return array<string, float> with keys ('C', 'M', 'Y', 'K', 'A')
      */
@@ -79,6 +81,27 @@ class Cmyk extends \Com\Tecnick\Color\Model
             'Y' => $this->cmp_yellow,
             'K' => $this->cmp_key,
             'A' => $this->cmp_alpha,
+        ];
+    }
+
+    /**
+     * Get an array with all color components for
+     * the PDF appearance characteristics dictionary.
+     *
+     * The numbers that shall be in the range 0.0 to 1.0.
+     * The number of array elements determines the colour space
+     * in which the colour shall be defined:
+     * 4 = DeviceCMYK
+     *
+     * @return array<float> DeviceCMYK color components ('C', 'M', 'Y', 'K')
+     */
+    public function getPDFacArray(): array
+    {
+        return [
+            $this->cmp_cyan,
+            $this->cmp_magenta,
+            $this->cmp_yellow,
+            $this->cmp_key,
         ];
     }
 
@@ -102,19 +125,31 @@ class Cmyk extends \Com\Tecnick\Color\Model
     }
 
     /**
-     * Get the CSS representation of the color: rgba(R, G, B, A)
-     * NOTE: Supported since CSS3 and above.
-     *       Use getHexadecimalColor() for CSS1 and CSS2
+     * Get the CSS representation of the color: cmyk(C, M, Y, K) or cmyka(C, M, Y, K, A)
      */
     public function getCssColor(): string
     {
-        $rgb = $this->toRgbArray();
-        return 'rgba('
-            . $this->getNormalizedValue($rgb['red'], 100) . '%,'
-            . $this->getNormalizedValue($rgb['green'], 100) . '%,'
-            . $this->getNormalizedValue($rgb['blue'], 100) . '%,'
-            . $rgb['alpha']
-            . ')';
+        $colorType = 'cmyk';
+        $alpha = '';
+        if ($this->cmp_alpha < 1.0) {
+            $colorType = 'cmyka';
+            $alpha = ',' . $this->cmp_alpha;
+        }
+
+        return (
+            $colorType
+            . '('
+            . $this->getNormalizedValue($this->cmp_cyan, 100)
+            . '%,'
+            . $this->getNormalizedValue($this->cmp_magenta, 100)
+            . '%,'
+            . $this->getNormalizedValue($this->cmp_yellow, 100)
+            . '%,'
+            . $this->getNormalizedValue($this->cmp_key, 100)
+            . '%'
+            . $alpha
+            . ')'
+        );
     }
 
     /**
@@ -123,11 +158,11 @@ class Cmyk extends \Com\Tecnick\Color\Model
      */
     public function getJsPdfColor(): string
     {
-        if ($this->cmp_alpha == 0) {
+        if ($this->cmp_alpha === 0.0) {
             return '["T"]'; // transparent color
         }
 
-        return sprintf('["CMYK",%F,%F,%F,%F]', $this->cmp_cyan, $this->cmp_magenta, $this->cmp_yellow, $this->cmp_key);
+        return \sprintf('["CMYK",%F,%F,%F,%F]', $this->cmp_cyan, $this->cmp_magenta, $this->cmp_yellow, $this->cmp_key);
     }
 
     /**
@@ -135,7 +170,7 @@ class Cmyk extends \Com\Tecnick\Color\Model
      */
     public function getComponentsString(): string
     {
-        return sprintf('%F %F %F %F', $this->cmp_cyan, $this->cmp_magenta, $this->cmp_yellow, $this->cmp_key);
+        return \sprintf('%F %F %F %F', $this->cmp_cyan, $this->cmp_magenta, $this->cmp_yellow, $this->cmp_key);
     }
 
     /**
@@ -148,7 +183,7 @@ class Cmyk extends \Com\Tecnick\Color\Model
     {
         $mode = 'k';
         if ($stroke) {
-            $mode = strtoupper($mode);
+            $mode = \strtoupper($mode);
         }
 
         return $this->getComponentsString() . ' ' . $mode . "\n";
@@ -161,10 +196,8 @@ class Cmyk extends \Com\Tecnick\Color\Model
      */
     public function toGrayArray(): array
     {
-        return [
-            'gray' => $this->cmp_key,
-            'alpha' => $this->cmp_alpha,
-        ];
+        $rgb = new \Com\Tecnick\Color\Model\Rgb($this->toRgbArray());
+        return $rgb->toGrayArray();
     }
 
     /**
@@ -175,9 +208,9 @@ class Cmyk extends \Com\Tecnick\Color\Model
     public function toRgbArray(): array
     {
         return [
-            'red' => max(0, min(1, (1 - (($this->cmp_cyan * (1 - $this->cmp_key)) + $this->cmp_key)))),
-            'green' => max(0, min(1, (1 - (($this->cmp_magenta * (1 - $this->cmp_key)) + $this->cmp_key)))),
-            'blue' => max(0, min(1, (1 - (($this->cmp_yellow * (1 - $this->cmp_key)) + $this->cmp_key)))),
+            'red' => \max(0, \min(1, 1 - (($this->cmp_cyan * (1 - $this->cmp_key)) + $this->cmp_key))),
+            'green' => \max(0, \min(1, 1 - (($this->cmp_magenta * (1 - $this->cmp_key)) + $this->cmp_key))),
+            'blue' => \max(0, \min(1, 1 - (($this->cmp_yellow * (1 - $this->cmp_key)) + $this->cmp_key))),
             'alpha' => $this->cmp_alpha,
         ];
     }
@@ -210,14 +243,25 @@ class Cmyk extends \Com\Tecnick\Color\Model
     }
 
     /**
+     * Get an array with Lab color components
+     *
+     * @return array<string, float> with keys ('lstar', 'astar', 'bstar', 'alpha')
+     */
+    public function toLabArray(): array
+    {
+        $rgb = new \Com\Tecnick\Color\Model\Rgb($this->toRgbArray());
+        return $rgb->toLabArray();
+    }
+
+    /**
      * Invert the color
      */
     public function invertColor(): self
     {
-        $this->cmp_cyan = (1 - $this->cmp_cyan);
-        $this->cmp_magenta = (1 - $this->cmp_magenta);
-        $this->cmp_yellow = (1 - $this->cmp_yellow);
-        $this->cmp_key = (1 - $this->cmp_key);
+        $this->cmp_cyan = 1 - $this->cmp_cyan;
+        $this->cmp_magenta = 1 - $this->cmp_magenta;
+        $this->cmp_yellow = 1 - $this->cmp_yellow;
+        $this->cmp_key = 1 - $this->cmp_key;
         return $this;
     }
 }

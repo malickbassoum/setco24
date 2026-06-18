@@ -12,6 +12,9 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\FixerConfiguration;
 
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class FixerOptionBuilder
 {
     /**
@@ -35,21 +38,22 @@ final class FixerOptionBuilder
      */
     private $allowedTypes;
     /**
-     * @var null|list<null|(callable(mixed): bool)|scalar>
+     * @var null|non-empty-list<null|(callable(mixed): bool)|scalar>
      */
     private $allowedValues;
     /**
-     * @var null|\Closure
+     * @var \Closure|null
      */
     private $normalizer;
     /**
-     * @var null|string
+     * @var string|null
      */
     private $deprecationMessage;
     public function __construct(string $name, string $description)
     {
         $this->name = $name;
         $this->description = $description;
+        $this->default = null;
     }
     /**
      * @param mixed $default
@@ -73,7 +77,7 @@ final class FixerOptionBuilder
         return $this;
     }
     /**
-     * @param list<null|(callable(mixed): bool)|scalar> $allowedValues
+     * @param non-empty-list<null|(callable(mixed): bool)|scalar> $allowedValues
      *
      * @return $this
      */

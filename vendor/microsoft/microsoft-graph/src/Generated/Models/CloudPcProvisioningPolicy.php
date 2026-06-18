@@ -52,6 +52,18 @@ class CloudPcProvisioningPolicy extends Entity implements Parsable
     }
 
     /**
+     * Gets the autopatch property value. Indicates the Windows Autopatch settings for Cloud PCs using this provisioning policy. The settings take effect when the tenant enrolls in Autopatch and the managedType of the microsoftManagedDesktop property is set as starterManaged. Supports $select.
+     * @return CloudPcProvisioningPolicyAutopatch|null
+    */
+    public function getAutopatch(): ?CloudPcProvisioningPolicyAutopatch {
+        $val = $this->getBackingStore()->get('autopatch');
+        if (is_null($val) || $val instanceof CloudPcProvisioningPolicyAutopatch) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'autopatch'");
+    }
+
+    /**
      * Gets the cloudPcGroupDisplayName property value. The display name of the Cloud PC group that the Cloud PCs reside in. Read-only.
      * @return string|null
     */
@@ -134,6 +146,7 @@ class CloudPcProvisioningPolicy extends Entity implements Parsable
         return array_merge(parent::getFieldDeserializers(), [
             'alternateResourceUrl' => fn(ParseNode $n) => $o->setAlternateResourceUrl($n->getStringValue()),
             'assignments' => fn(ParseNode $n) => $o->setAssignments($n->getCollectionOfObjectValues([CloudPcProvisioningPolicyAssignment::class, 'createFromDiscriminatorValue'])),
+            'autopatch' => fn(ParseNode $n) => $o->setAutopatch($n->getObjectValue([CloudPcProvisioningPolicyAutopatch::class, 'createFromDiscriminatorValue'])),
             'cloudPcGroupDisplayName' => fn(ParseNode $n) => $o->setCloudPcGroupDisplayName($n->getStringValue()),
             'cloudPcNamingTemplate' => fn(ParseNode $n) => $o->setCloudPcNamingTemplate($n->getStringValue()),
             'description' => fn(ParseNode $n) => $o->setDescription($n->getStringValue()),
@@ -224,7 +237,7 @@ class CloudPcProvisioningPolicy extends Entity implements Parsable
     }
 
     /**
-     * Gets the provisioningType property value. Specifies the type of license used when provisioning Cloud PCs using this policy. By default, the license type is dedicated if the provisioningType isn't specified when you create the cloudPcProvisioningPolicy. You can't change this property after the cloudPcProvisioningPolicy was created. Possible values are: dedicated, shared, unknownFutureValue.
+     * Gets the provisioningType property value. Specifies the type of license used when provisioning Cloud PCs using this policy. By default, the license type is dedicated if the provisioningType isn't specified when you create the cloudPcProvisioningPolicy. You can't change this property after the cloudPcProvisioningPolicy was created. The possible values are: dedicated, shared, unknownFutureValue.
      * @return CloudPcProvisioningType|null
     */
     public function getProvisioningType(): ?CloudPcProvisioningType {
@@ -255,6 +268,7 @@ class CloudPcProvisioningPolicy extends Entity implements Parsable
         parent::serialize($writer);
         $writer->writeStringValue('alternateResourceUrl', $this->getAlternateResourceUrl());
         $writer->writeCollectionOfObjectValues('assignments', $this->getAssignments());
+        $writer->writeObjectValue('autopatch', $this->getAutopatch());
         $writer->writeStringValue('cloudPcGroupDisplayName', $this->getCloudPcGroupDisplayName());
         $writer->writeStringValue('cloudPcNamingTemplate', $this->getCloudPcNamingTemplate());
         $writer->writeStringValue('description', $this->getDescription());
@@ -285,6 +299,14 @@ class CloudPcProvisioningPolicy extends Entity implements Parsable
     */
     public function setAssignments(?array $value): void {
         $this->getBackingStore()->set('assignments', $value);
+    }
+
+    /**
+     * Sets the autopatch property value. Indicates the Windows Autopatch settings for Cloud PCs using this provisioning policy. The settings take effect when the tenant enrolls in Autopatch and the managedType of the microsoftManagedDesktop property is set as starterManaged. Supports $select.
+     * @param CloudPcProvisioningPolicyAutopatch|null $value Value to set for the autopatch property.
+    */
+    public function setAutopatch(?CloudPcProvisioningPolicyAutopatch $value): void {
+        $this->getBackingStore()->set('autopatch', $value);
     }
 
     /**
@@ -384,7 +406,7 @@ class CloudPcProvisioningPolicy extends Entity implements Parsable
     }
 
     /**
-     * Sets the provisioningType property value. Specifies the type of license used when provisioning Cloud PCs using this policy. By default, the license type is dedicated if the provisioningType isn't specified when you create the cloudPcProvisioningPolicy. You can't change this property after the cloudPcProvisioningPolicy was created. Possible values are: dedicated, shared, unknownFutureValue.
+     * Sets the provisioningType property value. Specifies the type of license used when provisioning Cloud PCs using this policy. By default, the license type is dedicated if the provisioningType isn't specified when you create the cloudPcProvisioningPolicy. You can't change this property after the cloudPcProvisioningPolicy was created. The possible values are: dedicated, shared, unknownFutureValue.
      * @param CloudPcProvisioningType|null $value Value to set for the provisioningType property.
     */
     public function setProvisioningType(?CloudPcProvisioningType $value): void {

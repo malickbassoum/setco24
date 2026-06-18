@@ -12,13 +12,15 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\Runner\Event;
 
-use ECSPrefix202412\Symfony\Contracts\EventDispatcher\Event;
+use ECSPrefix202510\Symfony\Contracts\EventDispatcher\Event;
 /**
  * Event that is fired when file was processed by Fixer.
  *
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class FileProcessed extends Event
 {
@@ -32,31 +34,29 @@ final class FileProcessed extends Event
     public const STATUS_FIXED = 4;
     public const STATUS_EXCEPTION = 5;
     public const STATUS_LINT = 6;
+    public const STATUS_NON_MONOLITHIC = 7;
     /**
-     * @var int
+     * @var self::STATUS_*
      */
     private $status;
     /**
      * @var string|null
      */
-    private $fileRelativePath;
-    /**
-     * @var string|null
-     */
     private $fileHash;
-    public function __construct(int $status, ?string $fileRelativePath = null, ?string $fileHash = null)
+    /**
+     * @param self::STATUS_* $status
+     */
+    public function __construct(int $status, ?string $fileHash = null)
     {
         $this->status = $status;
-        $this->fileRelativePath = $fileRelativePath;
         $this->fileHash = $fileHash;
     }
+    /**
+     * @return self::STATUS_*
+     */
     public function getStatus() : int
     {
         return $this->status;
-    }
-    public function getFileRelativePath() : ?string
-    {
-        return $this->fileRelativePath;
     }
     public function getFileHash() : ?string
     {

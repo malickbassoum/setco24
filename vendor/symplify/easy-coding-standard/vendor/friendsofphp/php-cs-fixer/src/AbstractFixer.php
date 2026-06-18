@@ -21,11 +21,13 @@ use PhpCsFixer\Tokenizer\Tokens;
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 abstract class AbstractFixer implements FixerInterface
 {
     /**
-     * @var WhitespacesFixerConfig
+     * @var \PhpCsFixer\WhitespacesFixerConfig
      */
     protected $whitespacesConfig;
     public function __construct()
@@ -57,7 +59,7 @@ abstract class AbstractFixer implements FixerInterface
     public function getName() : string
     {
         $nameParts = \explode('\\', static::class);
-        $name = \substr(\end($nameParts), 0, -\strlen('Fixer'));
+        $name = (string) \substr(\end($nameParts), 0, -\strlen('Fixer'));
         return \PhpCsFixer\Utils::camelCaseToUnderscore($name);
     }
     public function getPriority() : int

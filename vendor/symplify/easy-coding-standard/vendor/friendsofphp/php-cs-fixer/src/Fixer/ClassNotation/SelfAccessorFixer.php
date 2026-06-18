@@ -23,23 +23,31 @@ use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
 /**
  * @author Gregor Harlan <gharlan@web.de>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class SelfAccessorFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Inside class or interface element `self` should be preferred to the class name itself.', [new CodeSample('<?php
+        return new FixerDefinition('Inside class or interface element `self` should be preferred to the class name itself.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 class Sample
 {
     const BAZ = 1;
     const BAR = Sample::BAZ;
-
     public function getBar()
     {
         return Sample::BAR;
     }
 }
-')], null, 'Risky when using dynamic calls like get_called_class() or late static binding.');
+\class_alias('ECSPrefix202510\\Sample', 'Sample', \false);
+
+PHP
+)], null, 'Risky when using dynamic calls like get_called_class() or late static binding.');
     }
     public function isCandidate(Tokens $tokens) : bool
     {

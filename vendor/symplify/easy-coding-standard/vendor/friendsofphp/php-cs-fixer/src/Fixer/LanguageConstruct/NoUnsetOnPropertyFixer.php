@@ -20,13 +20,22 @@ use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
+ * @phpstan-type _UnsetInfo array{
+ *     startIndex: int,
+ *     endIndex: int,
+ *     isToTransform: bool,
+ *     isFirst: bool,
+ * }
+ *
  * @author Gert de Pagter <BackEndTea@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NoUnsetOnPropertyFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Properties should be set to `null` instead of using `unset`.', [new CodeSample("<?php\nunset(\$this->a);\n")], null, 'Risky when relying on attributes to be removed using `unset` rather than be set to `null`.' . ' Changing variables to `null` instead of unsetting means these still show up when looping over class variables' . ' and reference properties remain unbroken.' . ' With PHP 7.4, this rule might introduce `null` assignments to properties whose type declaration does not allow it.');
+        return new FixerDefinition('Properties should be set to `null` instead of using `unset`.', [new CodeSample("<?php\nunset(\$this->a);\n")], null, 'Risky when relying on attributes to be removed using `unset` rather than be set to `null`.' . ' Changing variables to `null` instead of unsetting means these still show up when looping over class variables' . ' and reference properties remain unbroken.' . ' Since PHP 7.4, this rule might introduce `null` assignments to properties whose type declaration does not allow it.');
     }
     public function isRisky() : bool
     {
@@ -64,7 +73,7 @@ final class NoUnsetOnPropertyFixer extends AbstractFixer
         }
     }
     /**
-     * @return list<array<string, bool|int>>
+     * @return list<_UnsetInfo>
      */
     private function getUnsetsInfo(Tokens $tokens, int $index) : array
     {
@@ -106,7 +115,7 @@ final class NoUnsetOnPropertyFixer extends AbstractFixer
         return \false;
     }
     /**
-     * @param list<array<string, bool|int>> $unsetsInfo
+     * @param list<_UnsetInfo> $unsetsInfo
      */
     private function isAnyUnsetToTransform(array $unsetsInfo) : bool
     {
@@ -118,7 +127,7 @@ final class NoUnsetOnPropertyFixer extends AbstractFixer
         return \false;
     }
     /**
-     * @param array<string, bool|int> $unsetInfo
+     * @param _UnsetInfo $unsetInfo
      */
     private function updateTokens(Tokens $tokens, array $unsetInfo, bool $isLastUnset) : void
     {

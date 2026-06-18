@@ -1,5 +1,241 @@
 # Changelog
 
+## [2.56.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.55.0...v2.56.0) (2026-02-05)
+
+
+### Features
+
+* **generation:** update request builders and models ([c33808c](https://github.com/microsoftgraph/msgraph-sdk-php/commit/c33808cbc672461cceed9313ad994e5ea1a3c370))
+
+## [2.55.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.54.0...v2.55.0) (2026-01-22)
+
+
+### Features
+
+* **generation:** update request builders and models ([#1756](https://github.com/microsoftgraph/msgraph-sdk-php/issues/1756)) ([f88f57e](https://github.com/microsoftgraph/msgraph-sdk-php/commit/f88f57ea112415c61b4a2e385c5e7c070f75126c))
+
+## [2.54.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.53.0...v2.54.0) (2026-01-07)
+
+
+### Features
+
+* **generation:** update request builders and models ([33774bc](https://github.com/microsoftgraph/msgraph-sdk-php/commit/33774bc03f6cbb9790e7e6deaacb4b4d8c9991dd))
+
+## [2.53.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.52.0...v2.53.0) (2025-12-17)
+
+
+### Features
+
+* **generation:** update request builders and models ([adf9205](https://github.com/microsoftgraph/msgraph-sdk-php/commit/adf920560b7b804d2e629e03582ba380384f4278))
+
+## [2.52.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.51.0...v2.52.0) (2025-12-03)
+
+
+### Features
+
+* **generation:** update request builders and models ([#1747](https://github.com/microsoftgraph/msgraph-sdk-php/issues/1747)) ([7eee816](https://github.com/microsoftgraph/msgraph-sdk-php/commit/7eee816ce35d987d01967182e48b9f6247b17091))
+
+## [2.51.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.50.0...v2.51.0) (2025-11-20)
+
+
+### Features
+
+* **generation:** update request builders and models ([e3f3a34](https://github.com/microsoftgraph/msgraph-sdk-php/commit/e3f3a34d6e110e0738a32529004841a57edb7bce))
+
+## [2.50.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.49.0...v2.50.0) (2025-11-14)
+
+
+### Features
+
+* **generation:** update request builders and models ([#1741](https://github.com/microsoftgraph/msgraph-sdk-php/issues/1741)) ([8bd910c](https://github.com/microsoftgraph/msgraph-sdk-php/commit/8bd910cf7ea2e4d5e2b0b50ad94cc6ff2b1d4ba0))
+
+## [2.49.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.48.0...v2.49.0) (2025-10-03)
+
+
+### Features
+
+* **generation:** update request builders and models ([561c715](https://github.com/microsoftgraph/msgraph-sdk-php/commit/561c715a2ecd549636fef1b3c9e90f9ea8ffa29a))
+
+## [2.48.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.47.0...v2.48.0) (2025-09-16)
+
+
+### Features
+
+* **generation:** update request builders and models ([c96c368](https://github.com/microsoftgraph/msgraph-sdk-php/commit/c96c368cadbcfc15a2502646819707966226317d))
+
+## [2.47.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.46.0...v2.47.0) (2025-09-10)
+
+
+### Features
+
+* **generation:** update request builders and models ([c961f40](https://github.com/microsoftgraph/msgraph-sdk-php/commit/c961f40d2ee888110543af37d8c3b377005073c6))
+
+## [2.46.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.45.0...v2.46.0) (2025-08-20)
+
+
+### Features
+
+* **generation:** update request builders and models ([1ea0608](https://github.com/microsoftgraph/msgraph-sdk-php/commit/1ea060848ee5b3572138ff67925dee2ebd46036c))
+
+## [2.45.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.44.0...v2.45.0) (2025-08-12)
+
+
+### Features
+
+* **generation:** update request builders and models ([0b96ac1](https://github.com/microsoftgraph/msgraph-sdk-php/commit/0b96ac1e914d7fc42e4654709b0431f8c0440c5f))
+
+## [2.44.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.43.0...v2.44.0) (2025-08-05)
+
+
+### Features
+
+* **generation:** update request builders and models ([6e82084](https://github.com/microsoftgraph/msgraph-sdk-php/commit/6e82084140081bbc6145dd8a73121804b3ddb4ea))
+
+## [2.43.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.42.0...v2.43.0) (2025-07-30)
+
+
+### Features
+
+* **generation:** update request builders and models ([b066677](https://github.com/microsoftgraph/msgraph-sdk-php/commit/b06667744952b119eadc357f31a6cc2785122597))
+
+## [2.42.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.41.0...v2.42.0) (2025-07-22)
+
+
+### Features
+
+* **generation:** update request builders and models ([71057f1](https://github.com/microsoftgraph/msgraph-sdk-php/commit/71057f1e1a113bdbd0a6a4602a9f0c99c60bb25c))
+
+## [2.41.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.40.0...v2.41.0) (2025-07-17)
+
+
+### Features
+
+* **generation:** update request builders and models ([137d0f9](https://github.com/microsoftgraph/msgraph-sdk-php/commit/137d0f93f1fa812781ec55c0265db9fa5b869d76))
+* **generation:** update request builders and models ([6f345e5](https://github.com/microsoftgraph/msgraph-sdk-php/commit/6f345e5809413db9ccbc3b460dc7a52d9783bc4a))
+
+## [2.40.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.39.0...v2.40.0) (2025-07-08)
+
+
+### Features
+
+* **generation:** update request builders and models ([5ec0536](https://github.com/microsoftgraph/msgraph-sdk-php/commit/5ec0536aea33258c207e72e6908bf2a21300a8d8))
+
+## [2.39.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.38.0...v2.39.0) (2025-07-01)
+
+
+### Features
+
+* **generation:** update request builders and models ([84c533f](https://github.com/microsoftgraph/msgraph-sdk-php/commit/84c533f60a9daca16d4bc9f9555277dee362ce47))
+
+## [2.38.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.37.0...v2.38.0) (2025-06-24)
+
+
+### Features
+
+* **generation:** update request builders and models ([9fac268](https://github.com/microsoftgraph/msgraph-sdk-php/commit/9fac268dd046051ad25f8ca96d9b32308b14915f))
+
+## [2.37.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.36.0...v2.37.0) (2025-06-17)
+
+
+### Features
+
+* **generation:** update request builders and models ([4ce81cf](https://github.com/microsoftgraph/msgraph-sdk-php/commit/4ce81cfe33c10883d580edfa27fceeaf8fda0b60))
+
+## [2.36.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.35.0...v2.36.0) (2025-06-03)
+
+
+### Features
+
+* **generation:** update request builders and models ([9a7b55b](https://github.com/microsoftgraph/msgraph-sdk-php/commit/9a7b55b29f3591053c9b4139166954ea49bb5d54))
+
+## [2.35.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.34.0...v2.35.0) (2025-05-20)
+
+
+### Features
+
+* **generation:** update request builders and models ([f596add](https://github.com/microsoftgraph/msgraph-sdk-php/commit/f596adde2b3f4b421e48e3f073fbaab5061c39dc))
+
+## [2.34.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.33.0...v2.34.0) (2025-05-13)
+
+
+### Features
+
+* **generation:** update request builders and models ([79b74a3](https://github.com/microsoftgraph/msgraph-sdk-php/commit/79b74a3f4ddf2485cf9fee2da1b50b1a63ceabd9))
+
+## [2.33.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.32.0...v2.33.0) (2025-05-07)
+
+
+### Features
+
+* **generation:** update request builders and models ([f9af6a5](https://github.com/microsoftgraph/msgraph-sdk-php/commit/f9af6a5bfd9788d41cda2318706aa6e4d98976fa))
+
+## [2.32.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.31.0...v2.32.0) (2025-04-15)
+
+
+### Features
+
+* **generation:** update request builders and models ([cf47669](https://github.com/microsoftgraph/msgraph-sdk-php/commit/cf47669a8c5044bc6325c7ff64b1a191a41fb868))
+* **generation:** update request builders and models ([b134be1](https://github.com/microsoftgraph/msgraph-sdk-php/commit/b134be1724c9d1322157bf110d02642cea105b61))
+* PHP 8.4 compatibility ([#1665](https://github.com/microsoftgraph/msgraph-sdk-php/issues/1665)) ([ed2a1b5](https://github.com/microsoftgraph/msgraph-sdk-php/commit/ed2a1b5d4984e5ad40cf7d55ed1045aa5c77d7f2))
+
+## [2.31.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.30.0...v2.31.0) (2025-03-25)
+
+
+### Features
+
+* **generation:** update request builders and models ([a14bd99](https://github.com/microsoftgraph/msgraph-sdk-php/commit/a14bd99ae04e12666c03af2a0acbf773e2aeebf3))
+
+## [2.30.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.29.0...v2.30.0) (2025-03-18)
+
+
+### Features
+
+* **generation:** update request builders and models ([32edd38](https://github.com/microsoftgraph/msgraph-sdk-php/commit/32edd3801d95cbe5585c2ea1c2d36dedae22aff5))
+
+## [2.29.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.28.0...v2.29.0) (2025-03-12)
+
+
+### Features
+
+* **generation:** update request builders and models ([aca3943](https://github.com/microsoftgraph/msgraph-sdk-php/commit/aca3943de0c3ee36e942a6198e83ef0b407408eb))
+
+## [2.28.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.27.0...v2.28.0) (2025-03-05)
+
+
+### Features
+
+* **generation:** update request builders and models ([c1dcdeb](https://github.com/microsoftgraph/msgraph-sdk-php/commit/c1dcdeb4737808785c2e9ceeb9a2dc177a845f69))
+
+## [2.27.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.26.0...v2.27.0) (2025-02-25)
+
+
+### Features
+
+* **generation:** update request builders and models ([f1afc48](https://github.com/microsoftgraph/msgraph-sdk-php/commit/f1afc48e5255cdc432fafd31f0aaf43f552e9f95))
+
+## [2.26.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.25.0...v2.26.0) (2025-02-13)
+
+
+### Features
+
+* **generation:** update request builders and models ([5438b24](https://github.com/microsoftgraph/msgraph-sdk-php/commit/5438b24b662a291e56cfedaadaa5dbcbe23294a6))
+* **generation:** update request builders and models ([282eae6](https://github.com/microsoftgraph/msgraph-sdk-php/commit/282eae69725afa48d749fe36babf9aa677c6866a))
+
+## [2.25.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.24.0...v2.25.0) (2025-01-30)
+
+
+### Features
+
+* **generation:** update request builders and models ([4b247ed](https://github.com/microsoftgraph/msgraph-sdk-php/commit/4b247ed41cd2330d56c9cf4148d206f606c24e82))
+
+## [2.24.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.23.0...v2.24.0) (2025-01-24)
+
+
+### Features
+
+* **generation:** update request builders and models ([782ab41](https://github.com/microsoftgraph/msgraph-sdk-php/commit/782ab41ea819eb64c4d99cb5bc6453086f7970a5))
+* **generation:** update request builders and models ([f031405](https://github.com/microsoftgraph/msgraph-sdk-php/commit/f0314052c222e00acf02ac3f9e7e60e4e77cca74))
+
 ## [2.23.0](https://github.com/microsoftgraph/msgraph-sdk-php/compare/v2.22.0...v2.23.0) (2025-01-08)
 
 

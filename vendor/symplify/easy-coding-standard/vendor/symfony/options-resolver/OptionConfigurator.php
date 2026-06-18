@@ -8,9 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\OptionsResolver;
+namespace ECSPrefix202510\Symfony\Component\OptionsResolver;
 
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\AccessException;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\AccessException;
 final class OptionConfigurator
 {
     /**
@@ -131,6 +131,18 @@ final class OptionConfigurator
     public function ignoreUndefined(bool $ignore = \true)
     {
         $this->resolver->setIgnoreUndefined($ignore);
+        return $this;
+    }
+    /**
+     * Defines nested options.
+     *
+     * @param \Closure(OptionsResolver $resolver, Options $parent): void $nested
+     *
+     * @return $this
+     */
+    public function options(\Closure $nested)
+    {
+        $this->resolver->setOptions($this->name, $nested);
         return $this;
     }
 }

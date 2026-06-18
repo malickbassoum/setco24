@@ -20,16 +20,23 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Haralan Dobrev <hkdobrev@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class LogicalOperatorsFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Use `&&` and `||` logical operators instead of `and` and `or`.', [new CodeSample('<?php
+        return new FixerDefinition('Use `&&` and `||` logical operators instead of `and` and `or`.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
 
 if ($a == "foo" and ($b == "bar" or $c == "baz")) {
 }
-')], null, 'Risky, because you must double-check if using and/or with lower precedence was intentional.');
+
+PHP
+)], null, 'Risky, because you must double-check if using and/or with lower precedence was intentional.');
     }
     public function isCandidate(Tokens $tokens) : bool
     {

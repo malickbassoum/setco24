@@ -21,6 +21,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Filippo Tessarotto <zoeslam@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ExplicitIndirectVariableFixer extends AbstractFixer
 {
@@ -29,7 +31,7 @@ final class ExplicitIndirectVariableFixer extends AbstractFixer
         return new FixerDefinition('Add curly braces to indirect variables to make them clear to understand.', [new CodeSample(<<<'EOT'
 <?php
 
-namespace ECSPrefix202412;
+namespace ECSPrefix202510;
 
 echo ${$foo};
 echo ${$foo}['bar'];

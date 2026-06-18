@@ -19,6 +19,9 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class SwitchContinueToBreakFixer extends AbstractFixer
 {
     /**
@@ -27,27 +30,37 @@ final class SwitchContinueToBreakFixer extends AbstractFixer
     private $switchLevels = [];
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Switch case must not be ended with `continue` but with `break`.', [new CodeSample('<?php
+        return new FixerDefinition('Switch case must not be ended with `continue` but with `break`.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 switch ($foo) {
     case 1:
         continue;
 }
-'), new CodeSample('<?php
+
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 switch ($foo) {
     case 1:
-        while($bar) {
+        while ($bar) {
             do {
                 continue 3;
-            } while(false);
-
+            } while (\false);
             if ($foo + 1 > 3) {
                 continue;
             }
-
             continue 2;
         }
 }
-')]);
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}

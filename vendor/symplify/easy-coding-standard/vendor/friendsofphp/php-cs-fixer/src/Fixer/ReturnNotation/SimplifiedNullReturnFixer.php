@@ -20,6 +20,8 @@ use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Graham Campbell <hello@gjcampbell.co.uk>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class SimplifiedNullReturnFixer extends AbstractFixer
 {
@@ -28,7 +30,7 @@ final class SimplifiedNullReturnFixer extends AbstractFixer
         return new FixerDefinition('A return statement wishing to return `void` should not return `null`.', [new CodeSample("<?php return null;\n"), new CodeSample(<<<'EOT'
 <?php
 
-namespace ECSPrefix202412;
+namespace ECSPrefix202510;
 
 function foo()
 {
@@ -99,7 +101,7 @@ EOT
             $content .= $tokens[$index]->getContent();
         }
         $lastTokenContent = $tokens[$index]->getContent();
-        $content = \substr($content, 0, -\strlen($lastTokenContent));
+        $content = (string) \substr($content, 0, -\strlen($lastTokenContent));
         $content = \ltrim($content, '(');
         $content = \rtrim($content, ')');
         return 'null' === \strtolower($content);
@@ -144,7 +146,7 @@ EOT
         if (!$token->isWhitespace()) {
             return \true;
         }
-        if ($tokens[$index + 1]->isComment() || $tokens[$index + 1]->equals([\T_CLOSE_TAG]) || $tokens[$index - 1]->isComment() && $tokens[$index + 1]->equals(';')) {
+        if ($tokens[$index + 1]->isComment() || $tokens[$index + 1]->isGivenKind(\T_CLOSE_TAG) || $tokens[$index - 1]->isComment() && $tokens[$index + 1]->equals(';')) {
             return \false;
         }
         return \true;

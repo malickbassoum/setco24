@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\Illuminate\Contracts\View;
+namespace ECSPrefix202510\Illuminate\Contracts\View;
 
 use Exception;
 class ViewCompilationException extends Exception

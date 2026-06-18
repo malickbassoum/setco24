@@ -8,13 +8,15 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\Console\Messenger;
+namespace ECSPrefix202510\Symfony\Component\Console\Messenger;
 
-use ECSPrefix202412\Symfony\Component\Console\Application;
-use ECSPrefix202412\Symfony\Component\Console\Command\Command;
-use ECSPrefix202412\Symfony\Component\Console\Exception\RunCommandFailedException;
-use ECSPrefix202412\Symfony\Component\Console\Input\StringInput;
-use ECSPrefix202412\Symfony\Component\Console\Output\BufferedOutput;
+use ECSPrefix202510\Symfony\Component\Console\Application;
+use ECSPrefix202510\Symfony\Component\Console\Command\Command;
+use ECSPrefix202510\Symfony\Component\Console\Exception\RunCommandFailedException;
+use ECSPrefix202510\Symfony\Component\Console\Input\StringInput;
+use ECSPrefix202510\Symfony\Component\Console\Output\BufferedOutput;
+use ECSPrefix202510\Symfony\Component\Messenger\Exception\RecoverableExceptionInterface;
+use ECSPrefix202510\Symfony\Component\Messenger\Exception\UnrecoverableExceptionInterface;
 /**
  * @author Kevin Bond <kevinbond@gmail.com>
  */
@@ -36,6 +38,8 @@ final class RunCommandMessageHandler
         $this->application->setCatchExceptions($message->catchExceptions);
         try {
             $exitCode = $this->application->run($input, $output);
+        } catch (UnrecoverableExceptionInterface|RecoverableExceptionInterface $e) {
+            throw $e;
         } catch (\Throwable $e) {
             throw new RunCommandFailedException($e, new RunCommandContext($message, Command::FAILURE, $output->fetch()));
         }

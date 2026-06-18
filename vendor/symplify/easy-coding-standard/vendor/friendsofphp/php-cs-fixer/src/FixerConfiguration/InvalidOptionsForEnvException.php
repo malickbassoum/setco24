@@ -12,11 +12,13 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\FixerConfiguration;
 
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class InvalidOptionsForEnvException extends InvalidOptionsException
 {

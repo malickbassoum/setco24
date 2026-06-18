@@ -8,11 +8,11 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\Console\Event;
+namespace ECSPrefix202510\Symfony\Component\Console\Event;
 
-use ECSPrefix202412\Symfony\Component\Console\Command\Command;
-use ECSPrefix202412\Symfony\Component\Console\Input\InputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Command\Command;
+use ECSPrefix202510\Symfony\Component\Console\Input\InputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Output\OutputInterface;
 /**
  * Allows to handle throwables thrown while running a command.
  *
@@ -45,7 +45,9 @@ final class ConsoleErrorEvent extends ConsoleEvent
     {
         $this->exitCode = $exitCode;
         $r = new \ReflectionProperty($this->error, 'code');
-        $r->setAccessible(\true);
+        if (\PHP_VERSION_ID < 80100) {
+            $r->setAccessible(\true);
+        }
         $r->setValue($this->error, $this->exitCode);
     }
     public function getExitCode() : int

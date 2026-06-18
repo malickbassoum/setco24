@@ -20,30 +20,40 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Graham Campbell <hello@gjcampbell.co.uk>
  * @author Dave van der Brugge <dmvdbrugge@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PhpdocVarWithoutNameFixer extends AbstractFixer
 {
+    private const PROPERTY_MODIFIER_KINDS = [\T_PRIVATE, \T_PROTECTED, \T_PUBLIC, \T_VAR, FCT::T_READONLY, FCT::T_PRIVATE_SET, FCT::T_PROTECTED_SET, FCT::T_PUBLIC_SET];
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('`@var` and `@type` annotations of classy properties should not contain the name.', [new CodeSample('<?php
+        return new FixerDefinition('`@var` and `@type` annotations of classy properties should not contain the name.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 final class Foo
 {
     /**
-     * @var int $bar
-     */
+    * @var int $bar
+    */
     public $bar;
-
     /**
-     * @type $baz float
-     */
+    * @type $baz float
+    */
     public $baz;
 }
-')]);
+\class_alias('ECSPrefix202510\\Foo', 'Foo', \false);
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}
@@ -74,12 +84,7 @@ final class Foo
                 $nextIndex = $tokens->getNextMeaningfulToken($nextIndex);
             }
             // We want only doc blocks that are for properties and thus have specified access modifiers next
-            $propertyModifierKinds = [\T_PRIVATE, \T_PROTECTED, \T_PUBLIC, \T_VAR];
-            if (\defined('T_READONLY')) {
-                // @TODO: drop condition when PHP 8.1+ is required
-                $propertyModifierKinds[] = \T_READONLY;
-            }
-            if (!$tokens[$nextIndex]->isGivenKind($propertyModifierKinds)) {
+            if (!$tokens[$nextIndex]->isGivenKind(self::PROPERTY_MODIFIER_KINDS)) {
                 continue;
             }
             $doc = new DocBlock($token->getContent());

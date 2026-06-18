@@ -23,14 +23,20 @@ use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Michał Adamski <michal.adamski@gmail.com>
  * @author Kuba Werłos <werlos@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PhpUnitMockShortWillReturnFixer extends AbstractPhpUnitFixer
 {
     private const RETURN_METHODS_MAP = ['returnargument' => 'willReturnArgument', 'returncallback' => 'willReturnCallback', 'returnself' => 'willReturnSelf', 'returnvalue' => 'willReturn', 'returnvaluemap' => 'willReturnMap'];
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Usage of PHPUnit\'s mock e.g. `->will($this->returnValue(..))` must be replaced by its shorter equivalent such as `->willReturn(...)`.', [new CodeSample('<?php
-final class MyTest extends \\PHPUnit_Framework_TestCase
+        return new FixerDefinition('Usage of PHPUnit\'s mock e.g. `->will($this->returnValue(..))` must be replaced by its shorter equivalent such as `->willReturn(...)`.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+final class MyTest extends \ECSPrefix202510\PHPUnit_Framework_TestCase
 {
     public function testSomeTest()
     {
@@ -39,10 +45,13 @@ final class MyTest extends \\PHPUnit_Framework_TestCase
         $someMock->method("some")->will($this->returnValue("example"));
         $someMock->method("some")->will($this->returnArgument(2));
         $someMock->method("some")->will($this->returnCallback("str_rot13"));
-        $someMock->method("some")->will($this->returnValueMap(["a","b","c"]));
+        $someMock->method("some")->will($this->returnValueMap(["a", "b", "c"]));
     }
 }
-')], null, 'Risky when PHPUnit classes are overridden or not accessible, or when project has PHPUnit incompatibilities.');
+\class_alias('ECSPrefix202510\\MyTest', 'MyTest', \false);
+
+PHP
+)], null, 'Risky when PHPUnit classes are overridden or not accessible, or when project has PHPUnit incompatibilities.');
     }
     public function isRisky() : bool
     {

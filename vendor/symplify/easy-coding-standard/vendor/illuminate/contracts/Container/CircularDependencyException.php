@@ -1,9 +1,9 @@
 <?php
 
-namespace ECSPrefix202412\Illuminate\Contracts\Container;
+namespace ECSPrefix202510\Illuminate\Contracts\Container;
 
 use Exception;
-use ECSPrefix202412\Psr\Container\ContainerExceptionInterface;
+use ECSPrefix202510\Psr\Container\ContainerExceptionInterface;
 class CircularDependencyException extends Exception implements ContainerExceptionInterface
 {
     //

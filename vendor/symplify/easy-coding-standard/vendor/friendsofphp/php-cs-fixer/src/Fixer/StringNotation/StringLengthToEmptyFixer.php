@@ -19,6 +19,9 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
 {
     public function getDefinition() : FixerDefinitionInterface
@@ -207,8 +210,7 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
     }
     private function isOfHigherPrecedence(Token $token) : bool
     {
-        static $operatorsPerContent = ['!', '%', '*', '+', '-', '.', '/', '~', '?'];
-        return $token->isGivenKind([\T_INSTANCEOF, \T_POW, \T_SL, \T_SR]) || $token->equalsAny($operatorsPerContent);
+        return $token->isGivenKind([\T_INSTANCEOF, \T_POW, \T_SL, \T_SR]) || $token->equalsAny(['!', '%', '*', '+', '-', '.', '/', '~', '?']);
     }
     private function keepParentheses(Tokens $tokens, int $openParenthesisIndex, int $closeParenthesisIndex) : bool
     {

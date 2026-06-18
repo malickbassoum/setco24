@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Symplify\EasyCodingStandard\Config;
 
-use ECSPrefix202412\Illuminate\Container\Container;
+use ECSPrefix202510\Illuminate\Container\Container;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
 use PhpCsFixer\Fixer\FixerInterface;
@@ -18,9 +18,8 @@ use Symplify\EasyCodingStandard\DependencyInjection\CompilerPass\RemoveExcludedC
 use Symplify\EasyCodingStandard\DependencyInjection\CompilerPass\RemoveMutualCheckersCompilerPass;
 use Symplify\EasyCodingStandard\DependencyInjection\SimpleParameterProvider;
 use Symplify\EasyCodingStandard\ValueObject\Option;
-use ECSPrefix202412\Symplify\RuleDocGenerator\Contract\ConfigurableRuleInterface;
-use ECSPrefix202412\Webmozart\Assert\Assert;
-use ECSPrefix202412\Webmozart\Assert\InvalidArgumentException;
+use ECSPrefix202510\Webmozart\Assert\Assert;
+use ECSPrefix202510\Webmozart\Assert\InvalidArgumentException;
 /**
  * @api
  */
@@ -89,7 +88,7 @@ final class ECSConfig extends Container
         $this->singleton($checkerClass);
         $this->autowireWhitespaceAwareFixer($checkerClass);
         if (\is_a($checkerClass, FixerInterface::class, \true)) {
-            Assert::isAnyOf($checkerClass, [ConfigurableFixerInterface::class, ConfigurableRuleInterface::class]);
+            Assert::isAOf($checkerClass, ConfigurableFixerInterface::class);
             $this->extend($checkerClass, static function (ConfigurableFixerInterface $configurableFixer) use($configuration) : ConfigurableFixerInterface {
                 $configurableFixer->configure($configuration);
                 return $configurableFixer;

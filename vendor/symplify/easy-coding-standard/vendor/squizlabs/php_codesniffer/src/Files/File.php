@@ -299,7 +299,6 @@ class File
         $listenerIgnoreTo = [];
         $inTests = \defined('PHP_CODESNIFFER_IN_TESTS');
         $checkAnnotations = $this->config->annotations;
-        $annotationErrors = [];
         // Foreach of the listeners that have registered to listen for this
         // token, get them to process it.
         foreach ($this->tokens as $stackPtr => $token) {
@@ -319,7 +318,7 @@ class File
                     } else {
                         if (\strpos($commentText, '@codingStandardsChangeSetting') !== \false) {
                             $start = \strpos($commentText, '@codingStandardsChangeSetting');
-                            $comment = \substr($commentText, $start + 30);
+                            $comment = (string) \substr($commentText, $start + 30);
                             $parts = \explode(' ', $comment);
                             if (\count($parts) >= 2) {
                                 $sniffParts = \explode('.', $parts[0]);
@@ -355,15 +354,7 @@ class File
                                     $propertyCode = $token['sniffProperty'];
                                     $settings = ['value' => $token['sniffPropertyValue'], 'scope' => 'sniff'];
                                     $listenerClass = $this->ruleset->sniffCodes[$listenerCode];
-                                    try {
-                                        $this->ruleset->setSniffProperty($listenerClass, $propertyCode, $settings);
-                                    } catch (RuntimeException $e) {
-                                        // Non-existant property being set via an inline annotation.
-                                        // This is typically a PHPCS test case file, but we can't throw an error on the annotation
-                                        // line as it would get ignored. We also don't want this error to block
-                                        // the scan of the current file, so collect these and throw later.
-                                        $annotationErrors[] = 'Line ' . $token['line'] . ': ' . \str_replace('Ruleset invalid. ', '', $e->getMessage());
-                                    }
+                                    $this->ruleset->setSniffProperty($listenerClass, $propertyCode, $settings);
                                 }
                             }
                         }
@@ -477,11 +468,6 @@ class File
                 $this->addWarning($error, null, 'Internal.NoCodeFound');
             }
         }
-        if ($annotationErrors !== []) {
-            $error = 'Encountered invalid inline phpcs:set annotations. Found:' . \PHP_EOL;
-            $error .= \implode(\PHP_EOL, $annotationErrors);
-            $this->addWarning($error, null, 'Internal.PropertyDoesNotExist');
-        }
         if (\PHP_CODESNIFFER_VERBOSITY > 2) {
             echo "\t*** END TOKEN PROCESSING ***" . \PHP_EOL;
             echo "\t*** START SNIFF PROCESSING REPORT ***" . \PHP_EOL;
@@ -577,13 +563,13 @@ class File
     /**
      * Records an error against a specific token in the file.
      *
-     * @param string  $error    The error message.
-     * @param int     $stackPtr The stack position where the error occurred.
-     * @param string  $code     A violation code unique to the sniff message.
-     * @param array   $data     Replacements for the error message.
-     * @param int     $severity The severity level for this error. A value of 0
-     *                          will be converted into the default severity level.
-     * @param boolean $fixable  Can the error be fixed by the sniff?
+     * @param string   $error    The error message.
+     * @param int|null $stackPtr The stack position where the error occurred.
+     * @param string   $code     A violation code unique to the sniff message.
+     * @param array    $data     Replacements for the error message.
+     * @param int      $severity The severity level for this error. A value of 0
+     *                           will be converted into the default severity level.
+     * @param boolean  $fixable  Can the error be fixed by the sniff?
      *
      * @return boolean
      */
@@ -602,13 +588,13 @@ class File
     /**
      * Records a warning against a specific token in the file.
      *
-     * @param string  $warning  The error message.
-     * @param int     $stackPtr The stack position where the error occurred.
-     * @param string  $code     A violation code unique to the sniff message.
-     * @param array   $data     Replacements for the warning message.
-     * @param int     $severity The severity level for this warning. A value of 0
-     *                          will be converted into the default severity level.
-     * @param boolean $fixable  Can the warning be fixed by the sniff?
+     * @param string   $warning  The error message.
+     * @param int|null $stackPtr The stack position where the error occurred.
+     * @param string   $code     A violation code unique to the sniff message.
+     * @param array    $data     Replacements for the warning message.
+     * @param int      $severity The severity level for this warning. A value of 0
+     *                           will be converted into the default severity level.
+     * @param boolean  $fixable  Can the warning be fixed by the sniff?
      *
      * @return boolean
      */
@@ -739,7 +725,7 @@ class File
             if ($parts[0] !== $code) {
                 // The full message code has been passed in.
                 $sniffCode = $code;
-                $listenerCode = \substr($sniffCode, 0, \strrpos($sniffCode, '.'));
+                $listenerCode = (string) \substr($sniffCode, 0, \strrpos($sniffCode, '.'));
             } else {
                 $listenerCode = Common::getSniffCode($this->activeListener);
                 $sniffCode = $listenerCode . '.' . $code;
@@ -1066,8 +1052,18 @@ class File
             // So this token is the function name.
             return $this->tokens[$stackPtr]['content'];
         }
+        $stopPoint = $this->numTokens;
+        if (isset($this->tokens[$stackPtr]['parenthesis_opener']) === \true) {
+            // For functions, stop searching at the parenthesis opener.
+            $stopPoint = $this->tokens[$stackPtr]['parenthesis_opener'];
+        } else {
+            if (isset($this->tokens[$stackPtr]['scope_opener']) === \true) {
+                // For OO tokens, stop searching at the open curly.
+                $stopPoint = $this->tokens[$stackPtr]['scope_opener'];
+            }
+        }
         $content = null;
-        for ($i = $stackPtr; $i < $this->numTokens; $i++) {
+        for ($i = $stackPtr; $i < $stopPoint; $i++) {
             if ($this->tokens[$i]['code'] === \T_STRING) {
                 $content = $this->tokens[$i]['content'];
                 break;
@@ -1120,6 +1116,10 @@ class File
      *         'readonly_token'      => integer,       // The stack pointer to the readonly modifier token.
      *                                                 // This index will only be set if the property is readonly.
      *
+     * ... and if the promoted property uses asymmetric visibility, these additional array indexes will also be available:
+     *         'set_visibility'       => string,       // The property set-visibility as declared.
+     *         'set_visibility_token' => integer,      // The stack pointer to the set-visibility modifier token.
+     *
      * @param int $stackPtr The position in the stack of the function token
      *                      to acquire the parameters for.
      *
@@ -1166,6 +1166,7 @@ class File
         $typeHintEndToken = \false;
         $nullableType = \false;
         $visibilityToken = null;
+        $setVisibilityToken = null;
         $readonlyToken = null;
         for ($i = $paramStart; $i <= $closer; $i++) {
             // Check to see if this token has a parenthesis or bracket opener. If it does
@@ -1285,6 +1286,13 @@ class File
                         $visibilityToken = $i;
                     }
                     break;
+                case \T_PUBLIC_SET:
+                case \T_PROTECTED_SET:
+                case \T_PRIVATE_SET:
+                    if ($defaultStart === null) {
+                        $setVisibilityToken = $i;
+                    }
+                    break;
                 case \T_READONLY:
                     if ($defaultStart === null) {
                         $readonlyToken = $i;
@@ -1315,14 +1323,18 @@ class File
                     $vars[$paramCount]['type_hint_token'] = $typeHintToken;
                     $vars[$paramCount]['type_hint_end_token'] = $typeHintEndToken;
                     $vars[$paramCount]['nullable_type'] = $nullableType;
-                    if ($visibilityToken !== null || $readonlyToken !== null) {
+                    if ($visibilityToken !== null || $setVisibilityToken !== null || $readonlyToken !== null) {
                         $vars[$paramCount]['property_visibility'] = 'public';
                         $vars[$paramCount]['visibility_token'] = \false;
-                        $vars[$paramCount]['property_readonly'] = \false;
                         if ($visibilityToken !== null) {
                             $vars[$paramCount]['property_visibility'] = $this->tokens[$visibilityToken]['content'];
                             $vars[$paramCount]['visibility_token'] = $visibilityToken;
                         }
+                        if ($setVisibilityToken !== null) {
+                            $vars[$paramCount]['set_visibility'] = $this->tokens[$setVisibilityToken]['content'];
+                            $vars[$paramCount]['set_visibility_token'] = $setVisibilityToken;
+                        }
+                        $vars[$paramCount]['property_readonly'] = \false;
                         if ($readonlyToken !== null) {
                             $vars[$paramCount]['property_readonly'] = \true;
                             $vars[$paramCount]['readonly_token'] = $readonlyToken;
@@ -1348,6 +1360,7 @@ class File
                     $typeHintEndToken = \false;
                     $nullableType = \false;
                     $visibilityToken = null;
+                    $setVisibilityToken = null;
                     $readonlyToken = null;
                     $paramCount++;
                     break;
@@ -1501,8 +1514,13 @@ class File
      *   array(
      *    'scope'           => string,        // Public, private, or protected.
      *    'scope_specified' => boolean,       // TRUE if the scope was explicitly specified.
+     *    'set_scope'       => string|false,  // Scope for asymmetric visibility.
+     *                                        // Either public, private, or protected or
+     *                                        // FALSE if no set scope is specified.
      *    'is_static'       => boolean,       // TRUE if the static keyword was found.
      *    'is_readonly'     => boolean,       // TRUE if the readonly keyword was found.
+     *    'is_final'        => boolean,       // TRUE if the final keyword was found.
+     *    'is_abstract'     => boolean,       // TRUE if the abstract keyword was found.
      *    'type'            => string,        // The type of the var (empty if no type specified).
      *    'type_token'      => integer|false, // The stack pointer to the start of the type
      *                                        // or FALSE if there is no type.
@@ -1525,6 +1543,9 @@ class File
     {
         if ($this->tokens[$stackPtr]['code'] !== \T_VARIABLE) {
             throw new RuntimeException('$stackPtr must be of type T_VARIABLE');
+        }
+        if (empty($this->tokens[$stackPtr]['conditions']) === \true) {
+            throw new RuntimeException('$stackPtr is not a class member var');
         }
         $conditions = \array_keys($this->tokens[$stackPtr]['conditions']);
         $ptr = \array_pop($conditions);
@@ -1554,12 +1575,16 @@ class File
                 throw new RuntimeException('$stackPtr is not a class member var');
             }
         }
-        $valid = [\T_PUBLIC => \T_PUBLIC, \T_PRIVATE => \T_PRIVATE, \T_PROTECTED => \T_PROTECTED, \T_STATIC => \T_STATIC, \T_VAR => \T_VAR, \T_READONLY => \T_READONLY];
+        $valid = [\T_STATIC => \T_STATIC, \T_VAR => \T_VAR, \T_READONLY => \T_READONLY, \T_FINAL => \T_FINAL, \T_ABSTRACT => \T_ABSTRACT];
+        $valid += Tokens::$scopeModifiers;
         $valid += Tokens::$emptyTokens;
         $scope = 'public';
         $scopeSpecified = \false;
+        $setScope = \false;
         $isStatic = \false;
         $isReadonly = \false;
+        $isFinal = \false;
+        $isAbstract = \false;
         $startOfStatement = $this->findPrevious([\T_SEMICOLON, \T_OPEN_CURLY_BRACKET, \T_CLOSE_CURLY_BRACKET, \T_ATTRIBUTE_END], $stackPtr - 1);
         for ($i = $startOfStatement + 1; $i < $stackPtr; $i++) {
             if (isset($valid[$this->tokens[$i]['code']]) === \false) {
@@ -1578,13 +1603,29 @@ class File
                     $scope = 'protected';
                     $scopeSpecified = \true;
                     break;
+                case \T_PUBLIC_SET:
+                    $setScope = 'public';
+                    break;
+                case \T_PROTECTED_SET:
+                    $setScope = 'protected';
+                    break;
+                case \T_PRIVATE_SET:
+                    $setScope = 'private';
+                    break;
                 case \T_STATIC:
                     $isStatic = \true;
                     break;
                 case \T_READONLY:
                     $isReadonly = \true;
                     break;
+                case \T_FINAL:
+                    $isFinal = \true;
+                    break;
+                case \T_ABSTRACT:
+                    $isAbstract = \true;
+                    break;
             }
+            //end switch
         }
         //end for
         $type = '';
@@ -1615,7 +1656,7 @@ class File
             }
         }
         //end if
-        return ['scope' => $scope, 'scope_specified' => $scopeSpecified, 'is_static' => $isStatic, 'is_readonly' => $isReadonly, 'type' => $type, 'type_token' => $typeToken, 'type_end_token' => $typeEndToken, 'nullable_type' => $nullableType];
+        return ['scope' => $scope, 'scope_specified' => $scopeSpecified, 'set_scope' => $setScope, 'is_static' => $isStatic, 'is_readonly' => $isReadonly, 'is_final' => $isFinal, 'is_abstract' => $isAbstract, 'type' => $type, 'type_token' => $typeToken, 'type_end_token' => $typeEndToken, 'nullable_type' => $nullableType];
     }
     //end getMemberProperties()
     /**
@@ -2033,7 +2074,7 @@ class File
                 // Found the end of the previous statement.
                 return $lastNotEmpty;
             }
-            if (isset($this->tokens[$i]['scope_opener']) === \true && $i === $this->tokens[$i]['scope_closer'] && $this->tokens[$i]['code'] !== \T_CLOSE_PARENTHESIS && $this->tokens[$i]['code'] !== \T_END_NOWDOC && $this->tokens[$i]['code'] !== \T_END_HEREDOC && $this->tokens[$i]['code'] !== \T_BREAK && $this->tokens[$i]['code'] !== \T_RETURN && $this->tokens[$i]['code'] !== \T_CONTINUE && $this->tokens[$i]['code'] !== \T_THROW && $this->tokens[$i]['code'] !== \T_EXIT) {
+            if (isset($this->tokens[$i]['scope_opener']) === \true && $i === $this->tokens[$i]['scope_closer'] && $this->tokens[$i]['code'] !== \T_CLOSE_PARENTHESIS && $this->tokens[$i]['code'] !== \T_END_NOWDOC && $this->tokens[$i]['code'] !== \T_END_HEREDOC && $this->tokens[$i]['code'] !== \T_BREAK && $this->tokens[$i]['code'] !== \T_RETURN && $this->tokens[$i]['code'] !== \T_CONTINUE && $this->tokens[$i]['code'] !== \T_THROW && $this->tokens[$i]['code'] !== \T_EXIT && $this->tokens[$i]['code'] !== \T_GOTO) {
                 // Found the end of the previous scope block.
                 return $lastNotEmpty;
             }

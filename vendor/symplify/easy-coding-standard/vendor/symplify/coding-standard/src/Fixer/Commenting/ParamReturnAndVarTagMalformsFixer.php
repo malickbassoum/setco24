@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Symplify\CodingStandard\Fixer\Commenting;
 
-use ECSPrefix202412\Nette\Utils\Strings;
+use ECSPrefix202510\Nette\Utils\Strings;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
@@ -21,13 +21,10 @@ use Symplify\CodingStandard\TokenRunner\DocBlock\MalformWorker\SuperfluousReturn
 use Symplify\CodingStandard\TokenRunner\DocBlock\MalformWorker\SuperfluousVarNameMalformWorker;
 use Symplify\CodingStandard\TokenRunner\DocBlock\MalformWorker\SwitchedTypeAndNameMalformWorker;
 use Symplify\CodingStandard\TokenRunner\Traverser\TokenReverser;
-use ECSPrefix202412\Symplify\RuleDocGenerator\Contract\DocumentedRuleInterface;
-use ECSPrefix202412\Symplify\RuleDocGenerator\ValueObject\CodeSample\CodeSample;
-use ECSPrefix202412\Symplify\RuleDocGenerator\ValueObject\RuleDefinition;
 /**
  * @see \Symplify\CodingStandard\Tests\Fixer\Commenting\ParamReturnAndVarTagMalformsFixer\ParamReturnAndVarTagMalformsFixerTest
  */
-final class ParamReturnAndVarTagMalformsFixer extends AbstractSymplifyFixer implements DocumentedRuleInterface
+final class ParamReturnAndVarTagMalformsFixer extends AbstractSymplifyFixer
 {
     /**
      * @readonly
@@ -108,25 +105,5 @@ final class ParamReturnAndVarTagMalformsFixer extends AbstractSymplifyFixer impl
     public function getPriority() : int
     {
         return -37;
-    }
-    public function getRuleDefinition() : RuleDefinition
-    {
-        return new RuleDefinition(self::ERROR_MESSAGE, [new CodeSample(<<<'CODE_SAMPLE'
-/**
- * @param string
- */
-function getPerson($name)
-{
-}
-CODE_SAMPLE
-, <<<'CODE_SAMPLE'
-/**
- * @param string $name
- */
-function getPerson($name)
-{
-}
-CODE_SAMPLE
-)]);
     }
 }

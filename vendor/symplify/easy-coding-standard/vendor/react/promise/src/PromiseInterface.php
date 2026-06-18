@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\React\Promise;
+namespace ECSPrefix202510\React\Promise;
 
 /**
  * @template-covariant T

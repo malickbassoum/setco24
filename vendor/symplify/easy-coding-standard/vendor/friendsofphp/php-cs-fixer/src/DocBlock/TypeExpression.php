@@ -20,6 +20,8 @@ use PhpCsFixer\Utils;
  * @author Michael Vorisek <https://github.com/mvorisek>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class TypeExpression
 {
@@ -51,19 +53,31 @@ final class TypeExpression
             (?:
                 (?<array_shape>
                     (?<array_shape_name>(?i)(?:array|list|object)(?-i))
-                    (?<array_shape_start>\\h*\\{\\h*)
+                    (?<array_shape_start>\\h*\\{[\\h\\v*]*)
                     (?<array_shape_inners>
                         (?<array_shape_inner>
                             (?<array_shape_inner_key>(?:(?&constant)|(?&identifier)|(?&name))\\h*\\??\\h*:\\h*|)
                             (?<array_shape_inner_value>(?&types_inner))
                         )
                         (?:
-                            \\h*,\\h*
+                            \\h*,[\\h\\v*]*
                             (?&array_shape_inner)
                         )*+
-                        (?:\\h*,\\h*)?
+                        (?:\\h*,|(?!(?&array_shape_unsealed_variadic)))
                     |)
-                    \\h*\\}
+                    (?<array_shape_unsealed> # unsealed array shape, e.g. `...`. `...<string>`
+                        (?<array_shape_unsealed_variadic>\\h*\\.\\.\\.)
+                        (?<array_shape_unsealed_type>
+                            (?<array_shape_unsealed_type_start>\\h*<\\h*)
+                            (?<array_shape_unsealed_type_a>(?&types_inner))
+                            (?:
+                                (?<array_shape_unsealed_type_comma>\\h*,\\h*)
+                                (?<array_shape_unsealed_type_b>(?&array_shape_unsealed_type_a))
+                            |)
+                            \\h*>
+                        |)
+                    |)
+                    [\\h\\v*]*\\}
                 )
                 |
                 (?<callable> # callable syntax, e.g. `callable(string, int...): bool`, `\\Closure<T>(T, int): T`
@@ -105,7 +119,7 @@ final class TypeExpression
                             \\h*,\\h*
                             (?&callable_argument)
                         )*+
-                        (?:\\h*,\\h*)?
+                        (?:\\h*,)?
                     |)
                     \\h*\\)
                     (?:
@@ -116,16 +130,16 @@ final class TypeExpression
                 |
                 (?<generic> # generic syntax, e.g.: `array<int, \\Foo\\Bar>`
                     (?<generic_name>(?&name))
-                    (?<generic_start>\\h*<\\h*)
+                    (?<generic_start>\\h*<[\\h\\v*]*)
                     (?<generic_types>
                         (?&types_inner)
                         (?:
-                            \\h*,\\h*
+                            \\h*,[\\h\\v*]*
                             (?&types_inner)
                         )*+
-                        (?:\\h*,\\h*)?
+                        (?:\\h*,)?
                     )
-                    \\h*>
+                    [\\h\\v*]*>
                 )
                 |
                 (?<class_constant> # class constants with optional wildcard, e.g.: `Foo::*`, `Foo::CONST_A`, `FOO::CONST_*`
@@ -203,6 +217,7 @@ final class TypeExpression
                 ))
             |)
         )';
+    private const ALIASES = ['boolean' => 'bool', 'callback' => 'callable', 'double' => 'float', 'false' => 'bool', 'integer' => 'int', 'list' => 'array', 'real' => 'float', 'true' => 'bool'];
     /**
      * @var string
      */
@@ -321,22 +336,21 @@ final class TypeExpression
     }
     public function getCommonType() : ?string
     {
-        $aliases = $this->getAliases();
         $mainType = null;
         foreach ($this->getTypes() as $type) {
             if ('null' === $type) {
                 continue;
             }
             if (\strncmp($type, '?', \strlen('?')) === 0) {
-                $type = \substr($type, 1);
+                $type = (string) \substr($type, 1);
             }
             if (Preg::match('/\\[\\h*\\]$/', $type)) {
                 $type = 'array';
             } elseif (Preg::match('/^(.+?)\\h*[<{(]/', $type, $matches)) {
                 $type = $matches[1];
             }
-            if (isset($aliases[$type])) {
-                $type = $aliases[$type];
+            if (isset(self::ALIASES[$type])) {
+                $type = self::ALIASES[$type];
             }
             if (null === $mainType || $type === $mainType) {
                 $mainType = $type;
@@ -412,9 +426,9 @@ final class TypeExpression
         }
         $this->isCompositeType = \false;
         if ('' !== $matches['nullable'][0]) {
-            $this->innerTypeExpressions[] = ['start_index' => \strlen($matches['nullable'][0]), 'expression' => $this->inner(\substr($matches['type'][0], \strlen($matches['nullable'][0])))];
+            $this->innerTypeExpressions[] = ['start_index' => \strlen($matches['nullable'][0]), 'expression' => $this->inner((string) \substr($matches['type'][0], \strlen($matches['nullable'][0])))];
         } elseif ('' !== $matches['array'][0]) {
-            $this->innerTypeExpressions[] = ['start_index' => 0, 'expression' => $this->inner(\substr($matches['type'][0], 0, -\strlen($matches['array'][0])))];
+            $this->innerTypeExpressions[] = ['start_index' => 0, 'expression' => $this->inner((string) \substr($matches['type'][0], 0, -\strlen($matches['array'][0])))];
         } elseif ('' !== ($matches['generic'][0] ?? '') && 0 === $matches['generic'][1]) {
             $this->innerTypeExpressions[] = ['start_index' => 0, 'expression' => $this->inner($matches['generic_name'][0])];
             $this->parseCommaSeparatedInnerTypes(\strlen($matches['generic_name'][0]) + \strlen($matches['generic_start'][0]), $matches['generic_types'][0]);
@@ -427,7 +441,16 @@ final class TypeExpression
             }
         } elseif ('' !== ($matches['array_shape'][0] ?? '') && 0 === $matches['array_shape'][1]) {
             $this->innerTypeExpressions[] = ['start_index' => 0, 'expression' => $this->inner($matches['array_shape_name'][0])];
-            $this->parseArrayShapeInnerTypes(\strlen($matches['array_shape_name'][0]) + \strlen($matches['array_shape_start'][0]), $matches['array_shape_inners'][0]);
+            $nextIndex = \strlen($matches['array_shape_name'][0]) + \strlen($matches['array_shape_start'][0]);
+            $this->parseArrayShapeInnerTypes($nextIndex, $matches['array_shape_inners'][0]);
+            if ('' !== ($matches['array_shape_unsealed_type'][0] ?? '')) {
+                $nextIndex += \strlen($matches['array_shape_inners'][0]) + \strlen($matches['array_shape_unsealed_variadic'][0]) + \strlen($matches['array_shape_unsealed_type_start'][0]);
+                $this->innerTypeExpressions[] = ['start_index' => $nextIndex, 'expression' => $this->inner($matches['array_shape_unsealed_type_a'][0])];
+                if ('' !== ($matches['array_shape_unsealed_type_b'][0] ?? '')) {
+                    $nextIndex += \strlen($matches['array_shape_unsealed_type_a'][0]) + \strlen($matches['array_shape_unsealed_type_comma'][0]);
+                    $this->innerTypeExpressions[] = ['start_index' => $nextIndex, 'expression' => $this->inner($matches['array_shape_unsealed_type_b'][0])];
+                }
+            }
         } elseif ('' !== ($matches['parenthesized'][0] ?? '') && 0 === $matches['parenthesized'][1]) {
             $index = \strlen($matches['parenthesized_start'][0]);
             if ('' !== ($matches['conditional'][0] ?? '')) {
@@ -451,7 +474,7 @@ final class TypeExpression
     {
         $index = 0;
         while (\strlen($value) !== $index) {
-            Preg::match('{\\G' . self::REGEX_TYPES . '(?:\\h*,\\h*|$)}', $value, $matches, 0, $index);
+            Preg::match('{\\G' . self::REGEX_TYPES . '(?:\\h*,[\\h\\v*]*|$)}', $value, $matches, 0, $index);
             $this->innerTypeExpressions[] = ['start_index' => $startIndex + $index, 'expression' => $this->inner($matches['types'])];
             $index += \strlen($matches[0]);
         }
@@ -493,7 +516,7 @@ final class TypeExpression
     {
         $index = 0;
         while (\strlen($value) !== $index) {
-            Preg::match('{\\G(?:(?=1)0' . self::REGEX_TYPES . '|(?<_array_shape_inner>(?&array_shape_inner))(?:\\h*,\\h*|$))}', $value, $prematches, 0, $index);
+            Preg::match('{\\G(?:(?=1)0' . self::REGEX_TYPES . '|(?<_array_shape_inner>(?&array_shape_inner))(?:\\h*,[\\h\\v*]*|$))}', $value, $prematches, 0, $index);
             $consumedValue = $prematches['_array_shape_inner'];
             $consumedValueLength = \strlen($consumedValue);
             $consumedCommaLength = \strlen($prematches[0]) - $consumedValueLength;
@@ -517,9 +540,8 @@ final class TypeExpression
     }
     private function normalize(string $type) : string
     {
-        $aliases = $this->getAliases();
-        if (isset($aliases[$type])) {
-            return $aliases[$type];
+        if (isset(self::ALIASES[$type])) {
+            return self::ALIASES[$type];
         }
         if (\in_array($type, ['array', 'bool', 'callable', 'false', 'float', 'int', 'iterable', 'mixed', 'never', 'null', 'object', 'resource', 'string', 'true', 'void'], \true)) {
             return $type;
@@ -531,7 +553,7 @@ final class TypeExpression
             return $matches[1];
         }
         if (\strncmp($type, '\\', \strlen('\\')) === 0) {
-            return \substr($type, 1);
+            return (string) \substr($type, 1);
         }
         foreach ($this->namespaceUses as $namespaceUse) {
             if ($namespaceUse->getShortName() === $type) {
@@ -542,12 +564,5 @@ final class TypeExpression
             return $type;
         }
         return "{$this->namespace->getFullName()}\\{$type}";
-    }
-    /**
-     * @return array<string, string>
-     */
-    private function getAliases() : array
-    {
-        return ['boolean' => 'bool', 'callback' => 'callable', 'double' => 'float', 'false' => 'bool', 'integer' => 'int', 'list' => 'array', 'real' => 'float', 'true' => 'bool'];
     }
 }

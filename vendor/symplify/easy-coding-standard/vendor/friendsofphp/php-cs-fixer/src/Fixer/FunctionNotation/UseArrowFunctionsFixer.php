@@ -22,15 +22,17 @@ use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
 /**
  * @author Gregor Harlan
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class UseArrowFunctionsFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Anonymous functions with one-liner return statement must use arrow functions.', [new CodeSample(<<<'SAMPLE'
+        return new FixerDefinition('Anonymous functions with return as the only statement must use arrow functions.', [new CodeSample(<<<'SAMPLE'
 <?php
 
-namespace ECSPrefix202412;
+namespace ECSPrefix202510;
 
 foo(function ($a) use($b) {
     return $a + $b;
@@ -63,16 +65,12 @@ SAMPLE
             if (!$tokens[$index]->isGivenKind(\T_FUNCTION) || !$analyzer->isLambda($index)) {
                 continue;
             }
-            // Find parameters end
-            // Abort if they are multilined
+            // Find parameters
             $parametersStart = $tokens->getNextMeaningfulToken($index);
             if ($tokens[$parametersStart]->isGivenKind(CT::T_RETURN_REF)) {
                 $parametersStart = $tokens->getNextMeaningfulToken($parametersStart);
             }
             $parametersEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $parametersStart);
-            if ($this->isMultilined($tokens, $parametersStart, $parametersEnd)) {
-                continue;
-            }
             // Find `use ()` start and end
             // Abort if it contains reference variables
             $next = $tokens->getNextMeaningfulToken($parametersEnd);
@@ -118,22 +116,9 @@ SAMPLE
             if (!$tokens[$braceClose]->equals('}')) {
                 continue;
             }
-            // Abort if the `return` statement is multilined
-            if ($this->isMultilined($tokens, $return, $semicolon)) {
-                continue;
-            }
             // Transform the function to an arrow function
             $this->transform($tokens, $index, $useStart, $useEnd, $braceOpen, $return, $semicolon, $braceClose);
         }
-    }
-    private function isMultilined(Tokens $tokens, int $start, int $end) : bool
-    {
-        for ($i = $start; $i < $end; ++$i) {
-            if (\strpos($tokens[$i]->getContent(), "\n") !== \false) {
-                return \true;
-            }
-        }
-        return \false;
     }
     private function transform(Tokens $tokens, int $index, ?int $useStart, ?int $useEnd, int $braceOpen, int $return, int $semicolon, int $braceClose) : void
     {
@@ -142,7 +127,8 @@ SAMPLE
             $tokensToInsert[] = new Token([\T_WHITESPACE, ' ']);
             $tokensToInsert[] = new Token([\T_STRING, 'null']);
         }
-        $tokens->clearRange($semicolon, $braceClose);
+        $tokens->clearRange($semicolon, $braceClose - 1);
+        $tokens->clearTokenAndMergeSurroundingWhitespace($braceClose);
         $tokens->clearRange($braceOpen + 1, $return);
         $tokens->overrideRange($braceOpen, $braceOpen, $tokensToInsert);
         if (null !== $useStart) {

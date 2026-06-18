@@ -66,7 +66,7 @@ class FunctionCommentSniff extends PEARFunctionCommentSniff
                 $phpcsFile->addError($error, $return, 'MissingReturnType');
             } else {
                 // Support both a return type and a description.
-                \preg_match('`^((?:\\|?(?:array\\([^\\)]*\\)|[\\\\a-z0-9\\[\\]]+))*)( .*)?`i', $content, $returnParts);
+                \preg_match('`^((?:\\|?(?:array\\([^\\)]*\\)|[\\\\a-z0-9_\\[\\]]+))*)( .*)?`i', $content, $returnParts);
                 if (isset($returnParts[1]) === \false) {
                     return;
                 }
@@ -270,7 +270,7 @@ class FunctionCommentSniff extends PEARFunctionCommentSniff
             $commentLines = [];
             if ($tokens[$tag + 2]['code'] === \T_DOC_COMMENT_STRING) {
                 $matches = [];
-                \preg_match('/([^$&.]+)(?:((?:\\.\\.\\.)?(?:\\$|&)[^\\s]+)(?:(\\s+)(.*))?)?/', $tokens[$tag + 2]['content'], $matches);
+                \preg_match('/((?:(?![$.]|&(?=\\$)).)*)(?:((?:\\.\\.\\.)?(?:\\$|&)[^\\s]+)(?:(\\s+)(.*))?)?/', $tokens[$tag + 2]['content'], $matches);
                 if (empty($matches) === \false) {
                     $typeLen = \strlen($matches[1]);
                     $type = \trim($matches[1]);
@@ -280,42 +280,42 @@ class FunctionCommentSniff extends PEARFunctionCommentSniff
                         $maxType = $typeLen;
                     }
                 }
-                if (isset($matches[2]) === \true) {
-                    $var = $matches[2];
-                    $varLen = \strlen($var);
-                    if ($varLen > $maxVar) {
-                        $maxVar = $varLen;
-                    }
-                    if (isset($matches[4]) === \true) {
-                        $varSpace = \strlen($matches[3]);
-                        $comment = $matches[4];
-                        $commentLines[] = ['comment' => $comment, 'token' => $tag + 2, 'indent' => $varSpace];
-                        // Any strings until the next tag belong to this comment.
-                        if (isset($tokens[$commentStart]['comment_tags'][$pos + 1]) === \true) {
-                            $end = $tokens[$commentStart]['comment_tags'][$pos + 1];
-                        } else {
-                            $end = $tokens[$commentStart]['comment_closer'];
-                        }
-                        for ($i = $tag + 3; $i < $end; $i++) {
-                            if ($tokens[$i]['code'] === \T_DOC_COMMENT_STRING) {
-                                $indent = 0;
-                                if ($tokens[$i - 1]['code'] === \T_DOC_COMMENT_WHITESPACE) {
-                                    $indent = $tokens[$i - 1]['length'];
-                                }
-                                $comment .= ' ' . $tokens[$i]['content'];
-                                $commentLines[] = ['comment' => $tokens[$i]['content'], 'token' => $i, 'indent' => $indent];
-                            }
-                        }
-                    } else {
-                        $error = 'Missing parameter comment';
-                        $phpcsFile->addError($error, $tag, 'MissingParamComment');
-                        $commentLines[] = ['comment' => ''];
-                    }
-                    //end if
+                if ($tokens[$tag + 2]['content'][0] === '$') {
+                    $error = 'Missing parameter type';
+                    $phpcsFile->addError($error, $tag, 'MissingParamType');
                 } else {
-                    if ($tokens[$tag + 2]['content'][0] === '$') {
-                        $error = 'Missing parameter type';
-                        $phpcsFile->addError($error, $tag, 'MissingParamType');
+                    if (isset($matches[2]) === \true) {
+                        $var = $matches[2];
+                        $varLen = \strlen($var);
+                        if ($varLen > $maxVar) {
+                            $maxVar = $varLen;
+                        }
+                        if (isset($matches[4]) === \true) {
+                            $varSpace = \strlen($matches[3]);
+                            $comment = $matches[4];
+                            $commentLines[] = ['comment' => $comment, 'token' => $tag + 2, 'indent' => $varSpace];
+                            // Any strings until the next tag belong to this comment.
+                            if (isset($tokens[$commentStart]['comment_tags'][$pos + 1]) === \true) {
+                                $end = $tokens[$commentStart]['comment_tags'][$pos + 1];
+                            } else {
+                                $end = $tokens[$commentStart]['comment_closer'];
+                            }
+                            for ($i = $tag + 3; $i < $end; $i++) {
+                                if ($tokens[$i]['code'] === \T_DOC_COMMENT_STRING) {
+                                    $indent = 0;
+                                    if ($tokens[$i - 1]['code'] === \T_DOC_COMMENT_WHITESPACE) {
+                                        $indent = $tokens[$i - 1]['length'];
+                                    }
+                                    $comment .= ' ' . $tokens[$i]['content'];
+                                    $commentLines[] = ['comment' => $tokens[$i]['content'], 'token' => $i, 'indent' => $indent];
+                                }
+                            }
+                        } else {
+                            $error = 'Missing parameter comment';
+                            $phpcsFile->addError($error, $tag, 'MissingParamComment');
+                            $commentLines[] = ['comment' => ''];
+                        }
+                        //end if
                     } else {
                         $error = 'Missing parameter name';
                         $phpcsFile->addError($error, $tag, 'MissingParamName');
@@ -353,7 +353,7 @@ class FunctionCommentSniff extends PEARFunctionCommentSniff
                 }
                 // Strip nullable operator.
                 if ($typeName[0] === '?') {
-                    $typeName = \substr($typeName, 1);
+                    $typeName = (string) \substr($typeName, 1);
                 }
                 $suggestedName = Common::suggestType($typeName);
                 $suggestedTypeNames[] = $suggestedName;
@@ -407,7 +407,7 @@ class FunctionCommentSniff extends PEARFunctionCommentSniff
                 if ($suggestedTypeHint !== '' && isset($realParams[$pos]) === \true && $param['var'] !== '') {
                     $typeHint = $realParams[$pos]['type_hint'];
                     // Remove namespace prefixes when comparing.
-                    $compareTypeHint = \substr($suggestedTypeHint, \strlen($typeHint) * -1);
+                    $compareTypeHint = (string) \substr($suggestedTypeHint, \strlen($typeHint) * -1);
                     if ($typeHint === '') {
                         $error = 'Type hint "%s" missing for %s';
                         $data = [$suggestedTypeHint, $param['var']];
@@ -479,7 +479,7 @@ class FunctionCommentSniff extends PEARFunctionCommentSniff
                 if ($param['var'][0] === '&') {
                     // Even when passed by reference, the variable name in $realParams does not have
                     // a leading '&'. This sniff will accept both '&$var' and '$var' in these cases.
-                    $paramVarName = \substr($param['var'], 1);
+                    $paramVarName = (string) \substr($param['var'], 1);
                     // This makes sure that the 'MissingParamTag' check won't throw a false positive.
                     $foundParams[\count($foundParams) - 1] = $paramVarName;
                     if ($realParams[$pos]['pass_by_reference'] !== \true && $realName === $paramVarName) {

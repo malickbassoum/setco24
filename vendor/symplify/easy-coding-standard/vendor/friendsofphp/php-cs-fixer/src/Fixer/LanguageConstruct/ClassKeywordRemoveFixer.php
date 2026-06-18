@@ -25,6 +25,8 @@ use PhpCsFixer\Tokenizer\TokensAnalyzer;
  * @deprecated
  *
  * @author Sullivan Senechal <soullivaneuh@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedFixerInterface
 {
@@ -34,12 +36,16 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
     private $imports = [];
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Converts `::class` keywords to FQCN strings.', [new CodeSample('<?php
+        return new FixerDefinition('Converts `::class` keywords to FQCN strings.', [new CodeSample(<<<'PHP'
+<?php
 
-use Foo\\Bar\\Baz;
+namespace ECSPrefix202510;
 
+use ECSPrefix202510\Foo\Bar\Baz;
 $className = Baz::class;
-')]);
+
+PHP
+)]);
     }
     public function getSuccessorsNames() : array
     {
@@ -72,13 +78,12 @@ $className = Baz::class;
     {
         $tokensAnalyzer = new TokensAnalyzer($tokens);
         $this->imports = [];
-        /** @var int $index */
         foreach ($tokensAnalyzer->getImportUseIndexes() as $index) {
             if ($index < $startIndex || $index > $endIndex) {
                 continue;
             }
             $import = '';
-            while ($index = $tokens->getNextMeaningfulToken($index)) {
+            while (($index = $tokens->getNextMeaningfulToken($index)) !== null) {
                 if ($tokens[$index]->equalsAny([';', [CT::T_GROUP_IMPORT_BRACE_OPEN]]) || $tokens[$index]->isGivenKind(\T_AS)) {
                     break;
                 }

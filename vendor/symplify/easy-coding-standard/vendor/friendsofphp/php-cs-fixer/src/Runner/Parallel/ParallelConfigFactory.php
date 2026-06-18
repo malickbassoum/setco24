@@ -12,11 +12,13 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\Runner\Parallel;
 
-use ECSPrefix202412\Fidry\CpuCoreCounter\CpuCoreCounter;
-use ECSPrefix202412\Fidry\CpuCoreCounter\Finder\DummyCpuCoreFinder;
-use ECSPrefix202412\Fidry\CpuCoreCounter\Finder\FinderRegistry;
+use ECSPrefix202510\Fidry\CpuCoreCounter\CpuCoreCounter;
+use ECSPrefix202510\Fidry\CpuCoreCounter\Finder\DummyCpuCoreFinder;
+use ECSPrefix202510\Fidry\CpuCoreCounter\Finder\FinderRegistry;
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ParallelConfigFactory
 {

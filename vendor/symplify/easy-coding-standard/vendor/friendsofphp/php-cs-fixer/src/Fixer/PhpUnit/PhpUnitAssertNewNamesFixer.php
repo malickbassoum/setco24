@@ -20,6 +20,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Krzysztof Ciszewski <krzysztof@ciszew.ski>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PhpUnitAssertNewNamesFixer extends AbstractPhpUnitFixer
 {
@@ -29,8 +31,12 @@ final class PhpUnitAssertNewNamesFixer extends AbstractPhpUnitFixer
     }
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Rename deprecated PHPUnit assertions like `assertFileNotExists` to new methods like `assertFileDoesNotExist`.', [new CodeSample('<?php
-final class MyTest extends \\PHPUnit_Framework_TestCase
+        return new FixerDefinition('Rename deprecated PHPUnit assertions like `assertFileNotExists` to new methods like `assertFileDoesNotExist`.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+final class MyTest extends \ECSPrefix202510\PHPUnit_Framework_TestCase
 {
     public function testSomeTest()
     {
@@ -38,7 +44,10 @@ final class MyTest extends \\PHPUnit_Framework_TestCase
         $this->assertNotIsWritable("path.php");
     }
 }
-')], null, 'Fixer could be risky if one is overriding PHPUnit\'s native methods.');
+\class_alias('ECSPrefix202510\\MyTest', 'MyTest', \false);
+
+PHP
+)], null, 'Fixer could be risky if one is overriding PHPUnit\'s native methods.');
     }
     /**
      * {@inheritdoc}

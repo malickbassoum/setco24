@@ -5,9 +5,10 @@
  * Copyright (c) 2004 David Grudl (https://davidgrudl.com)
  */
 declare (strict_types=1);
-namespace ECSPrefix202412\Nette\Utils;
+namespace ECSPrefix202510\Nette\Utils;
 
-use ECSPrefix202412\Nette;
+use ECSPrefix202510\Nette;
+use function is_array;
 /**
  * Utilities for iterables.
  */
@@ -218,8 +219,10 @@ final class Iterables
                 return $iterable;
             case $iterable instanceof \IteratorAggregate:
                 return self::toIterator($iterable->getIterator());
-            case \is_array($iterable):
+            case is_array($iterable):
                 return new \ArrayIterator($iterable);
+            default:
+                throw new Nette\ShouldNotHappenException();
         }
     }
 }

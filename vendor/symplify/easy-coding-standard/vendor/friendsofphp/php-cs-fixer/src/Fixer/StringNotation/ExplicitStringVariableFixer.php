@@ -21,6 +21,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Filippo Tessarotto <zoeslam@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ExplicitStringVariableFixer extends AbstractFixer
 {
@@ -29,7 +31,7 @@ final class ExplicitStringVariableFixer extends AbstractFixer
         return new FixerDefinition('Converts implicit variables into explicit ones in double-quoted strings or heredoc syntax.', [new CodeSample(<<<'EOT'
 <?php
 
-namespace ECSPrefix202412;
+namespace ECSPrefix202510;
 
 $a = "My name is {$name} !";
 $b = "I live in {$state->country} !";

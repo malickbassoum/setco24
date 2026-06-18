@@ -22,14 +22,18 @@ use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\GotoLabelAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\NamespaceUsesAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NoUnusedImportsFixer extends AbstractFixer
 {
+    private const TOKENS_NOT_BEFORE_FUNCTION_CALL = [\T_NEW, FCT::T_ATTRIBUTE];
     public function getDefinition() : FixerDefinitionInterface
     {
         return new FixerDefinition('Unused `use` statements must be removed.', [new CodeSample("<?php\nuse \\DateTime;\nuse \\Exception;\n\nnew DateTime();\n")]);
@@ -78,21 +82,15 @@ final class NoUnusedImportsFixer extends AbstractFixer
     {
         $analyzer = new TokensAnalyzer($tokens);
         $gotoLabelAnalyzer = new GotoLabelAnalyzer();
-        $tokensNotBeforeFunctionCall = [\T_NEW];
-        $attributeIsDefined = \defined('T_ATTRIBUTE');
-        if ($attributeIsDefined) {
-            // @TODO: drop condition when PHP 8.0+ is required
-            $tokensNotBeforeFunctionCall[] = \T_ATTRIBUTE;
-        }
         $namespaceEndIndex = $namespace->getScopeEndIndex();
         $inAttribute = \false;
         for ($index = $namespace->getScopeStartIndex(); $index <= $namespaceEndIndex; ++$index) {
             $token = $tokens[$index];
-            if ($attributeIsDefined && $token->isGivenKind(\T_ATTRIBUTE)) {
+            if ($token->isGivenKind(FCT::T_ATTRIBUTE)) {
                 $inAttribute = \true;
                 continue;
             }
-            if ($attributeIsDefined && $token->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
+            if ($token->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
                 $inAttribute = \false;
                 continue;
             }
@@ -122,7 +120,7 @@ final class NoUnusedImportsFixer extends AbstractFixer
                 $nextMeaningfulToken = $tokens[$nextMeaningfulIndex];
                 if ($analyzer->isConstantInvocation($index)) {
                     $type = NamespaceUseAnalysis::TYPE_CONSTANT;
-                } elseif ($nextMeaningfulToken->equals('(') && !$prevMeaningfulToken->isGivenKind($tokensNotBeforeFunctionCall)) {
+                } elseif ($nextMeaningfulToken->equals('(') && !$prevMeaningfulToken->isGivenKind(self::TOKENS_NOT_BEFORE_FUNCTION_CALL)) {
                     $type = NamespaceUseAnalysis::TYPE_FUNCTION;
                 } else {
                     $type = NamespaceUseAnalysis::TYPE_CLASS;
@@ -132,7 +130,7 @@ final class NoUnusedImportsFixer extends AbstractFixer
                 }
                 continue;
             }
-            if ($token->isComment() && Preg::match('/(?<![[:alnum:]\\$])(?<!\\\\)' . $import->getShortName() . '(?![[:alnum:]])/i', $token->getContent())) {
+            if ($token->isComment() && Preg::match('/(?<![[:alnum:]\\$_])(?<!\\\\)' . $import->getShortName() . '(?![[:alnum:]_])/i', $token->getContent())) {
                 return \true;
             }
         }
@@ -154,7 +152,7 @@ final class NoUnusedImportsFixer extends AbstractFixer
             $prevIndex = $tokens->getPrevNonWhitespace($index);
             if ($tokens[$prevIndex]->isComment()) {
                 $content = $tokens[$index]->getContent();
-                $tokens[$index] = new Token([\T_WHITESPACE, \substr($content, \strrpos($content, "\n"))]);
+                $tokens[$index] = new Token([\T_WHITESPACE, (string) \substr($content, \strrpos($content, "\n"))]);
                 // preserve indent only
             } else {
                 $tokens->clearTokenAndMergeSurroundingWhitespace($index);
@@ -187,7 +185,7 @@ final class NoUnusedImportsFixer extends AbstractFixer
             if (\strncmp($useDeclarationFullName, $namespace . '\\', \strlen($namespace . '\\')) !== 0) {
                 continue;
             }
-            $partName = \substr($useDeclarationFullName, $nsLength);
+            $partName = (string) \substr($useDeclarationFullName, $nsLength);
             if (\strpos($partName, '\\') === \false) {
                 $this->removeUseDeclaration($tokens, $useDeclaration);
             }
@@ -220,13 +218,13 @@ final class NoUnusedImportsFixer extends AbstractFixer
                 continue;
             }
             $nextTokenIndex = $tokens->getNextMeaningfulToken($index);
-            if ($tokens[$nextTokenIndex]->equals(',') || $tokens[$nextTokenIndex]->equals(';') || $tokens[$nextTokenIndex]->isGivenKind([CT::T_GROUP_IMPORT_BRACE_CLOSE])) {
+            if ($tokens[$nextTokenIndex]->equals(',') || $tokens[$nextTokenIndex]->equals(';') || $tokens[$nextTokenIndex]->isGivenKind(CT::T_GROUP_IMPORT_BRACE_CLOSE)) {
                 $tokens->clearAt($index);
             } else {
                 $tokens[$index] = new Token([\T_WHITESPACE, ' ']);
             }
             $prevTokenIndex = $tokens->getPrevMeaningfulToken($index);
-            if ($tokens[$prevTokenIndex]->isGivenKind([CT::T_GROUP_IMPORT_BRACE_OPEN])) {
+            if ($tokens[$prevTokenIndex]->isGivenKind(CT::T_GROUP_IMPORT_BRACE_OPEN)) {
                 $tokens->clearAt($index);
             }
         }
@@ -274,7 +272,7 @@ final class NoUnusedImportsFixer extends AbstractFixer
         }
         // Second we look for empty groups where all comma-separated chunks were removed (`use;`).
         $beforeSemicolonIndex = $tokens->getPrevMeaningfulToken($useDeclaration->getEndIndex());
-        if ($tokens[$beforeSemicolonIndex]->isGivenKind([\T_USE]) || \in_array($tokens[$beforeSemicolonIndex]->getContent(), ['function', 'const'], \true)) {
+        if ($tokens[$beforeSemicolonIndex]->isGivenKind(\T_USE) || \in_array($tokens[$beforeSemicolonIndex]->getContent(), ['function', 'const'], \true)) {
             $this->removeUseDeclaration($tokens, $useDeclaration, \true);
         }
     }

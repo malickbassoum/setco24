@@ -8,11 +8,11 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\OptionsResolver\Debug;
+namespace ECSPrefix202510\Symfony\Component\OptionsResolver\Debug;
 
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\NoConfigurationException;
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
-use ECSPrefix202412\Symfony\Component\OptionsResolver\OptionsResolver;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\NoConfigurationException;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * @author Maxime Steinhausser <maxime.steinhausser@gmail.com>
  *
@@ -92,5 +92,14 @@ class OptionsResolverIntrospector
     public function getDeprecation(string $option) : array
     {
         return ($this->get)('deprecated', $option, \sprintf('No deprecation was set for the "%s" option.', $option));
+    }
+    /**
+     * @return \Closure[]
+     *
+     * @throws NoConfigurationException when no nested option is configured
+     */
+    public function getNestedOptions(string $option) : array
+    {
+        return ($this->get)('nested', $option, \sprintf('No nested option was set for the "%s" option.', $option));
     }
 }

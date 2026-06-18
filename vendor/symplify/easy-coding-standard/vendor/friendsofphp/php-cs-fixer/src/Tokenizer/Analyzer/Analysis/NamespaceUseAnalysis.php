@@ -13,14 +13,18 @@ declare (strict_types=1);
 namespace PhpCsFixer\Tokenizer\Analyzer\Analysis;
 
 /**
- * @author VeeWee <toonverwerft@gmail.com>
- * @author Greg Korba <greg@codito.dev>
+ * @readonly
  *
  * @internal
  *
  * @phpstan-type _ImportType 'class'|'constant'|'function'
+ *
+ * @author VeeWee <toonverwerft@gmail.com>
+ * @author Greg Korba <greg@codito.dev>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-final class NamespaceUseAnalysis implements \PhpCsFixer\Tokenizer\Analyzer\Analysis\StartEndTokenAwareAnalysis
+final class NamespaceUseAnalysis
 {
     public const TYPE_CLASS = 1;
     // "classy" could be class, interface or trait
@@ -29,12 +33,13 @@ final class NamespaceUseAnalysis implements \PhpCsFixer\Tokenizer\Analyzer\Analy
     /**
      * The fully qualified use namespace.
      *
-     * @var class-string
+     * @var non-empty-string
      */
     private $fullName;
     /**
      * The short version of use namespace or the alias name in case of aliased use statements.
-     * @var string
+     *
+     * @var non-empty-string
      */
     private $shortName;
     /**
@@ -74,8 +79,9 @@ final class NamespaceUseAnalysis implements \PhpCsFixer\Tokenizer\Analyzer\Analy
      */
     private $type;
     /**
-     * @param self::TYPE_* $type
-     * @param class-string $fullName
+     * @param self::TYPE_*     $type
+     * @param non-empty-string $fullName
+     * @param non-empty-string $shortName
      */
     public function __construct(int $type, string $fullName, string $shortName, bool $isAliased, bool $isInMulti, int $startIndex, int $endIndex, ?int $chunkStartIndex = null, ?int $chunkEndIndex = null)
     {
@@ -93,12 +99,15 @@ final class NamespaceUseAnalysis implements \PhpCsFixer\Tokenizer\Analyzer\Analy
         $this->chunkEndIndex = $chunkEndIndex;
     }
     /**
-     * @return class-string
+     * @return non-empty-string
      */
     public function getFullName() : string
     {
         return $this->fullName;
     }
+    /**
+     * @return non-empty-string
+     */
     public function getShortName() : string
     {
         return $this->shortName;

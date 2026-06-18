@@ -23,18 +23,20 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Matteo Beccati <matteo@beccati.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class EregToPregFixer extends AbstractFixer
 {
     /**
-     * @var list<array<int, string>> the list of the ext/ereg function names, their preg equivalent and the preg modifier(s), if any
-     *                               all condensed in an array of arrays
+     * @var non-empty-list<non-empty-array<int, string>> the list of the ext/ereg function names, their preg equivalent and the preg modifier(s), if any
+     *                                                   all condensed in an array of arrays
      */
-    private static $functions = [['ereg', 'preg_match', ''], ['eregi', 'preg_match', 'i'], ['ereg_replace', 'preg_replace', ''], ['eregi_replace', 'preg_replace', 'i'], ['split', 'preg_split', ''], ['spliti', 'preg_split', 'i']];
+    private const FUNCTIONS = [['ereg', 'preg_match', ''], ['eregi', 'preg_match', 'i'], ['ereg_replace', 'preg_replace', ''], ['eregi_replace', 'preg_replace', 'i'], ['split', 'preg_split', ''], ['spliti', 'preg_split', 'i']];
     /**
-     * @var list<string> the list of preg delimiters, in order of preference
+     * @var non-empty-list<string> the list of preg delimiters, in order of preference
      */
-    private static $delimiters = ['/', '#', '!'];
+    private const DELIMITERS = ['/', '#', '!'];
     public function getDefinition() : FixerDefinitionInterface
     {
         return new FixerDefinition('Replace deprecated `ereg` regular expression functions with `preg`.', [new CodeSample("<?php \$x = ereg('[A-Z]');\n")], null, 'Risky if the `ereg` function is overridden.');
@@ -60,7 +62,7 @@ final class EregToPregFixer extends AbstractFixer
     {
         $end = $tokens->count() - 1;
         $functionsAnalyzer = new FunctionsAnalyzer();
-        foreach (self::$functions as $map) {
+        foreach (self::FUNCTIONS as $map) {
             // the sequence is the function name, followed by "(" and a quoted string
             $seq = [[\T_STRING, $map[0]], '(', [\T_CONSTANT_ENCAPSED_STRING]];
             $currIndex = 0;
@@ -90,11 +92,11 @@ final class EregToPregFixer extends AbstractFixer
                 if ('b' === $regexTokenContent[0] || 'B' === $regexTokenContent[0]) {
                     $quote = $regexTokenContent[1];
                     $prefix = $regexTokenContent[0];
-                    $string = \substr($regexTokenContent, 2, -1);
+                    $string = (string) \substr($regexTokenContent, 2, -1);
                 } else {
                     $quote = $regexTokenContent[0];
                     $prefix = '';
-                    $string = \substr($regexTokenContent, 1, -1);
+                    $string = (string) \substr($regexTokenContent, 1, -1);
                 }
                 $delim = $this->getBestDelimiter($string);
                 $preg = $delim . \addcslashes($string, $delim) . $delim . 'D' . $map[2];
@@ -133,7 +135,7 @@ final class EregToPregFixer extends AbstractFixer
     {
         // try to find something that's not used
         $delimiters = [];
-        foreach (self::$delimiters as $k => $d) {
+        foreach (self::DELIMITERS as $k => $d) {
             if (\strpos($pattern, $d) === \false) {
                 return $d;
             }

@@ -2,6 +2,7 @@
 
 namespace Microsoft\Graph\Generated\Models;
 
+use DateTime;
 use Microsoft\Kiota\Abstractions\Serialization\Parsable;
 use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
 use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
@@ -58,7 +59,43 @@ class OnlineMeetingBase extends Entity implements Parsable
     }
 
     /**
-     * Gets the allowedPresenters property value. Specifies who can be a presenter in a meeting.
+     * Gets the allowBreakoutRooms property value. Indicates whether breakout rooms are enabled for the meeting.
+     * @return bool|null
+    */
+    public function getAllowBreakoutRooms(): ?bool {
+        $val = $this->getBackingStore()->get('allowBreakoutRooms');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'allowBreakoutRooms'");
+    }
+
+    /**
+     * Gets the allowCopyingAndSharingMeetingContent property value. Indicates whether the ability to copy and share meeting content is enabled for the meeting.
+     * @return bool|null
+    */
+    public function getAllowCopyingAndSharingMeetingContent(): ?bool {
+        $val = $this->getBackingStore()->get('allowCopyingAndSharingMeetingContent');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'allowCopyingAndSharingMeetingContent'");
+    }
+
+    /**
+     * Gets the allowedLobbyAdmitters property value. Specifies the users who can admit from the lobby. The possible values are: organizerAndCoOrganizersAndPresenters, organizerAndCoOrganizers, unknownFutureValue.
+     * @return AllowedLobbyAdmitterRoles|null
+    */
+    public function getAllowedLobbyAdmitters(): ?AllowedLobbyAdmitterRoles {
+        $val = $this->getBackingStore()->get('allowedLobbyAdmitters');
+        if (is_null($val) || $val instanceof AllowedLobbyAdmitterRoles) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'allowedLobbyAdmitters'");
+    }
+
+    /**
+     * Gets the allowedPresenters property value. Specifies who can be a presenter in a meeting. The possible values are: everyone, organization, roleIsPresenter, organizer, unknownFutureValue. Inherited from onlineMeetingBase.
      * @return OnlineMeetingPresenters|null
     */
     public function getAllowedPresenters(): ?OnlineMeetingPresenters {
@@ -67,6 +104,18 @@ class OnlineMeetingBase extends Entity implements Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'allowedPresenters'");
+    }
+
+    /**
+     * Gets the allowLiveShare property value. Indicates whether live share is enabled for the meeting. The possible values are: enabled, disabled, unknownFutureValue.
+     * @return MeetingLiveShareOptions|null
+    */
+    public function getAllowLiveShare(): ?MeetingLiveShareOptions {
+        $val = $this->getBackingStore()->get('allowLiveShare');
+        if (is_null($val) || $val instanceof MeetingLiveShareOptions) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'allowLiveShare'");
     }
 
     /**
@@ -94,6 +143,30 @@ class OnlineMeetingBase extends Entity implements Parsable
     }
 
     /**
+     * Gets the allowPowerPointSharing property value. Indicates whether PowerPoint live is enabled for the meeting.
+     * @return bool|null
+    */
+    public function getAllowPowerPointSharing(): ?bool {
+        $val = $this->getBackingStore()->get('allowPowerPointSharing');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'allowPowerPointSharing'");
+    }
+
+    /**
+     * Gets the allowRecording property value. Indicates whether recording is enabled for the meeting.
+     * @return bool|null
+    */
+    public function getAllowRecording(): ?bool {
+        $val = $this->getBackingStore()->get('allowRecording');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'allowRecording'");
+    }
+
+    /**
      * Gets the allowTeamworkReactions property value. Indicates if Teams reactions are enabled for the meeting.
      * @return bool|null
     */
@@ -103,6 +176,30 @@ class OnlineMeetingBase extends Entity implements Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'allowTeamworkReactions'");
+    }
+
+    /**
+     * Gets the allowTranscription property value. Indicates whether transcription is enabled for the meeting.
+     * @return bool|null
+    */
+    public function getAllowTranscription(): ?bool {
+        $val = $this->getBackingStore()->get('allowTranscription');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'allowTranscription'");
+    }
+
+    /**
+     * Gets the allowWhiteboard property value. Indicates whether whiteboard is enabled for the meeting.
+     * @return bool|null
+    */
+    public function getAllowWhiteboard(): ?bool {
+        $val = $this->getBackingStore()->get('allowWhiteboard');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'allowWhiteboard'");
     }
 
     /**
@@ -144,6 +241,30 @@ class OnlineMeetingBase extends Entity implements Parsable
     }
 
     /**
+     * Gets the chatRestrictions property value. Specifies the configuration settings for meeting chat restrictions.
+     * @return ChatRestrictions|null
+    */
+    public function getChatRestrictions(): ?ChatRestrictions {
+        $val = $this->getBackingStore()->get('chatRestrictions');
+        if (is_null($val) || $val instanceof ChatRestrictions) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'chatRestrictions'");
+    }
+
+    /**
+     * Gets the expiryDateTime property value. Indicates the date and time when the meeting resource expires. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.
+     * @return DateTime|null
+    */
+    public function getExpiryDateTime(): ?DateTime {
+        $val = $this->getBackingStore()->get('expiryDateTime');
+        if (is_null($val) || $val instanceof DateTime) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'expiryDateTime'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -152,24 +273,50 @@ class OnlineMeetingBase extends Entity implements Parsable
         return array_merge(parent::getFieldDeserializers(), [
             'allowAttendeeToEnableCamera' => fn(ParseNode $n) => $o->setAllowAttendeeToEnableCamera($n->getBooleanValue()),
             'allowAttendeeToEnableMic' => fn(ParseNode $n) => $o->setAllowAttendeeToEnableMic($n->getBooleanValue()),
+            'allowBreakoutRooms' => fn(ParseNode $n) => $o->setAllowBreakoutRooms($n->getBooleanValue()),
+            'allowCopyingAndSharingMeetingContent' => fn(ParseNode $n) => $o->setAllowCopyingAndSharingMeetingContent($n->getBooleanValue()),
+            'allowedLobbyAdmitters' => fn(ParseNode $n) => $o->setAllowedLobbyAdmitters($n->getEnumValue(AllowedLobbyAdmitterRoles::class)),
             'allowedPresenters' => fn(ParseNode $n) => $o->setAllowedPresenters($n->getEnumValue(OnlineMeetingPresenters::class)),
+            'allowLiveShare' => fn(ParseNode $n) => $o->setAllowLiveShare($n->getEnumValue(MeetingLiveShareOptions::class)),
             'allowMeetingChat' => fn(ParseNode $n) => $o->setAllowMeetingChat($n->getEnumValue(MeetingChatMode::class)),
             'allowParticipantsToChangeName' => fn(ParseNode $n) => $o->setAllowParticipantsToChangeName($n->getBooleanValue()),
+            'allowPowerPointSharing' => fn(ParseNode $n) => $o->setAllowPowerPointSharing($n->getBooleanValue()),
+            'allowRecording' => fn(ParseNode $n) => $o->setAllowRecording($n->getBooleanValue()),
             'allowTeamworkReactions' => fn(ParseNode $n) => $o->setAllowTeamworkReactions($n->getBooleanValue()),
+            'allowTranscription' => fn(ParseNode $n) => $o->setAllowTranscription($n->getBooleanValue()),
+            'allowWhiteboard' => fn(ParseNode $n) => $o->setAllowWhiteboard($n->getBooleanValue()),
             'attendanceReports' => fn(ParseNode $n) => $o->setAttendanceReports($n->getCollectionOfObjectValues([MeetingAttendanceReport::class, 'createFromDiscriminatorValue'])),
             'audioConferencing' => fn(ParseNode $n) => $o->setAudioConferencing($n->getObjectValue([AudioConferencing::class, 'createFromDiscriminatorValue'])),
             'chatInfo' => fn(ParseNode $n) => $o->setChatInfo($n->getObjectValue([ChatInfo::class, 'createFromDiscriminatorValue'])),
+            'chatRestrictions' => fn(ParseNode $n) => $o->setChatRestrictions($n->getObjectValue([ChatRestrictions::class, 'createFromDiscriminatorValue'])),
+            'expiryDateTime' => fn(ParseNode $n) => $o->setExpiryDateTime($n->getDateTimeValue()),
+            'isEndToEndEncryptionEnabled' => fn(ParseNode $n) => $o->setIsEndToEndEncryptionEnabled($n->getBooleanValue()),
             'isEntryExitAnnounced' => fn(ParseNode $n) => $o->setIsEntryExitAnnounced($n->getBooleanValue()),
             'joinInformation' => fn(ParseNode $n) => $o->setJoinInformation($n->getObjectValue([ItemBody::class, 'createFromDiscriminatorValue'])),
             'joinMeetingIdSettings' => fn(ParseNode $n) => $o->setJoinMeetingIdSettings($n->getObjectValue([JoinMeetingIdSettings::class, 'createFromDiscriminatorValue'])),
             'joinWebUrl' => fn(ParseNode $n) => $o->setJoinWebUrl($n->getStringValue()),
             'lobbyBypassSettings' => fn(ParseNode $n) => $o->setLobbyBypassSettings($n->getObjectValue([LobbyBypassSettings::class, 'createFromDiscriminatorValue'])),
+            'meetingOptionsWebUrl' => fn(ParseNode $n) => $o->setMeetingOptionsWebUrl($n->getStringValue()),
+            'meetingSpokenLanguageTag' => fn(ParseNode $n) => $o->setMeetingSpokenLanguageTag($n->getStringValue()),
             'recordAutomatically' => fn(ParseNode $n) => $o->setRecordAutomatically($n->getBooleanValue()),
+            'sensitivityLabelAssignment' => fn(ParseNode $n) => $o->setSensitivityLabelAssignment($n->getObjectValue([OnlineMeetingSensitivityLabelAssignment::class, 'createFromDiscriminatorValue'])),
             'shareMeetingChatHistoryDefault' => fn(ParseNode $n) => $o->setShareMeetingChatHistoryDefault($n->getEnumValue(MeetingChatHistoryDefaultMode::class)),
             'subject' => fn(ParseNode $n) => $o->setSubject($n->getStringValue()),
             'videoTeleconferenceId' => fn(ParseNode $n) => $o->setVideoTeleconferenceId($n->getStringValue()),
             'watermarkProtection' => fn(ParseNode $n) => $o->setWatermarkProtection($n->getObjectValue([WatermarkProtectionValues::class, 'createFromDiscriminatorValue'])),
         ]);
+    }
+
+    /**
+     * Gets the isEndToEndEncryptionEnabled property value. Indicates whether end-to-end encryption (E2EE) is enabled for the online meeting.
+     * @return bool|null
+    */
+    public function getIsEndToEndEncryptionEnabled(): ?bool {
+        $val = $this->getBackingStore()->get('isEndToEndEncryptionEnabled');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'isEndToEndEncryptionEnabled'");
     }
 
     /**
@@ -233,6 +380,30 @@ class OnlineMeetingBase extends Entity implements Parsable
     }
 
     /**
+     * Gets the meetingOptionsWebUrl property value. Provides the URL to the Teams meeting options page for the specified meeting. This link allows only the organizer to configure meeting settings.
+     * @return string|null
+    */
+    public function getMeetingOptionsWebUrl(): ?string {
+        $val = $this->getBackingStore()->get('meetingOptionsWebUrl');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'meetingOptionsWebUrl'");
+    }
+
+    /**
+     * Gets the meetingSpokenLanguageTag property value. Specifies the spoken language used during the meeting for recording and transcription purposes.
+     * @return string|null
+    */
+    public function getMeetingSpokenLanguageTag(): ?string {
+        $val = $this->getBackingStore()->get('meetingSpokenLanguageTag');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'meetingSpokenLanguageTag'");
+    }
+
+    /**
      * Gets the recordAutomatically property value. Indicates whether to record the meeting automatically.
      * @return bool|null
     */
@@ -245,7 +416,19 @@ class OnlineMeetingBase extends Entity implements Parsable
     }
 
     /**
-     * Gets the shareMeetingChatHistoryDefault property value. Specifies whether meeting chat history is shared with participants.  Possible values are: all, none, unknownFutureValue.
+     * Gets the sensitivityLabelAssignment property value. Specifies the sensitivity label applied to the Teams meeting.
+     * @return OnlineMeetingSensitivityLabelAssignment|null
+    */
+    public function getSensitivityLabelAssignment(): ?OnlineMeetingSensitivityLabelAssignment {
+        $val = $this->getBackingStore()->get('sensitivityLabelAssignment');
+        if (is_null($val) || $val instanceof OnlineMeetingSensitivityLabelAssignment) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'sensitivityLabelAssignment'");
+    }
+
+    /**
+     * Gets the shareMeetingChatHistoryDefault property value. Specifies whether meeting chat history is shared with participants.  The possible values are: all, none, unknownFutureValue.
      * @return MeetingChatHistoryDefaultMode|null
     */
     public function getShareMeetingChatHistoryDefault(): ?MeetingChatHistoryDefaultMode {
@@ -300,19 +483,33 @@ class OnlineMeetingBase extends Entity implements Parsable
         parent::serialize($writer);
         $writer->writeBooleanValue('allowAttendeeToEnableCamera', $this->getAllowAttendeeToEnableCamera());
         $writer->writeBooleanValue('allowAttendeeToEnableMic', $this->getAllowAttendeeToEnableMic());
+        $writer->writeBooleanValue('allowBreakoutRooms', $this->getAllowBreakoutRooms());
+        $writer->writeBooleanValue('allowCopyingAndSharingMeetingContent', $this->getAllowCopyingAndSharingMeetingContent());
+        $writer->writeEnumValue('allowedLobbyAdmitters', $this->getAllowedLobbyAdmitters());
         $writer->writeEnumValue('allowedPresenters', $this->getAllowedPresenters());
+        $writer->writeEnumValue('allowLiveShare', $this->getAllowLiveShare());
         $writer->writeEnumValue('allowMeetingChat', $this->getAllowMeetingChat());
         $writer->writeBooleanValue('allowParticipantsToChangeName', $this->getAllowParticipantsToChangeName());
+        $writer->writeBooleanValue('allowPowerPointSharing', $this->getAllowPowerPointSharing());
+        $writer->writeBooleanValue('allowRecording', $this->getAllowRecording());
         $writer->writeBooleanValue('allowTeamworkReactions', $this->getAllowTeamworkReactions());
+        $writer->writeBooleanValue('allowTranscription', $this->getAllowTranscription());
+        $writer->writeBooleanValue('allowWhiteboard', $this->getAllowWhiteboard());
         $writer->writeCollectionOfObjectValues('attendanceReports', $this->getAttendanceReports());
         $writer->writeObjectValue('audioConferencing', $this->getAudioConferencing());
         $writer->writeObjectValue('chatInfo', $this->getChatInfo());
+        $writer->writeObjectValue('chatRestrictions', $this->getChatRestrictions());
+        $writer->writeDateTimeValue('expiryDateTime', $this->getExpiryDateTime());
+        $writer->writeBooleanValue('isEndToEndEncryptionEnabled', $this->getIsEndToEndEncryptionEnabled());
         $writer->writeBooleanValue('isEntryExitAnnounced', $this->getIsEntryExitAnnounced());
         $writer->writeObjectValue('joinInformation', $this->getJoinInformation());
         $writer->writeObjectValue('joinMeetingIdSettings', $this->getJoinMeetingIdSettings());
         $writer->writeStringValue('joinWebUrl', $this->getJoinWebUrl());
         $writer->writeObjectValue('lobbyBypassSettings', $this->getLobbyBypassSettings());
+        $writer->writeStringValue('meetingOptionsWebUrl', $this->getMeetingOptionsWebUrl());
+        $writer->writeStringValue('meetingSpokenLanguageTag', $this->getMeetingSpokenLanguageTag());
         $writer->writeBooleanValue('recordAutomatically', $this->getRecordAutomatically());
+        $writer->writeObjectValue('sensitivityLabelAssignment', $this->getSensitivityLabelAssignment());
         $writer->writeEnumValue('shareMeetingChatHistoryDefault', $this->getShareMeetingChatHistoryDefault());
         $writer->writeStringValue('subject', $this->getSubject());
         $writer->writeStringValue('videoTeleconferenceId', $this->getVideoTeleconferenceId());
@@ -336,11 +533,43 @@ class OnlineMeetingBase extends Entity implements Parsable
     }
 
     /**
-     * Sets the allowedPresenters property value. Specifies who can be a presenter in a meeting.
+     * Sets the allowBreakoutRooms property value. Indicates whether breakout rooms are enabled for the meeting.
+     * @param bool|null $value Value to set for the allowBreakoutRooms property.
+    */
+    public function setAllowBreakoutRooms(?bool $value): void {
+        $this->getBackingStore()->set('allowBreakoutRooms', $value);
+    }
+
+    /**
+     * Sets the allowCopyingAndSharingMeetingContent property value. Indicates whether the ability to copy and share meeting content is enabled for the meeting.
+     * @param bool|null $value Value to set for the allowCopyingAndSharingMeetingContent property.
+    */
+    public function setAllowCopyingAndSharingMeetingContent(?bool $value): void {
+        $this->getBackingStore()->set('allowCopyingAndSharingMeetingContent', $value);
+    }
+
+    /**
+     * Sets the allowedLobbyAdmitters property value. Specifies the users who can admit from the lobby. The possible values are: organizerAndCoOrganizersAndPresenters, organizerAndCoOrganizers, unknownFutureValue.
+     * @param AllowedLobbyAdmitterRoles|null $value Value to set for the allowedLobbyAdmitters property.
+    */
+    public function setAllowedLobbyAdmitters(?AllowedLobbyAdmitterRoles $value): void {
+        $this->getBackingStore()->set('allowedLobbyAdmitters', $value);
+    }
+
+    /**
+     * Sets the allowedPresenters property value. Specifies who can be a presenter in a meeting. The possible values are: everyone, organization, roleIsPresenter, organizer, unknownFutureValue. Inherited from onlineMeetingBase.
      * @param OnlineMeetingPresenters|null $value Value to set for the allowedPresenters property.
     */
     public function setAllowedPresenters(?OnlineMeetingPresenters $value): void {
         $this->getBackingStore()->set('allowedPresenters', $value);
+    }
+
+    /**
+     * Sets the allowLiveShare property value. Indicates whether live share is enabled for the meeting. The possible values are: enabled, disabled, unknownFutureValue.
+     * @param MeetingLiveShareOptions|null $value Value to set for the allowLiveShare property.
+    */
+    public function setAllowLiveShare(?MeetingLiveShareOptions $value): void {
+        $this->getBackingStore()->set('allowLiveShare', $value);
     }
 
     /**
@@ -360,11 +589,43 @@ class OnlineMeetingBase extends Entity implements Parsable
     }
 
     /**
+     * Sets the allowPowerPointSharing property value. Indicates whether PowerPoint live is enabled for the meeting.
+     * @param bool|null $value Value to set for the allowPowerPointSharing property.
+    */
+    public function setAllowPowerPointSharing(?bool $value): void {
+        $this->getBackingStore()->set('allowPowerPointSharing', $value);
+    }
+
+    /**
+     * Sets the allowRecording property value. Indicates whether recording is enabled for the meeting.
+     * @param bool|null $value Value to set for the allowRecording property.
+    */
+    public function setAllowRecording(?bool $value): void {
+        $this->getBackingStore()->set('allowRecording', $value);
+    }
+
+    /**
      * Sets the allowTeamworkReactions property value. Indicates if Teams reactions are enabled for the meeting.
      * @param bool|null $value Value to set for the allowTeamworkReactions property.
     */
     public function setAllowTeamworkReactions(?bool $value): void {
         $this->getBackingStore()->set('allowTeamworkReactions', $value);
+    }
+
+    /**
+     * Sets the allowTranscription property value. Indicates whether transcription is enabled for the meeting.
+     * @param bool|null $value Value to set for the allowTranscription property.
+    */
+    public function setAllowTranscription(?bool $value): void {
+        $this->getBackingStore()->set('allowTranscription', $value);
+    }
+
+    /**
+     * Sets the allowWhiteboard property value. Indicates whether whiteboard is enabled for the meeting.
+     * @param bool|null $value Value to set for the allowWhiteboard property.
+    */
+    public function setAllowWhiteboard(?bool $value): void {
+        $this->getBackingStore()->set('allowWhiteboard', $value);
     }
 
     /**
@@ -389,6 +650,30 @@ class OnlineMeetingBase extends Entity implements Parsable
     */
     public function setChatInfo(?ChatInfo $value): void {
         $this->getBackingStore()->set('chatInfo', $value);
+    }
+
+    /**
+     * Sets the chatRestrictions property value. Specifies the configuration settings for meeting chat restrictions.
+     * @param ChatRestrictions|null $value Value to set for the chatRestrictions property.
+    */
+    public function setChatRestrictions(?ChatRestrictions $value): void {
+        $this->getBackingStore()->set('chatRestrictions', $value);
+    }
+
+    /**
+     * Sets the expiryDateTime property value. Indicates the date and time when the meeting resource expires. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.
+     * @param DateTime|null $value Value to set for the expiryDateTime property.
+    */
+    public function setExpiryDateTime(?DateTime $value): void {
+        $this->getBackingStore()->set('expiryDateTime', $value);
+    }
+
+    /**
+     * Sets the isEndToEndEncryptionEnabled property value. Indicates whether end-to-end encryption (E2EE) is enabled for the online meeting.
+     * @param bool|null $value Value to set for the isEndToEndEncryptionEnabled property.
+    */
+    public function setIsEndToEndEncryptionEnabled(?bool $value): void {
+        $this->getBackingStore()->set('isEndToEndEncryptionEnabled', $value);
     }
 
     /**
@@ -432,6 +717,22 @@ class OnlineMeetingBase extends Entity implements Parsable
     }
 
     /**
+     * Sets the meetingOptionsWebUrl property value. Provides the URL to the Teams meeting options page for the specified meeting. This link allows only the organizer to configure meeting settings.
+     * @param string|null $value Value to set for the meetingOptionsWebUrl property.
+    */
+    public function setMeetingOptionsWebUrl(?string $value): void {
+        $this->getBackingStore()->set('meetingOptionsWebUrl', $value);
+    }
+
+    /**
+     * Sets the meetingSpokenLanguageTag property value. Specifies the spoken language used during the meeting for recording and transcription purposes.
+     * @param string|null $value Value to set for the meetingSpokenLanguageTag property.
+    */
+    public function setMeetingSpokenLanguageTag(?string $value): void {
+        $this->getBackingStore()->set('meetingSpokenLanguageTag', $value);
+    }
+
+    /**
      * Sets the recordAutomatically property value. Indicates whether to record the meeting automatically.
      * @param bool|null $value Value to set for the recordAutomatically property.
     */
@@ -440,7 +741,15 @@ class OnlineMeetingBase extends Entity implements Parsable
     }
 
     /**
-     * Sets the shareMeetingChatHistoryDefault property value. Specifies whether meeting chat history is shared with participants.  Possible values are: all, none, unknownFutureValue.
+     * Sets the sensitivityLabelAssignment property value. Specifies the sensitivity label applied to the Teams meeting.
+     * @param OnlineMeetingSensitivityLabelAssignment|null $value Value to set for the sensitivityLabelAssignment property.
+    */
+    public function setSensitivityLabelAssignment(?OnlineMeetingSensitivityLabelAssignment $value): void {
+        $this->getBackingStore()->set('sensitivityLabelAssignment', $value);
+    }
+
+    /**
+     * Sets the shareMeetingChatHistoryDefault property value. Specifies whether meeting chat history is shared with participants.  The possible values are: all, none, unknownFutureValue.
      * @param MeetingChatHistoryDefaultMode|null $value Value to set for the shareMeetingChatHistoryDefault property.
     */
     public function setShareMeetingChatHistoryDefault(?MeetingChatHistoryDefaultMode $value): void {

@@ -8,13 +8,13 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\Console\Logger;
+namespace ECSPrefix202510\Symfony\Component\Console\Logger;
 
-use ECSPrefix202412\Psr\Log\AbstractLogger;
-use ECSPrefix202412\Psr\Log\InvalidArgumentException;
-use ECSPrefix202412\Psr\Log\LogLevel;
-use ECSPrefix202412\Symfony\Component\Console\Output\ConsoleOutputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
+use ECSPrefix202510\Psr\Log\AbstractLogger;
+use ECSPrefix202510\Psr\Log\InvalidArgumentException;
+use ECSPrefix202510\Psr\Log\LogLevel;
+use ECSPrefix202510\Symfony\Component\Console\Output\ConsoleOutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Output\OutputInterface;
 /**
  * PSR-3 compliant console logger.
  *
@@ -86,7 +86,7 @@ class ConsoleLogger extends AbstractLogger
         }
         $replacements = [];
         foreach ($context as $key => $val) {
-            if (null === $val || \is_scalar($val) || $val instanceof \Stringable) {
+            if (null === $val || \is_scalar($val) || \is_object($val) && \method_exists($val, '__toString')) {
                 $replacements["{{$key}}"] = $val;
             } elseif ($val instanceof \DateTimeInterface) {
                 $replacements["{{$key}}"] = $val->format(\DateTimeInterface::RFC3339);

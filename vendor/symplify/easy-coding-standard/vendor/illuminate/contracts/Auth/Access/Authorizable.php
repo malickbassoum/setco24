@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\Illuminate\Contracts\Auth\Access;
+namespace ECSPrefix202510\Illuminate\Contracts\Auth\Access;
 
 interface Authorizable
 {
@@ -8,7 +8,7 @@ interface Authorizable
      * Determine if the entity has a given ability.
      *
      * @param  iterable|string  $abilities
-     * @param  array|mixed  $arguments
+     * @param  mixed  $arguments
      * @return bool
      */
     public function can($abilities, $arguments = []);

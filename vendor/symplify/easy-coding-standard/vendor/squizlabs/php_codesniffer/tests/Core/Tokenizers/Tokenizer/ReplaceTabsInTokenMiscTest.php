@@ -12,7 +12,7 @@ namespace PHP_CodeSniffer\Tests\Core\Tokenizers\Tokenizer;
 use PHP_CodeSniffer\Files\DummyFile;
 use PHP_CodeSniffer\Ruleset;
 use PHP_CodeSniffer\Tests\ConfigDouble;
-use ECSPrefix202412\PHPUnit\Framework\TestCase;
+use ECSPrefix202510\PHPUnit\Framework\TestCase;
 /**
  * Miscellaneous tests for tab replacement.
  *

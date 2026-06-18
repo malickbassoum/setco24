@@ -154,7 +154,7 @@ class ObjectOperatorIndentSniff implements Sniff
                 }
             }
             //end if
-            $next = $phpcsFile->findNext($this->targets, $next + 1, null, \false, null, \true);
+            $next = $phpcsFile->findNext($this->targets, $next + 1, $end);
         }
         //end while
     }

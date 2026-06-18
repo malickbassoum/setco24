@@ -106,7 +106,7 @@ final class SetSniffPropertyTest extends AbstractRulesetTestCase
      */
     public function testSetPropertyThrowsErrorOnInvalidProperty()
     {
-        $exceptionMsg = 'Ruleset invalid. Property "indentation" does not exist on sniff Generic.Arrays.ArrayIndent';
+        $exceptionMsg = 'ERROR: Property "indentation" does not exist on sniff Generic.Arrays.ArrayIndent.' . \PHP_EOL . \PHP_EOL;
         $this->expectRuntimeExceptionMessage($exceptionMsg);
         // Set up the ruleset.
         $standard = __DIR__ . '/SetPropertyThrowsErrorOnInvalidPropertyTest.xml';
@@ -123,7 +123,7 @@ final class SetSniffPropertyTest extends AbstractRulesetTestCase
      */
     public function testSetPropertyThrowsErrorWhenPropertyOnlyAllowedViaAttribute()
     {
-        $exceptionMsg = 'Ruleset invalid. Property "arbitrarystring" does not exist on sniff TestStandard.SetProperty.NotAllowedViaAttribute';
+        $exceptionMsg = 'ERROR: Property "arbitrarystring" does not exist on sniff TestStandard.SetProperty.NotAllowedViaAttribute.' . \PHP_EOL . \PHP_EOL;
         $this->expectRuntimeExceptionMessage($exceptionMsg);
         // Set up the ruleset.
         $standard = __DIR__ . '/SetPropertyNotAllowedViaAttributeTest.xml';
@@ -269,7 +269,7 @@ final class SetSniffPropertyTest extends AbstractRulesetTestCase
      */
     public function testDirectCallWithOldArrayFormatThrowsDeprecationNotice()
     {
-        $exceptionClass = 'ECSPrefix202412\\PHPUnit\\Framework\\Error\\Deprecated';
+        $exceptionClass = 'ECSPrefix202510\\PHPUnit\\Framework\\Error\\Deprecated';
         if (\class_exists($exceptionClass) === \false) {
             $exceptionClass = 'PHPUnit_Framework_Error_Deprecated';
         }

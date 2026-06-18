@@ -27,7 +27,7 @@ final class MemberVarScopeUnitTest extends AbstractSniffUnitTest
      */
     public function getErrorList()
     {
-        return [7 => 1, 25 => 1, 29 => 1, 33 => 1, 39 => 1, 41 => 1, 66 => 2, 67 => 1];
+        return [7 => 1, 25 => 1, 29 => 1, 33 => 1, 39 => 1, 41 => 1, 66 => 2, 67 => 1, 75 => 1, 80 => 1, 81 => 1, 82 => 1, 90 => 1];
     }
     //end getErrorList()
     /**

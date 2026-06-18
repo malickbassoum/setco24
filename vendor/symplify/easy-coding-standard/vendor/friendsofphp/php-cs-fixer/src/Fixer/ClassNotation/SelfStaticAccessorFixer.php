@@ -18,33 +18,48 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\FixerDefinition\VersionSpecification;
 use PhpCsFixer\FixerDefinition\VersionSpecificCodeSample;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class SelfStaticAccessorFixer extends AbstractFixer
 {
+    private const CLASSY_TYPES = [\T_CLASS, FCT::T_ENUM];
+    private const CLASSY_TOKENS_OF_INTEREST = [[\T_CLASS], [FCT::T_ENUM]];
     /**
      * @var \PhpCsFixer\Tokenizer\TokensAnalyzer
      */
     private $tokensAnalyzer;
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Inside an enum or `final`/anonymous class, `self` should be preferred over `static`.', [new CodeSample('<?php
+        return new FixerDefinition('Inside an enum or `final`/anonymous class, `self` should be preferred over `static`.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 final class Sample
 {
     private static $A = 1;
-
     public function getBar()
     {
-        return static::class.static::test().static::$A;
+        return static::class . static::test() . static::$A;
     }
-
     private static function test()
     {
-        return \'test\';
+        return 'test';
     }
 }
-'), new CodeSample('<?php
+\class_alias('ECSPrefix202510\\Sample', 'Sample', \false);
+
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 final class Foo
 {
     public function bar()
@@ -52,7 +67,14 @@ final class Foo
         return new static();
     }
 }
-'), new CodeSample('<?php
+\class_alias('ECSPrefix202510\\Foo', 'Foo', \false);
+
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 final class Foo
 {
     public function isBar()
@@ -60,33 +82,43 @@ final class Foo
         return $foo instanceof static;
     }
 }
-'), new CodeSample('<?php
-$a = new class() {
+\class_alias('ECSPrefix202510\\Foo', 'Foo', \false);
+
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+$a = new class
+{
     public function getBar()
     {
         return static::class;
     }
 };
-'), new VersionSpecificCodeSample('<?php
+
+PHP
+), new VersionSpecificCodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 enum Foo
 {
     public const A = 123;
-
-    public static function bar(): void
+    public static function bar() : void
     {
         echo static::A;
     }
 }
-', new VersionSpecification(80100))]);
+
+PHP
+, new VersionSpecification(80100))]);
     }
     public function isCandidate(Tokens $tokens) : bool
     {
-        $classyTypes = [\T_CLASS];
-        if (\defined('T_ENUM')) {
-            // @TODO: drop condition when PHP 8.1+ is required
-            $classyTypes[] = \T_ENUM;
-        }
-        return $tokens->isTokenKindFound(\T_STATIC) && $tokens->isAnyTokenKindsFound($classyTypes) && $tokens->isAnyTokenKindsFound([\T_DOUBLE_COLON, \T_NEW, \T_INSTANCEOF]);
+        return $tokens->isTokenKindFound(\T_STATIC) && $tokens->isAnyTokenKindsFound(self::CLASSY_TYPES) && $tokens->isAnyTokenKindsFound([\T_DOUBLE_COLON, \T_NEW, \T_INSTANCEOF]);
     }
     /**
      * {@inheritdoc}
@@ -99,13 +131,8 @@ enum Foo
     }
     protected function applyFix(\SplFileInfo $file, Tokens $tokens) : void
     {
-        $classyTokensOfInterest = [[\T_CLASS]];
-        if (\defined('T_ENUM')) {
-            $classyTokensOfInterest[] = [\T_ENUM];
-            // @TODO drop condition when PHP 8.1+ is required
-        }
         $this->tokensAnalyzer = new TokensAnalyzer($tokens);
-        $classyIndex = $tokens->getNextTokenOfKind(0, $classyTokensOfInterest);
+        $classyIndex = $tokens->getNextTokenOfKind(0, self::CLASSY_TOKENS_OF_INTEREST);
         while (null !== $classyIndex) {
             if ($tokens[$classyIndex]->isGivenKind(\T_CLASS)) {
                 $modifiers = $this->tokensAnalyzer->getClassyModifiers($classyIndex);
@@ -115,7 +142,7 @@ enum Foo
             } else {
                 $classyIndex = $this->fixClassy($tokens, $classyIndex);
             }
-            $classyIndex = $tokens->getNextTokenOfKind($classyIndex, $classyTokensOfInterest);
+            $classyIndex = $tokens->getNextTokenOfKind($classyIndex, self::CLASSY_TOKENS_OF_INTEREST);
         }
     }
     private function fixClassy(Tokens $tokens, int $index) : int

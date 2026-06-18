@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\React\Promise\Exception;
+namespace ECSPrefix202510\React\Promise\Exception;
 
 class LengthException extends \LengthException
 {

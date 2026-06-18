@@ -21,20 +21,37 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Graham Campbell <hello@gjcampbell.co.uk>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PhpdocTrimFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('PHPDoc should start and end with content, excluding the very first and last line of the docblocks.', [new CodeSample('<?php
+        return new FixerDefinition('PHPDoc should start and end with content, excluding the very first and last line of the docblocks.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 /**
- *
- * Foo must be final class.
- *
- *
- */
-final class Foo {}
-')]);
+*
+* Foo must be final class.
+*
+*
+*/
+final class Foo
+{
+}
+/**
+*
+* Foo must be final class.
+*
+*
+*/
+\class_alias('ECSPrefix202510\\Foo', 'Foo', \false);
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}

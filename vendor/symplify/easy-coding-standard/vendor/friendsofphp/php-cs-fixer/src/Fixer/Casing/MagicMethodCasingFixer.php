@@ -18,24 +18,40 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class MagicMethodCasingFixer extends AbstractFixer
 {
     /**
      * @var array<string, string>
      */
-    private static $magicNames = ['__call' => '__call', '__callstatic' => '__callStatic', '__clone' => '__clone', '__construct' => '__construct', '__debuginfo' => '__debugInfo', '__destruct' => '__destruct', '__get' => '__get', '__invoke' => '__invoke', '__isset' => '__isset', '__serialize' => '__serialize', '__set' => '__set', '__set_state' => '__set_state', '__sleep' => '__sleep', '__tostring' => '__toString', '__unserialize' => '__unserialize', '__unset' => '__unset', '__wakeup' => '__wakeup'];
+    private const MAGIC_NAMES = ['__call' => '__call', '__callstatic' => '__callStatic', '__clone' => '__clone', '__construct' => '__construct', '__debuginfo' => '__debugInfo', '__destruct' => '__destruct', '__get' => '__get', '__invoke' => '__invoke', '__isset' => '__isset', '__serialize' => '__serialize', '__set' => '__set', '__set_state' => '__set_state', '__sleep' => '__sleep', '__tostring' => '__toString', '__unserialize' => '__unserialize', '__unset' => '__unset', '__wakeup' => '__wakeup'];
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Magic method definitions and calls must be using the correct casing.', [new CodeSample('<?php
+        return new FixerDefinition('Magic method definitions and calls must be using the correct casing.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 class Foo
 {
     public function __Sleep()
     {
     }
 }
-'), new CodeSample('<?php
+\class_alias('ECSPrefix202510\\Foo', 'Foo', \false);
+
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 $foo->__INVOKE(1);
-')]);
+
+PHP
+)]);
     }
     public function isCandidate(Tokens $tokens) : bool
     {
@@ -123,16 +139,21 @@ $foo->__INVOKE(1);
         }
         return $tokens[$tokens->getNextMeaningfulToken($index)]->equals('(');
     }
+    /**
+     * @phpstan-assert-if-true key-of<self::MAGIC_NAMES> $name
+     */
     private function isMagicMethodName(string $name) : bool
     {
-        return isset(self::$magicNames[$name]);
+        return isset(self::MAGIC_NAMES[$name]);
     }
     /**
-     * @param string $name name of a magic method
+     * @param key-of<self::MAGIC_NAMES> $name name of a magic method
+     *
+     * @return value-of<self::MAGIC_NAMES>
      */
     private function getMagicMethodNameInCorrectCasing(string $name) : string
     {
-        return self::$magicNames[$name];
+        return self::MAGIC_NAMES[$name];
     }
     private function setTokenToCorrectCasing(Tokens $tokens, int $index, string $nameInCorrectCasing) : void
     {

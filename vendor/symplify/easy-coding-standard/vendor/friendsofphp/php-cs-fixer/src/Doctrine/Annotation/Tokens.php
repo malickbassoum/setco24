@@ -20,6 +20,15 @@ use PhpCsFixer\Tokenizer\Token as PhpToken;
  * @internal
  *
  * @extends \SplFixedArray<Token>
+ *
+ * `SplFixedArray` uses `T|null` in return types because value can be null if an offset is unset or if the size does not match the number of elements.
+ * But our class takes care of it and always ensures correct size and indexes, so that these methods never return `null` instead of `Token`.
+ *
+ * @method Token                    offsetGet($offset)
+ * @method \Traversable<int, Token> getIterator()
+ * @method array<int, Token>        toArray()
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class Tokens extends \SplFixedArray
 {
@@ -44,7 +53,7 @@ final class Tokens extends \SplFixedArray
                 continue;
             }
             $lexer = new \PhpCsFixer\Doctrine\Annotation\DocLexer();
-            $lexer->setInput(\substr($content, $nextAtPosition));
+            $lexer->setInput((string) \substr($content, $nextAtPosition));
             $scannedTokens = [];
             $index = 0;
             $nbScannedTokensToUse = 0;
@@ -79,14 +88,14 @@ final class Tokens extends \SplFixedArray
             if (0 !== $nbScannedTokensToUse) {
                 $ignoredTextLength = $nextAtPosition - $ignoredTextPosition;
                 if (0 !== $ignoredTextLength) {
-                    $tokens[] = new \PhpCsFixer\Doctrine\Annotation\Token(\PhpCsFixer\Doctrine\Annotation\DocLexer::T_NONE, \substr($content, $ignoredTextPosition, $ignoredTextLength));
+                    $tokens[] = new \PhpCsFixer\Doctrine\Annotation\Token(\PhpCsFixer\Doctrine\Annotation\DocLexer::T_NONE, (string) \substr($content, $ignoredTextPosition, $ignoredTextLength));
                 }
                 $lastTokenEndIndex = 0;
                 foreach (\array_slice($scannedTokens, 0, $nbScannedTokensToUse) as $scannedToken) {
                     $token = $scannedToken->isType(\PhpCsFixer\Doctrine\Annotation\DocLexer::T_STRING) ? new \PhpCsFixer\Doctrine\Annotation\Token($scannedToken->getType(), '"' . \str_replace('"', '""', $scannedToken->getContent()) . '"', $scannedToken->getPosition()) : $scannedToken;
                     $missingTextLength = $token->getPosition() - $lastTokenEndIndex;
                     if ($missingTextLength > 0) {
-                        $tokens[] = new \PhpCsFixer\Doctrine\Annotation\Token(\PhpCsFixer\Doctrine\Annotation\DocLexer::T_NONE, \substr($content, $nextAtPosition + $lastTokenEndIndex, $missingTextLength));
+                        $tokens[] = new \PhpCsFixer\Doctrine\Annotation\Token(\PhpCsFixer\Doctrine\Annotation\DocLexer::T_NONE, (string) \substr($content, $nextAtPosition + $lastTokenEndIndex, $missingTextLength));
                     }
                     $tokens[] = new \PhpCsFixer\Doctrine\Annotation\Token($token->getType(), $token->getContent());
                     $lastTokenEndIndex = $token->getPosition() + \strlen($token->getContent());
@@ -97,7 +106,7 @@ final class Tokens extends \SplFixedArray
             }
         }
         if ($ignoredTextPosition < \strlen($content)) {
-            $tokens[] = new \PhpCsFixer\Doctrine\Annotation\Token(\PhpCsFixer\Doctrine\Annotation\DocLexer::T_NONE, \substr($content, $ignoredTextPosition));
+            $tokens[] = new \PhpCsFixer\Doctrine\Annotation\Token(\PhpCsFixer\Doctrine\Annotation\DocLexer::T_NONE, (string) \substr($content, $ignoredTextPosition));
         }
         return self::fromArray($tokens);
     }
@@ -128,13 +137,6 @@ final class Tokens extends \SplFixedArray
     public function getNextMeaningfulToken(int $index) : ?int
     {
         return $this->getMeaningfulTokenSibling($index, 1);
-    }
-    /**
-     * Returns the index of the closest previous token that is neither a comment nor a whitespace token.
-     */
-    public function getPreviousMeaningfulToken(int $index) : ?int
-    {
-        return $this->getMeaningfulTokenSibling($index, -1);
     }
     /**
      * Returns the index of the last token that is part of the annotation at the given index.
@@ -189,15 +191,8 @@ final class Tokens extends \SplFixedArray
     }
     public function offsetSet($index, $token) : void
     {
-        if (null === $token) {
-            throw new \InvalidArgumentException('Token must be an instance of PhpCsFixer\\Doctrine\\Annotation\\Token, "null" given.');
-        }
         if (!$token instanceof \PhpCsFixer\Doctrine\Annotation\Token) {
-            $type = \gettype($token);
-            if ('object' === $type) {
-                $type = \get_class($token);
-            }
-            throw new \InvalidArgumentException(\sprintf('Token must be an instance of PhpCsFixer\\Doctrine\\Annotation\\Token, "%s" given.', $type));
+            throw new \InvalidArgumentException(\sprintf('Token must be an instance of %s, "%s" given.', \PhpCsFixer\Doctrine\Annotation\Token::class, \get_debug_type($token)));
         }
         parent::offsetSet($index, $token);
     }

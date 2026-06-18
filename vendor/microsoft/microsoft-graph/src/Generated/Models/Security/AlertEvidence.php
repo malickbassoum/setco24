@@ -37,6 +37,8 @@ class AlertEvidence implements AdditionalDataHolder, BackedModel, Parsable
         if ($mappingValueNode !== null) {
             $mappingValue = $mappingValueNode->getStringValue();
             switch ($mappingValue) {
+                case '#microsoft.graph.security.activeDirectoryDomainEvidence': return new ActiveDirectoryDomainEvidence();
+                case '#microsoft.graph.security.aiAgentEvidence': return new AiAgentEvidence();
                 case '#microsoft.graph.security.amazonResourceEvidence': return new AmazonResourceEvidence();
                 case '#microsoft.graph.security.analyzedMessageEvidence': return new AnalyzedMessageEvidence();
                 case '#microsoft.graph.security.azureResourceEvidence': return new AzureResourceEvidence();
@@ -80,6 +82,7 @@ class AlertEvidence implements AdditionalDataHolder, BackedModel, Parsable
                 case '#microsoft.graph.security.securityGroupEvidence': return new SecurityGroupEvidence();
                 case '#microsoft.graph.security.servicePrincipalEvidence': return new ServicePrincipalEvidence();
                 case '#microsoft.graph.security.submissionMailEvidence': return new SubmissionMailEvidence();
+                case '#microsoft.graph.security.teamsMessageEvidence': return new TeamsMessageEvidence();
                 case '#microsoft.graph.security.urlEvidence': return new UrlEvidence();
                 case '#microsoft.graph.security.userEvidence': return new UserEvidence();
             }

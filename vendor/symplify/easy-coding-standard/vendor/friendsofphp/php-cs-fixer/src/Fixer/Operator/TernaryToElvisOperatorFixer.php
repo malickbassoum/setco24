@@ -18,7 +18,13 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\RangeAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @phpstan-import-type _PhpTokenPrototypePartial from Token
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class TernaryToElvisOperatorFixer extends AbstractFixer
 {
     /**
@@ -26,7 +32,7 @@ final class TernaryToElvisOperatorFixer extends AbstractFixer
      *
      * Ordered by most common types first.
      *
-     * @var list<array{int}|string>
+     * @var non-empty-list<_PhpTokenPrototypePartial>
      */
     private const VALID_BEFORE_ENDTYPES = [
         '=',
@@ -121,13 +127,14 @@ final class TernaryToElvisOperatorFixer extends AbstractFixer
             if ($tokens[$index]->isGivenKind([\T_INC, \T_DEC])) {
                 return null;
             }
-            $blockType = Tokens::detectBlockType($tokens[$index]);
-            if (null === $blockType || $blockType['isStart']) {
+            $detectedBlockType = Tokens::detectBlockType($tokens[$index]);
+            if (null === $detectedBlockType || $detectedBlockType['isStart']) {
                 $before['start'] = $index;
                 $index = $tokens->getPrevMeaningfulToken($index);
                 continue;
             }
-            $blockType = $blockEdgeDefinitions[$blockType['type']];
+            /** @phpstan-ignore-next-line offsetAccess.notFound (we just detected block type, we know it's definition exists under given PHP runtime) */
+            $blockType = $blockEdgeDefinitions[$detectedBlockType['type']];
             $openCount = 1;
             do {
                 $index = $tokens->getPrevMeaningfulToken($index);
@@ -157,14 +164,14 @@ final class TernaryToElvisOperatorFixer extends AbstractFixer
     {
         $index = $tokens->getNextMeaningfulToken($index);
         $after = ['start' => $index];
-        while (!$tokens[$index]->equals(':')) {
+        do {
             $blockType = Tokens::detectBlockType($tokens[$index]);
             if (null !== $blockType) {
                 $index = $tokens->findBlockEnd($blockType['type'], $index);
             }
             $after['end'] = $index;
             $index = $tokens->getNextMeaningfulToken($index);
-        }
+        } while (!$tokens[$index]->equals(':'));
         return $after;
     }
     /**

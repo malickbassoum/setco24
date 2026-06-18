@@ -7,10 +7,13 @@ use Http\Promise\Promise;
 use Microsoft\Graph\Generated\Models\FileStorageContainer;
 use Microsoft\Graph\Generated\Models\ODataErrors\ODataError;
 use Microsoft\Graph\Generated\Storage\FileStorage\DeletedContainers\Item\Activate\ActivateRequestBuilder;
+use Microsoft\Graph\Generated\Storage\FileStorage\DeletedContainers\Item\Columns\ColumnsRequestBuilder;
 use Microsoft\Graph\Generated\Storage\FileStorage\DeletedContainers\Item\Drive\DriveRequestBuilder;
 use Microsoft\Graph\Generated\Storage\FileStorage\DeletedContainers\Item\Lock\LockRequestBuilder;
+use Microsoft\Graph\Generated\Storage\FileStorage\DeletedContainers\Item\MigrationJobs\MigrationJobsRequestBuilder;
 use Microsoft\Graph\Generated\Storage\FileStorage\DeletedContainers\Item\PermanentDelete\PermanentDeleteRequestBuilder;
 use Microsoft\Graph\Generated\Storage\FileStorage\DeletedContainers\Item\Permissions\PermissionsRequestBuilder;
+use Microsoft\Graph\Generated\Storage\FileStorage\DeletedContainers\Item\ProvisionMigrationContainers\ProvisionMigrationContainersRequestBuilder;
 use Microsoft\Graph\Generated\Storage\FileStorage\DeletedContainers\Item\RecycleBin\RecycleBinRequestBuilder;
 use Microsoft\Graph\Generated\Storage\FileStorage\DeletedContainers\Item\Restore\RestoreRequestBuilder;
 use Microsoft\Graph\Generated\Storage\FileStorage\DeletedContainers\Item\Unlock\UnlockRequestBuilder;
@@ -32,6 +35,13 @@ class FileStorageContainerItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
+     * Provides operations to manage the columns property of the microsoft.graph.fileStorageContainer entity.
+    */
+    public function columns(): ColumnsRequestBuilder {
+        return new ColumnsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * Provides operations to manage the drive property of the microsoft.graph.fileStorageContainer entity.
     */
     public function drive(): DriveRequestBuilder {
@@ -46,6 +56,13 @@ class FileStorageContainerItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
+     * Provides operations to manage the migrationJobs property of the microsoft.graph.fileStorageContainer entity.
+    */
+    public function migrationJobs(): MigrationJobsRequestBuilder {
+        return new MigrationJobsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * Provides operations to call the permanentDelete method.
     */
     public function permanentDelete(): PermanentDeleteRequestBuilder {
@@ -57,6 +74,13 @@ class FileStorageContainerItemRequestBuilder extends BaseRequestBuilder
     */
     public function permissions(): PermissionsRequestBuilder {
         return new PermissionsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * Provides operations to call the provisionMigrationContainers method.
+    */
+    public function provisionMigrationContainers(): ProvisionMigrationContainersRequestBuilder {
+        return new ProvisionMigrationContainersRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -109,7 +133,7 @@ class FileStorageContainerItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get deletedContainers from storage
+     * The collection of deleted fileStorageContainer resources.
      * @param FileStorageContainerItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<FileStorageContainer|null>
      * @throws Exception
@@ -156,7 +180,7 @@ class FileStorageContainerItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get deletedContainers from storage
+     * The collection of deleted fileStorageContainer resources.
      * @param FileStorageContainerItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

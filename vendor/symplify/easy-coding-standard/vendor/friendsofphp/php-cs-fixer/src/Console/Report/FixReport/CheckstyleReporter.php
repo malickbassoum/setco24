@@ -13,11 +13,15 @@ declare (strict_types=1);
 namespace PhpCsFixer\Console\Report\FixReport;
 
 use PhpCsFixer\Console\Application;
-use ECSPrefix202412\Symfony\Component\Console\Formatter\OutputFormatter;
+use ECSPrefix202510\Symfony\Component\Console\Formatter\OutputFormatter;
 /**
  * @author Kévin Gomez <contact@kevingomez.fr>
  *
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class CheckstyleReporter implements \PhpCsFixer\Console\Report\FixReport\ReporterInterface
 {
@@ -31,12 +35,12 @@ final class CheckstyleReporter implements \PhpCsFixer\Console\Report\FixReport\R
             throw new \RuntimeException('Cannot generate report! `ext-dom` is not available!');
         }
         $dom = new \DOMDocument('1.0', 'UTF-8');
-        /** @var \DOMElement $checkstyles */
         $checkstyles = $dom->appendChild($dom->createElement('checkstyle'));
+        \assert($checkstyles instanceof \DOMElement);
         $checkstyles->setAttribute('version', Application::getAbout());
         foreach ($reportSummary->getChanged() as $filePath => $fixResult) {
-            /** @var \DOMElement $file */
             $file = $checkstyles->appendChild($dom->createElement('file'));
+            \assert($file instanceof \DOMElement);
             $file->setAttribute('name', $filePath);
             foreach ($fixResult['appliedFixers'] as $appliedFixer) {
                 $error = $this->createError($dom, $appliedFixer);
@@ -44,7 +48,11 @@ final class CheckstyleReporter implements \PhpCsFixer\Console\Report\FixReport\R
             }
         }
         $dom->formatOutput = \true;
-        return $reportSummary->isDecoratedOutput() ? OutputFormatter::escape($dom->saveXML()) : $dom->saveXML();
+        $result = $dom->saveXML();
+        if (\false === $result) {
+            throw new \RuntimeException('Failed to generate XML output');
+        }
+        return $reportSummary->isDecoratedOutput() ? OutputFormatter::escape($result) : $result;
     }
     private function createError(\DOMDocument $dom, string $appliedFixer) : \DOMElement
     {

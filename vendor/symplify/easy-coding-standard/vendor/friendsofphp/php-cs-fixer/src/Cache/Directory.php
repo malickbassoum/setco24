@@ -15,7 +15,11 @@ namespace PhpCsFixer\Cache;
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class Directory implements \PhpCsFixer\Cache\DirectoryInterface
 {
@@ -30,10 +34,10 @@ final class Directory implements \PhpCsFixer\Cache\DirectoryInterface
     public function getRelativePathTo(string $file) : string
     {
         $file = $this->normalizePath($file);
-        if ('' === $this->directoryName || 0 !== \stripos($file, $this->directoryName . \DIRECTORY_SEPARATOR)) {
+        if ('' === $this->directoryName || \strncmp(\strtolower($file), \strtolower($this->directoryName . \DIRECTORY_SEPARATOR), \strlen(\strtolower($this->directoryName . \DIRECTORY_SEPARATOR))) !== 0) {
             return $file;
         }
-        return \substr($file, \strlen($this->directoryName) + 1);
+        return (string) \substr($file, \strlen($this->directoryName) + 1);
     }
     private function normalizePath(string $path) : string
     {

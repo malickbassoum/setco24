@@ -1,10 +1,10 @@
 <?php
 
-namespace ECSPrefix202412\React\Socket;
+namespace ECSPrefix202510\React\Socket;
 
-use ECSPrefix202412\Evenement\EventEmitter;
-use ECSPrefix202412\React\EventLoop\Loop;
-use ECSPrefix202412\React\EventLoop\LoopInterface;
+use ECSPrefix202510\Evenement\EventEmitter;
+use ECSPrefix202510\React\EventLoop\Loop;
+use ECSPrefix202510\React\EventLoop\LoopInterface;
 use BadMethodCallException;
 use UnexpectedValueException;
 /**

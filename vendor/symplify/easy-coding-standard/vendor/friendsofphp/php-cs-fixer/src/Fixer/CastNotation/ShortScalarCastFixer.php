@@ -18,6 +18,9 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class ShortScalarCastFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
@@ -30,17 +33,17 @@ final class ShortScalarCastFixer extends AbstractFixer
     }
     protected function applyFix(\SplFileInfo $file, Tokens $tokens) : void
     {
-        static $castMap = ['boolean' => 'bool', 'integer' => 'int', 'double' => 'float', 'real' => 'float', 'binary' => 'string'];
         for ($index = 0, $count = $tokens->count(); $index < $count; ++$index) {
             if (!$tokens[$index]->isCast()) {
                 continue;
             }
-            $castFrom = \trim(\substr($tokens[$index]->getContent(), 1, -1));
+            $castFrom = \trim((string) \substr($tokens[$index]->getContent(), 1, -1));
             $castFromLowered = \strtolower($castFrom);
-            if (!\array_key_exists($castFromLowered, $castMap)) {
+            $castTo = ['boolean' => 'bool', 'integer' => 'int', 'double' => 'float', 'real' => 'float', 'binary' => 'string'][$castFromLowered] ?? null;
+            if (null === $castTo) {
                 continue;
             }
-            $tokens[$index] = new Token([$tokens[$index]->getId(), \str_replace($castFrom, $castMap[$castFromLowered], $tokens[$index]->getContent())]);
+            $tokens[$index] = new Token([$tokens[$index]->getId(), \str_replace($castFrom, $castTo, $tokens[$index]->getContent())]);
         }
     }
 }

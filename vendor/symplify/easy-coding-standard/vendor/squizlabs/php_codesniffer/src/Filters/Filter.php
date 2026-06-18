@@ -205,7 +205,7 @@ class Filter extends RecursiveFilterIterator
         $relativePath = $path;
         if (\strpos($path, $this->basedir) === 0) {
             // The +1 cuts off the directory separator as well.
-            $relativePath = \substr($path, \strlen($this->basedir) + 1);
+            $relativePath = (string) \substr($path, \strlen($this->basedir) + 1);
         }
         if (\is_dir($path) === \true) {
             $ignorePatterns = $this->ignoreDirPatterns;
@@ -213,12 +213,6 @@ class Filter extends RecursiveFilterIterator
             $ignorePatterns = $this->ignoreFilePatterns;
         }
         foreach ($ignorePatterns as $pattern => $type) {
-            // Maintains backwards compatibility in case the ignore pattern does
-            // not have a relative/absolute value.
-            if (\is_int($pattern) === \true) {
-                $pattern = $type;
-                $type = 'absolute';
-            }
             $replacements = ['\\,' => ',', '*' => '.*'];
             // We assume a / directory separator, as do the exclude rules
             // most developers write, so we need a special case for any system

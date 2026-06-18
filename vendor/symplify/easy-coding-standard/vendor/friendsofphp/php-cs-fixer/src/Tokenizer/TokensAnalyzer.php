@@ -19,12 +19,14 @@ use PhpCsFixer\Tokenizer\Analyzer\GotoLabelAnalyzer;
  *
  * Its role is to provide the ability to analyze collection.
  *
+ * @internal
+ *
+ * @phpstan-type _ClassyElementType 'case'|'const'|'method'|'property'|'promoted_property'|'trait_import'
+ *
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  * @author Gregor Harlan <gharlan@web.de>
  *
- * @internal
- *
- * @phpstan-type _ClassyElementType 'case'|'const'|'method'|'property'|'trait_import'
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class TokensAnalyzer
 {
@@ -64,9 +66,9 @@ final class TokensAnalyzer
      * Get indices of modifiers of a classy code (classes, interfaces and traits).
      *
      * @return array{
-     *     final: int|null,
-     *     abstract: int|null,
-     *     readonly: int|null
+     *     final: null|int,
+     *     abstract: null|int,
+     *     readonly: null|int
      * }
      */
     public function getClassyModifiers(int $index) : array
@@ -74,8 +76,6 @@ final class TokensAnalyzer
         if (!$this->tokens[$index]->isClassy()) {
             throw new \InvalidArgumentException(\sprintf('Not an "classy" at given index %d.', $index));
         }
-        $readOnlyPossible = \defined('T_READONLY');
-        // @TODO: drop condition when PHP 8.2+ is required
         $modifiers = ['final' => null, 'abstract' => null, 'readonly' => null];
         while (\true) {
             $index = $this->tokens->getPrevMeaningfulToken($index);
@@ -83,7 +83,7 @@ final class TokensAnalyzer
                 $modifiers['final'] = $index;
             } elseif ($this->tokens[$index]->isGivenKind(\T_ABSTRACT)) {
                 $modifiers['abstract'] = $index;
-            } elseif ($readOnlyPossible && $this->tokens[$index]->isGivenKind(\T_READONLY)) {
+            } elseif ($this->tokens[$index]->isGivenKind(\PhpCsFixer\Tokenizer\FCT::T_READONLY)) {
                 $modifiers['readonly'] = $index;
             } else {
                 // no need to skip attributes as it is not possible on PHP8.2
@@ -97,7 +97,7 @@ final class TokensAnalyzer
      *
      * @param bool $perNamespace Return namespace uses per namespace
      *
-     * @return ($perNamespace is true ? array<int, list<int>> : list<int>)
+     * @return ($perNamespace is true ? array<int, non-empty-list<int>> : list<int>)
      */
     public function getImportUseIndexes(bool $perNamespace = \false) : array
     {
@@ -228,8 +228,7 @@ final class TokensAnalyzer
             return \false;
         }
         $index = $this->tokens->getPrevMeaningfulToken($index);
-        if (\defined('T_READONLY') && $this->tokens[$index]->isGivenKind(\T_READONLY)) {
-            // @TODO: drop condition when PHP 8.1+ is required
+        if ($this->tokens[$index]->isGivenKind(\PhpCsFixer\Tokenizer\FCT::T_READONLY)) {
             $index = $this->tokens->getPrevMeaningfulToken($index);
         }
         while ($this->tokens[$index]->isGivenKind(\PhpCsFixer\Tokenizer\CT::T_ATTRIBUTE_CLOSE)) {
@@ -305,7 +304,7 @@ final class TokensAnalyzer
         if ($this->tokens[$prevIndex]->isGivenKind([\T_AS, \T_CONST, \T_DOUBLE_COLON, \T_FUNCTION, \T_GOTO, \PhpCsFixer\Tokenizer\CT::T_GROUP_IMPORT_BRACE_OPEN, \PhpCsFixer\Tokenizer\CT::T_TYPE_COLON, \PhpCsFixer\Tokenizer\CT::T_TYPE_ALTERNATION, \PhpCsFixer\Tokenizer\CT::T_TYPE_INTERSECTION]) || $this->tokens[$prevIndex]->isObjectOperator()) {
             return \false;
         }
-        if ($this->tokens[$prevIndex]->isGivenKind(\T_CASE) && \defined('T_ENUM') && $this->tokens->isAllTokenKindsFound([\T_ENUM])) {
+        if ($this->tokens[$prevIndex]->isGivenKind(\T_CASE) && $this->tokens->isAllTokenKindsFound([\PhpCsFixer\Tokenizer\FCT::T_ENUM])) {
             $enumSwitchIndex = $this->tokens->getPrevTokenOfKind($index, [[\T_SWITCH], [\T_ENUM]]);
             if (!$this->tokens[$enumSwitchIndex]->isGivenKind(\T_SWITCH)) {
                 return \false;
@@ -370,50 +369,41 @@ final class TokensAnalyzer
      */
     public function isUnarySuccessorOperator(int $index) : bool
     {
-        static $allowedPrevToken = [']', [\T_STRING], [\T_VARIABLE], [\PhpCsFixer\Tokenizer\CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE], [\PhpCsFixer\Tokenizer\CT::T_DYNAMIC_PROP_BRACE_CLOSE], [\PhpCsFixer\Tokenizer\CT::T_DYNAMIC_VAR_BRACE_CLOSE]];
         $tokens = $this->tokens;
         $token = $tokens[$index];
         if (!$token->isGivenKind([\T_INC, \T_DEC])) {
             return \false;
         }
         $prevToken = $tokens[$tokens->getPrevMeaningfulToken($index)];
-        return $prevToken->equalsAny($allowedPrevToken);
+        return $prevToken->equalsAny([']', [\T_STRING], [\T_VARIABLE], [\PhpCsFixer\Tokenizer\CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE], [\PhpCsFixer\Tokenizer\CT::T_DYNAMIC_PROP_BRACE_CLOSE], [\PhpCsFixer\Tokenizer\CT::T_DYNAMIC_VAR_BRACE_CLOSE]]);
     }
     /**
      * Checks if there is a unary predecessor operator under given index.
      */
     public function isUnaryPredecessorOperator(int $index) : bool
     {
-        static $potentialSuccessorOperator = [\T_INC, \T_DEC];
-        static $potentialBinaryOperator = ['+', '-', '&', [\PhpCsFixer\Tokenizer\CT::T_RETURN_REF]];
-        static $otherOperators;
-        if (null === $otherOperators) {
-            $otherOperators = ['!', '~', '@', [\T_ELLIPSIS]];
-        }
-        static $disallowedPrevTokens;
-        if (null === $disallowedPrevTokens) {
-            $disallowedPrevTokens = [']', '}', ')', '"', '`', [\PhpCsFixer\Tokenizer\CT::T_ARRAY_SQUARE_BRACE_CLOSE], [\PhpCsFixer\Tokenizer\CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE], [\PhpCsFixer\Tokenizer\CT::T_DYNAMIC_PROP_BRACE_CLOSE], [\PhpCsFixer\Tokenizer\CT::T_DYNAMIC_VAR_BRACE_CLOSE], [\T_CLASS_C], [\T_CONSTANT_ENCAPSED_STRING], [\T_DEC], [\T_DIR], [\T_DNUMBER], [\T_FILE], [\T_FUNC_C], [\T_INC], [\T_LINE], [\T_LNUMBER], [\T_METHOD_C], [\T_NS_C], [\T_STRING], [\T_TRAIT_C], [\T_VARIABLE]];
-        }
         $tokens = $this->tokens;
         $token = $tokens[$index];
-        if ($token->isGivenKind($potentialSuccessorOperator)) {
+        // potential unary successor operator
+        if ($token->isGivenKind([\T_INC, \T_DEC])) {
             return !$this->isUnarySuccessorOperator($index);
         }
-        if ($token->equalsAny($otherOperators)) {
+        // always unary predecessor operator
+        if ($token->equalsAny(['!', '~', '@', [\T_ELLIPSIS]])) {
             return \true;
         }
-        if (!$token->equalsAny($potentialBinaryOperator)) {
+        // potential binary operator
+        if (!$token->equalsAny(['+', '-', '&', [\PhpCsFixer\Tokenizer\CT::T_RETURN_REF]])) {
             return \false;
         }
         $prevToken = $tokens[$tokens->getPrevMeaningfulToken($index)];
-        if (!$prevToken->equalsAny($disallowedPrevTokens)) {
+        if (!$prevToken->equalsAny([']', '}', ')', '"', '`', [\PhpCsFixer\Tokenizer\CT::T_ARRAY_SQUARE_BRACE_CLOSE], [\PhpCsFixer\Tokenizer\CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE], [\PhpCsFixer\Tokenizer\CT::T_DYNAMIC_PROP_BRACE_CLOSE], [\PhpCsFixer\Tokenizer\CT::T_DYNAMIC_VAR_BRACE_CLOSE], [\T_CLASS_C], [\T_CONSTANT_ENCAPSED_STRING], [\T_DEC], [\T_DIR], [\T_DNUMBER], [\T_FILE], [\T_FUNC_C], [\T_INC], [\T_LINE], [\T_LNUMBER], [\T_METHOD_C], [\T_NS_C], [\T_STRING], [\T_TRAIT_C], [\T_VARIABLE]])) {
             return \true;
         }
         if (!$token->equals('&') || !$prevToken->isGivenKind(\T_STRING)) {
             return \false;
         }
-        static $searchTokens = [';', '{', '}', [\T_DOUBLE_ARROW], [\T_FN], [\T_FUNCTION], [\T_OPEN_TAG], [\T_OPEN_TAG_WITH_ECHO]];
-        $prevToken = $tokens[$tokens->getPrevTokenOfKind($index, $searchTokens)];
+        $prevToken = $tokens[$tokens->getPrevTokenOfKind($index, [';', '{', '}', [\T_DOUBLE_ARROW], [\T_FN], [\T_FUNCTION], [\T_OPEN_TAG], [\T_OPEN_TAG_WITH_ECHO]])];
         return $prevToken->isGivenKind([\T_FN, \T_FUNCTION]);
     }
     /**
@@ -421,84 +411,79 @@ final class TokensAnalyzer
      */
     public function isBinaryOperator(int $index) : bool
     {
-        static $nonArrayOperators = ['=' => \true, '*' => \true, '/' => \true, '%' => \true, '<' => \true, '>' => \true, '|' => \true, '^' => \true, '.' => \true];
-        static $potentialUnaryNonArrayOperators = ['+' => \true, '-' => \true, '&' => \true];
-        static $arrayOperators;
-        if (null === $arrayOperators) {
-            $arrayOperators = [
-                \T_AND_EQUAL => \true,
-                // &=
-                \T_BOOLEAN_AND => \true,
-                // &&
-                \T_BOOLEAN_OR => \true,
-                // ||
-                \T_CONCAT_EQUAL => \true,
-                // .=
-                \T_DIV_EQUAL => \true,
-                // /=
-                \T_DOUBLE_ARROW => \true,
-                // =>
-                \T_IS_EQUAL => \true,
-                // ==
-                \T_IS_GREATER_OR_EQUAL => \true,
-                // >=
-                \T_IS_IDENTICAL => \true,
-                // ===
-                \T_IS_NOT_EQUAL => \true,
-                // !=, <>
-                \T_IS_NOT_IDENTICAL => \true,
-                // !==
-                \T_IS_SMALLER_OR_EQUAL => \true,
-                // <=
-                \T_LOGICAL_AND => \true,
-                // and
-                \T_LOGICAL_OR => \true,
-                // or
-                \T_LOGICAL_XOR => \true,
-                // xor
-                \T_MINUS_EQUAL => \true,
-                // -=
-                \T_MOD_EQUAL => \true,
-                // %=
-                \T_MUL_EQUAL => \true,
-                // *=
-                \T_OR_EQUAL => \true,
-                // |=
-                \T_PLUS_EQUAL => \true,
-                // +=
-                \T_POW => \true,
-                // **
-                \T_POW_EQUAL => \true,
-                // **=
-                \T_SL => \true,
-                // <<
-                \T_SL_EQUAL => \true,
-                // <<=
-                \T_SR => \true,
-                // >>
-                \T_SR_EQUAL => \true,
-                // >>=
-                \T_XOR_EQUAL => \true,
-                // ^=
-                \T_SPACESHIP => \true,
-                // <=>
-                \T_COALESCE => \true,
-                // ??
-                \T_COALESCE_EQUAL => \true,
-            ];
-        }
         $tokens = $this->tokens;
         $token = $tokens[$index];
         if ($token->isGivenKind([\T_INLINE_HTML, \T_ENCAPSED_AND_WHITESPACE, \PhpCsFixer\Tokenizer\CT::T_TYPE_INTERSECTION])) {
             return \false;
         }
-        if (isset($potentialUnaryNonArrayOperators[$token->getContent()])) {
+        // potential unary predecessor operator
+        if (\in_array($token->getContent(), ['+', '-', '&'], \true)) {
             return !$this->isUnaryPredecessorOperator($index);
         }
         if ($token->isArray()) {
-            return isset($arrayOperators[$token->getId()]);
+            return \in_array($token->getId(), [
+                \T_AND_EQUAL,
+                // &=
+                \T_BOOLEAN_AND,
+                // &&
+                \T_BOOLEAN_OR,
+                // ||
+                \T_CONCAT_EQUAL,
+                // .=
+                \T_DIV_EQUAL,
+                // /=
+                \T_DOUBLE_ARROW,
+                // =>
+                \T_IS_EQUAL,
+                // ==
+                \T_IS_GREATER_OR_EQUAL,
+                // >=
+                \T_IS_IDENTICAL,
+                // ===
+                \T_IS_NOT_EQUAL,
+                // !=, <>
+                \T_IS_NOT_IDENTICAL,
+                // !==
+                \T_IS_SMALLER_OR_EQUAL,
+                // <=
+                \T_LOGICAL_AND,
+                // and
+                \T_LOGICAL_OR,
+                // or
+                \T_LOGICAL_XOR,
+                // xor
+                \T_MINUS_EQUAL,
+                // -=
+                \T_MOD_EQUAL,
+                // %=
+                \T_MUL_EQUAL,
+                // *=
+                \T_OR_EQUAL,
+                // |=
+                \T_PLUS_EQUAL,
+                // +=
+                \T_POW,
+                // **
+                \T_POW_EQUAL,
+                // **=
+                \T_SL,
+                // <<
+                \T_SL_EQUAL,
+                // <<=
+                \T_SR,
+                // >>
+                \T_SR_EQUAL,
+                // >>=
+                \T_XOR_EQUAL,
+                // ^=
+                \T_SPACESHIP,
+                // <=>
+                \T_COALESCE,
+                // ??
+                \T_COALESCE_EQUAL,
+            ], \true);
         }
-        if (isset($nonArrayOperators[$token->getContent()])) {
+        if (\in_array($token->getContent(), ['=', '*', '/', '%', '<', '>', '|', '^', '.'], \true)) {
             return \true;
         }
         return \false;
@@ -532,7 +517,7 @@ final class TokensAnalyzer
         if (!$token->isGivenKind(\T_CASE)) {
             throw new \LogicException(\sprintf('No T_CASE given at index %d, got %s instead.', $caseIndex, $token->getName() ?? $token->getContent()));
         }
-        if (!\defined('T_ENUM') || !$tokens->isTokenKindFound(\T_ENUM)) {
+        if (!$tokens->isTokenKindFound(\PhpCsFixer\Tokenizer\FCT::T_ENUM)) {
             return \false;
         }
         $prevIndex = $tokens->getPrevTokenOfKind($caseIndex, [[\T_ENUM], [\T_SWITCH]]);
@@ -540,12 +525,11 @@ final class TokensAnalyzer
     }
     public function isSuperGlobal(int $index) : bool
     {
-        static $superNames = ['$_COOKIE' => \true, '$_ENV' => \true, '$_FILES' => \true, '$_GET' => \true, '$_POST' => \true, '$_REQUEST' => \true, '$_SERVER' => \true, '$_SESSION' => \true, '$GLOBALS' => \true];
         $token = $this->tokens[$index];
         if (!$token->isGivenKind(\T_VARIABLE)) {
             return \false;
         }
-        return isset($superNames[\strtoupper($token->getContent())]);
+        return \in_array(\strtoupper($token->getContent()), ['$_COOKIE', '$_ENV', '$_FILES', '$_GET', '$_POST', '$_REQUEST', '$_SERVER', '$_SESSION', '$GLOBALS'], \true);
     }
     /**
      * Find classy elements.
@@ -632,8 +616,24 @@ final class TokensAnalyzer
                 $elements[$index] = ['classIndex' => $classIndex, 'token' => $token, 'type' => 'property'];
                 continue;
             }
+            if ($token->isGivenKind(\PhpCsFixer\Tokenizer\CT::T_PROPERTY_HOOK_BRACE_OPEN)) {
+                $index = $this->tokens->getNextTokenOfKind($index, [[\PhpCsFixer\Tokenizer\CT::T_PROPERTY_HOOK_BRACE_CLOSE]]);
+                continue;
+            }
             if ($token->isGivenKind(\T_FUNCTION)) {
                 $elements[$index] = ['classIndex' => $classIndex, 'token' => $token, 'type' => 'method'];
+                $functionNameIndex = $this->tokens->getNextMeaningfulToken($index);
+                if ('__construct' === $this->tokens[$functionNameIndex]->getContent()) {
+                    $openParenthesis = $this->tokens->getNextMeaningfulToken($functionNameIndex);
+                    $closeParenthesis = $this->tokens->findBlockEnd(\PhpCsFixer\Tokenizer\Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $openParenthesis);
+                    foreach ($this->tokens->findGivenKind([\PhpCsFixer\Tokenizer\CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC, \PhpCsFixer\Tokenizer\CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED, \PhpCsFixer\Tokenizer\CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE, \PhpCsFixer\Tokenizer\FCT::T_READONLY, \T_FINAL], $openParenthesis, $closeParenthesis) as $kindElements) {
+                        foreach (\array_keys($kindElements) as $promotedPropertyModifierIndex) {
+                            /** @var int $promotedPropertyVariableIndex */
+                            $promotedPropertyVariableIndex = $this->tokens->getNextTokenOfKind($promotedPropertyModifierIndex, [[\T_VARIABLE]]);
+                            $elements[$promotedPropertyVariableIndex] = ['classIndex' => $classIndex, 'token' => $this->tokens[$promotedPropertyVariableIndex], 'type' => 'promoted_property'];
+                        }
+                    }
+                }
             } elseif ($token->isGivenKind(\T_CONST)) {
                 $elements[$index] = ['classIndex' => $classIndex, 'token' => $token, 'type' => 'const'];
             } elseif ($token->isGivenKind(\PhpCsFixer\Tokenizer\CT::T_USE_TRAIT)) {

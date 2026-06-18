@@ -8,9 +8,9 @@
  * For the full copyright and license information, please view
  * the LICENSE file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Composer\Semver;
+namespace ECSPrefix202510\Composer\Semver;
 
-use ECSPrefix202412\Composer\Semver\Constraint\Constraint;
+use ECSPrefix202510\Composer\Semver\Constraint\Constraint;
 class Semver
 {
     const SORT_ASC = 1;
@@ -41,7 +41,7 @@ class Semver
      * @param string[] $versions
      * @param string   $constraints
      *
-     * @return string[]
+     * @return list<string>
      */
     public static function satisfiedBy(array $versions, $constraints)
     {
@@ -55,7 +55,7 @@ class Semver
      *
      * @param string[] $versions
      *
-     * @return string[]
+     * @return list<string>
      */
     public static function sort(array $versions)
     {
@@ -66,7 +66,7 @@ class Semver
      *
      * @param string[] $versions
      *
-     * @return string[]
+     * @return list<string>
      */
     public static function rsort(array $versions)
     {
@@ -76,7 +76,7 @@ class Semver
      * @param string[] $versions
      * @param int      $direction
      *
-     * @return string[]
+     * @return list<string>
      */
     private static function usort(array $versions, $direction)
     {

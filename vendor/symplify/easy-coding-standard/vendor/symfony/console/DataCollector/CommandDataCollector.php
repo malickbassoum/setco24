@@ -8,16 +8,16 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\Console\DataCollector;
+namespace ECSPrefix202510\Symfony\Component\Console\DataCollector;
 
-use ECSPrefix202412\Symfony\Component\Console\Command\Command;
-use ECSPrefix202412\Symfony\Component\Console\Debug\CliRequest;
-use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
-use ECSPrefix202412\Symfony\Component\Console\SignalRegistry\SignalMap;
-use ECSPrefix202412\Symfony\Component\HttpFoundation\Request;
-use ECSPrefix202412\Symfony\Component\HttpFoundation\Response;
-use ECSPrefix202412\Symfony\Component\HttpKernel\DataCollector\DataCollector;
-use ECSPrefix202412\Symfony\Component\VarDumper\Cloner\Data;
+use ECSPrefix202510\Symfony\Component\Console\Command\Command;
+use ECSPrefix202510\Symfony\Component\Console\Debug\CliRequest;
+use ECSPrefix202510\Symfony\Component\Console\Output\OutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\SignalRegistry\SignalMap;
+use ECSPrefix202510\Symfony\Component\HttpFoundation\Request;
+use ECSPrefix202510\Symfony\Component\HttpFoundation\Response;
+use ECSPrefix202510\Symfony\Component\HttpKernel\DataCollector\DataCollector;
+use ECSPrefix202510\Symfony\Component\VarDumper\Cloner\Data;
 /**
  * @internal
  *
@@ -78,6 +78,9 @@ final class CommandDataCollector extends DataCollector
     {
         $class = $this->data['command']->getType();
         $r = new \ReflectionMethod($class, 'execute');
+        if (\PHP_VERSION_ID < 80100) {
+            $r->setAccessible(\true);
+        }
         if (Command::class !== $r->getDeclaringClass()) {
             return ['executor' => $class . '::' . $r->name, 'file' => $r->getFileName(), 'line' => $r->getStartLine()];
         }

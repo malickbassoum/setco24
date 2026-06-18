@@ -91,9 +91,6 @@ class ScopeIndentSniff implements Sniff
      */
     public function register()
     {
-        if (\defined('PHP_CODESNIFFER_IN_TESTS') === \true) {
-            $this->debug = \false;
-        }
         return [\T_OPEN_TAG];
     }
     //end register()
@@ -139,7 +136,7 @@ class ScopeIndentSniff implements Sniff
         }
         if ($this->debug === \true) {
             $line = $tokens[$stackPtr]['line'];
-            echo "Start with token {$stackPtr} on line {$line} with indent {$currentIndent}" . \PHP_EOL;
+            echo \PHP_EOL . "Start with token {$stackPtr} on line {$line} with indent {$currentIndent}" . \PHP_EOL;
         }
         if (empty($this->ignoreIndentation) === \true) {
             $this->ignoreIndentation = [\T_INLINE_HTML => \true];
@@ -530,7 +527,7 @@ class ScopeIndentSniff implements Sniff
                     $scopeCloser = $i;
                 }
                 $conditionToken = \array_pop($openScopes);
-                if ($this->debug === \true) {
+                if ($this->debug === \true && $conditionToken !== null) {
                     $line = $tokens[$conditionToken]['line'];
                     $type = $tokens[$conditionToken]['type'];
                     echo "\t=> removed open scope {$conditionToken} ({$type}) on line {$line}" . \PHP_EOL;
@@ -949,7 +946,7 @@ class ScopeIndentSniff implements Sniff
                 $closer = $tokens[$i]['scope_closer'];
                 if ($tokens[$i]['line'] === $tokens[$closer]['line']) {
                     if ($this->debug === \true) {
-                        $type = \str_replace('_', ' ', \strtolower(\substr($tokens[$i]['type'], 2)));
+                        $type = \str_replace('_', ' ', \strtolower((string) \substr($tokens[$i]['type'], 2)));
                         $line = $tokens[$i]['line'];
                         echo "* ignoring single-line {$type} on line {$line} *" . \PHP_EOL;
                     }
@@ -957,7 +954,7 @@ class ScopeIndentSniff implements Sniff
                     continue;
                 }
                 if ($this->debug === \true) {
-                    $type = \str_replace('_', ' ', \strtolower(\substr($tokens[$i]['type'], 2)));
+                    $type = \str_replace('_', ' ', \strtolower((string) \substr($tokens[$i]['type'], 2)));
                     $line = $tokens[$i]['line'];
                     echo "Open {$type} on line {$line}" . \PHP_EOL;
                 }
@@ -1083,7 +1080,7 @@ class ScopeIndentSniff implements Sniff
             // use return as a closer, like CASE statements.
             if (isset($tokens[$i]['scope_condition']) === \true && $tokens[$i]['scope_closer'] === $i && ($tokens[$tokens[$i]['scope_condition']]['code'] === \T_CLOSURE || $tokens[$tokens[$i]['scope_condition']]['code'] === \T_ANON_CLASS || $tokens[$tokens[$i]['scope_condition']]['code'] === \T_MATCH)) {
                 if ($this->debug === \true) {
-                    $type = \str_replace('_', ' ', \strtolower(\substr($tokens[$tokens[$i]['scope_condition']]['type'], 2)));
+                    $type = \str_replace('_', ' ', \strtolower((string) \substr($tokens[$tokens[$i]['scope_condition']]['type'], 2)));
                     $line = $tokens[$i]['line'];
                     echo "Close {$type} on line {$line}" . \PHP_EOL;
                 }

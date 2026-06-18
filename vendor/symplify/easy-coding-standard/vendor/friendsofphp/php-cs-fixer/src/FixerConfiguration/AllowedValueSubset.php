@@ -13,21 +13,25 @@ declare (strict_types=1);
 namespace PhpCsFixer\FixerConfiguration;
 
 /**
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class AllowedValueSubset
 {
     /**
-     * @var list<string>
+     * @var non-empty-list<string>
      */
     private $allowedValues;
     /**
-     * @param list<string> $allowedValues
+     * @param non-empty-list<string> $allowedValues
      */
     public function __construct(array $allowedValues)
     {
+        \sort($allowedValues, \SORT_FLAG_CASE | \SORT_STRING);
         $this->allowedValues = $allowedValues;
-        \sort($this->allowedValues, \SORT_FLAG_CASE | \SORT_STRING);
     }
     /**
      * Checks whether the given values are a subset of the allowed ones.
@@ -47,7 +51,7 @@ final class AllowedValueSubset
         return \true;
     }
     /**
-     * @return list<string>
+     * @return non-empty-list<string>
      */
     public function getAllowedValues() : array
     {

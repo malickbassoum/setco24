@@ -22,7 +22,7 @@ class LongConditionClosingCommentSniff implements Sniff
     /**
      * The openers that we are interested in.
      *
-     * @var integer[]
+     * @var array<int|string>
      */
     private static $openers = [\T_SWITCH, \T_IF, \T_FOR, \T_FOREACH, \T_WHILE, \T_TRY, \T_CASE, \T_MATCH];
     /**

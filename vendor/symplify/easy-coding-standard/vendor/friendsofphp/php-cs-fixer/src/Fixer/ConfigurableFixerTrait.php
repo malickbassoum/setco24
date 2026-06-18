@@ -19,16 +19,18 @@ use PhpCsFixer\Console\Application;
 use PhpCsFixer\FixerConfiguration\DeprecatedFixerOption;
 use PhpCsFixer\FixerConfiguration\FixerConfigurationResolverInterface;
 use PhpCsFixer\FixerConfiguration\InvalidOptionsForEnvException;
-use PhpCsFixer\Utils;
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\ExceptionInterface;
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
+use PhpCsFixer\Future;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\ExceptionInterface;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 /**
- * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
- *
  * @internal
  *
  * @template TFixerInputConfig of array<string, mixed>
  * @template TFixerComputedConfig of array<string, mixed>
+ *
+ * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 trait ConfigurableFixerTrait
 {
@@ -37,7 +39,7 @@ trait ConfigurableFixerTrait
      */
     protected $configuration;
     /**
-     * @var null|FixerConfigurationResolverInterface
+     * @var \PhpCsFixer\FixerConfiguration\FixerConfigurationResolverInterface|null
      */
     private $configurationDefinition;
     /**
@@ -52,7 +54,7 @@ trait ConfigurableFixerTrait
             }
             $name = $option->getName();
             if (\array_key_exists($name, $configuration)) {
-                Utils::triggerDeprecation(new \InvalidArgumentException(\sprintf('Option "%s" for rule "%s" is deprecated and will be removed in version %d.0. %s', $name, $this->getName(), Application::getMajorVersion() + 1, \str_replace('`', '"', $option->getDeprecationMessage()))));
+                Future::triggerDeprecation(new \InvalidArgumentException(\sprintf('Option "%s" for rule "%s" is deprecated and will be removed in version %d.0. %s', $name, $this->getName(), Application::getMajorVersion() + 1, \str_replace('`', '"', $option->getDeprecationMessage()))));
             }
         }
         try {

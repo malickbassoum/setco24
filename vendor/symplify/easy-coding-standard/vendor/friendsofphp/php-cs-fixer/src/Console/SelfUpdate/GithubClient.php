@@ -13,7 +13,11 @@ declare (strict_types=1);
 namespace PhpCsFixer\Console\SelfUpdate;
 
 /**
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class GithubClient implements \PhpCsFixer\Console\SelfUpdate\GithubClientInterface
 {
@@ -31,17 +35,18 @@ final class GithubClient implements \PhpCsFixer\Console\SelfUpdate\GithubClientI
         if (\false === $result) {
             throw new \RuntimeException(\sprintf('Failed to load tags at "%s".', $this->url));
         }
-        /**
-         * @var list<array{
-         *     name: string,
-         *     zipball_url: string,
-         *     tarball_url: string,
-         *     commit: array{sha: string, url: string},
-         * }>
-         */
-        $result = \json_decode($result, \true);
-        if (\JSON_ERROR_NONE !== \json_last_error()) {
-            throw new \RuntimeException(\sprintf('Failed to read response from "%s" as JSON: %s.', $this->url, \json_last_error_msg()));
+        try {
+            /**
+             * @var list<array{
+             *     name: string,
+             *     zipball_url: string,
+             *     tarball_url: string,
+             *     commit: array{sha: string, url: string},
+             * }>
+             */
+            $result = \json_decode($result, \true, 512, 0);
+        } catch (\JsonException $e) {
+            throw new \RuntimeException(\sprintf('Failed to read response from "%s" as JSON: %s.', $this->url, $e->getMessage()));
         }
         return \array_map(static function (array $tagData) : string {
             return $tagData['name'];

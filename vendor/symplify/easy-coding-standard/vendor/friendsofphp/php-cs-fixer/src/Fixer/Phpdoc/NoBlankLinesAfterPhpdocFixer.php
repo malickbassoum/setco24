@@ -20,6 +20,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Graham Campbell <hello@gjcampbell.co.uk>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NoBlankLinesAfterPhpdocFixer extends AbstractFixer
 {
@@ -29,15 +31,24 @@ final class NoBlankLinesAfterPhpdocFixer extends AbstractFixer
     }
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('There should not be blank lines between docblock and the documented element.', [new CodeSample('<?php
+        return new FixerDefinition('There should not be blank lines between docblock and the documented element.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
 
 /**
- * This is the bar class.
- */
+* This is the bar class.
+*/
+class Bar
+{
+}
+/**
+* This is the bar class.
+*/
+\class_alias('ECSPrefix202510\\Bar', 'Bar', \false);
 
-
-class Bar {}
-')]);
+PHP
+)]);
     }
     /**
      * {@inheritdoc}
@@ -51,7 +62,6 @@ class Bar {}
     }
     protected function applyFix(\SplFileInfo $file, Tokens $tokens) : void
     {
-        static $forbiddenSuccessors = [\T_BREAK, \T_COMMENT, \T_CONTINUE, \T_DECLARE, \T_DOC_COMMENT, \T_GOTO, \T_INCLUDE, \T_INCLUDE_ONCE, \T_NAMESPACE, \T_REQUIRE, \T_REQUIRE_ONCE, \T_RETURN, \T_THROW, \T_USE, \T_WHITESPACE];
         foreach ($tokens as $index => $token) {
             if (!$token->isGivenKind(\T_DOC_COMMENT)) {
                 continue;
@@ -59,7 +69,7 @@ class Bar {}
             // get the next non-whitespace token inc comments, provided
             // that there is whitespace between it and the current token
             $next = $tokens->getNextNonWhitespace($index);
-            if ($index + 2 === $next && \false === $tokens[$next]->isGivenKind($forbiddenSuccessors)) {
+            if ($index + 2 === $next && \false === $tokens[$next]->isGivenKind([\T_BREAK, \T_COMMENT, \T_CONTINUE, \T_DECLARE, \T_DOC_COMMENT, \T_GOTO, \T_INCLUDE, \T_INCLUDE_ONCE, \T_NAMESPACE, \T_REQUIRE, \T_REQUIRE_ONCE, \T_RETURN, \T_THROW, \T_USE, \T_WHITESPACE])) {
                 $this->fixWhitespace($tokens, $index + 1);
             }
         }
@@ -73,7 +83,7 @@ class Bar {}
         // if there is more than one new line in the whitespace, then we need to fix it
         if (\substr_count($content, "\n") > 1) {
             // the final bit of the whitespace must be the next statement's indentation
-            $tokens[$index] = new Token([\T_WHITESPACE, \substr($content, \strrpos($content, "\n"))]);
+            $tokens[$index] = new Token([\T_WHITESPACE, (string) \substr($content, \strrpos($content, "\n"))]);
         }
     }
 }

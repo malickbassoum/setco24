@@ -1,11 +1,11 @@
 <?php
 
-namespace ECSPrefix202412\React\Socket;
+namespace ECSPrefix202510\React\Socket;
 
-use ECSPrefix202412\React\Dns\Resolver\ResolverInterface;
-use ECSPrefix202412\React\EventLoop\Loop;
-use ECSPrefix202412\React\EventLoop\LoopInterface;
-use ECSPrefix202412\React\Promise;
+use ECSPrefix202510\React\Dns\Resolver\ResolverInterface;
+use ECSPrefix202510\React\EventLoop\Loop;
+use ECSPrefix202510\React\EventLoop\LoopInterface;
+use ECSPrefix202510\React\Promise;
 final class HappyEyeBallsConnector implements ConnectorInterface
 {
     private $loop;

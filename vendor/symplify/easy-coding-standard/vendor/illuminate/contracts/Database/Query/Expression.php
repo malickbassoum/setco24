@@ -1,8 +1,8 @@
 <?php
 
-namespace ECSPrefix202412\Illuminate\Contracts\Database\Query;
+namespace ECSPrefix202510\Illuminate\Contracts\Database\Query;
 
-use ECSPrefix202412\Illuminate\Database\Grammar;
+use ECSPrefix202510\Illuminate\Database\Grammar;
 interface Expression
 {
     /**

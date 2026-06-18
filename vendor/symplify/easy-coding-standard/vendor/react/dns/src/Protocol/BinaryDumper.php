@@ -1,10 +1,10 @@
 <?php
 
-namespace ECSPrefix202412\React\Dns\Protocol;
+namespace ECSPrefix202510\React\Dns\Protocol;
 
-use ECSPrefix202412\React\Dns\Model\Message;
-use ECSPrefix202412\React\Dns\Model\Record;
-use ECSPrefix202412\React\Dns\Query\Query;
+use ECSPrefix202510\React\Dns\Model\Message;
+use ECSPrefix202510\React\Dns\Model\Record;
+use ECSPrefix202510\React\Dns\Query\Query;
 final class BinaryDumper
 {
     /**

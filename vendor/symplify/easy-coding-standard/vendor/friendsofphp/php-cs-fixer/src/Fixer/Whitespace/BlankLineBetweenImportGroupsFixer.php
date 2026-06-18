@@ -23,6 +23,8 @@ use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
 /**
  * @author Sander Verkuil <s.verkuil@pm.me>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class BlankLineBetweenImportGroupsFixer extends AbstractFixer implements WhitespacesAwareFixerInterface
 {
@@ -31,36 +33,59 @@ final class BlankLineBetweenImportGroupsFixer extends AbstractFixer implements W
     private const IMPORT_TYPE_FUNCTION = 'function';
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Putting blank lines between `use` statement groups.', [new CodeSample('<?php
+        return new FixerDefinition('Putting blank lines between `use` statement groups.', [new CodeSample(<<<'PHP'
+<?php
 
-use function AAC;
+namespace ECSPrefix202510;
+
+use function ECSPrefix202510\AAC;
 use const AAB;
-use AAA;
-'), new CodeSample('<?php
+use ECSPrefix202510\AAA;
+
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 use const AAAA;
 use const BBB;
-use Bar;
-use AAC;
-use Acme;
-use function CCC\\AA;
-use function DDD;
-'), new CodeSample('<?php
+use ECSPrefix202510\Bar;
+use ECSPrefix202510\AAC;
+use ECSPrefix202510\Acme;
+use function ECSPrefix202510\CCC\AA;
+use function ECSPrefix202510\DDD;
+
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 use const BBB;
 use const AAAA;
-use Acme;
-use AAC;
-use Bar;
-use function DDD;
-use function CCC\\AA;
-'), new CodeSample('<?php
+use ECSPrefix202510\Acme;
+use ECSPrefix202510\AAC;
+use ECSPrefix202510\Bar;
+use function ECSPrefix202510\DDD;
+use function ECSPrefix202510\CCC\AA;
+
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 use const AAAA;
 use const BBB;
-use Acme;
-use function DDD;
-use AAC;
-use function CCC\\AA;
-use Bar;
-')]);
+use ECSPrefix202510\Acme;
+use function ECSPrefix202510\DDD;
+use ECSPrefix202510\AAC;
+use function ECSPrefix202510\CCC\AA;
+use ECSPrefix202510\Bar;
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}

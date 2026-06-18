@@ -1,9 +1,9 @@
 <?php
 
-namespace ECSPrefix202412\React\Dns\Query;
+namespace ECSPrefix202510\React\Dns\Query;
 
-use ECSPrefix202412\React\Promise\Deferred;
-use ECSPrefix202412\React\Promise\PromiseInterface;
+use ECSPrefix202510\React\Promise\Deferred;
+use ECSPrefix202510\React\Promise\PromiseInterface;
 final class RetryExecutor implements ExecutorInterface
 {
     private $executor;

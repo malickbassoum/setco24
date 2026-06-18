@@ -13,11 +13,15 @@ declare (strict_types=1);
 namespace PhpCsFixer\Console\Report\FixReport;
 
 use PhpCsFixer\Console\Application;
-use ECSPrefix202412\Symfony\Component\Console\Formatter\OutputFormatter;
+use ECSPrefix202510\Symfony\Component\Console\Formatter\OutputFormatter;
 /**
  * @author Boris Gorbylev <ekho@ekho.name>
  *
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class XmlReporter implements \PhpCsFixer\Console\Report\FixReport\ReporterInterface
 {
@@ -57,7 +61,11 @@ final class XmlReporter implements \PhpCsFixer\Console\Report\FixReport\Reporter
             $root->appendChild($this->createMemoryElement($reportSummary->getMemory(), $dom));
         }
         $dom->formatOutput = \true;
-        return $reportSummary->isDecoratedOutput() ? OutputFormatter::escape($dom->saveXML()) : $dom->saveXML();
+        $result = $dom->saveXML();
+        if (\false === $result) {
+            throw new \RuntimeException('Failed to generate XML output');
+        }
+        return $reportSummary->isDecoratedOutput() ? OutputFormatter::escape($result) : $result;
     }
     /**
      * @param list<string> $appliedFixers

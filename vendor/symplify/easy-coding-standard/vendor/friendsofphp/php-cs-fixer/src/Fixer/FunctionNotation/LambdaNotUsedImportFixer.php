@@ -21,18 +21,21 @@ use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class LambdaNotUsedImportFixer extends AbstractFixer
 {
     /**
-     * @var ArgumentsAnalyzer
+     * @var \PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer
      */
     private $argumentsAnalyzer;
     /**
-     * @var FunctionsAnalyzer
+     * @var \PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer
      */
     private $functionAnalyzer;
     /**
-     * @var TokensAnalyzer
+     * @var \PhpCsFixer\Tokenizer\TokensAnalyzer
      */
     private $tokensAnalyzer;
     public function getDefinition() : FixerDefinitionInterface
@@ -94,7 +97,6 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
      */
     private function findNotUsedLambdaImports(Tokens $tokens, array $imports, int $lambdaUseCloseBraceIndex) : array
     {
-        static $riskyKinds = [CT::T_DYNAMIC_VAR_BRACE_OPEN, \T_EVAL, \T_INCLUDE, \T_INCLUDE_ONCE, \T_REQUIRE, \T_REQUIRE_ONCE];
         // figure out where the lambda starts ...
         $lambdaOpenIndex = $tokens->getNextTokenOfKind($lambdaUseCloseBraceIndex, ['{']);
         $curlyBracesLevel = 0;
@@ -116,7 +118,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
                 return [];
                 // wouldn't touch it with a ten-foot pole
             }
-            if ($token->isGivenKind($riskyKinds)) {
+            if ($token->isGivenKind([CT::T_DYNAMIC_VAR_BRACE_OPEN, \T_EVAL, \T_INCLUDE, \T_INCLUDE_ONCE, \T_REQUIRE, \T_REQUIRE_ONCE])) {
                 return [];
             }
             if ($token->equals('$')) {

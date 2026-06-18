@@ -185,7 +185,7 @@ final class ShowSniffDeprecationsTest extends AbstractRulesetTestCase
     }
     //end testDeprecatedSniffsListDoesNotShowWhenAllDeprecatedSniffsAreExcluded()
     /**
-     * Test deprecated sniffs are listed alphabetically in the deprecated sniffs warning.
+     * Test various aspects of the deprecated sniffs warning.
      *
      * This tests a number of different aspects:
      * 1. That the summary line uses the correct grammar when there is are multiple deprecated sniffs.
@@ -245,7 +245,7 @@ final class ShowSniffDeprecationsTest extends AbstractRulesetTestCase
     }
     //end testDeprecatedSniffsWarning()
     /**
-     * Test deprecated sniffs are listed alphabetically in the deprecated sniffs warning.
+     * Test the report width is respected when displaying the deprecated sniffs warning.
      *
      * This tests the following aspects:
      * 1. That the summary line uses the correct grammar when there is a single deprecated sniff.
@@ -349,7 +349,7 @@ final class ShowSniffDeprecationsTest extends AbstractRulesetTestCase
      */
     public static function dataExceptionIsThrownOnIncorrectlyImplementedInterface()
     {
-        return ['getDeprecationVersion() does not return a string' => ['standard' => 'ShowSniffDeprecationsInvalidDeprecationVersionTest.xml', 'exceptionMessage' => 'The Fixtures\\TestStandard\\Sniffs\\DeprecatedInvalid\\InvalidDeprecationVersionSniff::getDeprecationVersion() method must return a non-empty string, received double'], 'getRemovalVersion() does not return a string' => ['standard' => 'ShowSniffDeprecationsInvalidRemovalVersionTest.xml', 'exceptionMessage' => 'The Fixtures\\TestStandard\\Sniffs\\DeprecatedInvalid\\InvalidRemovalVersionSniff::getRemovalVersion() method must return a non-empty string, received array'], 'getDeprecationMessage() does not return a string' => ['standard' => 'ShowSniffDeprecationsInvalidDeprecationMessageTest.xml', 'exceptionMessage' => 'The Fixtures\\TestStandard\\Sniffs\\DeprecatedInvalid\\InvalidDeprecationMessageSniff::getDeprecationMessage() method must return a string, received object'], 'getDeprecationVersion() returns an empty string' => ['standard' => 'ShowSniffDeprecationsEmptyDeprecationVersionTest.xml', 'exceptionMessage' => 'The Fixtures\\TestStandard\\Sniffs\\DeprecatedInvalid\\EmptyDeprecationVersionSniff::getDeprecationVersion() method must return a non-empty string, received ""'], 'getRemovalVersion() returns an empty string' => ['standard' => 'ShowSniffDeprecationsEmptyRemovalVersionTest.xml', 'exceptionMessage' => 'The Fixtures\\TestStandard\\Sniffs\\DeprecatedInvalid\\EmptyRemovalVersionSniff::getRemovalVersion() method must return a non-empty string, received ""']];
+        return ['getDeprecationVersion() does not return a string' => ['standard' => 'ShowSniffDeprecationsInvalidDeprecationVersionTest.xml', 'exceptionMessage' => 'ERROR: The Fixtures\\TestStandard\\Sniffs\\DeprecatedInvalid\\InvalidDeprecationVersionSniff::getDeprecationVersion() method must return a non-empty string, received double'], 'getRemovalVersion() does not return a string' => ['standard' => 'ShowSniffDeprecationsInvalidRemovalVersionTest.xml', 'exceptionMessage' => 'ERROR: The Fixtures\\TestStandard\\Sniffs\\DeprecatedInvalid\\InvalidRemovalVersionSniff::getRemovalVersion() method must return a non-empty string, received array'], 'getDeprecationMessage() does not return a string' => ['standard' => 'ShowSniffDeprecationsInvalidDeprecationMessageTest.xml', 'exceptionMessage' => 'ERROR: The Fixtures\\TestStandard\\Sniffs\\DeprecatedInvalid\\InvalidDeprecationMessageSniff::getDeprecationMessage() method must return a string, received object'], 'getDeprecationVersion() returns an empty string' => ['standard' => 'ShowSniffDeprecationsEmptyDeprecationVersionTest.xml', 'exceptionMessage' => 'ERROR: The Fixtures\\TestStandard\\Sniffs\\DeprecatedInvalid\\EmptyDeprecationVersionSniff::getDeprecationVersion() method must return a non-empty string, received ""'], 'getRemovalVersion() returns an empty string' => ['standard' => 'ShowSniffDeprecationsEmptyRemovalVersionTest.xml', 'exceptionMessage' => 'ERROR: The Fixtures\\TestStandard\\Sniffs\\DeprecatedInvalid\\EmptyRemovalVersionSniff::getRemovalVersion() method must return a non-empty string, received ""']];
     }
     //end dataExceptionIsThrownOnIncorrectlyImplementedInterface()
 }

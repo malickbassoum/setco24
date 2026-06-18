@@ -16,7 +16,7 @@ use PHP_CodeSniffer\Files\DummyFile;
 use PHP_CodeSniffer\Ruleset;
 use PHP_CodeSniffer\Tests\ConfigDouble;
 use PHP_CodeSniffer\Tests\Core\AbstractMethodUnitTest;
-use ECSPrefix202412\PHPUnit\Framework\TestCase;
+use ECSPrefix202510\PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 abstract class AbstractTokenizerTestCase extends TestCase
 {
@@ -75,14 +75,33 @@ abstract class AbstractTokenizerTestCase extends TestCase
     }
     //end initializeFile()
     /**
+     * Test QA: verify that a test case file does not contain any duplicate test markers.
+     *
+     * When a test case file contains a lot of test cases, it is easy to overlook that a test marker name
+     * is already in use.
+     * A test wouldn't necessarily fail on this, but would not be testing what is intended to be tested as
+     * it would be verifying token properties for the wrong token.
+     *
+     * This test safeguards against this.
+     *
+     * @coversNothing
+     *
+     * @return void
+     */
+    public function testTestMarkersAreUnique()
+    {
+        AbstractMethodUnitTest::assertTestMarkersAreUnique($this->phpcsFile);
+    }
+    //end testTestMarkersAreUnique()
+    /**
      * Get the token pointer for a target token based on a specific comment found on the line before.
      *
      * Note: the test delimiter comment MUST start with "/* test" to allow this function to
      * distinguish between comments used *in* a test and test delimiters.
      *
-     * @param string           $commentString The delimiter comment to look for.
-     * @param int|string|array $tokenType     The type of token(s) to look for.
-     * @param string           $tokenContent  Optional. The token content for the target token.
+     * @param string                       $commentString The delimiter comment to look for.
+     * @param int|string|array<int|string> $tokenType     The type of token(s) to look for.
+     * @param string                       $tokenContent  Optional. The token content for the target token.
      *
      * @return int
      */
@@ -102,9 +121,9 @@ abstract class AbstractTokenizerTestCase extends TestCase
     public static function clearResolvedTokensCache()
     {
         $property = new ReflectionProperty('PHP_CodeSniffer\\Tokenizers\\PHP', 'resolveTokenCache');
-        $property->setAccessible(\true);
+        \PHP_VERSION_ID < 80100 && $property->setAccessible(\true);
         $property->setValue(null, []);
-        $property->setAccessible(\false);
+        \PHP_VERSION_ID < 80100 && $property->setAccessible(\false);
     }
     //end clearResolvedTokensCache()
 }

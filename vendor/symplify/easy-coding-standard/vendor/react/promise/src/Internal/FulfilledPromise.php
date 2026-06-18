@@ -1,9 +1,9 @@
 <?php
 
-namespace ECSPrefix202412\React\Promise\Internal;
+namespace ECSPrefix202510\React\Promise\Internal;
 
-use ECSPrefix202412\React\Promise\PromiseInterface;
-use function ECSPrefix202412\React\Promise\resolve;
+use ECSPrefix202510\React\Promise\PromiseInterface;
+use function ECSPrefix202510\React\Promise\resolve;
 /**
  * @internal
  *
@@ -52,6 +52,7 @@ final class FulfilledPromise implements PromiseInterface
     public function finally(callable $onFulfilledOrRejected) : PromiseInterface
     {
         return $this->then(function ($value) use($onFulfilledOrRejected) : PromiseInterface {
+            /** @var T $value */
             return resolve($onFulfilledOrRejected())->then(function () use($value) {
                 return $value;
             });

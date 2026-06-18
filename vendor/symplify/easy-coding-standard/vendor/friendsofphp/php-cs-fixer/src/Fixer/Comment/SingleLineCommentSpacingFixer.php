@@ -19,15 +19,24 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class SingleLineCommentSpacingFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Single-line comments must have proper spacing.', [new CodeSample('<?php
+        return new FixerDefinition('Single-line comments must have proper spacing.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 //comment 1
 #comment 2
 /*comment 3*/
-')]);
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}
@@ -62,7 +71,7 @@ final class SingleLineCommentSpacingFixer extends AbstractFixer
                         continue;
                         // cheap check for "/**/", comment that looks like a PHPDoc, or multi line comment
                     }
-                    $newContent = \rtrim(\substr($content, 0, -2)) . ' ' . \substr($content, -2);
+                    $newContent = \rtrim((string) \substr($content, 0, -2)) . ' ' . \substr($content, -2);
                     $newContent = $this->fixCommentLeadingSpace($newContent, '/*');
                 } else {
                     // double slash comment

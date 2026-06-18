@@ -5,9 +5,11 @@
  * Copyright (c) 2004 David Grudl (https://davidgrudl.com)
  */
 declare (strict_types=1);
-namespace ECSPrefix202412\Nette\Utils;
+namespace ECSPrefix202510\Nette\Utils;
 
-use ECSPrefix202412\Nette;
+use ECSPrefix202510\Nette;
+use function is_array, is_int, is_string;
+use const IMG_BMP, IMG_FLIP_BOTH, IMG_FLIP_HORIZONTAL, IMG_FLIP_VERTICAL, IMG_GIF, IMG_JPG, IMG_PNG, IMG_WEBP, PATHINFO_EXTENSION;
 /**
  * Basic manipulation with images. Supported types are JPEG, PNG, GIF, WEBP, AVIF and BMP.
  *
@@ -254,17 +256,17 @@ class Image
         self::ensureExtension();
         switch ($type) {
             case ImageType::JPEG:
-                return \IMG_JPG;
+                return IMG_JPG;
             case ImageType::PNG:
-                return \IMG_PNG;
+                return IMG_PNG;
             case ImageType::GIF:
-                return \IMG_GIF;
+                return IMG_GIF;
             case ImageType::WEBP:
-                return \IMG_WEBP;
+                return IMG_WEBP;
             case ImageType::AVIF:
                 return 256;
             case ImageType::BMP:
-                return \IMG_BMP;
+                return IMG_BMP;
             default:
                 return 0;
         }
@@ -275,13 +277,13 @@ class Image
         self::ensureExtension();
         $flag = \imagetypes();
         return \array_filter([
-            $flag & \IMG_GIF ? ImageType::GIF : null,
-            $flag & \IMG_JPG ? ImageType::JPEG : null,
-            $flag & \IMG_PNG ? ImageType::PNG : null,
-            $flag & \IMG_WEBP ? ImageType::WEBP : null,
+            $flag & IMG_GIF ? ImageType::GIF : null,
+            $flag & IMG_JPG ? ImageType::JPEG : null,
+            $flag & IMG_PNG ? ImageType::PNG : null,
+            $flag & IMG_WEBP ? ImageType::WEBP : null,
             $flag & 256 ? ImageType::AVIF : null,
             // IMG_AVIF
-            $flag & \IMG_BMP ? ImageType::BMP : null,
+            $flag & IMG_BMP ? ImageType::BMP : null,
         ]);
     }
     /**
@@ -344,7 +346,7 @@ class Image
             $this->image = $newImage;
         }
         if ($width < 0 || $height < 0) {
-            \imageflip($this->image, $width < 0 ? $height < 0 ? \IMG_FLIP_BOTH : \IMG_FLIP_HORIZONTAL : \IMG_FLIP_VERTICAL);
+            \imageflip($this->image, $width < 0 ? $height < 0 ? IMG_FLIP_BOTH : IMG_FLIP_HORIZONTAL : IMG_FLIP_VERTICAL);
         }
         return $this;
     }
@@ -551,7 +553,7 @@ class Image
      */
     public function save(string $file, ?int $quality = null, ?int $type = null) : void
     {
-        $type = $type ?? self::extensionToType(\pathinfo($file, \PATHINFO_EXTENSION));
+        $type = $type ?? self::extensionToType(\pathinfo($file, PATHINFO_EXTENSION));
         $this->output($type, $quality, $file);
     }
     /**
@@ -590,39 +592,36 @@ class Image
     {
         switch ($type) {
             case ImageType::JPEG:
-                $quality = $quality === null ? 85 : \max(0, \min(100, $quality));
-                $success = @\imagejpeg($this->image, $file, $quality);
-                // @ is escalated to exception
+                [$defQuality, $min, $max] = [85, 0, 100];
                 break;
             case ImageType::PNG:
-                $quality = $quality === null ? 9 : \max(0, \min(9, $quality));
-                $success = @\imagepng($this->image, $file, $quality);
-                // @ is escalated to exception
+                [$defQuality, $min, $max] = [9, 0, 9];
                 break;
             case ImageType::GIF:
-                $success = @\imagegif($this->image, $file);
-                // @ is escalated to exception
+                [$defQuality, $min, $max] = [null, null, null];
                 break;
             case ImageType::WEBP:
-                $quality = $quality === null ? 80 : \max(0, \min(100, $quality));
-                $success = @\imagewebp($this->image, $file, $quality);
-                // @ is escalated to exception
+                [$defQuality, $min, $max] = [80, 0, 100];
                 break;
             case ImageType::AVIF:
-                $quality = $quality === null ? 30 : \max(0, \min(100, $quality));
-                $success = @\imageavif($this->image, $file, $quality);
-                // @ is escalated to exception
+                [$defQuality, $min, $max] = [30, 0, 100];
                 break;
             case ImageType::BMP:
-                $success = @\imagebmp($this->image, $file);
-                // @ is escalated to exception
+                [$defQuality, $min, $max] = [null, null, null];
                 break;
             default:
                 throw new Nette\InvalidArgumentException("Unsupported image type '{$type}'.");
         }
-        if (!$success) {
-            throw new ImageException(Helpers::getLastError() ?: 'Unknown error');
+        $args = [$this->image, $file];
+        if ($defQuality !== null) {
+            $args[] = $quality === null ? $defQuality : \max($min, \min($max, $quality));
         }
+        Callback::invokeSafe('image' . self::Formats[$type], $args, function (string $message) use($file) : void {
+            if ($file !== null) {
+                @\unlink($file);
+            }
+            throw new ImageException($message);
+        });
     }
     /**
      * Call to undefined method.
@@ -638,7 +637,7 @@ class Image
         foreach ($args as $key => $value) {
             if ($value instanceof self) {
                 $args[$key] = $value->getImageResource();
-            } elseif ($value instanceof ImageColor || \is_array($value) && isset($value['red'])) {
+            } elseif ($value instanceof ImageColor || is_array($value) && isset($value['red'])) {
                 $args[$key] = $this->resolveColor($value);
             }
         }
@@ -648,6 +647,7 @@ class Image
     public function __clone()
     {
         \ob_start(function () {
+            return '';
         });
         \imagepng($this->image, null, 0);
         $this->setImageResource(\imagecreatefromstring(\ob_get_clean()));
@@ -657,10 +657,10 @@ class Image
      */
     private static function isPercent(&$num) : bool
     {
-        if (\is_string($num) && \substr_compare($num, '%', -\strlen('%')) === 0) {
+        if (is_string($num) && \substr_compare($num, '%', -\strlen('%')) === 0) {
             $num = (float) \substr($num, 0, -1);
             return \true;
-        } elseif (\is_int($num) || $num === (string) (int) $num) {
+        } elseif (is_int($num) || $num === (string) (int) $num) {
             $num = (int) $num;
             return \false;
         }
@@ -669,7 +669,7 @@ class Image
     /**
      * Prevents serialization.
      */
-    public function __sleep() : array
+    public function __serialize() : array
     {
         throw new Nette\NotSupportedException('You cannot serialize or unserialize ' . self::class . ' instances.');
     }

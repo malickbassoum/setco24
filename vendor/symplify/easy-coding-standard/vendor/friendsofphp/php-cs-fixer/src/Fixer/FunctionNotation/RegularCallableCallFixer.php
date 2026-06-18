@@ -22,22 +22,37 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class RegularCallableCallFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Callables must be called without using `call_user_func*` when possible.', [new CodeSample('<?php
-    call_user_func("var_dump", 1, 2);
+        return new FixerDefinition('Callables must be called without using `call_user_func*` when possible.', [new CodeSample(<<<'PHP'
+<?php
 
-    call_user_func("Bar\\Baz::d", 1, 2);
+namespace ECSPrefix202510;
 
-    call_user_func_array($callback, [1, 2]);
-'), new CodeSample('<?php
-call_user_func(function ($a, $b) { var_dump($a, $b); }, 1, 2);
+\call_user_func("var_dump", 1, 2);
+\call_user_func("ECSPrefix202510\\Bar\\Baz::d", 1, 2);
+\call_user_func_array($callback, [1, 2]);
 
-call_user_func(static function ($a, $b) { var_dump($a, $b); }, 1, 2);
-')], null, 'Risky when the `call_user_func` or `call_user_func_array` function is overridden or when are used in constructions that should be avoided, like `call_user_func_array(\'foo\', [\'bar\' => \'baz\'])` or `call_user_func($foo, $foo = \'bar\')`.');
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+\call_user_func(function ($a, $b) {
+    \var_dump($a, $b);
+}, 1, 2);
+\call_user_func(static function ($a, $b) {
+    \var_dump($a, $b);
+}, 1, 2);
+
+PHP
+)], null, 'Risky when the `call_user_func` or `call_user_func_array` function is overridden or when are used in constructions that should be avoided, like `call_user_func_array(\'foo\', [\'bar\' => \'baz\'])` or `call_user_func($foo, $foo = \'bar\')`.');
     }
     /**
      * {@inheritdoc}
@@ -85,7 +100,6 @@ call_user_func(static function ($a, $b) { var_dump($a, $b); }, 1, 2);
     private function processCall(Tokens $tokens, int $index, array $arguments) : void
     {
         $firstArgIndex = $tokens->getNextMeaningfulToken($tokens->getNextMeaningfulToken($index));
-        /** @var Token $firstArgToken */
         $firstArgToken = $tokens[$firstArgIndex];
         if ($firstArgToken->isGivenKind(\T_CONSTANT_ENCAPSED_STRING)) {
             $afterFirstArgIndex = $tokens->getNextMeaningfulToken($firstArgIndex);
@@ -169,7 +183,6 @@ call_user_func(static function ($a, $b) { var_dump($a, $b); }, 1, 2);
         $size = $indexEnd - $indexStart + 1;
         $subCollection = new Tokens($size);
         for ($i = 0; $i < $size; ++$i) {
-            /** @var Token $toClone */
             $toClone = $tokens[$i + $indexStart];
             $subCollection[$i] = clone $toClone;
         }
@@ -180,7 +193,7 @@ call_user_func(static function ($a, $b) { var_dump($a, $b); }, 1, 2);
         if (\strlen($name) < 3 || 'b' === $name[0] || 'B' === $name[0]) {
             return \false;
         }
-        $name = \substr($name, 1, -1);
+        $name = (string) \substr($name, 1, -1);
         if ($name !== \trim($name)) {
             return \false;
         }

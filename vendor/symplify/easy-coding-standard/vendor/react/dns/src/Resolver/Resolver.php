@@ -1,11 +1,11 @@
 <?php
 
-namespace ECSPrefix202412\React\Dns\Resolver;
+namespace ECSPrefix202510\React\Dns\Resolver;
 
-use ECSPrefix202412\React\Dns\Model\Message;
-use ECSPrefix202412\React\Dns\Query\ExecutorInterface;
-use ECSPrefix202412\React\Dns\Query\Query;
-use ECSPrefix202412\React\Dns\RecordNotFoundException;
+use ECSPrefix202510\React\Dns\Model\Message;
+use ECSPrefix202510\React\Dns\Query\ExecutorInterface;
+use ECSPrefix202510\React\Dns\Query\Query;
+use ECSPrefix202510\React\Dns\RecordNotFoundException;
 /**
  * @see ResolverInterface for the base interface
  */

@@ -9,7 +9,7 @@
  * file that was distributed with this source code.
  */
 declare (strict_types=1);
-namespace ECSPrefix202412\Fidry\CpuCoreCounter\Finder;
+namespace ECSPrefix202510\Fidry\CpuCoreCounter\Finder;
 
 use function sprintf;
 /**
@@ -33,6 +33,7 @@ final class DummyCpuCoreFinder implements CpuCoreFinder
     {
         $this->count = $count;
     }
+    /** @phpstan-ignore return.unusedType */
     public function find() : ?int
     {
         return $this->count;

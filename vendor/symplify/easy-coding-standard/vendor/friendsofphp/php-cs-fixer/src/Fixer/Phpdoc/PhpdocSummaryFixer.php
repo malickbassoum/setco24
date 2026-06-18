@@ -23,17 +23,27 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Graham Campbell <hello@gjcampbell.co.uk>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PhpdocSummaryFixer extends AbstractFixer implements WhitespacesAwareFixerInterface
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('PHPDoc summary should end in either a full stop, exclamation mark, or question mark.', [new CodeSample('<?php
+        return new FixerDefinition('PHPDoc summary should end in either a full stop, exclamation mark, or question mark.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 /**
- * Foo function is great
- */
-function foo () {}
-')]);
+* Foo function is great
+*/
+function foo()
+{
+}
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}
@@ -72,7 +82,7 @@ function foo () {}
      */
     private function isCorrectlyFormatted(string $content) : bool
     {
-        if (\false !== \stripos($content, '{@inheritdoc}')) {
+        if (\strpos(\strtolower($content), \strtolower('{@inheritdoc}')) !== \false) {
             return \true;
         }
         return $content !== \rtrim($content, '.:。!?¡¿！？');

@@ -294,7 +294,7 @@ class Runner
                 $this->ruleset->showSniffDeprecations();
             }
         } catch (RuntimeException $e) {
-            $error = 'ERROR: ' . $e->getMessage() . \PHP_EOL . \PHP_EOL;
+            $error = \rtrim($e->getMessage(), "\r\n") . \PHP_EOL . \PHP_EOL;
             $error .= $this->config->printShortUsage(\true);
             throw new DeepExitException($error, 3);
         }
@@ -586,7 +586,7 @@ class Runner
                     // Sniff code could not be determined. This may be an abstract sniff class.
                 }
                 if ($sniffCode === '') {
-                    $sniffCode = \substr(\strrchr(\str_replace('\\', '/', $sniffStack['file']), '/'), 1);
+                    $sniffCode = (string) \substr(\strrchr(\str_replace('\\', '/', $sniffStack['file']), '/'), 1);
                 }
                 $error .= \sprintf(\PHP_EOL . 'The error originated in %s on line %s.', $sniffCode, $sniffStack['line']);
             }
@@ -640,7 +640,7 @@ class Runner
      * The reporting information returned by each child process is merged
      * into the main reporter class.
      *
-     * @param array $childProcs An array of child processes to wait for.
+     * @param array<int, string> $childProcs An array of child processes to wait for.
      *
      * @return bool
      */
@@ -651,7 +651,8 @@ class Runner
         $success = \true;
         while (\count($childProcs) > 0) {
             $pid = \pcntl_waitpid(0, $status);
-            if ($pid <= 0) {
+            if ($pid <= 0 || isset($childProcs[$pid]) === \false) {
+                // No child or a child with an unmanaged PID was returned.
                 continue;
             }
             $childProcessStatus = \pcntl_wexitstatus($status);
@@ -711,9 +712,13 @@ class Runner
         if (\PHP_CODESNIFFER_VERBOSITY > 0 || $this->config->showProgress === \false) {
             return;
         }
+        $showColors = $this->config->colors;
+        $colorOpen = '';
+        $progressDot = '.';
+        $colorClose = '';
         // Show progress information.
         if ($file->ignored === \true) {
-            echo 'S';
+            $progressDot = 'S';
         } else {
             $errors = $file->getErrorCount();
             $warnings = $file->getWarningCount();
@@ -724,24 +729,18 @@ class Runner
                 // Files with unfixable errors or warnings are E (red).
                 // Files with no errors or warnings are . (black).
                 if ($fixable > 0) {
-                    if ($this->config->colors === \true) {
-                        echo "\x1b[31m";
-                    }
-                    echo 'E';
-                    if ($this->config->colors === \true) {
-                        echo "\x1b[0m";
+                    $progressDot = 'E';
+                    if ($showColors === \true) {
+                        $colorOpen = "\x1b[31m";
+                        $colorClose = "\x1b[0m";
                     }
                 } else {
                     if ($fixed > 0) {
-                        if ($this->config->colors === \true) {
-                            echo "\x1b[32m";
+                        $progressDot = 'F';
+                        if ($showColors === \true) {
+                            $colorOpen = "\x1b[32m";
+                            $colorClose = "\x1b[0m";
                         }
-                        echo 'F';
-                        if ($this->config->colors === \true) {
-                            echo "\x1b[0m";
-                        }
-                    } else {
-                        echo '.';
                     }
                 }
                 //end if
@@ -752,32 +751,26 @@ class Runner
                 // Files with fixable warnings are W (green).
                 // Files with no errors or warnings are . (black).
                 if ($errors > 0) {
-                    if ($this->config->colors === \true) {
+                    $progressDot = 'E';
+                    if ($showColors === \true) {
                         if ($fixable > 0) {
-                            echo "\x1b[32m";
+                            $colorOpen = "\x1b[32m";
                         } else {
-                            echo "\x1b[31m";
+                            $colorOpen = "\x1b[31m";
                         }
-                    }
-                    echo 'E';
-                    if ($this->config->colors === \true) {
-                        echo "\x1b[0m";
+                        $colorClose = "\x1b[0m";
                     }
                 } else {
                     if ($warnings > 0) {
-                        if ($this->config->colors === \true) {
+                        $progressDot = 'W';
+                        if ($showColors === \true) {
                             if ($fixable > 0) {
-                                echo "\x1b[32m";
+                                $colorOpen = "\x1b[32m";
                             } else {
-                                echo "\x1b[33m";
+                                $colorOpen = "\x1b[33m";
                             }
+                            $colorClose = "\x1b[0m";
                         }
-                        echo 'W';
-                        if ($this->config->colors === \true) {
-                            echo "\x1b[0m";
-                        }
-                    } else {
-                        echo '.';
                     }
                 }
                 //end if
@@ -785,6 +778,7 @@ class Runner
             //end if
         }
         //end if
+        echo $colorOpen . $progressDot . $colorClose;
         $numPerLine = 60;
         if ($numProcessed !== $numFiles && $numProcessed % $numPerLine !== 0) {
             return;

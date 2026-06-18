@@ -83,7 +83,7 @@ class Config
      *
      * @var string
      */
-    const VERSION = '3.11.2';
+    const VERSION = '3.13.4';
     /**
      * Package stability; either stable, beta or alpha.
      *
@@ -125,6 +125,16 @@ class Config
      * @var string[]
      */
     private $cliArgs = [];
+    /**
+     * A list of valid generators.
+     *
+     * {@internal Once support for PHP < 5.6 is dropped, this property should be refactored into a
+     * class constant.}
+     *
+     * @var array<string, string> Keys are the lowercase version of the generator name, while values
+     *                            are the associated PHP generator class.
+     */
+    private $validGenerators = ['text' => 'Text', 'html' => 'HTML', 'markdown' => 'Markdown'];
     /**
      * Command line values that the user has supplied directly.
      *
@@ -387,7 +397,7 @@ class Config
                     continue;
                 }
                 if ($arg[1] === '-') {
-                    $this->processLongArgument(\substr($arg, 2), $i);
+                    $this->processLongArgument((string) \substr($arg, 2), $i);
                 } else {
                     $switches = \str_split($arg);
                     foreach ($switches as $switch) {
@@ -742,30 +752,14 @@ class Config
                     if (isset(self::$overriddenDefaults['sniffs']) === \true) {
                         break;
                     }
-                    $sniffs = \explode(',', \substr($arg, 7));
-                    foreach ($sniffs as $sniff) {
-                        if (\substr_count($sniff, '.') !== 2) {
-                            $error = 'ERROR: The specified sniff code "' . $sniff . '" is invalid' . \PHP_EOL . \PHP_EOL;
-                            $error .= $this->printShortUsage(\true);
-                            throw new DeepExitException($error, 3);
-                        }
-                    }
-                    $this->sniffs = $sniffs;
+                    $this->sniffs = $this->parseSniffCodes((string) \substr($arg, 7), 'sniffs');
                     self::$overriddenDefaults['sniffs'] = \true;
                 } else {
                     if (\substr($arg, 0, 8) === 'exclude=') {
                         if (isset(self::$overriddenDefaults['exclude']) === \true) {
                             break;
                         }
-                        $sniffs = \explode(',', \substr($arg, 8));
-                        foreach ($sniffs as $sniff) {
-                            if (\substr_count($sniff, '.') !== 2) {
-                                $error = 'ERROR: The specified sniff code "' . $sniff . '" is invalid' . \PHP_EOL . \PHP_EOL;
-                                $error .= $this->printShortUsage(\true);
-                                throw new DeepExitException($error, 3);
-                            }
-                        }
-                        $this->exclude = $sniffs;
+                        $this->exclude = $this->parseSniffCodes((string) \substr($arg, 8), 'exclude');
                         self::$overriddenDefaults['exclude'] = \true;
                     } else {
                         if (\defined('PHP_CODESNIFFER_IN_TESTS') === \false && \substr($arg, 0, 6) === 'cache=') {
@@ -775,10 +769,10 @@ class Config
                             // Turn caching on.
                             $this->cache = \true;
                             self::$overriddenDefaults['cache'] = \true;
-                            $this->cacheFile = Common::realpath(\substr($arg, 6));
+                            $this->cacheFile = Common::realpath((string) \substr($arg, 6));
                             // It may not exist and return false instead.
                             if ($this->cacheFile === \false) {
-                                $this->cacheFile = \substr($arg, 6);
+                                $this->cacheFile = (string) \substr($arg, 6);
                                 $dir = \dirname($this->cacheFile);
                                 if (\is_dir($dir) === \false) {
                                     $error = 'ERROR: The specified cache file path "' . $this->cacheFile . '" points to a non-existent directory' . \PHP_EOL . \PHP_EOL;
@@ -810,7 +804,7 @@ class Config
                             }
                         } else {
                             if (\substr($arg, 0, 10) === 'bootstrap=') {
-                                $files = \explode(',', \substr($arg, 10));
+                                $files = \explode(',', (string) \substr($arg, 10));
                                 $bootstrap = [];
                                 foreach ($files as $file) {
                                     $path = Common::realpath($file);
@@ -825,7 +819,7 @@ class Config
                                 self::$overriddenDefaults['bootstrap'] = \true;
                             } else {
                                 if (\substr($arg, 0, 10) === 'file-list=') {
-                                    $fileList = \substr($arg, 10);
+                                    $fileList = (string) \substr($arg, 10);
                                     $path = Common::realpath($fileList);
                                     if ($path === \false) {
                                         $error = 'ERROR: The specified file list "' . $fileList . '" does not exist' . \PHP_EOL . \PHP_EOL;
@@ -846,21 +840,21 @@ class Config
                                         if (isset(self::$overriddenDefaults['stdinPath']) === \true) {
                                             break;
                                         }
-                                        $this->stdinPath = Common::realpath(\substr($arg, 11));
+                                        $this->stdinPath = Common::realpath((string) \substr($arg, 11));
                                         // It may not exist and return false instead, so use whatever they gave us.
                                         if ($this->stdinPath === \false) {
-                                            $this->stdinPath = \trim(\substr($arg, 11));
+                                            $this->stdinPath = \trim((string) \substr($arg, 11));
                                         }
                                         self::$overriddenDefaults['stdinPath'] = \true;
                                     } else {
-                                        if (\PHP_CODESNIFFER_CBF === \false && \substr($arg, 0, 12) === 'report-file=') {
-                                            if (isset(self::$overriddenDefaults['reportFile']) === \true) {
+                                        if (\substr($arg, 0, 12) === 'report-file=') {
+                                            if (\PHP_CODESNIFFER_CBF === \true || isset(self::$overriddenDefaults['reportFile']) === \true) {
                                                 break;
                                             }
-                                            $this->reportFile = Common::realpath(\substr($arg, 12));
+                                            $this->reportFile = Common::realpath((string) \substr($arg, 12));
                                             // It may not exist and return false instead.
                                             if ($this->reportFile === \false) {
-                                                $this->reportFile = \substr($arg, 12);
+                                                $this->reportFile = (string) \substr($arg, 12);
                                                 $dir = Common::realpath(\dirname($this->reportFile));
                                                 if (\is_dir($dir) === \false) {
                                                     $error = 'ERROR: The specified report file path "' . $this->reportFile . '" points to a non-existent directory' . \PHP_EOL . \PHP_EOL;
@@ -881,7 +875,7 @@ class Config
                                                 if (isset(self::$overriddenDefaults['reportWidth']) === \true) {
                                                     break;
                                                 }
-                                                $this->reportWidth = \substr($arg, 13);
+                                                $this->reportWidth = (string) \substr($arg, 13);
                                                 self::$overriddenDefaults['reportWidth'] = \true;
                                             } else {
                                                 if (\substr($arg, 0, 9) === 'basepath=') {
@@ -889,14 +883,14 @@ class Config
                                                         break;
                                                     }
                                                     self::$overriddenDefaults['basepath'] = \true;
-                                                    if (\substr($arg, 9) === '') {
+                                                    if ((string) \substr($arg, 9) === '') {
                                                         $this->basepath = null;
                                                         break;
                                                     }
-                                                    $this->basepath = Common::realpath(\substr($arg, 9));
+                                                    $this->basepath = Common::realpath((string) \substr($arg, 9));
                                                     // It may not exist and return false instead.
                                                     if ($this->basepath === \false) {
-                                                        $this->basepath = \substr($arg, 9);
+                                                        $this->basepath = (string) \substr($arg, 9);
                                                     }
                                                     if (\is_dir($this->basepath) === \false) {
                                                         $error = 'ERROR: The specified basepath "' . $this->basepath . '" points to a non-existent directory' . \PHP_EOL . \PHP_EOL;
@@ -910,11 +904,11 @@ class Config
                                                             // This is a report with file output.
                                                             $split = \strpos($arg, '=');
                                                             if ($split === \false) {
-                                                                $report = \substr($arg, 7);
+                                                                $report = (string) \substr($arg, 7);
                                                                 $output = null;
                                                             } else {
-                                                                $report = \substr($arg, 7, $split - 7);
-                                                                $output = \substr($arg, $split + 1);
+                                                                $report = (string) \substr($arg, 7, $split - 7);
+                                                                $output = (string) \substr($arg, $split + 1);
                                                                 if ($output === \false) {
                                                                     $output = null;
                                                                 } else {
@@ -940,7 +934,7 @@ class Config
                                                             if (isset(self::$overriddenDefaults['reports']) === \true) {
                                                                 break;
                                                             }
-                                                            $reportNames = \explode(',', \substr($arg, 7));
+                                                            $reportNames = \explode(',', (string) \substr($arg, 7));
                                                             foreach ($reportNames as $report) {
                                                                 $reports[$report] = null;
                                                             }
@@ -958,11 +952,11 @@ class Config
                                                             if (isset(self::$overriddenDefaults['filter']) === \true) {
                                                                 break;
                                                             }
-                                                            $this->filter = \substr($arg, 7);
+                                                            $this->filter = (string) \substr($arg, 7);
                                                             self::$overriddenDefaults['filter'] = \true;
                                                         } else {
                                                             if (\substr($arg, 0, 9) === 'standard=') {
-                                                                $standards = \trim(\substr($arg, 9));
+                                                                $standards = \trim((string) \substr($arg, 9));
                                                                 if ($standards !== '') {
                                                                     $this->standards = \explode(',', $standards);
                                                                 }
@@ -972,20 +966,23 @@ class Config
                                                                     if (isset(self::$overriddenDefaults['extensions']) === \true) {
                                                                         break;
                                                                     }
-                                                                    $extensions = \explode(',', \substr($arg, 11));
+                                                                    $extensionsString = (string) \substr($arg, 11);
                                                                     $newExtensions = [];
-                                                                    foreach ($extensions as $ext) {
-                                                                        $slash = \strpos($ext, '/');
-                                                                        if ($slash !== \false) {
-                                                                            // They specified the tokenizer too.
-                                                                            list($ext, $tokenizer) = \explode('/', $ext);
-                                                                            $newExtensions[$ext] = \strtoupper($tokenizer);
-                                                                            continue;
-                                                                        }
-                                                                        if (isset($this->extensions[$ext]) === \true) {
-                                                                            $newExtensions[$ext] = $this->extensions[$ext];
-                                                                        } else {
-                                                                            $newExtensions[$ext] = 'PHP';
+                                                                    if (empty($extensionsString) === \false) {
+                                                                        $extensions = \explode(',', $extensionsString);
+                                                                        foreach ($extensions as $ext) {
+                                                                            $slash = \strpos($ext, '/');
+                                                                            if ($slash !== \false) {
+                                                                                // They specified the tokenizer too.
+                                                                                list($ext, $tokenizer) = \explode('/', $ext);
+                                                                                $newExtensions[$ext] = \strtoupper($tokenizer);
+                                                                                continue;
+                                                                            }
+                                                                            if (isset($this->extensions[$ext]) === \true) {
+                                                                                $newExtensions[$ext] = $this->extensions[$ext];
+                                                                            } else {
+                                                                                $newExtensions[$ext] = 'PHP';
+                                                                            }
                                                                         }
                                                                     }
                                                                     $this->extensions = $newExtensions;
@@ -995,7 +992,7 @@ class Config
                                                                         if (isset(self::$overriddenDefaults['suffix']) === \true) {
                                                                             break;
                                                                         }
-                                                                        $this->suffix = \substr($arg, 7);
+                                                                        $this->suffix = (string) \substr($arg, 7);
                                                                         self::$overriddenDefaults['suffix'] = \true;
                                                                     } else {
                                                                         if (\substr($arg, 0, 9) === 'parallel=') {
@@ -1035,7 +1032,7 @@ class Config
                                                                                             }
                                                                                             // Split the ignore string on commas, unless the comma is escaped
                                                                                             // using 1 or 3 slashes (\, or \\\,).
-                                                                                            $patterns = \preg_split('/(?<=(?<!\\\\)\\\\\\\\),|(?<!\\\\),/', \substr($arg, 7));
+                                                                                            $patterns = \preg_split('/(?<=(?<!\\\\)\\\\\\\\),|(?<!\\\\),/', (string) \substr($arg, 7));
                                                                                             $ignored = [];
                                                                                             foreach ($patterns as $pattern) {
                                                                                                 $pattern = \trim($pattern);
@@ -1051,14 +1048,23 @@ class Config
                                                                                                 if (isset(self::$overriddenDefaults['generator']) === \true) {
                                                                                                     break;
                                                                                                 }
-                                                                                                $this->generator = \substr($arg, 10);
+                                                                                                $generatorName = (string) \substr($arg, 10);
+                                                                                                $lowerCaseGeneratorName = \strtolower($generatorName);
+                                                                                                if (isset($this->validGenerators[$lowerCaseGeneratorName]) === \false) {
+                                                                                                    $validOptions = \implode(', ', $this->validGenerators);
+                                                                                                    $validOptions = \substr_replace($validOptions, ' and', \strrpos($validOptions, ','), 1);
+                                                                                                    $error = \sprintf('ERROR: "%s" is not a valid generator. The following generators are supported: %s.' . \PHP_EOL . \PHP_EOL, $generatorName, $validOptions);
+                                                                                                    $error .= $this->printShortUsage(\true);
+                                                                                                    throw new DeepExitException($error, 3);
+                                                                                                }
+                                                                                                $this->generator = $this->validGenerators[$lowerCaseGeneratorName];
                                                                                                 self::$overriddenDefaults['generator'] = \true;
                                                                                             } else {
                                                                                                 if (\substr($arg, 0, 9) === 'encoding=') {
                                                                                                     if (isset(self::$overriddenDefaults['encoding']) === \true) {
                                                                                                         break;
                                                                                                     }
-                                                                                                    $this->encoding = \strtolower(\substr($arg, 9));
+                                                                                                    $this->encoding = \strtolower((string) \substr($arg, 9));
                                                                                                     self::$overriddenDefaults['encoding'] = \true;
                                                                                                 } else {
                                                                                                     if (\substr($arg, 0, 10) === 'tab-width=') {
@@ -1075,8 +1081,8 @@ class Config
                                                                                                                 if ($eqPos === \false) {
                                                                                                                     $unknown[$arg] = $arg;
                                                                                                                 } else {
-                                                                                                                    $value = \substr($arg, $eqPos + 1);
-                                                                                                                    $arg = \substr($arg, 0, $eqPos);
+                                                                                                                    $value = (string) \substr($arg, $eqPos + 1);
+                                                                                                                    $arg = (string) \substr($arg, 0, $eqPos);
                                                                                                                     $unknown[$arg] = $value;
                                                                                                                 }
                                                                                                                 $this->unknown = $unknown;
@@ -1114,6 +1120,78 @@ class Config
         //end switch
     }
     //end processLongArgument()
+    /**
+     * Parse supplied string into a list of validated sniff codes.
+     *
+     * @param string $input    Comma-separated string of sniff codes.
+     * @param string $argument The name of the argument which is being processed.
+     *
+     * @return array<string>
+     * @throws \PHP_CodeSniffer\Exceptions\DeepExitException When any of the provided codes are not valid as sniff codes.
+     */
+    private function parseSniffCodes($input, $argument)
+    {
+        $errors = [];
+        $sniffs = [];
+        $possibleSniffs = \array_filter(\explode(',', $input));
+        if ($possibleSniffs === []) {
+            $errors[] = 'No codes specified / empty argument';
+        }
+        foreach ($possibleSniffs as $sniff) {
+            $sniff = \trim($sniff);
+            $partCount = \substr_count($sniff, '.');
+            if ($partCount === 2) {
+                // Correct number of parts.
+                $sniffs[] = $sniff;
+                continue;
+            }
+            if ($partCount === 0) {
+                $errors[] = 'Standard codes are not supported: ' . $sniff;
+            } else {
+                if ($partCount === 1) {
+                    $errors[] = 'Category codes are not supported: ' . $sniff;
+                } else {
+                    if ($partCount === 3) {
+                        $errors[] = 'Message codes are not supported: ' . $sniff;
+                    } else {
+                        $errors[] = 'Too many parts: ' . $sniff;
+                    }
+                }
+            }
+            if ($partCount > 2) {
+                $parts = \explode('.', $sniff, 4);
+                $sniffs[] = $parts[0] . '.' . $parts[1] . '.' . $parts[2];
+            }
+        }
+        //end foreach
+        $sniffs = \array_reduce($sniffs, static function ($carry, $item) {
+            $lower = \strtolower($item);
+            foreach ($carry as $found) {
+                if ($lower === \strtolower($found)) {
+                    // This sniff is already in our list.
+                    return $carry;
+                }
+            }
+            $carry[] = $item;
+            return $carry;
+        }, []);
+        if ($errors !== []) {
+            $error = 'ERROR: The --' . $argument . ' option only supports sniff codes.' . \PHP_EOL;
+            $error .= 'Sniff codes are in the form "Standard.Category.Sniff".' . \PHP_EOL;
+            $error .= \PHP_EOL;
+            $error .= 'The following problems were detected:' . \PHP_EOL;
+            $error .= '* ' . \implode(\PHP_EOL . '* ', $errors) . \PHP_EOL;
+            if ($sniffs !== []) {
+                $error .= \PHP_EOL;
+                $error .= 'Perhaps try --' . $argument . '="' . \implode(',', $sniffs) . '" instead.' . \PHP_EOL;
+            }
+            $error .= \PHP_EOL;
+            $error .= $this->printShortUsage(\true);
+            throw new DeepExitException(\ltrim($error), 3);
+        }
+        return $sniffs;
+    }
+    //end parseSniffCodes()
     /**
      * Processes an unknown command line argument.
      *
@@ -1321,7 +1399,7 @@ class Config
         }
         if ($temp === \false) {
             $path = '';
-            if (\is_callable('ECSPrefix202412\\Phar::running') === \true) {
+            if (\is_callable('ECSPrefix202510\\Phar::running') === \true) {
                 $path = Phar::running(\false);
             }
             if ($path !== '') {
@@ -1378,16 +1456,13 @@ class Config
             return self::$configData;
         }
         $path = '';
-        if (\is_callable('ECSPrefix202412\\Phar::running') === \true) {
+        if (\is_callable('ECSPrefix202510\\Phar::running') === \true) {
             $path = Phar::running(\false);
         }
         if ($path !== '') {
             $configFile = \dirname($path) . \DIRECTORY_SEPARATOR . 'CodeSniffer.conf';
         } else {
             $configFile = \dirname(__DIR__) . \DIRECTORY_SEPARATOR . 'CodeSniffer.conf';
-            if (\is_file($configFile) === \false && \strpos('@data_dir@', '@data_dir') === \false) {
-                $configFile = '@data_dir@/PHP_CodeSniffer/CodeSniffer.conf';
-            }
         }
         if (\is_file($configFile) === \false) {
             self::$configData = [];

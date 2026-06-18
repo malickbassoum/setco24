@@ -40,6 +40,20 @@ class Authentication extends Entity implements Parsable
     }
 
     /**
+     * Gets the externalAuthenticationMethods property value. Represents the external authentication methods registered to a user for authentication using an external identity provider.
+     * @return array<ExternalAuthenticationMethod>|null
+    */
+    public function getExternalAuthenticationMethods(): ?array {
+        $val = $this->getBackingStore()->get('externalAuthenticationMethods');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, ExternalAuthenticationMethod::class);
+            /** @var array<ExternalAuthenticationMethod>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'externalAuthenticationMethods'");
+    }
+
+    /**
      * Gets the fido2Methods property value. Represents the FIDO2 security keys registered to a user for authentication.
      * @return array<Fido2AuthenticationMethod>|null
     */
@@ -61,12 +75,14 @@ class Authentication extends Entity implements Parsable
         $o = $this;
         return array_merge(parent::getFieldDeserializers(), [
             'emailMethods' => fn(ParseNode $n) => $o->setEmailMethods($n->getCollectionOfObjectValues([EmailAuthenticationMethod::class, 'createFromDiscriminatorValue'])),
+            'externalAuthenticationMethods' => fn(ParseNode $n) => $o->setExternalAuthenticationMethods($n->getCollectionOfObjectValues([ExternalAuthenticationMethod::class, 'createFromDiscriminatorValue'])),
             'fido2Methods' => fn(ParseNode $n) => $o->setFido2Methods($n->getCollectionOfObjectValues([Fido2AuthenticationMethod::class, 'createFromDiscriminatorValue'])),
             'methods' => fn(ParseNode $n) => $o->setMethods($n->getCollectionOfObjectValues([AuthenticationMethod::class, 'createFromDiscriminatorValue'])),
             'microsoftAuthenticatorMethods' => fn(ParseNode $n) => $o->setMicrosoftAuthenticatorMethods($n->getCollectionOfObjectValues([MicrosoftAuthenticatorAuthenticationMethod::class, 'createFromDiscriminatorValue'])),
             'operations' => fn(ParseNode $n) => $o->setOperations($n->getCollectionOfObjectValues([LongRunningOperation::class, 'createFromDiscriminatorValue'])),
             'passwordMethods' => fn(ParseNode $n) => $o->setPasswordMethods($n->getCollectionOfObjectValues([PasswordAuthenticationMethod::class, 'createFromDiscriminatorValue'])),
             'phoneMethods' => fn(ParseNode $n) => $o->setPhoneMethods($n->getCollectionOfObjectValues([PhoneAuthenticationMethod::class, 'createFromDiscriminatorValue'])),
+            'platformCredentialMethods' => fn(ParseNode $n) => $o->setPlatformCredentialMethods($n->getCollectionOfObjectValues([PlatformCredentialAuthenticationMethod::class, 'createFromDiscriminatorValue'])),
             'softwareOathMethods' => fn(ParseNode $n) => $o->setSoftwareOathMethods($n->getCollectionOfObjectValues([SoftwareOathAuthenticationMethod::class, 'createFromDiscriminatorValue'])),
             'temporaryAccessPassMethods' => fn(ParseNode $n) => $o->setTemporaryAccessPassMethods($n->getCollectionOfObjectValues([TemporaryAccessPassAuthenticationMethod::class, 'createFromDiscriminatorValue'])),
             'windowsHelloForBusinessMethods' => fn(ParseNode $n) => $o->setWindowsHelloForBusinessMethods($n->getCollectionOfObjectValues([WindowsHelloForBusinessAuthenticationMethod::class, 'createFromDiscriminatorValue'])),
@@ -144,6 +160,20 @@ class Authentication extends Entity implements Parsable
     }
 
     /**
+     * Gets the platformCredentialMethods property value. Represents a platform credential instance registered to a user on Mac OS.
+     * @return array<PlatformCredentialAuthenticationMethod>|null
+    */
+    public function getPlatformCredentialMethods(): ?array {
+        $val = $this->getBackingStore()->get('platformCredentialMethods');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, PlatformCredentialAuthenticationMethod::class);
+            /** @var array<PlatformCredentialAuthenticationMethod>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'platformCredentialMethods'");
+    }
+
+    /**
      * Gets the softwareOathMethods property value. The software OATH time-based one-time password (TOTP) applications registered to a user for authentication.
      * @return array<SoftwareOathAuthenticationMethod>|null
     */
@@ -192,12 +222,14 @@ class Authentication extends Entity implements Parsable
     public function serialize(SerializationWriter $writer): void {
         parent::serialize($writer);
         $writer->writeCollectionOfObjectValues('emailMethods', $this->getEmailMethods());
+        $writer->writeCollectionOfObjectValues('externalAuthenticationMethods', $this->getExternalAuthenticationMethods());
         $writer->writeCollectionOfObjectValues('fido2Methods', $this->getFido2Methods());
         $writer->writeCollectionOfObjectValues('methods', $this->getMethods());
         $writer->writeCollectionOfObjectValues('microsoftAuthenticatorMethods', $this->getMicrosoftAuthenticatorMethods());
         $writer->writeCollectionOfObjectValues('operations', $this->getOperations());
         $writer->writeCollectionOfObjectValues('passwordMethods', $this->getPasswordMethods());
         $writer->writeCollectionOfObjectValues('phoneMethods', $this->getPhoneMethods());
+        $writer->writeCollectionOfObjectValues('platformCredentialMethods', $this->getPlatformCredentialMethods());
         $writer->writeCollectionOfObjectValues('softwareOathMethods', $this->getSoftwareOathMethods());
         $writer->writeCollectionOfObjectValues('temporaryAccessPassMethods', $this->getTemporaryAccessPassMethods());
         $writer->writeCollectionOfObjectValues('windowsHelloForBusinessMethods', $this->getWindowsHelloForBusinessMethods());
@@ -209,6 +241,14 @@ class Authentication extends Entity implements Parsable
     */
     public function setEmailMethods(?array $value): void {
         $this->getBackingStore()->set('emailMethods', $value);
+    }
+
+    /**
+     * Sets the externalAuthenticationMethods property value. Represents the external authentication methods registered to a user for authentication using an external identity provider.
+     * @param array<ExternalAuthenticationMethod>|null $value Value to set for the externalAuthenticationMethods property.
+    */
+    public function setExternalAuthenticationMethods(?array $value): void {
+        $this->getBackingStore()->set('externalAuthenticationMethods', $value);
     }
 
     /**
@@ -257,6 +297,14 @@ class Authentication extends Entity implements Parsable
     */
     public function setPhoneMethods(?array $value): void {
         $this->getBackingStore()->set('phoneMethods', $value);
+    }
+
+    /**
+     * Sets the platformCredentialMethods property value. Represents a platform credential instance registered to a user on Mac OS.
+     * @param array<PlatformCredentialAuthenticationMethod>|null $value Value to set for the platformCredentialMethods property.
+    */
+    public function setPlatformCredentialMethods(?array $value): void {
+        $this->getBackingStore()->set('platformCredentialMethods', $value);
     }
 
     /**

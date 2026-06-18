@@ -22,6 +22,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Graham Campbell <hello@gjcampbell.co.uk>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PhpdocNoEmptyReturnFixer extends AbstractFixer
 {
@@ -31,22 +33,38 @@ final class PhpdocNoEmptyReturnFixer extends AbstractFixer
     }
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('`@return void` and `@return null` annotations should be omitted from PHPDoc.', [new CodeSample('<?php
+        return new FixerDefinition('`@return void` and `@return null` annotations must be removed from PHPDoc.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 /**
- * @return null
+* @return null
 */
-function foo() {}
-'), new CodeSample('<?php
+function foo()
+{
+}
+
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 /**
- * @return void
+* @return void
 */
-function foo() {}
-')]);
+function foo()
+{
+}
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}
      *
-     * Must run before NoEmptyPhpdocFixer, PhpdocAlignFixer, PhpdocOrderFixer, PhpdocSeparationFixer, PhpdocTrimFixer.
+     * Must run before NoEmptyPhpdocFixer, PhpdocAlignFixer, PhpdocSeparationFixer, PhpdocTrimFixer.
      * Must run after AlignMultilineCommentFixer, CommentToPhpdocFixer, PhpdocIndentFixer, PhpdocScalarFixer, PhpdocToCommentFixer, PhpdocTypesFixer, VoidReturnFixer.
      */
     public function getPriority() : int

@@ -24,6 +24,7 @@ use PhpCsFixer\ConfigurationException\InvalidConfigurationException;
 use PhpCsFixer\Console\Output\Progress\ProgressOutputType;
 use PhpCsFixer\Console\Report\FixReport\ReporterFactory;
 use PhpCsFixer\Console\Report\FixReport\ReporterInterface;
+use PhpCsFixer\CustomRulesetsAwareConfigInterface;
 use PhpCsFixer\Differ\DifferInterface;
 use PhpCsFixer\Differ\NullDiffer;
 use PhpCsFixer\Differ\UnifiedDiffer;
@@ -31,43 +32,75 @@ use PhpCsFixer\Finder;
 use PhpCsFixer\Fixer\DeprecatedFixerInterface;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\FixerFactory;
+use PhpCsFixer\Future;
 use PhpCsFixer\Linter\Linter;
 use PhpCsFixer\Linter\LinterInterface;
 use PhpCsFixer\ParallelAwareConfigInterface;
 use PhpCsFixer\RuleSet\RuleSet;
 use PhpCsFixer\RuleSet\RuleSetInterface;
+use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\Runner\Parallel\ParallelConfig;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 use PhpCsFixer\StdinFileInfo;
 use PhpCsFixer\ToolInfoInterface;
+use PhpCsFixer\UnsupportedPhpVersionAllowedConfigInterface;
 use PhpCsFixer\Utils;
 use PhpCsFixer\WhitespacesFixerConfig;
 use PhpCsFixer\WordMatcher;
-use ECSPrefix202412\Symfony\Component\Filesystem\Filesystem;
-use ECSPrefix202412\Symfony\Component\Finder\Finder as SymfonyFinder;
+use ECSPrefix202510\Symfony\Component\Filesystem\Filesystem;
+use ECSPrefix202510\Symfony\Component\Finder\Finder as SymfonyFinder;
 /**
  * The resolver that resolves configuration to use by command line options and config.
+ *
+ * @internal
+ *
+ * @phpstan-type _Options array{
+ *      allow-risky: null|string,
+ *      cache-file: null|string,
+ *      config: null|string,
+ *      diff: null|string,
+ *      dry-run: null|bool,
+ *      format: null|string,
+ *      path: list<string>,
+ *      path-mode: value-of<self::PATH_MODE_VALUES>,
+ *      rules: null|string,
+ *      sequential: null|string,
+ *      show-progress: null|string,
+ *      stop-on-violation: null|bool,
+ *      using-cache: null|string,
+ *      allow-unsupported-php-version: null|bool,
+ *      verbosity: null|string,
+ *  }
  *
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Katsuhiro Ogawa <ko.fivestar@gmail.com>
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
- * @internal
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ConfigurationResolver
 {
     public const PATH_MODE_OVERRIDE = 'override';
     public const PATH_MODE_INTERSECTION = 'intersection';
+    public const PATH_MODE_VALUES = [self::PATH_MODE_OVERRIDE, self::PATH_MODE_INTERSECTION];
+    public const BOOL_YES = 'yes';
+    public const BOOL_NO = 'no';
+    public const BOOL_VALUES = [self::BOOL_YES, self::BOOL_NO];
     /**
-     * @var null|bool
+     * @TODO v4: this is no longer needed due to `MARKER-multi-paths-vs-only-cwd-config`
+     * @var string|null
+     */
+    private $deprecatedNestedConfigDir;
+    /**
+     * @var bool|null
      */
     private $allowRisky;
     /**
-     * @var null|ConfigInterface
+     * @var \PhpCsFixer\ConfigInterface|null
      */
     private $config;
     /**
-     * @var null|string
+     * @var string|null
      */
     private $configFile;
     /**
@@ -79,15 +112,15 @@ final class ConfigurationResolver
      */
     private $defaultConfig;
     /**
-     * @var null|ReporterInterface
+     * @var \PhpCsFixer\Console\Report\FixReport\ReporterInterface|null
      */
     private $reporter;
     /**
-     * @var null|bool
+     * @var bool|null
      */
     private $isStdIn;
     /**
-     * @var null|bool
+     * @var bool|null
      */
     private $isDryRun;
     /**
@@ -95,7 +128,7 @@ final class ConfigurationResolver
      */
     private $fixers;
     /**
-     * @var null|bool
+     * @var bool|null
      */
     private $configFinderIsOverridden;
     /**
@@ -103,23 +136,23 @@ final class ConfigurationResolver
      */
     private $toolInfo;
     /**
-     * @var array<string, mixed>
+     * @var _Options
      */
-    private $options = ['allow-risky' => null, 'cache-file' => null, 'config' => null, 'diff' => null, 'dry-run' => null, 'format' => null, 'path' => [], 'path-mode' => self::PATH_MODE_OVERRIDE, 'rules' => null, 'sequential' => null, 'show-progress' => null, 'stop-on-violation' => null, 'using-cache' => null, 'verbosity' => null];
+    private $options = ['allow-risky' => null, 'cache-file' => null, 'config' => null, 'diff' => null, 'dry-run' => null, 'format' => null, 'path' => [], 'path-mode' => self::PATH_MODE_OVERRIDE, 'rules' => null, 'sequential' => null, 'show-progress' => null, 'stop-on-violation' => null, 'using-cache' => null, 'allow-unsupported-php-version' => null, 'verbosity' => null];
     /**
-     * @var null|string
+     * @var string|null
      */
     private $cacheFile;
     /**
-     * @var null|CacheManagerInterface
+     * @var \PhpCsFixer\Cache\CacheManagerInterface|null
      */
     private $cacheManager;
     /**
-     * @var null|DifferInterface
+     * @var \PhpCsFixer\Differ\DifferInterface|null
      */
     private $differ;
     /**
-     * @var null|Directory
+     * @var \PhpCsFixer\Cache\Directory|null
      */
     private $directory;
     /**
@@ -131,7 +164,7 @@ final class ConfigurationResolver
      */
     private $format;
     /**
-     * @var null|Linter
+     * @var \PhpCsFixer\Linter\Linter|null
      */
     private $linter;
     /**
@@ -139,19 +172,23 @@ final class ConfigurationResolver
      */
     private $path;
     /**
-     * @var null|string
+     * @var null|ProgressOutputType::*
      */
     private $progress;
     /**
-     * @var null|RuleSet
+     * @var \PhpCsFixer\RuleSet\RuleSet|null
      */
     private $ruleSet;
     /**
-     * @var null|bool
+     * @var bool|null
      */
     private $usingCache;
     /**
-     * @var null|FixerFactory
+     * @var bool|null
+     */
+    private $isUnsupportedPhpVersionAllowed;
+    /**
+     * @var \PhpCsFixer\FixerFactory|null
      */
     private $fixerFactory;
     /**
@@ -200,9 +237,14 @@ final class ConfigurationResolver
                     continue;
                 }
                 $configFileBasename = \basename($configFile);
+                /** @TODO v4 drop handling (triggering error) for v2 config names */
                 $deprecatedConfigs = ['.php_cs' => '.php-cs-fixer.php', '.php_cs.dist' => '.php-cs-fixer.dist.php'];
                 if (isset($deprecatedConfigs[$configFileBasename])) {
                     throw new InvalidConfigurationException("Configuration file `{$configFileBasename}` is outdated, rename to `{$deprecatedConfigs[$configFileBasename]}`.");
+                }
+                if (null !== $this->deprecatedNestedConfigDir && \strncmp($configFile, $this->deprecatedNestedConfigDir, \strlen($this->deprecatedNestedConfigDir)) === 0) {
+                    // @TODO v4: when removing, remove also TODO with `MARKER-multi-paths-vs-only-cwd-config`
+                    Future::triggerDeprecation(new InvalidConfigurationException("Configuration file `{$configFile}` is picked as file inside passed `path` CLI argument. This will be ignored in the future and only config file in `cwd` will be picked. Please use `config` CLI option instead if you want to keep current behaviour."));
                 }
                 $this->config = self::separatedContextLessInclude($configFile);
                 $this->configFile = $configFile;
@@ -210,6 +252,11 @@ final class ConfigurationResolver
             }
             if (null === $this->config) {
                 $this->config = $this->defaultConfig;
+            }
+            if ($this->config instanceof CustomRulesetsAwareConfigInterface) {
+                foreach ($this->config->getCustomRuleSets() as $ruleSet) {
+                    RuleSets::registerCustomRuleSet($ruleSet);
+                }
             }
         }
         return $this->config;
@@ -258,9 +305,9 @@ final class ConfigurationResolver
             if (\false === $this->getRiskyAllowed()) {
                 $riskyFixers = \array_map(static function (FixerInterface $fixer) : string {
                     return $fixer->getName();
-                }, \array_filter($this->fixers, static function (FixerInterface $fixer) : bool {
+                }, \array_values(\array_filter($this->fixers, static function (FixerInterface $fixer) : bool {
                     return $fixer->isRisky();
-                }));
+                })));
                 if (\count($riskyFixers) > 0) {
                     throw new InvalidConfigurationException(\sprintf('The rules contain risky fixers (%s), but they are not allowed to run. Perhaps you forget to use --allow-risky=yes option?', Utils::naturalLanguageJoin($riskyFixers)));
                 }
@@ -304,12 +351,14 @@ final class ConfigurationResolver
         return $this->path;
     }
     /**
+     * @return ProgressOutputType::*
+     *
      * @throws InvalidConfigurationException
      */
     public function getProgressType() : string
     {
         if (null === $this->progress) {
-            if ('txt' === $this->getFormat()) {
+            if ('txt' === $this->resolveFormat()) {
                 $progressType = $this->options['show-progress'];
                 if (null === $progressType) {
                     $progressType = $this->getConfig()->getHideProgress() ? ProgressOutputType::NONE : ProgressOutputType::BAR;
@@ -328,7 +377,7 @@ final class ConfigurationResolver
         if (null === $this->reporter) {
             $reporterFactory = new ReporterFactory();
             $reporterFactory->registerBuiltInReporters();
-            $format = $this->getFormat();
+            $format = $this->resolveFormat();
             try {
                 $this->reporter = $reporterFactory->getReporter($format);
             } catch (\UnexpectedValueException $e) {
@@ -371,6 +420,18 @@ final class ConfigurationResolver
         $this->usingCache = $this->usingCache && $this->isCachingAllowedForRuntime();
         return $this->usingCache;
     }
+    public function getUnsupportedPhpVersionAllowed() : bool
+    {
+        if (null === $this->isUnsupportedPhpVersionAllowed) {
+            if (null === $this->options['allow-unsupported-php-version']) {
+                $config = $this->getConfig();
+                $this->isUnsupportedPhpVersionAllowed = $config instanceof UnsupportedPhpVersionAllowedConfigInterface ? $config->getUnsupportedPhpVersionAllowed() : \false;
+            } else {
+                $this->isUnsupportedPhpVersionAllowed = $this->resolveOptionBooleanValue('allow-unsupported-php-version');
+            }
+        }
+        return $this->isUnsupportedPhpVersionAllowed;
+    }
     /**
      * @return iterable<\SplFileInfo>
      */
@@ -410,6 +471,8 @@ final class ConfigurationResolver
     /**
      * Compute file candidates for config file.
      *
+     * @TODO v4: don't offer configs from passed `path` CLI argument
+     *
      * @return list<string>
      */
     private function computeConfigFiles() : array
@@ -425,6 +488,7 @@ final class ConfigurationResolver
         if ($this->isStdIn() || 0 === \count($path)) {
             $configDir = $this->cwd;
         } elseif (1 < \count($path)) {
+            // @TODO v4: this is no longer needed due to `MARKER-multi-paths-vs-only-cwd-config`
             throw new InvalidConfigurationException('For multiple paths config parameter is required.');
         } elseif (!\is_file($path[0])) {
             $configDir = $path[0];
@@ -435,6 +499,7 @@ final class ConfigurationResolver
         $candidates = [
             $configDir . \DIRECTORY_SEPARATOR . '.php-cs-fixer.php',
             $configDir . \DIRECTORY_SEPARATOR . '.php-cs-fixer.dist.php',
+            // @TODO v4 drop handling (triggering error) for v2 config names
             $configDir . \DIRECTORY_SEPARATOR . '.php_cs',
             // old v2 config, present here only to throw nice error message later
             $configDir . \DIRECTORY_SEPARATOR . '.php_cs.dist',
@@ -442,10 +507,12 @@ final class ConfigurationResolver
         if ($configDir !== $this->cwd) {
             $candidates[] = $this->cwd . \DIRECTORY_SEPARATOR . '.php-cs-fixer.php';
             $candidates[] = $this->cwd . \DIRECTORY_SEPARATOR . '.php-cs-fixer.dist.php';
+            // @TODO v4 drop handling (triggering error) for v2 config names
             $candidates[] = $this->cwd . \DIRECTORY_SEPARATOR . '.php_cs';
             // old v2 config, present here only to throw nice error message later
             $candidates[] = $this->cwd . \DIRECTORY_SEPARATOR . '.php_cs.dist';
             // old v2 config, present here only to throw nice error message later
+            $this->deprecatedNestedConfigDir = $configDir;
         }
         return $candidates;
     }
@@ -459,10 +526,21 @@ final class ConfigurationResolver
         }
         return $this->fixerFactory;
     }
-    private function getFormat() : string
+    private function resolveFormat() : string
     {
         if (null === $this->format) {
-            $this->format = $this->options['format'] ?? $this->getConfig()->getFormat();
+            $formatCandidate = $this->options['format'] ?? $this->getConfig()->getFormat();
+            $parts = \explode(',', $formatCandidate);
+            if (\count($parts) > 2) {
+                throw new InvalidConfigurationException(\sprintf('The format "%s" is invalid.', $formatCandidate));
+            }
+            $this->format = $parts[0];
+            if ('@auto' === $this->format) {
+                $this->format = $parts[1] ?? 'txt';
+                if (\filter_var(\getenv('GITLAB_CI'), \FILTER_VALIDATE_BOOL)) {
+                    $this->format = 'gitlab';
+                }
+            }
         }
         return $this->format;
     }
@@ -506,11 +584,11 @@ final class ConfigurationResolver
             throw new InvalidConfigurationException('Empty rules value is not allowed.');
         }
         if (\strncmp($rules, '{', \strlen('{')) === 0) {
-            $rules = \json_decode($rules, \true);
-            if (\JSON_ERROR_NONE !== \json_last_error()) {
-                throw new InvalidConfigurationException(\sprintf('Invalid JSON rules input: "%s".', \json_last_error_msg()));
+            try {
+                return \json_decode($rules, \true, 512, 0);
+            } catch (\JsonException $e) {
+                throw new InvalidConfigurationException(\sprintf('Invalid JSON rules input: "%s".', $e->getMessage()));
             }
-            return $rules;
         }
         $rules = [];
         foreach (\explode(',', $this->options['rules']) as $rule) {
@@ -579,7 +657,7 @@ final class ConfigurationResolver
             if (isset($rules[$fixerName]) && $fixer instanceof DeprecatedFixerInterface) {
                 $successors = $fixer->getSuccessorsNames();
                 $messageEnd = [] === $successors ? \sprintf(' and will be removed in version %d.0.', \PhpCsFixer\Console\Application::getMajorVersion() + 1) : \sprintf('. Use %s instead.', \str_replace('`', '"', Utils::naturalLanguageJoinWithBackticks($successors)));
-                Utils::triggerDeprecation(new \RuntimeException("Rule \"{$fixerName}\" is deprecated{$messageEnd}"));
+                Future::triggerDeprecation(new \RuntimeException("Rule \"{$fixerName}\" is deprecated{$messageEnd}"));
             }
         }
     }
@@ -594,14 +672,17 @@ final class ConfigurationResolver
         if ($this->isStdIn()) {
             return new \ArrayIterator([new StdinFileInfo()]);
         }
-        $modes = [self::PATH_MODE_OVERRIDE, self::PATH_MODE_INTERSECTION];
-        if (!\in_array($this->options['path-mode'], $modes, \true)) {
-            throw new InvalidConfigurationException(\sprintf('The path-mode "%s" is not defined, supported are %s.', $this->options['path-mode'], Utils::naturalLanguageJoin($modes)));
+        if (!\in_array($this->options['path-mode'], self::PATH_MODE_VALUES, \true)) {
+            throw new InvalidConfigurationException(\sprintf('The path-mode "%s" is not defined, supported are %s.', $this->options['path-mode'], Utils::naturalLanguageJoin(self::PATH_MODE_VALUES)));
         }
         $isIntersectionPathMode = self::PATH_MODE_INTERSECTION === $this->options['path-mode'];
-        $paths = \array_map(static function (string $path) {
-            return \realpath($path);
-        }, $this->getPath());
+        $paths = \array_map(
+            static function (string $path) : string {
+                return \realpath($path);
+            },
+            // @phpstan-ignore return.type
+            $this->getPath()
+        );
         if (0 === \count($paths)) {
             if ($isIntersectionPathMode) {
                 return new \ArrayIterator([]);
@@ -660,26 +741,26 @@ final class ConfigurationResolver
         }
         $this->options[$name] = $value;
     }
+    /**
+     * @param key-of<_Options> $optionName
+     */
     private function resolveOptionBooleanValue(string $optionName) : bool
     {
         $value = $this->options[$optionName];
-        if (!\is_string($value)) {
-            throw new InvalidConfigurationException(\sprintf('Expected boolean or string value for option "%s".', $optionName));
-        }
-        if ('yes' === $value) {
+        if (self::BOOL_YES === $value) {
             return \true;
         }
-        if ('no' === $value) {
+        if (self::BOOL_NO === $value) {
             return \false;
         }
-        throw new InvalidConfigurationException(\sprintf('Expected "yes" or "no" for option "%s", got "%s".', $optionName, $value));
+        throw new InvalidConfigurationException(\sprintf('Expected "%s" or "%s" for option "%s", got "%s".', self::BOOL_YES, self::BOOL_NO, $optionName, \is_object($value) ? \get_class($value) : (\is_scalar($value) ? $value : \gettype($value))));
     }
     private static function separatedContextLessInclude(string $path) : ConfigInterface
     {
         $config = (include $path);
         // verify that the config has an instance of Config
         if (!$config instanceof ConfigInterface) {
-            throw new InvalidConfigurationException(\sprintf('The config file: "%s" does not return a "PhpCsFixer\\ConfigInterface" instance. Got: "%s".', $path, \is_object($config) ? \get_class($config) : \gettype($config)));
+            throw new InvalidConfigurationException(\sprintf('The config file: "%s" does not return a "%s" instance. Got: "%s".', $path, ConfigInterface::class, \get_debug_type($config)));
         }
         return $config;
     }

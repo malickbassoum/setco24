@@ -33,7 +33,7 @@ class InlineControlStructureSniff implements Sniff
      */
     public function register()
     {
-        return [\T_IF, \T_ELSE, \T_ELSEIF, \T_FOREACH, \T_WHILE, \T_DO, \T_SWITCH, \T_FOR];
+        return [\T_IF, \T_ELSE, \T_ELSEIF, \T_FOREACH, \T_WHILE, \T_DO, \T_FOR];
     }
     //end register()
     /**

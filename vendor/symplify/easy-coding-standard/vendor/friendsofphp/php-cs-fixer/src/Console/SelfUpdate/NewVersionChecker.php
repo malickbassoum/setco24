@@ -12,11 +12,13 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\Console\SelfUpdate;
 
-use ECSPrefix202412\Composer\Semver\Comparator;
-use ECSPrefix202412\Composer\Semver\Semver;
-use ECSPrefix202412\Composer\Semver\VersionParser;
+use ECSPrefix202510\Composer\Semver\Comparator;
+use ECSPrefix202510\Composer\Semver\Semver;
+use ECSPrefix202510\Composer\Semver\VersionParser;
 /**
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NewVersionChecker implements \PhpCsFixer\Console\SelfUpdate\NewVersionCheckerInterface
 {

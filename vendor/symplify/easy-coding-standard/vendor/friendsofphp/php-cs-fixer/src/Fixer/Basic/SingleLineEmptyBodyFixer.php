@@ -16,18 +16,27 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class SingleLineEmptyBodyFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Empty body of class, interface, trait, enum or function must be abbreviated as `{}` and placed on the same line as the previous symbol, separated by a single space.', [new CodeSample('<?php function foo(
-    int $x
-)
+        return new FixerDefinition('Empty body of class, interface, trait, enum or function must be abbreviated as `{}` and placed on the same line as the previous symbol, separated by a single space.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+function foo(int $x)
 {
 }
-')]);
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}
@@ -40,11 +49,7 @@ final class SingleLineEmptyBodyFixer extends AbstractFixer
     }
     public function isCandidate(Tokens $tokens) : bool
     {
-        if (\defined('T_ENUM') && $tokens->isTokenKindFound(\T_ENUM)) {
-            // @TODO: drop condition when PHP 8.1+ is required
-            return \true;
-        }
-        return $tokens->isAnyTokenKindsFound([\T_INTERFACE, \T_CLASS, \T_FUNCTION, \T_TRAIT]);
+        return $tokens->isAnyTokenKindsFound([\T_INTERFACE, \T_CLASS, \T_FUNCTION, \T_TRAIT, FCT::T_ENUM]);
     }
     protected function applyFix(\SplFileInfo $file, Tokens $tokens) : void
     {

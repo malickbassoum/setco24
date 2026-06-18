@@ -18,6 +18,8 @@ namespace PhpCsFixer\Error;
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ErrorsManager
 {
@@ -32,9 +34,9 @@ final class ErrorsManager
      */
     public function getInvalidErrors() : array
     {
-        return \array_filter($this->errors, static function (\PhpCsFixer\Error\Error $error) : bool {
+        return \array_values(\array_filter($this->errors, static function (\PhpCsFixer\Error\Error $error) : bool {
             return \PhpCsFixer\Error\Error::TYPE_INVALID === $error->getType();
-        });
+        }));
     }
     /**
      * Returns errors reported during fixing.
@@ -43,9 +45,9 @@ final class ErrorsManager
      */
     public function getExceptionErrors() : array
     {
-        return \array_filter($this->errors, static function (\PhpCsFixer\Error\Error $error) : bool {
+        return \array_values(\array_filter($this->errors, static function (\PhpCsFixer\Error\Error $error) : bool {
             return \PhpCsFixer\Error\Error::TYPE_EXCEPTION === $error->getType();
-        });
+        }));
     }
     /**
      * Returns errors reported during linting after fixing.
@@ -54,9 +56,9 @@ final class ErrorsManager
      */
     public function getLintErrors() : array
     {
-        return \array_filter($this->errors, static function (\PhpCsFixer\Error\Error $error) : bool {
+        return \array_values(\array_filter($this->errors, static function (\PhpCsFixer\Error\Error $error) : bool {
             return \PhpCsFixer\Error\Error::TYPE_LINT === $error->getType();
-        });
+        }));
     }
     /**
      * Returns errors reported for specified path.

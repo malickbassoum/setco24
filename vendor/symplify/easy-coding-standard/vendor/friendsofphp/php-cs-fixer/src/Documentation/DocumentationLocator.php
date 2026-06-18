@@ -16,7 +16,11 @@ use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Utils;
 /**
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class DocumentationLocator
 {
@@ -56,7 +60,7 @@ final class DocumentationLocator
     }
     public function getRuleSetsDocumentationFilePath(string $name) : string
     {
-        return $this->getRuleSetsDocumentationDirectoryPath() . '/' . \str_replace(':risky', 'Risky', \ucfirst(\substr($name, 1))) . '.rst';
+        return $this->getRuleSetsDocumentationDirectoryPath() . '/' . \str_replace(':risky', 'Risky', \ucfirst((string) \substr($name, 1))) . '.rst';
     }
     public function getUsageFilePath() : string
     {

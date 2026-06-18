@@ -15,14 +15,16 @@ namespace PhpCsFixer\Runner;
 use PhpCsFixer\Cache\CacheManagerInterface;
 use PhpCsFixer\FileReader;
 use PhpCsFixer\Runner\Event\FileProcessed;
-use ECSPrefix202412\Symfony\Component\EventDispatcher\EventDispatcherInterface;
-use ECSPrefix202412\Symfony\Contracts\EventDispatcher\Event;
+use ECSPrefix202510\Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use ECSPrefix202510\Symfony\Contracts\EventDispatcher\Event;
 /**
- * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
- *
  * @internal
  *
  * @extends \FilterIterator<mixed, \SplFileInfo, \Iterator<mixed, \SplFileInfo>>
+ *
+ * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class FileFilterIterator extends \FilterIterator
 {

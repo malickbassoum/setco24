@@ -22,28 +22,33 @@ use PhpCsFixer\Console\Command\SelfUpdateCommand;
 use PhpCsFixer\Console\Command\WorkerCommand;
 use PhpCsFixer\Console\SelfUpdate\GithubClient;
 use PhpCsFixer\Console\SelfUpdate\NewVersionChecker;
+use PhpCsFixer\Future;
 use PhpCsFixer\PharChecker;
 use PhpCsFixer\Runner\Parallel\WorkerException;
 use PhpCsFixer\ToolInfo;
-use PhpCsFixer\Utils;
-use ECSPrefix202412\Symfony\Component\Console\Application as BaseApplication;
-use ECSPrefix202412\Symfony\Component\Console\Command\Command;
-use ECSPrefix202412\Symfony\Component\Console\Command\ListCommand;
-use ECSPrefix202412\Symfony\Component\Console\Input\InputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Output\ConsoleOutputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Application as BaseApplication;
+use ECSPrefix202510\Symfony\Component\Console\Command\Command;
+use ECSPrefix202510\Symfony\Component\Console\Command\CompleteCommand;
+use ECSPrefix202510\Symfony\Component\Console\Command\DumpCompletionCommand;
+use ECSPrefix202510\Symfony\Component\Console\Command\ListCommand;
+use ECSPrefix202510\Symfony\Component\Console\Input\InputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Output\ConsoleOutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Output\OutputInterface;
 /**
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class Application extends BaseApplication
 {
     public const NAME = 'PHP CS Fixer';
-    public const VERSION = '3.65.0';
-    public const VERSION_CODENAME = 'Persian Successor';
+    public const VERSION = '3.89.1';
+    public const VERSION_CODENAME = 'Folding Bike';
     /**
+     * @readonly
      * @var \PhpCsFixer\ToolInfo
      */
     private $toolInfo;
@@ -64,6 +69,15 @@ final class Application extends BaseApplication
         $this->add(new SelfUpdateCommand(new NewVersionChecker(new GithubClient()), $this->toolInfo, new PharChecker()));
         $this->add(new WorkerCommand($this->toolInfo));
     }
+    // polyfill for `add` method, as it is not available in Symfony 8.0
+    public function add(Command $command) : ?Command
+    {
+        if (\method_exists($this, 'addCommand')) {
+            // @phpstan-ignore function.impossibleType
+            return $this->addCommand($command);
+        }
+        return parent::add($command);
+    }
     public static function getMajorVersion() : int
     {
         return (int) \explode('.', self::VERSION)[0];
@@ -75,6 +89,8 @@ final class Application extends BaseApplication
             $warningsDetector = new \PhpCsFixer\Console\WarningsDetector($this->toolInfo);
             $warningsDetector->detectOldVendor();
             $warningsDetector->detectOldMajor();
+            $warningsDetector->detectHigherPhpVersion();
+            $warningsDetector->detectNonMonolithic();
             $warnings = $warningsDetector->getWarnings();
             if (\count($warnings) > 0) {
                 foreach ($warnings as $warning) {
@@ -85,10 +101,10 @@ final class Application extends BaseApplication
         }
         $result = parent::doRun($input, $output);
         if (null !== $stdErr && $output->getVerbosity() >= OutputInterface::VERBOSITY_VERBOSE) {
-            $triggeredDeprecations = Utils::getTriggeredDeprecations();
+            $triggeredDeprecations = Future::getTriggeredDeprecations();
             if (\count($triggeredDeprecations) > 0) {
                 $stdErr->writeln('');
-                $stdErr->writeln($stdErr->isDecorated() ? '<bg=yellow;fg=black;>Detected deprecations in use:</>' : 'Detected deprecations in use:');
+                $stdErr->writeln($stdErr->isDecorated() ? '<bg=yellow;fg=black;>Detected deprecations in use (they will stop working in next major release):</>' : 'Detected deprecations in use (they will stop working in next major release):');
                 foreach ($triggeredDeprecations as $deprecation) {
                     $stdErr->writeln(\sprintf('- %s', $deprecation));
                 }
@@ -138,7 +154,7 @@ final class Application extends BaseApplication
     }
     protected function getDefaultCommands() : array
     {
-        return [new HelpCommand(), new ListCommand()];
+        return [new HelpCommand(), new ListCommand(), new CompleteCommand(), new DumpCompletionCommand()];
     }
     /**
      * @throws \Throwable
@@ -155,7 +171,7 @@ final class Application extends BaseApplication
         // Default render format is not machine-friendly, so we need to override it for `worker` command,
         // in order to be able to easily parse exception data for further displaying on main process' side.
         if ($this->executedCommand instanceof WorkerCommand) {
-            $output->writeln(WorkerCommand::ERROR_PREFIX . \json_encode(['class' => \get_class($e), 'message' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine(), 'code' => $e->getCode(), 'trace' => $e->getTraceAsString()]));
+            $output->writeln(WorkerCommand::ERROR_PREFIX . \json_encode(['class' => \get_class($e), 'message' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine(), 'code' => $e->getCode(), 'trace' => $e->getTraceAsString()], 0));
             return;
         }
         parent::doRenderThrowable($e, $output);

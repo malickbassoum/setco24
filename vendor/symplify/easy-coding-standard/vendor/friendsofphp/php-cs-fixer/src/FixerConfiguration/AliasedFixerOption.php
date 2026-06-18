@@ -15,7 +15,11 @@ namespace PhpCsFixer\FixerConfiguration;
 /**
  * @author ntzm
  *
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class AliasedFixerOption implements \PhpCsFixer\FixerConfiguration\FixerOptionInterface
 {
@@ -48,6 +52,11 @@ final class AliasedFixerOption implements \PhpCsFixer\FixerConfiguration\FixerOp
     {
         return $this->fixerOption->hasDefault();
     }
+    /**
+     * @return mixed
+     *
+     * @throws \LogicException when no default value is defined
+     */
     public function getDefault()
     {
         return $this->fixerOption->getDefault();

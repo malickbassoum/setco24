@@ -20,6 +20,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class StrictComparisonFixer extends AbstractFixer
 {
@@ -46,11 +48,10 @@ final class StrictComparisonFixer extends AbstractFixer
     }
     protected function applyFix(\SplFileInfo $file, Tokens $tokens) : void
     {
-        static $map = [\T_IS_EQUAL => ['id' => \T_IS_IDENTICAL, 'content' => '==='], \T_IS_NOT_EQUAL => ['id' => \T_IS_NOT_IDENTICAL, 'content' => '!==']];
         foreach ($tokens as $index => $token) {
-            $tokenId = $token->getId();
-            if (isset($map[$tokenId])) {
-                $tokens[$index] = new Token([$map[$tokenId]['id'], $map[$tokenId]['content']]);
+            $newToken = [\T_IS_EQUAL => ['id' => \T_IS_IDENTICAL, 'content' => '==='], \T_IS_NOT_EQUAL => ['id' => \T_IS_NOT_IDENTICAL, 'content' => '!==']][$token->getId()] ?? null;
+            if (null !== $newToken) {
+                $tokens[$index] = new Token([$newToken['id'], $newToken['content']]);
             }
         }
     }

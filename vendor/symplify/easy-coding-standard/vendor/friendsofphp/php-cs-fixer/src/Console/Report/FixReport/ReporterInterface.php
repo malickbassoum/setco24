@@ -16,6 +16,8 @@ namespace PhpCsFixer\Console\Report\FixReport;
  * @author Boris Gorbylev <ekho@ekho.name>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 interface ReporterInterface
 {

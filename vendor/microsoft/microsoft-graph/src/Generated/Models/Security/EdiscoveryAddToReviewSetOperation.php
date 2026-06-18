@@ -5,6 +5,7 @@ namespace Microsoft\Graph\Generated\Models\Security;
 use Microsoft\Kiota\Abstractions\Serialization\Parsable;
 use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
 use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 class EdiscoveryAddToReviewSetOperation extends CaseOperation implements Parsable 
 {
@@ -25,15 +26,82 @@ class EdiscoveryAddToReviewSetOperation extends CaseOperation implements Parsabl
     }
 
     /**
+     * Gets the additionalDataOptions property value. The options to add items to the review set. The possible values are: allVersions, linkedFiles, unknownFutureValue, advancedIndexing, listAttachments, htmlTranscripts, messageConversationExpansion, locationsWithoutHits, allItemsInFolder. Use the Prefer: include-unknown-enum-members request header to get the following values from this evolvable enum: advancedIndexing, listAttachments, htmlTranscripts, messageConversationExpansion, locationsWithoutHits, allItemsInFolder.
+     * @return AdditionalDataOptions|null
+    */
+    public function getAdditionalDataOptions(): ?AdditionalDataOptions {
+        $val = $this->getBackingStore()->get('additionalDataOptions');
+        if (is_null($val) || $val instanceof AdditionalDataOptions) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalDataOptions'");
+    }
+
+    /**
+     * Gets the cloudAttachmentVersion property value. Specifies the number of most recent versions of cloud attachments to collect. The possible values are: latest, recent10, recent100, all, unknownFutureValue.
+     * @return CloudAttachmentVersion|null
+    */
+    public function getCloudAttachmentVersion(): ?CloudAttachmentVersion {
+        $val = $this->getBackingStore()->get('cloudAttachmentVersion');
+        if (is_null($val) || $val instanceof CloudAttachmentVersion) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'cloudAttachmentVersion'");
+    }
+
+    /**
+     * Gets the documentVersion property value. Specifies the number of most recent versions of SharePoint documents to collect. The possible values are: latest, recent10, recent100, all, unknownFutureValue.
+     * @return DocumentVersion|null
+    */
+    public function getDocumentVersion(): ?DocumentVersion {
+        $val = $this->getBackingStore()->get('documentVersion');
+        if (is_null($val) || $val instanceof DocumentVersion) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'documentVersion'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
         $o = $this;
         return array_merge(parent::getFieldDeserializers(), [
+            'additionalDataOptions' => fn(ParseNode $n) => $o->setAdditionalDataOptions($n->getEnumValue(AdditionalDataOptions::class)),
+            'cloudAttachmentVersion' => fn(ParseNode $n) => $o->setCloudAttachmentVersion($n->getEnumValue(CloudAttachmentVersion::class)),
+            'documentVersion' => fn(ParseNode $n) => $o->setDocumentVersion($n->getEnumValue(DocumentVersion::class)),
+            'itemsToInclude' => fn(ParseNode $n) => $o->setItemsToInclude($n->getEnumValue(ItemsToInclude::class)),
+            'reportFileMetadata' => fn(ParseNode $n) => $o->setReportFileMetadata($n->getCollectionOfObjectValues([ReportFileMetadata::class, 'createFromDiscriminatorValue'])),
             'reviewSet' => fn(ParseNode $n) => $o->setReviewSet($n->getObjectValue([EdiscoveryReviewSet::class, 'createFromDiscriminatorValue'])),
             'search' => fn(ParseNode $n) => $o->setSearch($n->getObjectValue([EdiscoverySearch::class, 'createFromDiscriminatorValue'])),
         ]);
+    }
+
+    /**
+     * Gets the itemsToInclude property value. The items to include in the review set. The possible values are: searchHits, partiallyIndexed, unknownFutureValue.
+     * @return ItemsToInclude|null
+    */
+    public function getItemsToInclude(): ?ItemsToInclude {
+        $val = $this->getBackingStore()->get('itemsToInclude');
+        if (is_null($val) || $val instanceof ItemsToInclude) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'itemsToInclude'");
+    }
+
+    /**
+     * Gets the reportFileMetadata property value. Contains the properties for report file metadata, including downloadUrl, fileName, and size.
+     * @return array<ReportFileMetadata>|null
+    */
+    public function getReportFileMetadata(): ?array {
+        $val = $this->getBackingStore()->get('reportFileMetadata');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, ReportFileMetadata::class);
+            /** @var array<ReportFileMetadata>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'reportFileMetadata'");
     }
 
     /**
@@ -66,8 +134,53 @@ class EdiscoveryAddToReviewSetOperation extends CaseOperation implements Parsabl
     */
     public function serialize(SerializationWriter $writer): void {
         parent::serialize($writer);
+        $writer->writeEnumValue('additionalDataOptions', $this->getAdditionalDataOptions());
+        $writer->writeEnumValue('cloudAttachmentVersion', $this->getCloudAttachmentVersion());
+        $writer->writeEnumValue('documentVersion', $this->getDocumentVersion());
+        $writer->writeEnumValue('itemsToInclude', $this->getItemsToInclude());
+        $writer->writeCollectionOfObjectValues('reportFileMetadata', $this->getReportFileMetadata());
         $writer->writeObjectValue('reviewSet', $this->getReviewSet());
         $writer->writeObjectValue('search', $this->getSearch());
+    }
+
+    /**
+     * Sets the additionalDataOptions property value. The options to add items to the review set. The possible values are: allVersions, linkedFiles, unknownFutureValue, advancedIndexing, listAttachments, htmlTranscripts, messageConversationExpansion, locationsWithoutHits, allItemsInFolder. Use the Prefer: include-unknown-enum-members request header to get the following values from this evolvable enum: advancedIndexing, listAttachments, htmlTranscripts, messageConversationExpansion, locationsWithoutHits, allItemsInFolder.
+     * @param AdditionalDataOptions|null $value Value to set for the additionalDataOptions property.
+    */
+    public function setAdditionalDataOptions(?AdditionalDataOptions $value): void {
+        $this->getBackingStore()->set('additionalDataOptions', $value);
+    }
+
+    /**
+     * Sets the cloudAttachmentVersion property value. Specifies the number of most recent versions of cloud attachments to collect. The possible values are: latest, recent10, recent100, all, unknownFutureValue.
+     * @param CloudAttachmentVersion|null $value Value to set for the cloudAttachmentVersion property.
+    */
+    public function setCloudAttachmentVersion(?CloudAttachmentVersion $value): void {
+        $this->getBackingStore()->set('cloudAttachmentVersion', $value);
+    }
+
+    /**
+     * Sets the documentVersion property value. Specifies the number of most recent versions of SharePoint documents to collect. The possible values are: latest, recent10, recent100, all, unknownFutureValue.
+     * @param DocumentVersion|null $value Value to set for the documentVersion property.
+    */
+    public function setDocumentVersion(?DocumentVersion $value): void {
+        $this->getBackingStore()->set('documentVersion', $value);
+    }
+
+    /**
+     * Sets the itemsToInclude property value. The items to include in the review set. The possible values are: searchHits, partiallyIndexed, unknownFutureValue.
+     * @param ItemsToInclude|null $value Value to set for the itemsToInclude property.
+    */
+    public function setItemsToInclude(?ItemsToInclude $value): void {
+        $this->getBackingStore()->set('itemsToInclude', $value);
+    }
+
+    /**
+     * Sets the reportFileMetadata property value. Contains the properties for report file metadata, including downloadUrl, fileName, and size.
+     * @param array<ReportFileMetadata>|null $value Value to set for the reportFileMetadata property.
+    */
+    public function setReportFileMetadata(?array $value): void {
+        $this->getBackingStore()->set('reportFileMetadata', $value);
     }
 
     /**

@@ -13,13 +13,10 @@ use Symplify\CodingStandard\Fixer\AbstractSymplifyFixer;
 use Symplify\CodingStandard\TokenAnalyzer\ChainMethodCallAnalyzer;
 use Symplify\CodingStandard\TokenRunner\Analyzer\FixerAnalyzer\BlockFinder;
 use Symplify\CodingStandard\TokenRunner\ValueObject\BlockInfo;
-use ECSPrefix202412\Symplify\RuleDocGenerator\Contract\DocumentedRuleInterface;
-use ECSPrefix202412\Symplify\RuleDocGenerator\ValueObject\CodeSample\CodeSample;
-use ECSPrefix202412\Symplify\RuleDocGenerator\ValueObject\RuleDefinition;
 /**
  * @see \Symplify\CodingStandard\Tests\Fixer\Spacing\MethodChainingNewlineFixer\MethodChainingNewlineFixerTest
  */
-final class MethodChainingNewlineFixer extends AbstractSymplifyFixer implements DocumentedRuleInterface
+final class MethodChainingNewlineFixer extends AbstractSymplifyFixer
 {
     /**
      * @readonly
@@ -84,17 +81,6 @@ final class MethodChainingNewlineFixer extends AbstractSymplifyFixer implements 
             ++$index;
         }
     }
-    public function getRuleDefinition() : RuleDefinition
-    {
-        return new RuleDefinition(self::ERROR_MESSAGE, [new CodeSample(<<<'CODE_SAMPLE'
-$someClass->firstCall()->secondCall();
-CODE_SAMPLE
-, <<<'CODE_SAMPLE'
-$someClass->firstCall()
-->secondCall();
-CODE_SAMPLE
-)]);
-    }
     /**
      * @param Tokens<Token> $tokens
      */
@@ -131,7 +117,7 @@ CODE_SAMPLE
      *
      * @param Tokens<Token> $tokens
      */
-    private function isPreceededByOpenedCallInAnotherBracket(Tokens $tokens, int $position) : bool
+    private function isPrecededByOpenedCallInAnotherBracket(Tokens $tokens, int $position) : bool
     {
         $blockInfo = $this->blockFinder->findInTokensByEdge($tokens, $position);
         if (!$blockInfo instanceof BlockInfo) {
@@ -150,10 +136,10 @@ CODE_SAMPLE
         if ($this->chainMethodCallAnalyzer->isPartOfMethodCallOrArray($tokens, $position)) {
             return \false;
         }
-        if ($this->chainMethodCallAnalyzer->isPreceededByFuncCall($tokens, $position)) {
+        if ($this->chainMethodCallAnalyzer->isPrecededByFuncCall($tokens, $position)) {
             return \false;
         }
-        if ($this->isPreceededByOpenedCallInAnotherBracket($tokens, $position)) {
+        if ($this->isPrecededByOpenedCallInAnotherBracket($tokens, $position)) {
             return \false;
         }
         // all good, there is a newline

@@ -31,7 +31,7 @@ class LowerCaseConstantSniff implements Sniff
      *
      * @var array<int|string, int|string>
      */
-    private $propertyTypeTokens = [\T_CALLABLE => \T_CALLABLE, \T_SELF => \T_SELF, \T_PARENT => \T_PARENT, \T_FALSE => \T_FALSE, \T_TRUE => \T_TRUE, \T_NULL => \T_NULL, \T_STRING => \T_STRING, \T_NAME_QUALIFIED => \T_NAME_QUALIFIED, \T_NAME_FULLY_QUALIFIED => \T_NAME_FULLY_QUALIFIED, \T_NAME_RELATIVE => \T_NAME_RELATIVE, \T_NS_SEPARATOR => \T_NS_SEPARATOR, \T_NAMESPACE => \T_NAMESPACE, \T_TYPE_UNION => \T_TYPE_UNION, \T_TYPE_INTERSECTION => \T_TYPE_INTERSECTION, \T_NULLABLE => \T_NULLABLE];
+    private $propertyTypeTokens = [\T_CALLABLE => \T_CALLABLE, \T_SELF => \T_SELF, \T_PARENT => \T_PARENT, \T_FALSE => \T_FALSE, \T_TRUE => \T_TRUE, \T_NULL => \T_NULL, \T_STRING => \T_STRING, \T_NAME_QUALIFIED => \T_NAME_QUALIFIED, \T_NAME_FULLY_QUALIFIED => \T_NAME_FULLY_QUALIFIED, \T_NAME_RELATIVE => \T_NAME_RELATIVE, \T_NS_SEPARATOR => \T_NS_SEPARATOR, \T_NAMESPACE => \T_NAMESPACE, \T_TYPE_UNION => \T_TYPE_UNION, \T_TYPE_INTERSECTION => \T_TYPE_INTERSECTION, \T_TYPE_OPEN_PARENTHESIS => \T_TYPE_OPEN_PARENTHESIS, \T_TYPE_CLOSE_PARENTHESIS => \T_TYPE_CLOSE_PARENTHESIS, \T_NULLABLE => \T_NULLABLE];
     /**
      * Returns an array of tokens this test wants to listen for.
      *
@@ -45,6 +45,8 @@ class LowerCaseConstantSniff implements Sniff
         $targets[] = \T_VAR;
         $targets[] = \T_STATIC;
         $targets[] = \T_READONLY;
+        $targets[] = \T_FINAL;
+        $targets[] = \T_ABSTRACT;
         // Register function keywords to filter out param/return type declarations.
         $targets[] = \T_FUNCTION;
         $targets[] = \T_CLOSURE;
@@ -92,7 +94,7 @@ class LowerCaseConstantSniff implements Sniff
          * time the next non-empty token will be a "skippable" token will be in return type
          * declarations, in which case, it is correct to skip over them.
          */
-        if (isset(Tokens::$scopeModifiers[$tokens[$stackPtr]['code']]) === \true || $tokens[$stackPtr]['code'] === \T_VAR || $tokens[$stackPtr]['code'] === \T_STATIC || $tokens[$stackPtr]['code'] === \T_READONLY) {
+        if (isset(Tokens::$scopeModifiers[$tokens[$stackPtr]['code']]) === \true || $tokens[$stackPtr]['code'] === \T_VAR || $tokens[$stackPtr]['code'] === \T_STATIC || $tokens[$stackPtr]['code'] === \T_READONLY || $tokens[$stackPtr]['code'] === \T_FINAL || $tokens[$stackPtr]['code'] === \T_ABSTRACT) {
             $skipOver = Tokens::$emptyTokens + $this->propertyTypeTokens;
             $skipTo = $phpcsFile->findNext($skipOver, $stackPtr + 1, null, \true);
             if ($skipTo !== \false) {

@@ -10,16 +10,14 @@ use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\WhitespacesFixerConfig;
 use SplFileInfo;
 use Symplify\CodingStandard\Fixer\AbstractSymplifyFixer;
-use ECSPrefix202412\Symplify\RuleDocGenerator\Contract\DocumentedRuleInterface;
-use ECSPrefix202412\Symplify\RuleDocGenerator\ValueObject\CodeSample\CodeSample;
-use ECSPrefix202412\Symplify\RuleDocGenerator\ValueObject\RuleDefinition;
 /**
  * Inspired at https://github.com/aidantwoods/PHP-CS-Fixer/tree/feature/DeclareStrictTypesFixer-split
  *
  * @thanks Aidan Woods
+ *
  * @see \Symplify\CodingStandard\Tests\Fixer\Strict\BlankLineAfterStrictTypesFixer\BlankLineAfterStrictTypesFixerTest
  */
-final class BlankLineAfterStrictTypesFixer extends AbstractSymplifyFixer implements DocumentedRuleInterface
+final class BlankLineAfterStrictTypesFixer extends AbstractSymplifyFixer
 {
     /**
      * @readonly
@@ -33,9 +31,10 @@ final class BlankLineAfterStrictTypesFixer extends AbstractSymplifyFixer impleme
     /**
      * Generates: "declare(strict_types=1);"
      *
-     * @var Token[]
+     * @var non-empty-list<Token>
+     * @readonly
      */
-    private $declareStrictTypeTokens = [];
+    private $declareStrictTypeTokens;
     public function __construct(WhitespacesFixerConfig $whitespacesFixerConfig)
     {
         $this->whitespacesFixerConfig = $whitespacesFixerConfig;
@@ -70,18 +69,5 @@ final class BlankLineAfterStrictTypesFixer extends AbstractSymplifyFixer impleme
         }
         $lineEnding = $this->whitespacesFixerConfig->getLineEnding();
         $tokens->ensureWhitespaceAtIndex($semicolonPosition + 1, 0, $lineEnding . $lineEnding);
-    }
-    public function getRuleDefinition() : RuleDefinition
-    {
-        return new RuleDefinition(self::ERROR_MESSAGE, [new CodeSample(<<<'CODE_SAMPLE'
-declare(strict_types=1);
-namespace App;
-CODE_SAMPLE
-, <<<'CODE_SAMPLE'
-declare(strict_types=1);
-
-namespace App;
-CODE_SAMPLE
-)]);
     }
 }

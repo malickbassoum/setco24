@@ -7,8 +7,8 @@
  * @category  Library
  * @package   Color
  * @author    Nicola Asuni <info@tecnick.com>
- * @copyright 2015-2024 Nicola Asuni - Tecnick.com LTD
- * @license   http://www.gnu.org/copyleft/lesser.html GNU-LGPL v3 (see LICENSE.TXT)
+ * @copyright 2015-2026 Nicola Asuni - Tecnick.com LTD
+ * @license   https://www.gnu.org/copyleft/lesser.html GNU-LGPL v3 (see LICENSE.TXT)
  * @link      https://github.com/tecnickcom/tc-lib-color
  *
  * This file is part of tc-lib-color software library.
@@ -25,23 +25,21 @@ use Test\TestUtil;
  * @category  Library
  * @package   Color
  * @author    Nicola Asuni <info@tecnick.com>
- * @copyright 2015-2024 Nicola Asuni - Tecnick.com LTD
- * @license   http://www.gnu.org/copyleft/lesser.html GNU-LGPL v3 (see LICENSE.TXT)
+ * @copyright 2015-2026 Nicola Asuni - Tecnick.com LTD
+ * @license   https://www.gnu.org/copyleft/lesser.html GNU-LGPL v3 (see LICENSE.TXT)
  * @link      https://github.com/tecnickcom/tc-lib-color
  */
 class CmykTest extends TestUtil
 {
     protected function getTestObject(): \Com\Tecnick\Color\Model\Cmyk
     {
-        return new \Com\Tecnick\Color\Model\Cmyk(
-            [
-                'cyan' => 0.666,
-                'magenta' => 0.333,
-                'yellow' => 0,
-                'key' => 0.25,
-                'alpha' => 0.85,
-            ]
-        );
+        return new \Com\Tecnick\Color\Model\Cmyk([
+            'cyan' => 0.666,
+            'magenta' => 0.333,
+            'yellow' => 0,
+            'key' => 0.25,
+            'alpha' => 0.85,
+        ]);
     }
 
     public function testGetType(): void
@@ -91,7 +89,22 @@ class CmykTest extends TestUtil
                 'K' => 0.25,
                 'A' => 0.85,
             ],
-            $res
+            $res,
+        );
+    }
+
+    public function testPDFacArray(): void
+    {
+        $cmyk = $this->getTestObject();
+        $res = $cmyk->getPDFacArray();
+        $this->assertEquals(
+            [
+                0.666,
+                0.333,
+                0,
+                0.25,
+            ],
+            $res,
         );
     }
 
@@ -107,7 +120,7 @@ class CmykTest extends TestUtil
                 'K' => 25,
                 'A' => 0.85,
             ],
-            $res
+            $res,
         );
     }
 
@@ -115,7 +128,16 @@ class CmykTest extends TestUtil
     {
         $cmyk = $this->getTestObject();
         $cssColor = $cmyk->getCssColor();
-        $this->assertEquals('rgba(25%,50%,75%,0.85)', $cssColor);
+        $this->assertEquals('cmyka(67%,33%,0%,25%,0.85)', $cssColor);
+
+        $opaque = new \Com\Tecnick\Color\Model\Cmyk([
+            'cyan' => 0.666,
+            'magenta' => 0.333,
+            'yellow' => 0,
+            'key' => 0.25,
+            'alpha' => 1,
+        ]);
+        $this->assertEquals('cmyk(67%,33%,0%,25%)', $opaque->getCssColor());
     }
 
     public function testGetJsPdfColor(): void
@@ -124,15 +146,13 @@ class CmykTest extends TestUtil
         $res = $testObj->getJsPdfColor();
         $this->assertEquals('["CMYK",0.666000,0.333000,0.000000,0.250000]', $res);
 
-        $cmyk = new \Com\Tecnick\Color\Model\Cmyk(
-            [
-                'cyan' => 0.666,
-                'magenta' => 0.333,
-                'yellow' => 0,
-                'key' => 0.25,
-                'alpha' => 0,
-            ]
-        );
+        $cmyk = new \Com\Tecnick\Color\Model\Cmyk([
+            'cyan' => 0.666,
+            'magenta' => 0.333,
+            'yellow' => 0,
+            'key' => 0.25,
+            'alpha' => 0,
+        ]);
         $res = $cmyk->getJsPdfColor();
         $this->assertEquals('["T"]', $res);
     }
@@ -161,58 +181,62 @@ class CmykTest extends TestUtil
     {
         $cmyk = $this->getTestObject();
         $res = $cmyk->toGrayArray();
-        $this->bcAssertEqualsWithDelta(
-            [
-                'gray' => 0.25,
-                'alpha' => 0.85,
-            ],
-            $res
-        );
+        $this->bcAssertEqualsWithDelta([
+            'gray' => 0.46518510,
+            'alpha' => 0.85,
+        ], $res);
     }
 
     public function testToRgbArray(): void
     {
         $cmyk = $this->getTestObject();
         $res = $cmyk->toRgbArray();
-        $this->bcAssertEqualsWithDelta(
-            [
-                'red' => 0.25,
-                'green' => 0.50,
-                'blue' => 0.75,
-                'alpha' => 0.85,
-            ],
-            $res
-        );
+        $this->bcAssertEqualsWithDelta([
+            'red' => 0.25,
+            'green' => 0.50,
+            'blue' => 0.75,
+            'alpha' => 0.85,
+        ], $res);
     }
 
     public function testToHslArray(): void
     {
         $cmyk = $this->getTestObject();
         $res = $cmyk->toHslArray();
-        $this->bcAssertEqualsWithDelta(
-            [
-                'hue' => 0.583,
-                'saturation' => 0.5,
-                'lightness' => 0.5,
-                'alpha' => 0.85,
-            ],
-            $res
-        );
+        $this->bcAssertEqualsWithDelta([
+            'hue' => 0.583,
+            'saturation' => 0.5,
+            'lightness' => 0.5,
+            'alpha' => 0.85,
+        ], $res);
     }
 
     public function testToCmykArray(): void
     {
         $cmyk = $this->getTestObject();
         $res = $cmyk->toCmykArray();
+        $this->bcAssertEqualsWithDelta([
+            'cyan' => 0.666,
+            'magenta' => 0.333,
+            'yellow' => 0,
+            'key' => 0.25,
+            'alpha' => 0.85,
+        ], $res);
+    }
+
+    public function testToLabArray(): void
+    {
+        $cmyk = $this->getTestObject();
+        $res = $cmyk->toLabArray();
         $this->bcAssertEqualsWithDelta(
             [
-                'cyan' => 0.666,
-                'magenta' => 0.333,
-                'yellow' => 0,
-                'key' => 0.25,
+                'lstar' => 52,
+                'astar' => 0,
+                'bstar' => -39,
                 'alpha' => 0.85,
             ],
-            $res
+            $res,
+            1.5,
         );
     }
 
@@ -222,15 +246,12 @@ class CmykTest extends TestUtil
         $cmyk->invertColor();
 
         $res = $cmyk->toCmykArray();
-        $this->bcAssertEqualsWithDelta(
-            [
-                'cyan' => 0.333,
-                'magenta' => 0.666,
-                'yellow' => 1,
-                'key' => 0.75,
-                'alpha' => 0.85,
-            ],
-            $res
-        );
+        $this->bcAssertEqualsWithDelta([
+            'cyan' => 0.333,
+            'magenta' => 0.666,
+            'yellow' => 1,
+            'key' => 0.75,
+            'alpha' => 0.85,
+        ], $res);
     }
 }

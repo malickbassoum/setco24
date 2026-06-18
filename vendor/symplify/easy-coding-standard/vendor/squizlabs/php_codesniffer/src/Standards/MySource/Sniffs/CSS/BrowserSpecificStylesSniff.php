@@ -11,9 +11,10 @@
  */
 namespace PHP_CodeSniffer\Standards\MySource\Sniffs\CSS;
 
+use PHP_CodeSniffer\Sniffs\DeprecatedSniff;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Files\File;
-class BrowserSpecificStylesSniff implements Sniff
+class BrowserSpecificStylesSniff implements Sniff, DeprecatedSniff
 {
     /**
      * A list of tokenizers this sniff supports.
@@ -56,7 +57,7 @@ class BrowserSpecificStylesSniff implements Sniff
         $filename = $phpcsFile->getFilename();
         $breakChar = \strrpos($filename, '_');
         if ($breakChar !== \false && \substr($filename, -4) === '.css') {
-            $specific = \substr($filename, $breakChar + 1, -4);
+            $specific = (string) \substr($filename, $breakChar + 1, -4);
             if (isset($this->specificStylesheets[$specific]) === \true) {
                 return;
             }
@@ -69,5 +70,35 @@ class BrowserSpecificStylesSniff implements Sniff
         }
     }
     //end process()
+    /**
+     * Provide the version number in which the sniff was deprecated.
+     *
+     * @return string
+     */
+    public function getDeprecationVersion()
+    {
+        return 'v3.9.0';
+    }
+    //end getDeprecationVersion()
+    /**
+     * Provide the version number in which the sniff will be removed.
+     *
+     * @return string
+     */
+    public function getRemovalVersion()
+    {
+        return 'v4.0.0';
+    }
+    //end getRemovalVersion()
+    /**
+     * Provide a custom message to display with the deprecation.
+     *
+     * @return string
+     */
+    public function getDeprecationMessage()
+    {
+        return 'The MySource standard will be removed completely in v4.0.0.';
+    }
+    //end getDeprecationMessage()
 }
 //end class

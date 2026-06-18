@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\Psr\SimpleCache;
+namespace ECSPrefix202510\Psr\SimpleCache;
 
 interface CacheInterface
 {

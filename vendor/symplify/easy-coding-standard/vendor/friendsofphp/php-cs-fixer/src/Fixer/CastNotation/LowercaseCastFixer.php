@@ -18,24 +18,33 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class LowercaseCastFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Cast should be written in lower case.', [new CodeSample('<?php
-    $a = (BOOLEAN) $b;
-    $a = (BOOL) $b;
-    $a = (INTEGER) $b;
-    $a = (INT) $b;
-    $a = (DOUBLE) $b;
-    $a = (FLoaT) $b;
-    $a = (flOAT) $b;
-    $a = (sTRING) $b;
-    $a = (ARRAy) $b;
-    $a = (OBJect) $b;
-    $a = (UNset) $b;
-    $a = (Binary) $b;
-')]);
+        return new FixerDefinition('Cast should be written in lower case.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+$a = (bool) $b;
+$a = (bool) $b;
+$a = (int) $b;
+$a = (int) $b;
+$a = (double) $b;
+$a = (float) $b;
+$a = (float) $b;
+$a = (string) $b;
+$a = (array) $b;
+$a = (object) $b;
+$a = (unset) $b;
+$a = (string) $b;
+
+PHP
+)]);
     }
     public function isCandidate(Tokens $tokens) : bool
     {

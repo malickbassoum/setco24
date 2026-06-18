@@ -8,10 +8,10 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\Console\Formatter;
+namespace ECSPrefix202510\Symfony\Component\Console\Formatter;
 
-use ECSPrefix202412\Symfony\Component\Console\Exception\InvalidArgumentException;
-use ECSPrefix202412\Symfony\Contracts\Service\ResetInterface;
+use ECSPrefix202510\Symfony\Component\Console\Exception\InvalidArgumentException;
+use ECSPrefix202510\Symfony\Contracts\Service\ResetInterface;
 /**
  * @author Jean-François Simon <contact@jfsimon.fr>
  */

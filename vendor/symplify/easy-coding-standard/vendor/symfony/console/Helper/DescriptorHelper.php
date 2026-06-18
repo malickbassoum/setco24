@@ -8,16 +8,16 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\Console\Helper;
+namespace ECSPrefix202510\Symfony\Component\Console\Helper;
 
-use ECSPrefix202412\Symfony\Component\Console\Descriptor\DescriptorInterface;
-use ECSPrefix202412\Symfony\Component\Console\Descriptor\JsonDescriptor;
-use ECSPrefix202412\Symfony\Component\Console\Descriptor\MarkdownDescriptor;
-use ECSPrefix202412\Symfony\Component\Console\Descriptor\ReStructuredTextDescriptor;
-use ECSPrefix202412\Symfony\Component\Console\Descriptor\TextDescriptor;
-use ECSPrefix202412\Symfony\Component\Console\Descriptor\XmlDescriptor;
-use ECSPrefix202412\Symfony\Component\Console\Exception\InvalidArgumentException;
-use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Descriptor\DescriptorInterface;
+use ECSPrefix202510\Symfony\Component\Console\Descriptor\JsonDescriptor;
+use ECSPrefix202510\Symfony\Component\Console\Descriptor\MarkdownDescriptor;
+use ECSPrefix202510\Symfony\Component\Console\Descriptor\ReStructuredTextDescriptor;
+use ECSPrefix202510\Symfony\Component\Console\Descriptor\TextDescriptor;
+use ECSPrefix202510\Symfony\Component\Console\Descriptor\XmlDescriptor;
+use ECSPrefix202510\Symfony\Component\Console\Exception\InvalidArgumentException;
+use ECSPrefix202510\Symfony\Component\Console\Output\OutputInterface;
 /**
  * This class adds helper method to describe objects in various formats.
  *

@@ -222,7 +222,7 @@ class DeclareStatementSniff implements Sniff
                     for ($i = $prevToken + 1; $i < $token; $i++) {
                         $phpcsFile->fixer->replaceToken($i, '');
                     }
-                    $phpcsFile->fixer->addNewLineBefore($token);
+                    $phpcsFile->fixer->addNewlineBefore($token);
                     $phpcsFile->fixer->endChangeset();
                 }
             }

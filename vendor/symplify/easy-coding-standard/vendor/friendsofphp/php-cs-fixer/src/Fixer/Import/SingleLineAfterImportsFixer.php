@@ -26,6 +26,8 @@ use PhpCsFixer\Utils;
  *
  * @author Ceeram <ceeram@cakephp.org>
  * @author Graham Campbell <hello@gjcampbell.co.uk>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class SingleLineAfterImportsFixer extends AbstractFixer implements WhitespacesAwareFixerInterface
 {
@@ -35,25 +37,31 @@ final class SingleLineAfterImportsFixer extends AbstractFixer implements Whitesp
     }
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Each namespace use MUST go on its own line and there MUST be one blank line after the use statements block.', [new CodeSample('<?php
-namespace Foo;
+        return new FixerDefinition('Each namespace use MUST go on its own line and there MUST be one blank line after the use statements block.', [new CodeSample(<<<'PHP'
+<?php
 
-use Bar;
-use Baz;
+namespace ECSPrefix202510\Foo;
+
+use ECSPrefix202510\Bar;
+use ECSPrefix202510\Baz;
 final class Example
 {
 }
-'), new CodeSample('<?php
-namespace Foo;
 
-use Bar;
-use Baz;
+PHP
+), new CodeSample(<<<'PHP'
+<?php
 
+namespace ECSPrefix202510\Foo;
 
+use ECSPrefix202510\Bar;
+use ECSPrefix202510\Baz;
 final class Example
 {
 }
-')]);
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}

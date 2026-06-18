@@ -46,6 +46,9 @@ final class ArrayItemNewliner
             if ($lookaheadPosition !== null && $tokens[$lookaheadPosition]->isGivenKind(\T_COMMENT)) {
                 return;
             }
+            if ($nextToken->getContent() === '{') {
+                return;
+            }
             $tokens->ensureWhitespaceAtIndex($nextTokenPosition, 0, $this->whitespacesFixerConfig->getLineEnding());
         });
     }

@@ -13,35 +13,31 @@ declare (strict_types=1);
 namespace PhpCsFixer\Runner\Parallel;
 
 use PhpCsFixer\Runner\RunnerConfig;
-use ECSPrefix202412\React\EventLoop\LoopInterface;
-use ECSPrefix202412\Symfony\Component\Console\Input\InputInterface;
-use ECSPrefix202412\Symfony\Component\Process\PhpExecutableFinder;
+use ECSPrefix202510\React\EventLoop\LoopInterface;
+use ECSPrefix202510\Symfony\Component\Console\Input\InputInterface;
+use ECSPrefix202510\Symfony\Component\Process\PhpExecutableFinder;
 /**
  * @author Greg Korba <greg@codito.dev>
  *
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ProcessFactory
 {
-    /**
-     * @var \Symfony\Component\Console\Input\InputInterface
-     */
-    private $input;
-    public function __construct(InputInterface $input)
+    public function create(LoopInterface $loop, InputInterface $input, RunnerConfig $runnerConfig, \PhpCsFixer\Runner\Parallel\ProcessIdentifier $identifier, int $serverPort) : \PhpCsFixer\Runner\Parallel\Process
     {
-        $this->input = $input;
-    }
-    public function create(LoopInterface $loop, RunnerConfig $runnerConfig, \PhpCsFixer\Runner\Parallel\ProcessIdentifier $identifier, int $serverPort) : \PhpCsFixer\Runner\Parallel\Process
-    {
-        $commandArgs = $this->getCommandArgs($serverPort, $identifier, $runnerConfig);
+        $commandArgs = $this->getCommandArgs($serverPort, $identifier, $input, $runnerConfig);
         return new \PhpCsFixer\Runner\Parallel\Process(\implode(' ', $commandArgs), $loop, $runnerConfig->getParallelConfig()->getProcessTimeout());
     }
     /**
      * @private
      *
-     * @return list<string>
+     * @return non-empty-list<string>
      */
-    public function getCommandArgs(int $serverPort, \PhpCsFixer\Runner\Parallel\ProcessIdentifier $identifier, RunnerConfig $runnerConfig) : array
+    public function getCommandArgs(int $serverPort, \PhpCsFixer\Runner\Parallel\ProcessIdentifier $identifier, InputInterface $input, RunnerConfig $runnerConfig) : array
     {
         $phpBinary = (new PhpExecutableFinder())->find(\false);
         if (\false === $phpBinary) {
@@ -54,21 +50,20 @@ final class ProcessFactory
         if (!\is_file($mainScript)) {
             throw new \PhpCsFixer\Runner\Parallel\ParallelisationException('Cannot determine Fixer executable.');
         }
-        $commandArgs = [\escapeshellarg($phpBinary), \escapeshellarg($mainScript), 'worker', '--port', (string) $serverPort, '--identifier', \escapeshellarg($identifier->toString())];
+        $commandArgs = [\PhpCsFixer\Runner\Parallel\ProcessUtils::escapeArgument($phpBinary), \PhpCsFixer\Runner\Parallel\ProcessUtils::escapeArgument($mainScript), 'worker', \sprintf('--port=%s', (string) $serverPort), \sprintf('--identifier=%s', \PhpCsFixer\Runner\Parallel\ProcessUtils::escapeArgument($identifier->toString()))];
         if ($runnerConfig->isDryRun()) {
             $commandArgs[] = '--dry-run';
         }
-        if (\filter_var($this->input->getOption('diff'), \FILTER_VALIDATE_BOOLEAN)) {
+        if (\filter_var($input->getOption('diff'), \FILTER_VALIDATE_BOOLEAN)) {
             $commandArgs[] = '--diff';
         }
-        if (\filter_var($this->input->getOption('stop-on-violation'), \FILTER_VALIDATE_BOOLEAN)) {
+        if (\filter_var($input->getOption('stop-on-violation'), \FILTER_VALIDATE_BOOLEAN)) {
             $commandArgs[] = '--stop-on-violation';
         }
         foreach (['allow-risky', 'config', 'rules', 'using-cache', 'cache-file'] as $option) {
-            $optionValue = $this->input->getOption($option);
+            $optionValue = $input->getOption($option);
             if (null !== $optionValue) {
-                $commandArgs[] = "--{$option}";
-                $commandArgs[] = \escapeshellarg($optionValue);
+                $commandArgs[] = \sprintf('--%s=%s', $option, \PhpCsFixer\Runner\Parallel\ProcessUtils::escapeArgument($optionValue));
             }
         }
         return $commandArgs;

@@ -57,7 +57,20 @@ export class SignatureBookActionsComponent implements OnInit {
 
     async getBasketGroupActions(): Promise<void> {
         try {
+            // Force load of basket metadata if it's missing (needed for identifying validations/refusals)
+            // This must be done BEFORE or in parallel with loadActions to ensure signatureBookService.basketGroupActions is populated
+            if (this.functions.empty(this.signatureBookService.basketGroupActions)) {
+                await this.signatureBookService.getResourcesBasket(this.userId, this.groupId, this.basketId, 10, 1);
+            }
+
+            // Load resource-specific actions
             await this.loadActions();
+
+            if (this.functions.empty(this.signatureBookService.basketGroupActions)) {
+                this.validationActions = [];
+                this.refusalActions = [];
+                return;
+            }
 
             const basketGroupActionsMap = new Map(
                 this.basketGroupActions.map(action => [action.id, action])
@@ -82,9 +95,10 @@ export class SignatureBookActionsComponent implements OnInit {
         }
     }
 
+
     async loadActions(): Promise<ActionInterface[]> {
         try {
-            const actions = await firstValueFrom(
+            const actions: ActionInterface[] = await firstValueFrom(
                 this.actionsService.getActions(this.userId, this.groupId, this.basketId, this.resId)
             );
             this.basketGroupActions = actions;
@@ -95,6 +109,7 @@ export class SignatureBookActionsComponent implements OnInit {
             return [];
         }
     }
+
 
     openSignaturesList(): void {
         this.openPanelSignatures.emit(true);

@@ -18,6 +18,9 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class PhpdocListTypeFixer extends AbstractPhpdocTypesFixer
 {
     public function isCandidate(Tokens $tokens) : bool
@@ -33,7 +36,7 @@ final class PhpdocListTypeFixer extends AbstractPhpdocTypesFixer
         return new FixerDefinition('PHPDoc `list` type must be used instead of `array` without a key.', [new CodeSample(<<<'PHP'
 <?php
 
-namespace ECSPrefix202412;
+namespace ECSPrefix202510;
 
 /**
 * @param array<int> $x
@@ -55,6 +58,6 @@ PHP
     }
     protected function normalize(string $type) : string
     {
-        return Preg::replace('/array(?=<(?:[^,<]|<[^>]+>)+(>|{|\\())/i', 'list', $type);
+        return Preg::replace('/\\barray(?=<(?:[^,<]|<[^>]+>)+(>|{|\\())/i', 'list', $type);
     }
 }

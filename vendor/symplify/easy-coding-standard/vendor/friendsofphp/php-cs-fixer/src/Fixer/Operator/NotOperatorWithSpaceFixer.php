@@ -20,17 +20,24 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Javier Spagnoletti <phansys@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NotOperatorWithSpaceFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Logical NOT operators (`!`) should have leading and trailing whitespaces.', [new CodeSample('<?php
+        return new FixerDefinition('Logical NOT operators (`!`) should have leading and trailing whitespaces.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
 
 if (!$bar) {
     echo "Help!";
 }
-')]);
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}

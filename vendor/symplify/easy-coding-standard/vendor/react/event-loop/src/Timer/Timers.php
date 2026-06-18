@@ -1,8 +1,8 @@
 <?php
 
-namespace ECSPrefix202412\React\EventLoop\Timer;
+namespace ECSPrefix202510\React\EventLoop\Timer;
 
-use ECSPrefix202412\React\EventLoop\TimerInterface;
+use ECSPrefix202510\React\EventLoop\TimerInterface;
 /**
  * A scheduler implementation that can hold multiple timer instances
  *

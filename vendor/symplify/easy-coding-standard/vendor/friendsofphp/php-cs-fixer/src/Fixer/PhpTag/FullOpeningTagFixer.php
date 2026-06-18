@@ -23,15 +23,26 @@ use PhpCsFixer\Tokenizer\Tokens;
  * Fixer for rules defined in PSR1 ¶2.1.
  *
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class FullOpeningTagFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('PHP code must use the long `<?php` tags or short-echo `<?=` tags and not other tag variations.', [new CodeSample('<?
+        return new FixerDefinition('PHP code must use the long `<?php` tags or short-echo `<?=` tags and not other tag variations.', [new CodeSample(<<<'PHP'
+<?
 
 echo "Hello!";
-')]);
+
+PHP
+), new CodeSample(<<<'PHP'
+<?PHP
+
+echo "Hello!";
+
+PHP
+)]);
     }
     public function getPriority() : int
     {
@@ -60,7 +71,7 @@ echo "Hello!";
         foreach ($newTokens as $index => $token) {
             if ($token->isGivenKind(\T_OPEN_TAG)) {
                 $tokenContent = $token->getContent();
-                $possibleOpenContent = \substr($content, $tokensOldContentLength, 5);
+                $possibleOpenContent = (string) \substr($content, $tokensOldContentLength, 5);
                 if (\false === $possibleOpenContent || '<?php' !== \strtolower($possibleOpenContent)) {
                     /** @phpstan-ignore-line as pre PHP 8.0 `false` might be returned by substr @TODO clean up when PHP8+ is required */
                     $tokenContent = '<? ';
@@ -77,7 +88,7 @@ echo "Hello!";
                     $tokenContent .= $part;
                     $tokenContentLength += \strlen($part);
                     if ($i !== $iLast) {
-                        $originalTokenContent = \substr($content, $tokensOldContentLength + $tokenContentLength, 5);
+                        $originalTokenContent = (string) \substr($content, $tokensOldContentLength + $tokenContentLength, 5);
                         if ('<?php' === \strtolower($originalTokenContent)) {
                             $tokenContent .= $originalTokenContent;
                             $tokenContentLength += 5;

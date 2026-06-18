@@ -20,6 +20,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Filippo Tessarotto <zoeslam@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class FinalPublicMethodForAbstractClassFixer extends AbstractFixer
 {
@@ -29,14 +31,21 @@ final class FinalPublicMethodForAbstractClassFixer extends AbstractFixer
     private $magicMethods = ['__construct' => \true, '__destruct' => \true, '__call' => \true, '__callstatic' => \true, '__get' => \true, '__set' => \true, '__isset' => \true, '__unset' => \true, '__sleep' => \true, '__wakeup' => \true, '__tostring' => \true, '__invoke' => \true, '__set_state' => \true, '__clone' => \true, '__debuginfo' => \true];
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('All `public` methods of `abstract` classes should be `final`.', [new CodeSample('<?php
+        return new FixerDefinition('All `public` methods of `abstract` classes should be `final`.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
 
 abstract class AbstractMachine
 {
     public function start()
-    {}
+    {
+    }
 }
-')], 'Enforce API encapsulation in an inheritance architecture. ' . 'If you want to override a method, use the Template method pattern.', 'Risky when overriding `public` methods of `abstract` classes.');
+\class_alias('ECSPrefix202510\\AbstractMachine', 'AbstractMachine', \false);
+
+PHP
+)], 'Enforce API encapsulation in an inheritance architecture. ' . 'If you want to override a method, use the Template method pattern.', 'Risky when overriding `public` methods of `abstract` classes.');
     }
     public function isCandidate(Tokens $tokens) : bool
     {
@@ -49,7 +58,7 @@ abstract class AbstractMachine
     protected function applyFix(\SplFileInfo $file, Tokens $tokens) : void
     {
         $abstracts = \array_keys($tokens->findGivenKind(\T_ABSTRACT));
-        while ($abstractIndex = \array_pop($abstracts)) {
+        foreach (\array_reverse($abstracts) as $abstractIndex) {
             $classIndex = $tokens->getNextTokenOfKind($abstractIndex, [[\T_CLASS], [\T_FUNCTION]]);
             if (!$tokens[$classIndex]->isGivenKind(\T_CLASS)) {
                 continue;

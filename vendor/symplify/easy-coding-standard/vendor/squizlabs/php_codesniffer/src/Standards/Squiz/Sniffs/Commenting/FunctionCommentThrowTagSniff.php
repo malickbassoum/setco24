@@ -40,9 +40,18 @@ class FunctionCommentThrowTagSniff implements Sniff
             // Abstract or incomplete.
             return;
         }
-        $find = Tokens::$methodPrefixes;
-        $find[] = \T_WHITESPACE;
-        $commentEnd = $phpcsFile->findPrevious($find, $stackPtr - 1, null, \true);
+        $ignore = Tokens::$methodPrefixes;
+        $ignore[\T_WHITESPACE] = \T_WHITESPACE;
+        for ($commentEnd = $stackPtr - 1; $commentEnd >= 0; $commentEnd--) {
+            if (isset($ignore[$tokens[$commentEnd]['code']]) === \true) {
+                continue;
+            }
+            if ($tokens[$commentEnd]['code'] === \T_ATTRIBUTE_END && isset($tokens[$commentEnd]['attribute_opener']) === \true) {
+                $commentEnd = $tokens[$commentEnd]['attribute_opener'];
+                continue;
+            }
+            break;
+        }
         if ($tokens[$commentEnd]['code'] !== \T_DOC_COMMENT_CLOSE_TAG) {
             // Function doesn't have a doc comment or is using the wrong type of comment.
             return;
@@ -76,7 +85,7 @@ class FunctionCommentThrowTagSniff implements Sniff
                 but they still need to provide at least one @throws tag, even through we
                 don't know the exception class.
             */
-            $nextToken = $phpcsFile->findNext(\T_WHITESPACE, $currPos + 1, null, \true);
+            $nextToken = $phpcsFile->findNext(Tokens::$emptyTokens, $currPos + 1, null, \true);
             if ($tokens[$nextToken]['code'] === \T_NEW || $tokens[$nextToken]['code'] === \T_NS_SEPARATOR || $tokens[$nextToken]['code'] === \T_STRING) {
                 if ($tokens[$nextToken]['code'] === \T_NEW) {
                     $currException = $phpcsFile->findNext([\T_NS_SEPARATOR, \T_STRING], $currPos, $stackPtrEnd, \false, null, \true);
@@ -128,7 +137,7 @@ class FunctionCommentThrowTagSniff implements Sniff
                 $exception = $tokens[$tag + 2]['content'];
                 $space = \strpos($exception, ' ');
                 if ($space !== \false) {
-                    $exception = \substr($exception, 0, $space);
+                    $exception = (string) \substr($exception, 0, $space);
                 }
                 $throwTags[$exception] = \true;
             }

@@ -27,7 +27,7 @@ final class LowercaseClassKeywordsUnitTest extends AbstractSniffUnitTest
      */
     public function getErrorList()
     {
-        $errors = [2 => 3, 3 => 3, 4 => 1, 5 => 1, 6 => 2, 8 => 1, 10 => 1, 11 => 1, 14 => 1, 16 => 1];
+        $errors = [2 => 3, 3 => 3, 4 => 1, 5 => 1, 6 => 2, 8 => 1, 10 => 1, 11 => 1, 14 => 1, 16 => 1, 19 => 1, 22 => 1, 23 => 1];
         return $errors;
     }
     //end getErrorList()

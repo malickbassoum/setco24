@@ -8,18 +8,18 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\Console\Command;
+namespace ECSPrefix202510\Symfony\Component\Console\Command;
 
-use ECSPrefix202412\Symfony\Component\Console\Application;
-use ECSPrefix202412\Symfony\Component\Console\Completion\CompletionInput;
-use ECSPrefix202412\Symfony\Component\Console\Completion\CompletionSuggestions;
-use ECSPrefix202412\Symfony\Component\Console\Helper\HelperInterface;
-use ECSPrefix202412\Symfony\Component\Console\Helper\HelperSet;
-use ECSPrefix202412\Symfony\Component\Console\Input\InputDefinition;
-use ECSPrefix202412\Symfony\Component\Console\Input\InputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Output\ConsoleOutputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
-use ECSPrefix202412\Symfony\Component\Stopwatch\Stopwatch;
+use ECSPrefix202510\Symfony\Component\Console\Application;
+use ECSPrefix202510\Symfony\Component\Console\Completion\CompletionInput;
+use ECSPrefix202510\Symfony\Component\Console\Completion\CompletionSuggestions;
+use ECSPrefix202510\Symfony\Component\Console\Helper\HelperInterface;
+use ECSPrefix202510\Symfony\Component\Console\Helper\HelperSet;
+use ECSPrefix202510\Symfony\Component\Console\Input\InputDefinition;
+use ECSPrefix202510\Symfony\Component\Console\Input\InputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Output\ConsoleOutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Output\OutputInterface;
+use ECSPrefix202510\Symfony\Component\Stopwatch\Stopwatch;
 /**
  * @internal
  *
@@ -286,7 +286,7 @@ final class TraceableCommand extends Command implements SignalableCommandInterfa
         $this->options = $input->getOptions();
         $event = $this->stopwatch->start($this->getName(), 'command');
         try {
-            $this->exitCode = parent::run($input, $output);
+            $this->exitCode = $this->command->run($input, $output);
         } finally {
             $event->stop();
             if ($output instanceof ConsoleOutputInterface && $output->isDebug()) {

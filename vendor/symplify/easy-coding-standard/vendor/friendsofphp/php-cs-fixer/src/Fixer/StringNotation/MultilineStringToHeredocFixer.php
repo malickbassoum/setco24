@@ -21,6 +21,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Michael Vorisek <https://github.com/mvorisek>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class MultilineStringToHeredocFixer extends AbstractFixer
 {
@@ -29,7 +31,7 @@ final class MultilineStringToHeredocFixer extends AbstractFixer
         return new FixerDefinition('Convert multiline string to `heredoc` or `nowdoc`.', [new CodeSample(<<<'EOD'
 <?php
 
-namespace ECSPrefix202412;
+namespace ECSPrefix202510;
 
 $a = 'line1
 line2';
@@ -37,7 +39,7 @@ EOD
  . "\n"), new CodeSample(<<<'EOD'
 <?php
 
-namespace ECSPrefix202412;
+namespace ECSPrefix202510;
 
 $a = "line1\n{$obj->getName()}";
 EOD
@@ -58,20 +60,11 @@ EOD
     }
     protected function applyFix(\SplFileInfo $file, Tokens $tokens) : void
     {
-        $inHeredoc = \false;
         $complexStringStartIndex = null;
         foreach ($tokens as $index => $token) {
-            if ($token->isGivenKind([\T_START_HEREDOC, \T_END_HEREDOC])) {
-                $inHeredoc = $token->isGivenKind(\T_START_HEREDOC) || !$token->isGivenKind(\T_END_HEREDOC);
-                continue;
-            }
             if (null === $complexStringStartIndex) {
                 if ($token->isGivenKind(\T_CONSTANT_ENCAPSED_STRING)) {
                     $this->convertStringToHeredoc($tokens, $index, $index);
-                    // skip next 2 added tokens if replaced
-                    if ($tokens[$index]->isGivenKind(\T_START_HEREDOC)) {
-                        $inHeredoc = \true;
-                    }
                 } elseif ($token->equalsAny(['"', 'b"', 'B"'])) {
                     $complexStringStartIndex = $index;
                 }
@@ -87,10 +80,10 @@ EOD
         if ($tokens[$stringStartIndex]->isGivenKind(\T_CONSTANT_ENCAPSED_STRING)) {
             $content = $tokens[$stringStartIndex]->getContent();
             if ('b' === \strtolower(\substr($content, 0, 1))) {
-                $content = \substr($content, 1);
+                $content = (string) \substr($content, 1);
             }
             $isSingleQuoted = \strncmp($content, '\'', \strlen('\'')) === 0;
-            $content = \substr($content, 1, -1);
+            $content = (string) \substr($content, 1, -1);
             if ($isSingleQuoted) {
                 $content = Preg::replace('~\\\\([\\\\\'])~', '$1', $content);
             } else {

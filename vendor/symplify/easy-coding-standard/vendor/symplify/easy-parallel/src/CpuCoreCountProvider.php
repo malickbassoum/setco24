@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace ECSPrefix202412\Symplify\EasyParallel;
+namespace ECSPrefix202510\Symplify\EasyParallel;
 
-use ECSPrefix202412\Fidry\CpuCoreCounter\CpuCoreCounter;
-use ECSPrefix202412\Fidry\CpuCoreCounter\NumberOfCpuCoreNotFound;
+use ECSPrefix202510\Fidry\CpuCoreCounter\CpuCoreCounter;
+use ECSPrefix202510\Fidry\CpuCoreCounter\NumberOfCpuCoreNotFound;
 /**
  * @api
  */

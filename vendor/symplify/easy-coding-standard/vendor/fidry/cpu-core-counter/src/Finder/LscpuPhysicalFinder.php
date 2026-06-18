@@ -9,7 +9,7 @@
  * file that was distributed with this source code.
  */
 declare (strict_types=1);
-namespace ECSPrefix202412\Fidry\CpuCoreCounter\Finder;
+namespace ECSPrefix202510\Fidry\CpuCoreCounter\Finder;
 
 use function count;
 use function explode;
@@ -35,6 +35,7 @@ final class LscpuPhysicalFinder extends ProcOpenBasedFinder
     protected function countCpuCores(string $process) : ?int
     {
         $lines = explode(PHP_EOL, $process);
+        /** @var string[]|false $actualLines */
         $actualLines = preg_grep('/^\\d+/', $lines);
         if (!is_array($actualLines)) {
             return null;

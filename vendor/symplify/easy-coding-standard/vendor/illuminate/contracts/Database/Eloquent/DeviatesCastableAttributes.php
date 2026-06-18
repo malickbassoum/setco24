@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\Illuminate\Contracts\Database\Eloquent;
+namespace ECSPrefix202510\Illuminate\Contracts\Database\Eloquent;
 
 interface DeviatesCastableAttributes
 {

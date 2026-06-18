@@ -23,7 +23,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
      *
      * @var array
      */
-    public $scopeOpeners = [\T_IF => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDIF => \T_ENDIF, \T_ELSE => \T_ELSE, \T_ELSEIF => \T_ELSEIF], 'strict' => \false, 'shared' => \false, 'with' => [\T_ELSE => \T_ELSE, \T_ELSEIF => \T_ELSEIF]], \T_TRY => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_CATCH => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_FINALLY => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_ELSE => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDIF => \T_ENDIF], 'strict' => \false, 'shared' => \false, 'with' => [\T_IF => \T_IF, \T_ELSEIF => \T_ELSEIF]], \T_ELSEIF => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDIF => \T_ENDIF, \T_ELSE => \T_ELSE, \T_ELSEIF => \T_ELSEIF], 'strict' => \false, 'shared' => \false, 'with' => [\T_IF => \T_IF, \T_ELSE => \T_ELSE]], \T_FOR => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDFOR => \T_ENDFOR], 'strict' => \false, 'shared' => \false, 'with' => []], \T_FOREACH => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDFOREACH => \T_ENDFOREACH], 'strict' => \false, 'shared' => \false, 'with' => []], \T_INTERFACE => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_FUNCTION => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_CLASS => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_TRAIT => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_ENUM => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_USE => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \false, 'shared' => \false, 'with' => []], \T_DECLARE => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDDECLARE => \T_ENDDECLARE], 'strict' => \false, 'shared' => \false, 'with' => []], \T_NAMESPACE => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \false, 'shared' => \false, 'with' => []], \T_WHILE => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDWHILE => \T_ENDWHILE], 'strict' => \false, 'shared' => \false, 'with' => []], \T_DO => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_SWITCH => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDSWITCH => \T_ENDSWITCH], 'strict' => \true, 'shared' => \false, 'with' => []], \T_CASE => ['start' => [\T_COLON => \T_COLON, \T_SEMICOLON => \T_SEMICOLON], 'end' => [\T_BREAK => \T_BREAK, \T_RETURN => \T_RETURN, \T_CONTINUE => \T_CONTINUE, \T_THROW => \T_THROW, \T_EXIT => \T_EXIT], 'strict' => \true, 'shared' => \true, 'with' => [\T_DEFAULT => \T_DEFAULT, \T_CASE => \T_CASE, \T_SWITCH => \T_SWITCH]], \T_DEFAULT => ['start' => [\T_COLON => \T_COLON, \T_SEMICOLON => \T_SEMICOLON], 'end' => [\T_BREAK => \T_BREAK, \T_RETURN => \T_RETURN, \T_CONTINUE => \T_CONTINUE, \T_THROW => \T_THROW, \T_EXIT => \T_EXIT], 'strict' => \true, 'shared' => \true, 'with' => [\T_CASE => \T_CASE, \T_SWITCH => \T_SWITCH]], \T_MATCH => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_START_HEREDOC => ['start' => [\T_START_HEREDOC => \T_START_HEREDOC], 'end' => [\T_END_HEREDOC => \T_END_HEREDOC], 'strict' => \true, 'shared' => \false, 'with' => []], \T_START_NOWDOC => ['start' => [\T_START_NOWDOC => \T_START_NOWDOC], 'end' => [\T_END_NOWDOC => \T_END_NOWDOC], 'strict' => \true, 'shared' => \false, 'with' => []]];
+    public $scopeOpeners = [\T_IF => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDIF => \T_ENDIF, \T_ELSE => \T_ELSE, \T_ELSEIF => \T_ELSEIF], 'strict' => \false, 'shared' => \false, 'with' => [\T_ELSE => \T_ELSE, \T_ELSEIF => \T_ELSEIF]], \T_TRY => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_CATCH => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_FINALLY => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_ELSE => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDIF => \T_ENDIF], 'strict' => \false, 'shared' => \false, 'with' => [\T_IF => \T_IF, \T_ELSEIF => \T_ELSEIF]], \T_ELSEIF => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDIF => \T_ENDIF, \T_ELSE => \T_ELSE, \T_ELSEIF => \T_ELSEIF], 'strict' => \false, 'shared' => \false, 'with' => [\T_IF => \T_IF, \T_ELSE => \T_ELSE]], \T_FOR => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDFOR => \T_ENDFOR], 'strict' => \false, 'shared' => \false, 'with' => []], \T_FOREACH => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDFOREACH => \T_ENDFOREACH], 'strict' => \false, 'shared' => \false, 'with' => []], \T_INTERFACE => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_FUNCTION => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_CLASS => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_TRAIT => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_ENUM => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_USE => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \false, 'shared' => \false, 'with' => []], \T_DECLARE => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDDECLARE => \T_ENDDECLARE], 'strict' => \false, 'shared' => \false, 'with' => []], \T_NAMESPACE => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \false, 'shared' => \false, 'with' => []], \T_WHILE => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDWHILE => \T_ENDWHILE], 'strict' => \false, 'shared' => \false, 'with' => []], \T_DO => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_SWITCH => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET, \T_COLON => \T_COLON], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDSWITCH => \T_ENDSWITCH], 'strict' => \true, 'shared' => \false, 'with' => []], \T_CASE => ['start' => [\T_COLON => \T_COLON, \T_SEMICOLON => \T_SEMICOLON], 'end' => [\T_BREAK => \T_BREAK, \T_RETURN => \T_RETURN, \T_CONTINUE => \T_CONTINUE, \T_THROW => \T_THROW, \T_EXIT => \T_EXIT, \T_GOTO => \T_GOTO], 'strict' => \true, 'shared' => \true, 'with' => [\T_DEFAULT => \T_DEFAULT, \T_CASE => \T_CASE, \T_SWITCH => \T_SWITCH]], \T_DEFAULT => ['start' => [\T_COLON => \T_COLON, \T_SEMICOLON => \T_SEMICOLON], 'end' => [\T_BREAK => \T_BREAK, \T_RETURN => \T_RETURN, \T_CONTINUE => \T_CONTINUE, \T_THROW => \T_THROW, \T_EXIT => \T_EXIT, \T_GOTO => \T_GOTO], 'strict' => \true, 'shared' => \true, 'with' => [\T_CASE => \T_CASE, \T_SWITCH => \T_SWITCH]], \T_MATCH => ['start' => [\T_OPEN_CURLY_BRACKET => \T_OPEN_CURLY_BRACKET], 'end' => [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET], 'strict' => \true, 'shared' => \false, 'with' => []], \T_START_HEREDOC => ['start' => [\T_START_HEREDOC => \T_START_HEREDOC], 'end' => [\T_END_HEREDOC => \T_END_HEREDOC], 'strict' => \true, 'shared' => \false, 'with' => []], \T_START_NOWDOC => ['start' => [\T_START_NOWDOC => \T_START_NOWDOC], 'end' => [\T_END_NOWDOC => \T_END_NOWDOC], 'strict' => \true, 'shared' => \false, 'with' => []]];
     /**
      * A list of tokens that end the scope.
      *
@@ -31,7 +31,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
      * from the scopeOpeners array. The data is duplicated here to
      * save time during parsing of the file.
      *
-     * @var array
+     * @var array<int|string, int|string>
      */
     public $endScopeTokens = [\T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_ENDIF => \T_ENDIF, \T_ENDFOR => \T_ENDFOR, \T_ENDFOREACH => \T_ENDFOREACH, \T_ENDWHILE => \T_ENDWHILE, \T_ENDSWITCH => \T_ENDSWITCH, \T_ENDDECLARE => \T_ENDDECLARE, \T_BREAK => \T_BREAK, \T_END_HEREDOC => \T_END_HEREDOC, \T_END_NOWDOC => \T_END_NOWDOC];
     /**
@@ -39,7 +39,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
      *
      * @var array<string|int, int>
      */
-    public $knownLengths = [\T_ABSTRACT => 8, \T_AND_EQUAL => 2, \T_ARRAY => 5, \T_AS => 2, \T_BOOLEAN_AND => 2, \T_BOOLEAN_OR => 2, \T_BREAK => 5, \T_CALLABLE => 8, \T_CASE => 4, \T_CATCH => 5, \T_CLASS => 5, \T_CLASS_C => 9, \T_CLONE => 5, \T_CONCAT_EQUAL => 2, \T_CONST => 5, \T_CONTINUE => 8, \T_CURLY_OPEN => 2, \T_DEC => 2, \T_DECLARE => 7, \T_DEFAULT => 7, \T_DIR => 7, \T_DIV_EQUAL => 2, \T_DO => 2, \T_DOLLAR_OPEN_CURLY_BRACES => 2, \T_DOUBLE_ARROW => 2, \T_DOUBLE_COLON => 2, \T_ECHO => 4, \T_ELLIPSIS => 3, \T_ELSE => 4, \T_ELSEIF => 6, \T_EMPTY => 5, \T_ENDDECLARE => 10, \T_ENDFOR => 6, \T_ENDFOREACH => 10, \T_ENDIF => 5, \T_ENDSWITCH => 9, \T_ENDWHILE => 8, \T_ENUM => 4, \T_ENUM_CASE => 4, \T_EVAL => 4, \T_EXTENDS => 7, \T_FILE => 8, \T_FINAL => 5, \T_FINALLY => 7, \T_FN => 2, \T_FOR => 3, \T_FOREACH => 7, \T_FUNCTION => 8, \T_FUNC_C => 12, \T_GLOBAL => 6, \T_GOTO => 4, \T_HALT_COMPILER => 15, \T_IF => 2, \T_IMPLEMENTS => 10, \T_INC => 2, \T_INCLUDE => 7, \T_INCLUDE_ONCE => 12, \T_INSTANCEOF => 10, \T_INSTEADOF => 9, \T_INTERFACE => 9, \T_ISSET => 5, \T_IS_EQUAL => 2, \T_IS_GREATER_OR_EQUAL => 2, \T_IS_IDENTICAL => 3, \T_IS_NOT_EQUAL => 2, \T_IS_NOT_IDENTICAL => 3, \T_IS_SMALLER_OR_EQUAL => 2, \T_LINE => 8, \T_LIST => 4, \T_LOGICAL_AND => 3, \T_LOGICAL_OR => 2, \T_LOGICAL_XOR => 3, \T_MATCH => 5, \T_MATCH_ARROW => 2, \T_MATCH_DEFAULT => 7, \T_METHOD_C => 10, \T_MINUS_EQUAL => 2, \T_POW_EQUAL => 3, \T_MOD_EQUAL => 2, \T_MUL_EQUAL => 2, \T_NAMESPACE => 9, \T_NS_C => 13, \T_NS_SEPARATOR => 1, \T_NEW => 3, \T_NULLSAFE_OBJECT_OPERATOR => 3, \T_OBJECT_OPERATOR => 2, \T_OPEN_TAG_WITH_ECHO => 3, \T_OR_EQUAL => 2, \T_PLUS_EQUAL => 2, \T_PRINT => 5, \T_PRIVATE => 7, \T_PUBLIC => 6, \T_PROTECTED => 9, \T_READONLY => 8, \T_REQUIRE => 7, \T_REQUIRE_ONCE => 12, \T_RETURN => 6, \T_STATIC => 6, \T_SWITCH => 6, \T_THROW => 5, \T_TRAIT => 5, \T_TRAIT_C => 9, \T_TRY => 3, \T_UNSET => 5, \T_USE => 3, \T_VAR => 3, \T_WHILE => 5, \T_XOR_EQUAL => 2, \T_YIELD => 5, \T_OPEN_CURLY_BRACKET => 1, \T_CLOSE_CURLY_BRACKET => 1, \T_OPEN_SQUARE_BRACKET => 1, \T_CLOSE_SQUARE_BRACKET => 1, \T_OPEN_PARENTHESIS => 1, \T_CLOSE_PARENTHESIS => 1, \T_COLON => 1, \T_STRING_CONCAT => 1, \T_INLINE_THEN => 1, \T_INLINE_ELSE => 1, \T_NULLABLE => 1, \T_NULL => 4, \T_FALSE => 5, \T_TRUE => 4, \T_SEMICOLON => 1, \T_EQUAL => 1, \T_MULTIPLY => 1, \T_DIVIDE => 1, \T_PLUS => 1, \T_MINUS => 1, \T_MODULUS => 1, \T_POW => 2, \T_SPACESHIP => 3, \T_COALESCE => 2, \T_COALESCE_EQUAL => 3, \T_BITWISE_AND => 1, \T_BITWISE_OR => 1, \T_BITWISE_XOR => 1, \T_SL => 2, \T_SR => 2, \T_SL_EQUAL => 3, \T_SR_EQUAL => 3, \T_GREATER_THAN => 1, \T_LESS_THAN => 1, \T_BOOLEAN_NOT => 1, \T_SELF => 4, \T_PARENT => 6, \T_COMMA => 1, \T_THIS => 4, \T_CLOSURE => 8, \T_BACKTICK => 1, \T_OPEN_SHORT_ARRAY => 1, \T_CLOSE_SHORT_ARRAY => 1, \T_TYPE_UNION => 1, \T_TYPE_INTERSECTION => 1, \T_TYPE_OPEN_PARENTHESIS => 1, \T_TYPE_CLOSE_PARENTHESIS => 1];
+    public $knownLengths = [\T_ABSTRACT => 8, \T_AND_EQUAL => 2, \T_ARRAY => 5, \T_AS => 2, \T_BOOLEAN_AND => 2, \T_BOOLEAN_OR => 2, \T_BREAK => 5, \T_CALLABLE => 8, \T_CASE => 4, \T_CATCH => 5, \T_CLASS => 5, \T_CLASS_C => 9, \T_CLONE => 5, \T_CONCAT_EQUAL => 2, \T_CONST => 5, \T_CONTINUE => 8, \T_CURLY_OPEN => 2, \T_DEC => 2, \T_DECLARE => 7, \T_DEFAULT => 7, \T_DIR => 7, \T_DIV_EQUAL => 2, \T_DO => 2, \T_DOLLAR_OPEN_CURLY_BRACES => 2, \T_DOUBLE_ARROW => 2, \T_DOUBLE_COLON => 2, \T_ECHO => 4, \T_ELLIPSIS => 3, \T_ELSE => 4, \T_ELSEIF => 6, \T_EMPTY => 5, \T_ENDDECLARE => 10, \T_ENDFOR => 6, \T_ENDFOREACH => 10, \T_ENDIF => 5, \T_ENDSWITCH => 9, \T_ENDWHILE => 8, \T_ENUM => 4, \T_ENUM_CASE => 4, \T_EVAL => 4, \T_EXTENDS => 7, \T_FILE => 8, \T_FINAL => 5, \T_FINALLY => 7, \T_FN => 2, \T_FOR => 3, \T_FOREACH => 7, \T_FUNCTION => 8, \T_FUNC_C => 12, \T_GLOBAL => 6, \T_GOTO => 4, \T_HALT_COMPILER => 15, \T_IF => 2, \T_IMPLEMENTS => 10, \T_INC => 2, \T_INCLUDE => 7, \T_INCLUDE_ONCE => 12, \T_INSTANCEOF => 10, \T_INSTEADOF => 9, \T_INTERFACE => 9, \T_ISSET => 5, \T_IS_EQUAL => 2, \T_IS_GREATER_OR_EQUAL => 2, \T_IS_IDENTICAL => 3, \T_IS_NOT_EQUAL => 2, \T_IS_NOT_IDENTICAL => 3, \T_IS_SMALLER_OR_EQUAL => 2, \T_LINE => 8, \T_LIST => 4, \T_LOGICAL_AND => 3, \T_LOGICAL_OR => 2, \T_LOGICAL_XOR => 3, \T_MATCH => 5, \T_MATCH_ARROW => 2, \T_MATCH_DEFAULT => 7, \T_METHOD_C => 10, \T_MINUS_EQUAL => 2, \T_POW_EQUAL => 3, \T_MOD_EQUAL => 2, \T_MUL_EQUAL => 2, \T_NAMESPACE => 9, \T_NS_C => 13, \T_NS_SEPARATOR => 1, \T_NEW => 3, \T_NULLSAFE_OBJECT_OPERATOR => 3, \T_OBJECT_OPERATOR => 2, \T_OPEN_TAG_WITH_ECHO => 3, \T_OR_EQUAL => 2, \T_PLUS_EQUAL => 2, \T_PRINT => 5, \T_PRIVATE => 7, \T_PRIVATE_SET => 12, \T_PUBLIC => 6, \T_PUBLIC_SET => 11, \T_PROTECTED => 9, \T_PROTECTED_SET => 14, \T_READONLY => 8, \T_REQUIRE => 7, \T_REQUIRE_ONCE => 12, \T_RETURN => 6, \T_STATIC => 6, \T_SWITCH => 6, \T_THROW => 5, \T_TRAIT => 5, \T_TRAIT_C => 9, \T_TRY => 3, \T_UNSET => 5, \T_USE => 3, \T_VAR => 3, \T_WHILE => 5, \T_XOR_EQUAL => 2, \T_YIELD => 5, \T_OPEN_CURLY_BRACKET => 1, \T_CLOSE_CURLY_BRACKET => 1, \T_OPEN_SQUARE_BRACKET => 1, \T_CLOSE_SQUARE_BRACKET => 1, \T_OPEN_PARENTHESIS => 1, \T_CLOSE_PARENTHESIS => 1, \T_COLON => 1, \T_STRING_CONCAT => 1, \T_INLINE_THEN => 1, \T_INLINE_ELSE => 1, \T_NULLABLE => 1, \T_NULL => 4, \T_FALSE => 5, \T_TRUE => 4, \T_SEMICOLON => 1, \T_EQUAL => 1, \T_MULTIPLY => 1, \T_DIVIDE => 1, \T_PLUS => 1, \T_MINUS => 1, \T_MODULUS => 1, \T_POW => 2, \T_SPACESHIP => 3, \T_COALESCE => 2, \T_COALESCE_EQUAL => 3, \T_BITWISE_AND => 1, \T_BITWISE_OR => 1, \T_BITWISE_XOR => 1, \T_SL => 2, \T_SR => 2, \T_SL_EQUAL => 3, \T_SR_EQUAL => 3, \T_GREATER_THAN => 1, \T_LESS_THAN => 1, \T_BOOLEAN_NOT => 1, \T_SELF => 4, \T_PARENT => 6, \T_COMMA => 1, \T_THIS => 4, \T_CLOSURE => 8, \T_BACKTICK => 1, \T_OPEN_SHORT_ARRAY => 1, \T_CLOSE_SHORT_ARRAY => 1, \T_TYPE_UNION => 1, \T_TYPE_INTERSECTION => 1, \T_TYPE_OPEN_PARENTHESIS => 1, \T_TYPE_CLOSE_PARENTHESIS => 1];
     /**
      * Contexts in which keywords should always be tokenized as T_STRING.
      *
@@ -130,7 +130,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                         // so we can skip it.
                         $tokens[$stackPtr + 1] = '';
                     } else {
-                        $tokens[$stackPtr + 1][1] = \substr($tokens[$stackPtr + 1][1], 1);
+                        $tokens[$stackPtr + 1][1] = (string) \substr($tokens[$stackPtr + 1][1], 1);
                     }
                 }
             }
@@ -186,6 +186,18 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                                 continue;
                             }
                             if ($tokens[$i][0] === \T_NS_SEPARATOR) {
+                                $preserveKeyword = \true;
+                            }
+                            break;
+                        }
+                    }
+                    // Fully Qualified `\exit`/`\die` should be preserved.
+                    if ($token[0] === \T_EXIT && $finalTokens[$lastNotEmptyToken]['code'] === \T_NS_SEPARATOR) {
+                        for ($i = $lastNotEmptyToken - 1; $i >= 0; $i--) {
+                            if (isset(Tokens::$emptyTokens[$finalTokens[$i]['code']]) === \true) {
+                                continue;
+                            }
+                            if ($finalTokens[$i]['code'] !== \T_STRING && $finalTokens[$i]['code'] !== \T_NAMESPACE) {
                                 $preserveKeyword = \true;
                             }
                             break;
@@ -266,6 +278,22 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
             }
             //end if
             /*
+                Prior to PHP 7.4, PHP didn't support stand-alone PHP open tags at the end of a file
+                (without a new line), so we need to make sure that the tokenization in PHPCS is consistent
+                cross-version PHP by retokenizing to T_OPEN_TAG.
+            */
+            if (\PHP_VERSION_ID < 70400 && $tokenIsArray === \true && ($stackPtr === $numTokens - 1 && $token[0] === \T_INLINE_HTML && \stripos($token[1], '<?php') === 0 || $stackPtr === $numTokens - 2 && $token[0] === \T_OPEN_TAG && $token[1] === '<?' && \is_array($tokens[$stackPtr + 1]) === \true && $tokens[$stackPtr + 1][0] === \T_STRING && \strtolower($tokens[$stackPtr + 1][1]) === 'php')) {
+                if ($token[0] === \T_INLINE_HTML) {
+                    $finalTokens[$newStackPtr] = ['code' => \T_OPEN_TAG, 'type' => 'T_OPEN_TAG', 'content' => $token[1]];
+                } else {
+                    $finalTokens[$newStackPtr] = ['code' => \T_OPEN_TAG, 'type' => 'T_OPEN_TAG', 'content' => $token[1] . $tokens[$stackPtr + 1][1]];
+                    $stackPtr++;
+                }
+                $newStackPtr++;
+                continue;
+            }
+            //end if
+            /*
                 Parse doc blocks into something that can be easily iterated over.
             */
             if ($tokenIsArray === \true && ($token[0] === \T_DOC_COMMENT || $token[0] === \T_COMMENT && \strpos($token[1], '/**') === 0 && $token[1] !== '/**/')) {
@@ -293,15 +321,15 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                     // This may be a whitespace token consisting of multiple new lines.
                     if (\strpos($nextToken[1], "\r\n") === 0) {
                         $token[1] .= "\r\n";
-                        $tokens[$stackPtr + 1][1] = \substr($nextToken[1], 2);
+                        $tokens[$stackPtr + 1][1] = (string) \substr($nextToken[1], 2);
                     } else {
                         if (\strpos($nextToken[1], "\n\r") === 0) {
                             $token[1] .= "\n\r";
-                            $tokens[$stackPtr + 1][1] = \substr($nextToken[1], 2);
+                            $tokens[$stackPtr + 1][1] = (string) \substr($nextToken[1], 2);
                         } else {
                             if (\strpos($nextToken[1], "\n") === 0) {
                                 $token[1] .= "\n";
-                                $tokens[$stackPtr + 1][1] = \substr($nextToken[1], 1);
+                                $tokens[$stackPtr + 1][1] = (string) \substr($nextToken[1], 1);
                             }
                         }
                     }
@@ -406,7 +434,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
             if ($tokenIsArray === \true && $token[0] === \T_CONSTANT_ENCAPSED_STRING && (\substr($token[1], 0, 2) === 'b"' || \substr($token[1], 0, 2) === "b'")) {
                 $finalTokens[$newStackPtr] = ['code' => \T_BINARY_CAST, 'type' => 'T_BINARY_CAST', 'content' => 'b'];
                 $newStackPtr++;
-                $token[1] = \substr($token[1], 1);
+                $token[1] = (string) \substr($token[1], 1);
             }
             if ($tokenIsArray === \true && $token[0] === \T_STRING_CAST && \preg_match('`^\\(\\s*binary\\s*\\)$`i', $token[1]) === 1) {
                 $finalTokens[$newStackPtr] = ['code' => \T_BINARY_CAST, 'type' => 'T_BINARY_CAST', 'content' => $token[1]];
@@ -569,6 +597,38 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
             }
             //end if
             /*
+                Asymmetric visibility for PHP < 8.4
+            */
+            if ($tokenIsArray === \true && \in_array($token[0], [\T_PUBLIC, \T_PROTECTED, \T_PRIVATE], \true) === \true && $stackPtr + 3 < $numTokens && $tokens[$stackPtr + 1] === '(' && \is_array($tokens[$stackPtr + 2]) === \true && $tokens[$stackPtr + 2][0] === \T_STRING && \strtolower($tokens[$stackPtr + 2][1]) === 'set' && $tokens[$stackPtr + 3] === ')') {
+                $newToken = [];
+                if ($token[0] === \T_PUBLIC) {
+                    $oldCode = 'T_PUBLIC';
+                    $newToken['code'] = \T_PUBLIC_SET;
+                    $newToken['type'] = 'T_PUBLIC_SET';
+                } else {
+                    if ($token[0] === \T_PROTECTED) {
+                        $oldCode = 'T_PROTECTED';
+                        $newToken['code'] = \T_PROTECTED_SET;
+                        $newToken['type'] = 'T_PROTECTED_SET';
+                    } else {
+                        $oldCode = 'T_PRIVATE';
+                        $newToken['code'] = \T_PRIVATE_SET;
+                        $newToken['type'] = 'T_PRIVATE_SET';
+                    }
+                }
+                $newToken['content'] = $token[1] . '(' . $tokens[$stackPtr + 2][1] . ')';
+                $finalTokens[$newStackPtr] = $newToken;
+                $newStackPtr++;
+                if (\PHP_CODESNIFFER_VERBOSITY > 1) {
+                    $newCode = $newToken['type'];
+                    echo "\t\t* tokens from {$stackPtr} changed from {$oldCode} to {$newCode}" . \PHP_EOL;
+                }
+                // We processed an extra 3 tokens, for `(`, `set`, and `)`.
+                $stackPtr += 3;
+                continue;
+            }
+            //end if
+            /*
                 As of PHP 8.0 fully qualified, partially qualified and namespace relative
                 identifier names are tokenized differently.
                 This "undoes" the new tokenization so the tokenization will be the same in
@@ -598,8 +658,43 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                     $newToken['content'] = '\\';
                     $finalTokens[$newStackPtr] = $newToken;
                     ++$newStackPtr;
-                    $name = \substr($name, 10);
+                    $name = (string) \substr($name, 10);
                 }
+                // Special case keywords which can be used in fully qualified form.
+                if ($token[0] === \T_NAME_FULLY_QUALIFIED) {
+                    $specialCasedType = null;
+                    $nameLc = \strtolower($name);
+                    if ($nameLc === 'exit' || $nameLc === 'die') {
+                        $specialCasedType = 'T_EXIT';
+                    } else {
+                        if ($nameLc === 'true') {
+                            $specialCasedType = 'T_TRUE';
+                        } else {
+                            if ($nameLc === 'false') {
+                                $specialCasedType = 'T_FALSE';
+                            } else {
+                                if ($nameLc === 'null') {
+                                    $specialCasedType = 'T_NULL';
+                                }
+                            }
+                        }
+                    }
+                    if ($specialCasedType !== null) {
+                        $newToken = [];
+                        $newToken['code'] = \constant($specialCasedType);
+                        $newToken['type'] = $specialCasedType;
+                        $newToken['content'] = $name;
+                        $finalTokens[$newStackPtr] = $newToken;
+                        ++$newStackPtr;
+                        if (\PHP_CODESNIFFER_VERBOSITY > 1) {
+                            $type = Tokens::tokenName($token[0]);
+                            $content = Common::prepareForOutput($token[1]);
+                            echo "\t\t* token {$stackPtr} split into individual tokens T_NS_SEPARATOR + {$specialCasedType}" . \PHP_EOL;
+                        }
+                        continue;
+                    }
+                }
+                //end if
                 $parts = \explode('\\', $name);
                 $partCount = \count($parts);
                 $lastPart = $partCount - 1;
@@ -649,13 +744,15 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                 $newToken['type'] = 'T_ATTRIBUTE';
                 $newToken['content'] = '#[';
                 $finalTokens[$newStackPtr] = $newToken;
-                $tokens[$bracketCloser] = [];
-                $tokens[$bracketCloser][0] = \T_ATTRIBUTE_END;
-                $tokens[$bracketCloser][1] = ']';
-                if (\PHP_CODESNIFFER_VERBOSITY > 1) {
-                    echo "\t\t* token {$bracketCloser} changed from T_CLOSE_SQUARE_BRACKET to T_ATTRIBUTE_END" . \PHP_EOL;
-                }
                 $newStackPtr++;
+                if ($bracketCloser !== null) {
+                    $tokens[$bracketCloser] = [];
+                    $tokens[$bracketCloser][0] = \T_ATTRIBUTE_END;
+                    $tokens[$bracketCloser][1] = ']';
+                    if (\PHP_CODESNIFFER_VERBOSITY > 1) {
+                        echo "\t\t* token {$bracketCloser} changed from T_CLOSE_SQUARE_BRACKET to T_ATTRIBUTE_END" . \PHP_EOL;
+                    }
+                }
                 continue;
             }
             //end if
@@ -757,6 +854,11 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                 if ($isReadonlyKeyword === \true) {
                     $finalTokens[$newStackPtr] = ['code' => \T_READONLY, 'type' => 'T_READONLY', 'content' => $token[1]];
                     $newStackPtr++;
+                    // Also modify the original token stack so that
+                    // future checks (like looking for T_NULLABLE) can
+                    // detect the T_READONLY token more easily.
+                    $tokens[$stackPtr][0] = \T_READONLY;
+                    $token[0] = \T_READONLY;
                     if (\PHP_CODESNIFFER_VERBOSITY > 1 && $type !== \T_READONLY) {
                         echo "\t\t* token {$stackPtr} changed from {$type} to T_READONLY" . \PHP_EOL;
                     }
@@ -815,7 +917,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                         */
                         $finalTokens[$newStackPtr] = ['code' => \T_YIELD_FROM, 'type' => 'T_YIELD_FROM', 'content' => \substr($token[1], 0, 5)];
                         $newStackPtr++;
-                        $tokenLines = \explode($this->eolChar, \substr($token[1], 5, -4));
+                        $tokenLines = \explode($this->eolChar, (string) \substr($token[1], 5, -4));
                         $numLines = \count($tokenLines);
                         $newToken = ['type' => 'T_WHITESPACE', 'code' => \T_WHITESPACE, 'content' => ''];
                         foreach ($tokenLines as $i => $line) {
@@ -1161,7 +1263,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                         $lastSeenNonEmpty = $tokenType;
                         continue;
                     }
-                    if ($prevNonEmpty === null && isset(Tokens::$emptyTokens[$tokenType]) === \false) {
+                    if ($prevNonEmpty === null && @isset(Tokens::$emptyTokens[$tokenType]) === \false) {
                         // Found the previous non-empty token.
                         if ($tokenType === ':' || $tokenType === ',' || $tokenType === \T_ATTRIBUTE_END) {
                             $newToken['code'] = \T_NULLABLE;
@@ -1173,7 +1275,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                         }
                         $prevNonEmpty = $tokenType;
                     }
-                    if ($tokenType === \T_FUNCTION || $tokenType === \T_FN || isset(Tokens::$methodPrefixes[$tokenType]) === \true || $tokenType === \T_VAR) {
+                    if ($tokenType === \T_FUNCTION || $tokenType === \T_FN || @isset(Tokens::$methodPrefixes[$tokenType]) === \true || @isset(Tokens::$scopeModifiers[$tokenType]) === \true || $tokenType === \T_VAR || $tokenType === \T_READONLY) {
                         if (\PHP_CODESNIFFER_VERBOSITY > 1) {
                             echo "\t\t* token {$stackPtr} changed from ? to T_NULLABLE" . \PHP_EOL;
                         }
@@ -1191,7 +1293,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                             break;
                         }
                     }
-                    if (isset(Tokens::$emptyTokens[$tokenType]) === \false) {
+                    if (@isset(Tokens::$emptyTokens[$tokenType]) === \false) {
                         $lastSeenNonEmpty = $tokenType;
                     }
                 }
@@ -1256,7 +1358,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                         if (\is_array($tokens[$x]) === \false || isset(Tokens::$emptyTokens[$tokens[$x][0]]) === \false) {
                             // Non-empty content.
                             if (\is_array($tokens[$x]) === \true && $tokens[$x][0] === \T_USE) {
-                                // Found a use statements, so search ahead for the closing parenthesis.
+                                // Found a use statement, so search ahead for the closing parenthesis.
                                 for ($x += 1; $x < $numTokens; $x++) {
                                     if (\is_array($tokens[$x]) === \false && $tokens[$x] === ')') {
                                         continue 2;
@@ -1376,11 +1478,25 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                     } else {
                         if (isset($this->tstringContexts[$finalTokens[$lastNotEmptyToken]['code']]) === \true && $finalTokens[$lastNotEmptyToken]['code'] !== \T_CONST) {
                             $preserveTstring = \true;
+                            $tokenContentLower = \strtolower($token[1]);
                             // Special case for syntax like: return new self/new parent
                             // where self/parent should not be a string.
-                            $tokenContentLower = \strtolower($token[1]);
                             if ($finalTokens[$lastNotEmptyToken]['code'] === \T_NEW && ($tokenContentLower === 'self' || $tokenContentLower === 'parent')) {
                                 $preserveTstring = \false;
+                            }
+                            // Special case for fully qualified \true, \false and \null
+                            // where true/false/null should not be a string.
+                            // Note: if this is the _start_ of a longer namespaced name, this will undone again later.
+                            if ($finalTokens[$lastNotEmptyToken]['code'] === \T_NS_SEPARATOR && ($tokenContentLower === 'true' || $tokenContentLower === 'false' || $tokenContentLower === 'null')) {
+                                for ($i = $lastNotEmptyToken - 1; $i >= 0; $i--) {
+                                    if (isset(Tokens::$emptyTokens[$finalTokens[$i]['code']]) === \true) {
+                                        continue;
+                                    }
+                                    if ($finalTokens[$i]['code'] !== \T_STRING && $finalTokens[$i]['code'] !== \T_NAMESPACE) {
+                                        $preserveTstring = \false;
+                                    }
+                                    break;
+                                }
                             }
                         } else {
                             if ($finalTokens[$lastNotEmptyToken]['content'] === '&') {
@@ -1686,7 +1802,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                                 break;
                             }
                         }
-                        if (isset($this->tokens[$x]) === \true && $this->tokens[$x]['code'] === \T_OPEN_PARENTHESIS) {
+                        if (isset($this->tokens[$x]) === \true && $this->tokens[$x]['code'] === \T_OPEN_PARENTHESIS && isset($this->tokens[$x]['parenthesis_closer']) === \true) {
                             $ignore = Tokens::$emptyTokens;
                             $ignore += [\T_ARRAY => \T_ARRAY, \T_CALLABLE => \T_CALLABLE, \T_COLON => \T_COLON, \T_NAMESPACE => \T_NAMESPACE, \T_NS_SEPARATOR => \T_NS_SEPARATOR, \T_NULL => \T_NULL, \T_TRUE => \T_TRUE, \T_FALSE => \T_FALSE, \T_NULLABLE => \T_NULLABLE, \T_PARENT => \T_PARENT, \T_SELF => \T_SELF, \T_STATIC => \T_STATIC, \T_STRING => \T_STRING, \T_TYPE_UNION => \T_TYPE_UNION, \T_TYPE_INTERSECTION => \T_TYPE_INTERSECTION, \T_TYPE_OPEN_PARENTHESIS => \T_TYPE_OPEN_PARENTHESIS, \T_TYPE_CLOSE_PARENTHESIS => \T_TYPE_CLOSE_PARENTHESIS];
                             $closer = $this->tokens[$x]['parenthesis_closer'];
@@ -1802,7 +1918,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                             //end if
                         }
                         //end if
-                        // If after all that, the extra tokens are not set, this is not an arrow function.
+                        // If after all that, the extra tokens are not set, this is not a (valid) arrow function.
                         if (isset($this->tokens[$i]['scope_closer']) === \false) {
                             if (\PHP_CODESNIFFER_VERBOSITY > 1) {
                                 $line = $this->tokens[$i]['line'];
@@ -1823,6 +1939,20 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                             $allowed = [\T_CLOSE_SQUARE_BRACKET => \T_CLOSE_SQUARE_BRACKET, \T_CLOSE_CURLY_BRACKET => \T_CLOSE_CURLY_BRACKET, \T_CLOSE_PARENTHESIS => \T_CLOSE_PARENTHESIS, \T_VARIABLE => \T_VARIABLE, \T_OBJECT_OPERATOR => \T_OBJECT_OPERATOR, \T_NULLSAFE_OBJECT_OPERATOR => \T_NULLSAFE_OBJECT_OPERATOR, \T_STRING => \T_STRING, \T_CONSTANT_ENCAPSED_STRING => \T_CONSTANT_ENCAPSED_STRING, \T_DOUBLE_QUOTED_STRING => \T_DOUBLE_QUOTED_STRING];
                             $allowed += Tokens::$magicConstants;
                             for ($x = $i - 1; $x >= 0; $x--) {
+                                // Allow for PHP 8.4 anon class dereferencing without wrapping parentheses.
+                                // Note: the T_CLASS token has not yet been retokenized to T_ANON_CLASS!
+                                if ($this->tokens[$x]['code'] === \T_CLOSE_CURLY_BRACKET && isset($this->tokens[$x]['scope_condition']) === \true && $this->tokens[$this->tokens[$x]['scope_condition']]['code'] === \T_CLASS) {
+                                    // Now, make sure it is an anonymous class and not a normal class.
+                                    for ($y = $this->tokens[$x]['scope_condition'] + 1; $y < $numTokens; $y++) {
+                                        if (isset(Tokens::$emptyTokens[$this->tokens[$y]['code']]) === \false) {
+                                            break;
+                                        }
+                                    }
+                                    // Use the same check as used for the anon class retokenization.
+                                    if ($this->tokens[$y]['code'] === \T_OPEN_PARENTHESIS || $this->tokens[$y]['code'] === \T_OPEN_CURLY_BRACKET || $this->tokens[$y]['code'] === \T_EXTENDS || $this->tokens[$y]['code'] === \T_IMPLEMENTS) {
+                                        break;
+                                    }
+                                }
                                 // If we hit a scope opener, the statement has ended
                                 // without finding anything, so it's probably an array
                                 // using PHP 7.1 short list syntax.
@@ -2066,7 +2196,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                                             $confirmed = \true;
                                             break;
                                         }
-                                        if ($suspectedType === 'property or parameter' && (isset(Tokens::$scopeModifiers[$this->tokens[$x]['code']]) === \true || $this->tokens[$x]['code'] === \T_VAR || $this->tokens[$x]['code'] === \T_STATIC || $this->tokens[$x]['code'] === \T_READONLY)) {
+                                        if ($suspectedType === 'property or parameter' && (isset(Tokens::$scopeModifiers[$this->tokens[$x]['code']]) === \true || $this->tokens[$x]['code'] === \T_VAR || $this->tokens[$x]['code'] === \T_STATIC || $this->tokens[$x]['code'] === \T_READONLY || $this->tokens[$x]['code'] === \T_FINAL || $this->tokens[$x]['code'] === \T_ABSTRACT)) {
                                             // This will also confirm constructor property promotion parameters, but that's fine.
                                             $confirmed = \true;
                                         }
@@ -2177,7 +2307,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
                                         }
                                         continue;
                                     } else {
-                                        if ($this->tokens[$i]['code'] === \T_TRUE || $this->tokens[$i]['code'] === \T_FALSE || $this->tokens[$i]['code'] === \T_NULL) {
+                                        if ($this->tokens[$i]['code'] === \T_TRUE || $this->tokens[$i]['code'] === \T_FALSE || $this->tokens[$i]['code'] === \T_NULL || $this->tokens[$i]['code'] === \T_EXIT) {
                                             for ($x = $i + 1; $x < $numTokens; $x++) {
                                                 if (isset(Tokens::$emptyTokens[$this->tokens[$x]['code']]) === \false) {
                                                     // Non-whitespace content.
@@ -2543,7 +2673,7 @@ class PHP extends \PHP_CodeSniffer\Tokenizers\Tokenizer
     private function parsePhpAttribute(array &$tokens, $stackPtr)
     {
         $token = $tokens[$stackPtr];
-        $commentBody = \substr($token[1], 2);
+        $commentBody = (string) \substr($token[1], 2);
         $subTokens = @\token_get_all('<?php ' . $commentBody);
         foreach ($subTokens as $i => $subToken) {
             if (\is_array($subToken) === \true && $subToken[0] === \T_COMMENT && \strpos($subToken[1], '#[') === 0) {

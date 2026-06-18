@@ -8,14 +8,14 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\Console\Helper;
+namespace ECSPrefix202510\Symfony\Component\Console\Helper;
 
-use ECSPrefix202412\Symfony\Component\Console\Formatter\OutputFormatter;
-use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Question\ChoiceQuestion;
-use ECSPrefix202412\Symfony\Component\Console\Question\ConfirmationQuestion;
-use ECSPrefix202412\Symfony\Component\Console\Question\Question;
-use ECSPrefix202412\Symfony\Component\Console\Style\SymfonyStyle;
+use ECSPrefix202510\Symfony\Component\Console\Formatter\OutputFormatter;
+use ECSPrefix202510\Symfony\Component\Console\Output\OutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Question\ChoiceQuestion;
+use ECSPrefix202510\Symfony\Component\Console\Question\ConfirmationQuestion;
+use ECSPrefix202510\Symfony\Component\Console\Question\Question;
+use ECSPrefix202510\Symfony\Component\Console\Style\SymfonyStyle;
 /**
  * Symfony Style Guide compliant question helper.
  *

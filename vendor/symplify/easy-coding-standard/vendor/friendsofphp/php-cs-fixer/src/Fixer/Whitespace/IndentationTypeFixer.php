@@ -24,6 +24,8 @@ use PhpCsFixer\Tokenizer\Tokens;
  * Fixer for rules defined in PSR2 ¶2.4.
  *
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class IndentationTypeFixer extends AbstractFixer implements WhitespacesAwareFixerInterface
 {
@@ -99,7 +101,7 @@ final class IndentationTypeFixer extends AbstractFixer implements WhitespacesAwa
             $content
         );
         if ($previousTokenHasTrailingLinebreak) {
-            $newContent = \substr($newContent, 1);
+            $newContent = (string) \substr($newContent, 1);
         }
         return new Token([\T_WHITESPACE, $newContent]);
     }

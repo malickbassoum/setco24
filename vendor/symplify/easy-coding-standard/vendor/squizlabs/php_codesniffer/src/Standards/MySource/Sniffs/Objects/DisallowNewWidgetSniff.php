@@ -11,9 +11,10 @@
  */
 namespace PHP_CodeSniffer\Standards\MySource\Sniffs\Objects;
 
+use PHP_CodeSniffer\Sniffs\DeprecatedSniff;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Files\File;
-class DisallowNewWidgetSniff implements Sniff
+class DisallowNewWidgetSniff implements Sniff, DeprecatedSniff
 {
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -42,12 +43,42 @@ class DisallowNewWidgetSniff implements Sniff
             return;
         }
         if (\substr(\strtolower($tokens[$className]['content']), -10) === 'widgettype') {
-            $widgetType = \substr($tokens[$className]['content'], 0, -10);
+            $widgetType = (string) \substr($tokens[$className]['content'], 0, -10);
             $error = 'Manual creation of widget objects is banned; use Widget::getWidget(\'%s\'); instead';
             $data = [$widgetType];
             $phpcsFile->addError($error, $stackPtr, 'Found', $data);
         }
     }
     //end process()
+    /**
+     * Provide the version number in which the sniff was deprecated.
+     *
+     * @return string
+     */
+    public function getDeprecationVersion()
+    {
+        return 'v3.9.0';
+    }
+    //end getDeprecationVersion()
+    /**
+     * Provide the version number in which the sniff will be removed.
+     *
+     * @return string
+     */
+    public function getRemovalVersion()
+    {
+        return 'v4.0.0';
+    }
+    //end getRemovalVersion()
+    /**
+     * Provide a custom message to display with the deprecation.
+     *
+     * @return string
+     */
+    public function getDeprecationMessage()
+    {
+        return 'The MySource standard will be removed completely in v4.0.0.';
+    }
+    //end getDeprecationMessage()
 }
 //end class

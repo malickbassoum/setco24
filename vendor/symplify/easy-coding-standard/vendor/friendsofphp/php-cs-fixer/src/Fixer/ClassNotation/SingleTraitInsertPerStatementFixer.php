@@ -20,16 +20,26 @@ use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class SingleTraitInsertPerStatementFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Each trait `use` must be done as single statement.', [new CodeSample('<?php
+        return new FixerDefinition('Each trait `use` must be done as single statement.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 final class Example
 {
     use Foo, Bar;
 }
-')]);
+\class_alias('ECSPrefix202510\\Example', 'Example', \false);
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}

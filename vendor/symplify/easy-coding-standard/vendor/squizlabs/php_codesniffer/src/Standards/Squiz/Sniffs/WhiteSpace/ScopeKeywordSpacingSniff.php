@@ -21,9 +21,9 @@ class ScopeKeywordSpacingSniff implements Sniff
      */
     public function register()
     {
-        $register = Tokens::$scopeModifiers;
-        $register[] = \T_STATIC;
-        $register[] = \T_READONLY;
+        $register = Tokens::$methodPrefixes;
+        $register += Tokens::$scopeModifiers;
+        $register[\T_READONLY] = \T_READONLY;
         return $register;
     }
     //end register()
@@ -39,7 +39,9 @@ class ScopeKeywordSpacingSniff implements Sniff
     public function process(File $phpcsFile, $stackPtr)
     {
         $tokens = $phpcsFile->getTokens();
-        if (isset($tokens[$stackPtr + 1]) === \false) {
+        $nextNonWhitespace = $phpcsFile->findNext(\T_WHITESPACE, $stackPtr + 1, null, \true);
+        if ($nextNonWhitespace === \false) {
+            // Parse error/live coding. Bow out.
             return;
         }
         $prevToken = $phpcsFile->findPrevious(Tokens::$emptyTokens, $stackPtr - 1, null, \true);
@@ -95,15 +97,10 @@ class ScopeKeywordSpacingSniff implements Sniff
         if ($tokens[$stackPtr + 1]['code'] !== \T_WHITESPACE) {
             $spacing = 0;
         } else {
-            if (isset($tokens[$stackPtr + 2]) === \false) {
-                // Parse error/live coding. Bow out.
-                return;
+            if ($tokens[$stackPtr + 2]['line'] !== $tokens[$stackPtr]['line']) {
+                $spacing = 'newline';
             } else {
-                if ($tokens[$stackPtr + 2]['line'] !== $tokens[$stackPtr]['line']) {
-                    $spacing = 'newline';
-                } else {
-                    $spacing = $tokens[$stackPtr + 1]['length'];
-                }
+                $spacing = $tokens[$stackPtr + 1]['length'];
             }
         }
         if ($spacing !== 1) {

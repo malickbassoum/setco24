@@ -19,20 +19,40 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author ntzm
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NoNullPropertyInitializationFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Properties MUST not be explicitly initialized with `null` except when they have a type declaration (PHP 7.4).', [new CodeSample('<?php
-class Foo {
-    public $foo = null;
+        return new FixerDefinition('Properties MUST not be explicitly initialized with `null` except when they have a type declaration (PHP 7.4).', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+class Foo
+{
+    public $bar = null;
+    public ?string $baz = null;
+    public ?string $baux;
 }
-'), new CodeSample('<?php
-class Foo {
+\class_alias('ECSPrefix202510\\Foo', 'Foo', \false);
+
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+class Foo
+{
     public static $foo = null;
 }
-')]);
+\class_alias('ECSPrefix202510\\Foo', 'Foo', \false);
+
+PHP
+)]);
     }
     public function isCandidate(Tokens $tokens) : bool
     {

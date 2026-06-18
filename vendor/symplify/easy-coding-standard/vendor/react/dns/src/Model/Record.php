@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\React\Dns\Model;
+namespace ECSPrefix202510\React\Dns\Model;
 
 /**
  * This class represents a single resulting record in a response message

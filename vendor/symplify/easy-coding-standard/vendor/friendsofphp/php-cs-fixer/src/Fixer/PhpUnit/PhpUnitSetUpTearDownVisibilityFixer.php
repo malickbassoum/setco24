@@ -21,26 +21,34 @@ use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
 /**
  * @author Gert de Pagter
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PhpUnitSetUpTearDownVisibilityFixer extends AbstractPhpUnitFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Changes the visibility of the `setUp()` and `tearDown()` functions of PHPUnit to `protected`, to match the PHPUnit TestCase.', [new CodeSample('<?php
-final class MyTest extends \\PHPUnit_Framework_TestCase
+        return new FixerDefinition('Changes the visibility of the `setUp()` and `tearDown()` functions of PHPUnit to `protected`, to match the PHPUnit TestCase.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+final class MyTest extends \ECSPrefix202510\PHPUnit_Framework_TestCase
 {
     private $hello;
     public function setUp()
     {
         $this->hello = "hello";
     }
-
     public function tearDown()
     {
         $this->hello = null;
     }
 }
-')], null, 'This fixer may change functions named `setUp()` or `tearDown()` outside of PHPUnit tests, ' . 'when a class is wrongly seen as a PHPUnit test.');
+\class_alias('ECSPrefix202510\\MyTest', 'MyTest', \false);
+
+PHP
+)], null, 'This fixer may change functions named `setUp()` or `tearDown()` outside of PHPUnit tests, ' . 'when a class is wrongly seen as a PHPUnit test.');
     }
     public function isRisky() : bool
     {
@@ -50,35 +58,35 @@ final class MyTest extends \\PHPUnit_Framework_TestCase
     {
         $counter = 0;
         $tokensAnalyzer = new TokensAnalyzer($tokens);
-        for ($i = $endIndex - 1; $i > $startIndex; --$i) {
+        $slicesToInsert = [];
+        for ($index = $startIndex + 1; $index < $endIndex; ++$index) {
             if (2 === $counter) {
                 break;
-                // we've seen both method we are interested in, so stop analyzing this class
+                // we've seen both methods we are interested in, so stop analyzing this class
             }
-            if (!$this->isSetupOrTearDownMethod($tokens, $i)) {
+            if ($tokens[$index]->equals('{')) {
+                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $index);
+                continue;
+            }
+            if (!$tokens[$index]->isGivenKind(\T_FUNCTION)) {
+                continue;
+            }
+            $functionNameIndex = $tokens->getNextMeaningfulToken($index);
+            $functionName = \strtolower($tokens[$functionNameIndex]->getContent());
+            if ('setup' !== $functionName && 'teardown' !== $functionName) {
                 continue;
             }
             ++$counter;
-            $visibility = $tokensAnalyzer->getMethodAttributes($i)['visibility'];
+            $visibility = $tokensAnalyzer->getMethodAttributes($index)['visibility'];
             if (\T_PUBLIC === $visibility) {
-                $index = $tokens->getPrevTokenOfKind($i, [[\T_PUBLIC]]);
-                $tokens[$index] = new Token([\T_PROTECTED, 'protected']);
+                $visibilityIndex = $tokens->getPrevTokenOfKind($index, [[\T_PUBLIC]]);
+                $tokens[$visibilityIndex] = new Token([\T_PROTECTED, 'protected']);
                 continue;
             }
             if (null === $visibility) {
-                $tokens->insertAt($i, [new Token([\T_PROTECTED, 'protected']), new Token([\T_WHITESPACE, ' '])]);
+                $slicesToInsert[$index] = [new Token([\T_PROTECTED, 'protected']), new Token([\T_WHITESPACE, ' '])];
             }
         }
-    }
-    private function isSetupOrTearDownMethod(Tokens $tokens, int $index) : bool
-    {
-        $tokensAnalyzer = new TokensAnalyzer($tokens);
-        $isMethod = $tokens[$index]->isGivenKind(\T_FUNCTION) && !$tokensAnalyzer->isLambda($index);
-        if (!$isMethod) {
-            return \false;
-        }
-        $functionNameIndex = $tokens->getNextMeaningfulToken($index);
-        $functionName = \strtolower($tokens[$functionNameIndex]->getContent());
-        return 'setup' === $functionName || 'teardown' === $functionName;
+        $tokens->insertSlices($slicesToInsert);
     }
 }

@@ -13,14 +13,17 @@ declare (strict_types=1);
 namespace PhpCsFixer;
 
 use PhpCsFixer\Fixer\FixerInterface;
+use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\Runner\Parallel\ParallelConfig;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 /**
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Katsuhiro Ogawa <ko.fivestar@gmail.com>
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-class Config implements \PhpCsFixer\ConfigInterface, \PhpCsFixer\ParallelAwareConfigInterface
+class Config implements \PhpCsFixer\ConfigInterface, \PhpCsFixer\ParallelAwareConfigInterface, \PhpCsFixer\UnsupportedPhpVersionAllowedConfigInterface, \PhpCsFixer\CustomRulesetsAwareConfigInterface
 {
     /**
      * @var non-empty-string
@@ -31,13 +34,17 @@ class Config implements \PhpCsFixer\ConfigInterface, \PhpCsFixer\ParallelAwareCo
      */
     private $customFixers = [];
     /**
+     * @var array<string, RuleSetDefinitionInterface>
+     */
+    private $customRuleSets = [];
+    /**
      * @var null|iterable<\SplFileInfo>
      */
     private $finder;
     /**
      * @var string
      */
-    private $format = 'txt';
+    private $format;
     /**
      * @var bool
      */
@@ -63,7 +70,7 @@ class Config implements \PhpCsFixer\ConfigInterface, \PhpCsFixer\ParallelAwareCo
      */
     private $parallelConfig;
     /**
-     * @var null|string
+     * @var string|null
      */
     private $phpExecutable;
     /**
@@ -77,21 +84,25 @@ class Config implements \PhpCsFixer\ConfigInterface, \PhpCsFixer\ParallelAwareCo
      * @var bool
      */
     private $usingCache = \true;
+    /**
+     * @var bool
+     */
+    private $isUnsupportedPhpVersionAllowed = \false;
     public function __construct(string $name = 'default')
     {
+        $this->name = $name . (\PhpCsFixer\Future::isFutureModeEnabled() ? ' (future mode)' : '');
+        $this->rules = \PhpCsFixer\Future::getV4OrV3(['@PER-CS' => \true], ['@PSR12' => \true]);
+        // @TODO 4.0 | 3.x switch to '@auto' for v4
+        $this->format = \PhpCsFixer\Future::getV4OrV3('@auto', 'txt');
         // @TODO 4.0 cleanup
-        if (\PhpCsFixer\Utils::isFutureModeEnabled()) {
-            $this->name = $name . ' (future mode)';
-            $this->rules = ['@PER-CS' => \true];
-        } else {
-            $this->name = $name;
-            $this->rules = ['@PSR12' => \true];
-        }
-        // @TODO 4.0 cleanup
-        if (\PhpCsFixer\Utils::isFutureModeEnabled() || \filter_var(\getenv('PHP_CS_FIXER_PARALLEL'), \FILTER_VALIDATE_BOOL)) {
+        if (\PhpCsFixer\Future::isFutureModeEnabled() || \filter_var(\getenv('PHP_CS_FIXER_PARALLEL'), \FILTER_VALIDATE_BOOL)) {
             $this->parallelConfig = ParallelConfigFactory::detect();
         } else {
             $this->parallelConfig = ParallelConfigFactory::sequential();
+        }
+        // @TODO 4.0 cleanup
+        if (\false !== \getenv('PHP_CS_FIXER_IGNORE_ENV')) {
+            $this->isUnsupportedPhpVersionAllowed = \filter_var(\getenv('PHP_CS_FIXER_IGNORE_ENV'), \FILTER_VALIDATE_BOOL);
         }
     }
     /**
@@ -104,6 +115,10 @@ class Config implements \PhpCsFixer\ConfigInterface, \PhpCsFixer\ParallelAwareCo
     public function getCustomFixers() : array
     {
         return $this->customFixers;
+    }
+    public function getCustomRuleSets() : array
+    {
+        return \array_values($this->customRuleSets);
     }
     /**
      * @return Finder
@@ -153,10 +168,24 @@ class Config implements \PhpCsFixer\ConfigInterface, \PhpCsFixer\ParallelAwareCo
     {
         return $this->usingCache;
     }
+    public function getUnsupportedPhpVersionAllowed() : bool
+    {
+        return $this->isUnsupportedPhpVersionAllowed;
+    }
     public function registerCustomFixers(iterable $fixers) : \PhpCsFixer\ConfigInterface
     {
         foreach ($fixers as $fixer) {
             $this->addCustomFixer($fixer);
+        }
+        return $this;
+    }
+    /**
+     * @param list<RuleSetDefinitionInterface> $ruleSets
+     */
+    public function registerCustomRuleSets(array $ruleSets) : \PhpCsFixer\ConfigInterface
+    {
+        foreach ($ruleSets as $ruleset) {
+            $this->customRuleSets[$ruleset->getName()] = $ruleset;
         }
         return $this;
     }
@@ -222,6 +251,11 @@ class Config implements \PhpCsFixer\ConfigInterface, \PhpCsFixer\ParallelAwareCo
     public function setUsingCache(bool $usingCache) : \PhpCsFixer\ConfigInterface
     {
         $this->usingCache = $usingCache;
+        return $this;
+    }
+    public function setUnsupportedPhpVersionAllowed(bool $isUnsupportedPhpVersionAllowed) : \PhpCsFixer\ConfigInterface
+    {
+        $this->isUnsupportedPhpVersionAllowed = $isUnsupportedPhpVersionAllowed;
         return $this;
     }
     private function addCustomFixer(FixerInterface $fixer) : void

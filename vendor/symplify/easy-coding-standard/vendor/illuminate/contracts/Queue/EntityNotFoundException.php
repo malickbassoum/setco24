@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\Illuminate\Contracts\Queue;
+namespace ECSPrefix202510\Illuminate\Contracts\Queue;
 
 use InvalidArgumentException;
 class EntityNotFoundException extends InvalidArgumentException
@@ -10,7 +10,6 @@ class EntityNotFoundException extends InvalidArgumentException
      *
      * @param  string  $type
      * @param  mixed  $id
-     * @return void
      */
     public function __construct($type, $id)
     {

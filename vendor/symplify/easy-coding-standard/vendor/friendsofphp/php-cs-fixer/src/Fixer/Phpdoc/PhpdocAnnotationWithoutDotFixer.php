@@ -22,21 +22,31 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PhpdocAnnotationWithoutDotFixer extends AbstractFixer
 {
     /**
-     * @var list<string>
+     * @var non-empty-list<string>
      */
     private $tags = ['throws', 'return', 'param', 'internal', 'deprecated', 'var', 'type'];
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('PHPDoc annotation descriptions should not be a sentence.', [new CodeSample('<?php
+        return new FixerDefinition('PHPDoc annotation descriptions should not be a sentence.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 /**
- * @param string $bar Some string.
- */
-function foo ($bar) {}
-')]);
+* @param string $bar Some string.
+*/
+function foo($bar)
+{
+}
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}

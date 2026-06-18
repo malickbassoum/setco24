@@ -10,7 +10,7 @@
 namespace PHP_CodeSniffer\Tests\Core\Util\Tokens;
 
 use PHP_CodeSniffer\Util\Tokens;
-use ECSPrefix202412\PHPUnit\Framework\TestCase;
+use ECSPrefix202510\PHPUnit\Framework\TestCase;
 /**
  * Tests for the \PHP_CodeSniffer\Util\Tokens::getHighestWeightedToken() method.
  *
@@ -36,7 +36,7 @@ final class GetHighestWeightedTokenTest extends TestCase
     /**
      * Data provider.
      *
-     * @return array<string, array<string, int|false|array<int|string>>
+     * @return array<string, array<string, int|false|array<int|string>>>
      */
     public static function dataGetHighestWeightedToken()
     {

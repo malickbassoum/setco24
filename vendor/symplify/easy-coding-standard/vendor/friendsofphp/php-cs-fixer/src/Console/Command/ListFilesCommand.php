@@ -16,20 +16,25 @@ use PhpCsFixer\Config;
 use PhpCsFixer\ConfigInterface;
 use PhpCsFixer\Console\ConfigurationResolver;
 use PhpCsFixer\ToolInfoInterface;
-use ECSPrefix202412\Symfony\Component\Console\Attribute\AsCommand;
-use ECSPrefix202412\Symfony\Component\Console\Command\Command;
-use ECSPrefix202412\Symfony\Component\Console\Input\InputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Input\InputOption;
-use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
-use ECSPrefix202412\Symfony\Component\Filesystem\Path;
+use ECSPrefix202510\Symfony\Component\Console\Attribute\AsCommand;
+use ECSPrefix202510\Symfony\Component\Console\Command\Command;
+use ECSPrefix202510\Symfony\Component\Console\Input\InputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Input\InputOption;
+use ECSPrefix202510\Symfony\Component\Console\Output\OutputInterface;
+use ECSPrefix202510\Symfony\Component\Filesystem\Path;
 /**
  * @author Markus Staab <markus.staab@redaxo.org>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ListFilesCommand extends Command
 {
+    /** @TODO PHP 8.0 - remove the property */
     protected static $defaultName = 'list-files';
+    /** @TODO PHP 8.0 - remove the property */
+    protected static $defaultDescription = 'List all files being fixed by the given config.';
     /**
      * @var \PhpCsFixer\ConfigInterface
      */
@@ -46,15 +51,15 @@ final class ListFilesCommand extends Command
     }
     protected function configure() : void
     {
-        $this->setDefinition([new InputOption('config', '', InputOption::VALUE_REQUIRED, 'The path to a .php-cs-fixer.php file.')])->setDescription('List all files being fixed by the given config.');
+        $this->setDefinition([new InputOption('config', '', InputOption::VALUE_REQUIRED, 'The path to a .php-cs-fixer.php file.')]);
     }
     protected function execute(InputInterface $input, OutputInterface $output) : int
     {
         $passedConfig = $input->getOption('config');
         $cwd = \getcwd();
+        \assert(\false !== $cwd);
         $resolver = new ConfigurationResolver($this->defaultConfig, ['config' => $passedConfig], $cwd, $this->toolInfo);
         $finder = $resolver->getFinder();
-        /** @var \SplFileInfo $file */
         foreach ($finder as $file) {
             if ($file->isFile()) {
                 $relativePath = './' . Path::makeRelative($file->getRealPath(), $cwd);

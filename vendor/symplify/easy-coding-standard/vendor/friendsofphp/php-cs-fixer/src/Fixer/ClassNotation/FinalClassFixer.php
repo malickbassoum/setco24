@@ -18,14 +18,25 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 /**
  * @author Filippo Tessarotto <zoeslam@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class FinalClassFixer extends AbstractProxyFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('All classes must be final, except abstract ones and Doctrine entities.', [new CodeSample('<?php
-class MyApp {}
-')], 'No exception and no configuration are intentional. Beside Doctrine entities and of course abstract classes, there is no single reason not to declare all classes final. ' . 'If you want to subclass a class, mark the parent class as abstract and create two child classes, one empty if necessary: you\'ll gain much more fine grained type-hinting. ' . 'If you need to mock a standalone class, create an interface, or maybe it\'s a value-object that shouldn\'t be mocked at all. ' . 'If you need to extend a standalone class, create an interface and use the Composite pattern. ' . 'If these rules are too strict for you, you can use `FinalInternalClassFixer` instead.', 'Risky when subclassing non-abstract classes.');
+        return new FixerDefinition('All classes must be final, except abstract ones and Doctrine entities.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+class MyApp
+{
+}
+\class_alias('ECSPrefix202510\\MyApp', 'MyApp', \false);
+
+PHP
+)], 'No exception and no configuration are intentional. Beside Doctrine entities and of course abstract classes, there is no single reason not to declare all classes final. ' . 'If you want to subclass a class, mark the parent class as abstract and create two child classes, one empty if necessary: you\'ll gain much more fine grained type-hinting. ' . 'If you need to mock a standalone class, create an interface, or maybe it\'s a value-object that shouldn\'t be mocked at all. ' . 'If you need to extend a standalone class, create an interface and use the Composite pattern. ' . 'If these rules are too strict for you, you can use `FinalInternalClassFixer` instead.', 'Risky when subclassing non-abstract classes.');
     }
     /**
      * {@inheritdoc}

@@ -24,29 +24,39 @@ use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Nobu Funaki <nobu.funaki@gmail.com>
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PhpdocTrimConsecutiveBlankLineSeparationFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Removes extra blank lines after summary and after description in PHPDoc.', [new CodeSample('<?php
+        return new FixerDefinition('Removes extra blank lines after summary and after description in PHPDoc.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 /**
- * Summary.
- *
- *
- * Description that contain 4 lines,
- *
- *
- * while 2 of them are blank!
- *
- *
- * @param string $foo
- *
- *
- * @dataProvider provideFixCases
- */
-function fnc($foo) {}
-')]);
+* Summary.
+*
+*
+* Description that contain 4 lines,
+*
+*
+* while 2 of them are blank!
+*
+*
+* @param string $foo
+*
+*
+* @dataProvider provideFixCases
+*/
+function fnc($foo)
+{
+}
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}

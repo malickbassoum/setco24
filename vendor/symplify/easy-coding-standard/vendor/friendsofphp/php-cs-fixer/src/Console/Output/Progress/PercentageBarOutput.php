@@ -14,11 +14,15 @@ namespace PhpCsFixer\Console\Output\Progress;
 
 use PhpCsFixer\Console\Output\OutputContext;
 use PhpCsFixer\Runner\Event\FileProcessed;
-use ECSPrefix202412\Symfony\Component\Console\Helper\ProgressBar;
+use ECSPrefix202510\Symfony\Component\Console\Helper\ProgressBar;
 /**
  * Output writer to show the progress of a FixCommand using progress bar (percentage).
  *
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PercentageBarOutput implements \PhpCsFixer\Console\Output\Progress\ProgressOutputInterface
 {

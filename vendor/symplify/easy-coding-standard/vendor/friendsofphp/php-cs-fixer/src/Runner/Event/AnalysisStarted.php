@@ -12,13 +12,15 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\Runner\Event;
 
-use ECSPrefix202412\Symfony\Contracts\EventDispatcher\Event;
+use ECSPrefix202510\Symfony\Contracts\EventDispatcher\Event;
 /**
  * Event that is fired when Fixer starts analysis.
  *
  * @author Greg Korba <greg@codito.dev>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class AnalysisStarted extends Event
 {

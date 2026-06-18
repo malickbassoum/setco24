@@ -21,18 +21,26 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Vladimir Reznichenko <kalessil@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Replaces `intval`, `floatval`, `doubleval`, `strval` and `boolval` function calls with according type casting operator.', [new CodeSample('<?php
-    $a = intval($b);
-    $a = floatval($b);
-    $a = doubleval($b);
-    $a = strval ($b);
-    $a = boolval($b);
-')], null, 'Risky if any of the functions `intval`, `floatval`, `doubleval`, `strval` or `boolval` are overridden.');
+        return new FixerDefinition('Replaces `intval`, `floatval`, `doubleval`, `strval` and `boolval` function calls with according type casting operator.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+$a = \intval($b);
+$a = \floatval($b);
+$a = \doubleval($b);
+$a = \strval($b);
+$a = \boolval($b);
+
+PHP
+)], null, 'Risky if any of the functions `intval`, `floatval`, `doubleval`, `strval` or `boolval` are overridden.');
     }
     /**
      * {@inheritdoc}
@@ -45,10 +53,8 @@ final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
     }
     protected function applyFix(\SplFileInfo $file, Tokens $tokens) : void
     {
-        // replacement patterns
-        static $replacement = ['intval' => [\T_INT_CAST, '(int)'], 'floatval' => [\T_DOUBLE_CAST, '(float)'], 'doubleval' => [\T_DOUBLE_CAST, '(float)'], 'strval' => [\T_STRING_CAST, '(string)'], 'boolval' => [\T_BOOL_CAST, '(bool)']];
         $argumentsAnalyzer = new ArgumentsAnalyzer();
-        foreach ($replacement as $functionIdentity => $newToken) {
+        foreach (['intval' => [\T_INT_CAST, '(int)'], 'floatval' => [\T_DOUBLE_CAST, '(float)'], 'doubleval' => [\T_DOUBLE_CAST, '(float)'], 'strval' => [\T_STRING_CAST, '(string)'], 'boolval' => [\T_BOOL_CAST, '(bool)']] as $functionIdentity => $newToken) {
             $currIndex = 0;
             do {
                 // try getting function reference and translate boundaries for humans

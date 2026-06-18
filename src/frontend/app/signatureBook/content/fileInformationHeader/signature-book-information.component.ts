@@ -36,7 +36,7 @@ export class MaarchSbInformationComponent implements OnInit {
     }
 
     setTitle(): void {
-        this.title = `${this.label} (${this.documentData.typeLabel})`;
+        this.title = `${this.label} (${this.documentData?.typeLabel})`;
     }
 
     getBlockState(): boolean {

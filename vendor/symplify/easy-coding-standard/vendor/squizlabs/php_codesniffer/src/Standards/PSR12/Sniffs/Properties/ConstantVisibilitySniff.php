@@ -42,8 +42,9 @@ class ConstantVisibilitySniff implements Sniff
         }
         $ignore = Tokens::$emptyTokens;
         $ignore[] = \T_FINAL;
+        $validVisibility = [\T_PRIVATE => \T_PRIVATE, \T_PUBLIC => \T_PUBLIC, \T_PROTECTED => \T_PROTECTED];
         $prev = $phpcsFile->findPrevious($ignore, $stackPtr - 1, null, \true);
-        if (isset(Tokens::$scopeModifiers[$tokens[$prev]['code']]) === \true) {
+        if (isset($validVisibility[$tokens[$prev]['code']]) === \true) {
             return;
         }
         $error = 'Visibility must be declared on all constants if your project supports PHP 7.1 or later';

@@ -20,12 +20,12 @@
     },
     "autoload": {
         "psr-4": {
-            "ECSPrefix202412\\Illuminate\\Contracts\\": ""
+            "ECSPrefix202510\\Illuminate\\Contracts\\": ""
         }
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "11.x-dev"
+            "dev-master": "12.x-dev"
         }
     },
     "config": {

@@ -21,6 +21,8 @@ use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
  * It internally splits it up into "lines" that we can manipulate.
  *
  * @author Graham Campbell <hello@gjcampbell.co.uk>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class DocBlock
 {
@@ -87,6 +89,7 @@ final class DocBlock
             if ($this->lines[$index]->containsATag()) {
                 // get all the lines that make up the annotation
                 $lines = \array_slice($this->lines, $index, $this->findAnnotationLength($index), \true);
+                \assert([] !== $lines);
                 $annotation = new \PhpCsFixer\DocBlock\Annotation($lines, $this->namespace, $this->namespaceUses);
                 // move the index to the end of the annotation to avoid
                 // checking it again because we know the lines inside the
@@ -168,7 +171,7 @@ final class DocBlock
     private function findAnnotationLength(int $start) : int
     {
         $index = $start;
-        while ($line = $this->getLine(++$index)) {
+        while (($line = $this->getLine(++$index)) !== null) {
             if ($line->containsATag()) {
                 // we've 100% reached the end of the description if we get here
                 break;
@@ -193,9 +196,9 @@ final class DocBlock
         $lineString = \str_replace('*/', '', $lineString);
         $lineString = \trim($lineString);
         if (\strncmp($lineString, '/**', \strlen('/**')) === 0) {
-            $lineString = \substr($lineString, 3);
+            $lineString = (string) \substr($lineString, 3);
         } elseif (\strncmp($lineString, '*', \strlen('*')) === 0) {
-            $lineString = \substr($lineString, 1);
+            $lineString = (string) \substr($lineString, 1);
         }
         return \trim($lineString);
     }

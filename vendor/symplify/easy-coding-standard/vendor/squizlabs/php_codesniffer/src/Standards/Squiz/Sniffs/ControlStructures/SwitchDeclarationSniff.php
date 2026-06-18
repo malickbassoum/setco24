@@ -116,7 +116,7 @@ class SwitchDeclarationSniff implements Sniff
                 }
             }
             $nextBreak = $tokens[$nextCase]['scope_closer'];
-            if ($tokens[$nextBreak]['code'] === \T_BREAK || $tokens[$nextBreak]['code'] === \T_RETURN || $tokens[$nextBreak]['code'] === \T_CONTINUE || $tokens[$nextBreak]['code'] === \T_THROW || $tokens[$nextBreak]['code'] === \T_EXIT) {
+            if ($tokens[$nextBreak]['code'] === \T_BREAK || $tokens[$nextBreak]['code'] === \T_RETURN || $tokens[$nextBreak]['code'] === \T_CONTINUE || $tokens[$nextBreak]['code'] === \T_THROW || $tokens[$nextBreak]['code'] === \T_EXIT || $tokens[$nextBreak]['code'] === \T_GOTO) {
                 if ($tokens[$nextBreak]['scope_condition'] === $nextCase) {
                     // Only need to check a couple of things once, even if the
                     // break is shared between multiple case statements, or even

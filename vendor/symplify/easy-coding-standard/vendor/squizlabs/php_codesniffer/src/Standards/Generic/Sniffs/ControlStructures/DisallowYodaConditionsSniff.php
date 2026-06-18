@@ -64,7 +64,7 @@ class DisallowYodaConditionsSniff implements Sniff
                 if ($tokens[$beforeOpeningParenthesisIndex]['code'] === \T_STRING) {
                     return;
                 }
-                // If it is not an array check what is inside.
+                // If it is not an array, check what is inside.
                 $found = $phpcsFile->findPrevious(\T_VARIABLE, $previousIndex - 1, $tokens[$previousIndex]['parenthesis_opener']);
                 // If a variable exists, it is not Yoda.
                 if ($found !== \false) {
@@ -121,7 +121,7 @@ class DisallowYodaConditionsSniff implements Sniff
         $staticTokens += Tokens::$booleanOperators;
         $staticTokens += Tokens::$castTokens;
         $staticTokens += Tokens::$bracketTokens;
-        $staticTokens += [\T_DOUBLE_ARROW => \T_DOUBLE_ARROW, \T_COMMA => \T_COMMA, \T_TRUE => \T_TRUE, \T_FALSE => \T_FALSE];
+        $staticTokens += [\T_DOUBLE_ARROW => \T_DOUBLE_ARROW, \T_COMMA => \T_COMMA, \T_TRUE => \T_TRUE, \T_FALSE => \T_FALSE, \T_NULL => \T_NULL, \T_NS_SEPARATOR => \T_NS_SEPARATOR];
         for ($i = $start + 1; $i < $end; $i++) {
             if (isset($tokens[$i]['scope_closer']) === \true) {
                 $i = $tokens[$i]['scope_closer'];

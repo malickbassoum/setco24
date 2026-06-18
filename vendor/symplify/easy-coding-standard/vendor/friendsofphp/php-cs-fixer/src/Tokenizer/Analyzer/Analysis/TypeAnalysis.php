@@ -13,53 +13,58 @@ declare (strict_types=1);
 namespace PhpCsFixer\Tokenizer\Analyzer\Analysis;
 
 /**
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-final class TypeAnalysis implements \PhpCsFixer\Tokenizer\Analyzer\Analysis\StartEndTokenAwareAnalysis
+final class TypeAnalysis
 {
     /**
      * This list contains soft and hard reserved types that can be used or will be used by PHP at some point.
      *
      * More info:
      *
+     * @var non-empty-list<string>
+     *
      * @see https://php.net/manual/en/functions.arguments.php#functions.arguments.type-declaration.types
      * @see https://php.net/manual/en/reserved.other-reserved-words.php
-     *
-     * @var list<string>
      */
-    private static $reservedTypes = ['array', 'bool', 'callable', 'false', 'float', 'int', 'iterable', 'list', 'mixed', 'never', 'null', 'object', 'parent', 'resource', 'self', 'static', 'string', 'true', 'void'];
+    private const RESERVED_TYPES = ['array', 'bool', 'callable', 'false', 'float', 'int', 'iterable', 'list', 'mixed', 'never', 'null', 'object', 'parent', 'resource', 'self', 'static', 'string', 'true', 'void'];
     /**
      * @var string
      */
     private $name;
     /**
-     * @var int
+     * @var int|null
      */
     private $startIndex;
     /**
-     * @var int
+     * @var int|null
      */
     private $endIndex;
     /**
      * @var bool
      */
-    private $nullable = \false;
+    private $nullable;
     /**
      * @param ($startIndex is null ? null : int) $endIndex
      */
     public function __construct(string $name, ?int $startIndex = null, ?int $endIndex = null)
     {
-        $this->name = $name;
         if (\strncmp($name, '?', \strlen('?')) === 0) {
-            $this->name = \substr($name, 1);
+            $this->name = (string) \substr($name, 1);
             $this->nullable = \true;
         } elseif (\PHP_VERSION_ID >= 80000) {
+            $this->name = $name;
             $this->nullable = \in_array('null', \array_map('trim', \explode('|', \strtolower($name))), \true);
+        } else {
+            $this->name = $name;
+            $this->nullable = \false;
         }
-        if (null !== $startIndex) {
-            $this->startIndex = $startIndex;
-            $this->endIndex = $endIndex;
-        }
+        $this->startIndex = $startIndex;
+        $this->endIndex = $endIndex;
     }
     public function getName() : string
     {
@@ -67,15 +72,21 @@ final class TypeAnalysis implements \PhpCsFixer\Tokenizer\Analyzer\Analysis\Star
     }
     public function getStartIndex() : int
     {
+        if (null === $this->startIndex) {
+            throw new \RuntimeException('TypeAnalysis: no start index.');
+        }
         return $this->startIndex;
     }
     public function getEndIndex() : int
     {
+        if (null === $this->endIndex) {
+            throw new \RuntimeException('TypeAnalysis: no end index.');
+        }
         return $this->endIndex;
     }
     public function isReservedType() : bool
     {
-        return \in_array(\strtolower($this->name), self::$reservedTypes, \true);
+        return \in_array(\strtolower($this->name), self::RESERVED_TYPES, \true);
     }
     public function isNullable() : bool
     {

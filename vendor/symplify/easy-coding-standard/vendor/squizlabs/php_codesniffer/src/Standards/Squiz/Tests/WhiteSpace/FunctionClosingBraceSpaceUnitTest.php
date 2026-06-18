@@ -31,7 +31,7 @@ final class FunctionClosingBraceSpaceUnitTest extends AbstractSniffUnitTest
     {
         switch ($testFile) {
             case 'FunctionClosingBraceSpaceUnitTest.inc':
-                return [10 => 1, 21 => 1, 28 => 1, 29 => 1, 31 => 1, 39 => 1];
+                return [10 => 1, 21 => 1, 28 => 1, 29 => 1, 31 => 1, 39 => 1, 66 => 1, 72 => 1, 81 => 1, 88 => 1];
             case 'FunctionClosingBraceSpaceUnitTest.js':
                 return [13 => 1, 25 => 1, 32 => 1, 53 => 1, 59 => 1, 67 => 1, 84 => 1, 128 => 1];
             default:

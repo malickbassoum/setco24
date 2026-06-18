@@ -12,7 +12,7 @@ namespace PHP_CodeSniffer\Tests\Core\Ruleset;
 use PHP_CodeSniffer\Config;
 use PHP_CodeSniffer\Ruleset;
 use PHP_CodeSniffer\Tests\ConfigDouble;
-use ECSPrefix202412\PHPUnit\Framework\TestCase;
+use ECSPrefix202510\PHPUnit\Framework\TestCase;
 /**
  * Test handling of `phpc(cs|cbf)-only` instructions at ruleset level.
  *
@@ -74,7 +74,7 @@ final class ProcessRulesetShouldProcessElementTest extends TestCase
     }
     //end initializeConfigAndRuleset()
     /**
-     * Destroy the Config object and restor the ini values after the tests.
+     * Destroy the Config object and restore the ini values after the tests.
      *
      * @afterClass
      *
@@ -177,6 +177,8 @@ final class ProcessRulesetShouldProcessElementTest extends TestCase
      * Verify that in CS mode, phpcs-only <ini> directives are respected and phpcbf-only <ini>
      * directives are ignored.
      *
+     * @requires extension bcmath
+     *
      * @return void
      */
     public function testShouldProcessIniCsonly()
@@ -193,7 +195,8 @@ final class ProcessRulesetShouldProcessElementTest extends TestCase
      * Verify that in CBF mode, phpcbf-only <ini> directives are respected and phpcs-only <ini>
      * directives are ignored.
      *
-     * @group CBF
+     * @group    CBF
+     * @requires extension bcmath
      *
      * @return void
      */

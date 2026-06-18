@@ -54,7 +54,7 @@ class BlockCommentSniff implements Sniff
         if (\substr($tokens[$stackPtr]['content'], 0, 2) !== '/*') {
             return;
         }
-        // If this is a function/class/interface doc block comment, skip it.
+        // If this is a function/class/interface/enum/property/const doc block comment, skip it.
         // We are only interested in inline doc block comments.
         if ($tokens[$stackPtr]['code'] === \T_DOC_COMMENT_OPEN_TAG) {
             $nextToken = $stackPtr;
@@ -66,7 +66,8 @@ class BlockCommentSniff implements Sniff
                 }
                 break;
             } while (\true);
-            $ignore = [\T_CLASS => \true, \T_INTERFACE => \true, \T_TRAIT => \true, \T_ENUM => \true, \T_FUNCTION => \true, \T_PUBLIC => \true, \T_PRIVATE => \true, \T_FINAL => \true, \T_PROTECTED => \true, \T_STATIC => \true, \T_ABSTRACT => \true, \T_CONST => \true, \T_VAR => \true, \T_READONLY => \true];
+            $ignore = Tokens::$scopeModifiers;
+            $ignore += [\T_CLASS => \true, \T_INTERFACE => \true, \T_TRAIT => \true, \T_ENUM => \true, \T_FUNCTION => \true, \T_FINAL => \true, \T_STATIC => \true, \T_ABSTRACT => \true, \T_CONST => \true, \T_VAR => \true, \T_READONLY => \true];
             if (isset($ignore[$tokens[$nextToken]['code']]) === \true) {
                 return;
             }

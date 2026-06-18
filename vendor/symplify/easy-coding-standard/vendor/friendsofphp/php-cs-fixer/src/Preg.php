@@ -19,6 +19,8 @@ namespace PhpCsFixer;
  * @author Kuba Werłos <werlos@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class Preg
 {
@@ -93,13 +95,13 @@ final class Preg
         throw self::newPregException(\preg_last_error(), \preg_last_error_msg(), __METHOD__, $pattern);
     }
     /**
-     * @param array<array-key, string>|string $subject
-     *
      * @param-out int $count
+     *
+     * @return ($subject is non-empty-string ? ($replacement is non-empty-string ? non-empty-string : string) : string)
      *
      * @throws PregException
      */
-    public static function replace(string $pattern, string $replacement, $subject, int $limit = -1, ?int &$count = null) : string
+    public static function replace(string $pattern, string $replacement, string $subject, int $limit = -1, ?int &$count = null) : string
     {
         $result = @\preg_replace(self::addUtf8Modifier($pattern), $replacement, $subject, $limit, $count);
         if (null !== $result && \PREG_NO_ERROR === \preg_last_error()) {
@@ -129,7 +131,7 @@ final class Preg
         throw self::newPregException(\preg_last_error(), \preg_last_error_msg(), __METHOD__, $pattern);
     }
     /**
-     * @return list<string>
+     * @return ($flags is PREG_SPLIT_OFFSET_CAPTURE ? list<array{string, int<0, max>}> : list<string>)
      *
      * @throws PregException
      */
@@ -156,7 +158,8 @@ final class Preg
         }
         $delimiter = $pattern[0];
         $endDelimiterPosition = \strrpos($pattern, $delimiter);
-        return \substr($pattern, 0, $endDelimiterPosition) . \str_replace('u', '', \substr($pattern, $endDelimiterPosition));
+        \assert(\is_int($endDelimiterPosition));
+        return \substr($pattern, 0, $endDelimiterPosition) . \str_replace('u', '', (string) \substr($pattern, $endDelimiterPosition));
     }
     /**
      * Create the generic PregException message and tell more about such kind of error in the message.

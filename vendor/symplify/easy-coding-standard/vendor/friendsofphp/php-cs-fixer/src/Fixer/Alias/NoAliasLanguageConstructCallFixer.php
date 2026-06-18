@@ -18,13 +18,22 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class NoAliasLanguageConstructCallFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Master language constructs shall be used instead of aliases.', [new CodeSample('<?php
+        return new FixerDefinition('Master language constructs shall be used instead of aliases.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 die;
-')]);
+
+PHP
+)]);
     }
     public function isCandidate(Tokens $tokens) : bool
     {

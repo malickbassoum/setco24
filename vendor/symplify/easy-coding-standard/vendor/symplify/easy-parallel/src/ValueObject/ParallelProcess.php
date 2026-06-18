@@ -1,19 +1,19 @@
 <?php
 
 declare (strict_types=1);
-namespace ECSPrefix202412\Symplify\EasyParallel\ValueObject;
+namespace ECSPrefix202510\Symplify\EasyParallel\ValueObject;
 
-use ECSPrefix202412\Clue\React\NDJson\Decoder;
-use ECSPrefix202412\Clue\React\NDJson\Encoder;
+use ECSPrefix202510\Clue\React\NDJson\Decoder;
+use ECSPrefix202510\Clue\React\NDJson\Encoder;
 use Exception;
-use ECSPrefix202412\React\ChildProcess\Process;
-use ECSPrefix202412\React\EventLoop\LoopInterface;
-use ECSPrefix202412\React\EventLoop\TimerInterface;
-use ECSPrefix202412\Symplify\EasyParallel\Enum\Action;
-use ECSPrefix202412\Symplify\EasyParallel\Enum\Content;
-use ECSPrefix202412\Symplify\EasyParallel\Enum\ReactCommand;
-use ECSPrefix202412\Symplify\EasyParallel\Enum\ReactEvent;
-use ECSPrefix202412\Symplify\EasyParallel\Exception\ParallelShouldNotHappenException;
+use ECSPrefix202510\React\ChildProcess\Process;
+use ECSPrefix202510\React\EventLoop\LoopInterface;
+use ECSPrefix202510\React\EventLoop\TimerInterface;
+use ECSPrefix202510\Symplify\EasyParallel\Enum\Action;
+use ECSPrefix202510\Symplify\EasyParallel\Enum\Content;
+use ECSPrefix202510\Symplify\EasyParallel\Enum\ReactCommand;
+use ECSPrefix202510\Symplify\EasyParallel\Enum\ReactEvent;
+use ECSPrefix202510\Symplify\EasyParallel\Exception\ParallelShouldNotHappenException;
 use Throwable;
 /**
  * Inspired at @see https://raw.githubusercontent.com/phpstan/phpstan-src/master/src/Parallel/Process.php

@@ -19,18 +19,22 @@ use PhpCsFixer\Tokenizer\Tokens;
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 abstract class AbstractProxyFixer extends \PhpCsFixer\AbstractFixer
 {
     /**
-     * @var array<string, FixerInterface>
+     * @var non-empty-array<string, FixerInterface>
      */
-    protected $proxyFixers = [];
+    protected $proxyFixers;
     public function __construct()
     {
+        $proxyFixers = [];
         foreach (\PhpCsFixer\Utils::sortFixers($this->createProxyFixers()) as $proxyFixer) {
-            $this->proxyFixers[$proxyFixer->getName()] = $proxyFixer;
+            $proxyFixers[$proxyFixer->getName()] = $proxyFixer;
         }
+        $this->proxyFixers = $proxyFixers;
         parent::__construct();
     }
     public function isCandidate(Tokens $tokens) : bool
@@ -83,7 +87,7 @@ abstract class AbstractProxyFixer extends \PhpCsFixer\AbstractFixer
         }
     }
     /**
-     * @return list<FixerInterface>
+     * @return non-empty-list<FixerInterface>
      */
     protected abstract function createProxyFixers() : array;
 }

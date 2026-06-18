@@ -14,6 +14,7 @@ namespace PHP_CodeSniffer\Standards\Generic\Sniffs\PHP;
 
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
+use PHP_CodeSniffer\Util\Tokens;
 class ForbiddenFunctionsSniff implements Sniff
 {
     /**
@@ -99,11 +100,11 @@ class ForbiddenFunctionsSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $ignore = [\T_DOUBLE_COLON => \true, \T_OBJECT_OPERATOR => \true, \T_NULLSAFE_OBJECT_OPERATOR => \true, \T_FUNCTION => \true, \T_CONST => \true, \T_PUBLIC => \true, \T_PRIVATE => \true, \T_PROTECTED => \true, \T_AS => \true, \T_NEW => \true, \T_INSTEADOF => \true, \T_NS_SEPARATOR => \true, \T_IMPLEMENTS => \true];
-        $prevToken = $phpcsFile->findPrevious(\T_WHITESPACE, $stackPtr - 1, null, \true);
+        $prevToken = $phpcsFile->findPrevious(Tokens::$emptyTokens, $stackPtr - 1, null, \true);
         // If function call is directly preceded by a NS_SEPARATOR it points to the
         // global namespace, so we should still catch it.
         if ($tokens[$prevToken]['code'] === \T_NS_SEPARATOR) {
-            $prevToken = $phpcsFile->findPrevious(\T_WHITESPACE, $prevToken - 1, null, \true);
+            $prevToken = $phpcsFile->findPrevious(Tokens::$emptyTokens, $prevToken - 1, null, \true);
             if ($tokens[$prevToken]['code'] === \T_STRING) {
                 // Not in the global namespace.
                 return;
@@ -113,7 +114,7 @@ class ForbiddenFunctionsSniff implements Sniff
             // Not a call to a PHP function.
             return;
         }
-        $nextToken = $phpcsFile->findNext(\T_WHITESPACE, $stackPtr + 1, null, \true);
+        $nextToken = $phpcsFile->findNext(Tokens::$emptyTokens, $stackPtr + 1, null, \true);
         if (isset($ignore[$tokens[$nextToken]['code']]) === \true) {
             // Not a call to a PHP function.
             return;
@@ -135,7 +136,7 @@ class ForbiddenFunctionsSniff implements Sniff
                 return;
             }
             // Remove the pattern delimiters and modifier.
-            $pattern = \substr($pattern, 1, -2);
+            $pattern = (string) \substr($pattern, 1, -2);
         } else {
             if (\in_array($function, $this->forbiddenFunctionNames, \true) === \false) {
                 return;

@@ -15,16 +15,18 @@ namespace PhpCsFixer\Runner;
 use PhpCsFixer\Linter\LinterInterface;
 use PhpCsFixer\Linter\LintingResultInterface;
 /**
- * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
- *
  * @internal
  *
  * @extends \IteratorIterator<mixed, \SplFileInfo, \Traversable<\SplFileInfo>>
+ *
+ * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class LintingFileIterator extends \IteratorIterator implements \PhpCsFixer\Runner\LintingResultAwareFileIteratorInterface
 {
     /**
-     * @var null|LintingResultInterface
+     * @var \PhpCsFixer\Linter\LintingResultInterface|null
      */
     private $currentResult;
     /**

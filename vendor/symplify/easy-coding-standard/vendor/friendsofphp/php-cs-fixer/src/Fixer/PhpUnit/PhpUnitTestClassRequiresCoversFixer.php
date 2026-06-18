@@ -21,29 +21,38 @@ use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PhpUnitTestClassRequiresCoversFixer extends AbstractPhpUnitFixer implements WhitespacesAwareFixerInterface
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Adds a default `@coversNothing` annotation to PHPUnit test classes that have no `@covers*` annotation.', [new CodeSample('<?php
-final class MyTest extends \\PHPUnit_Framework_TestCase
+        return new FixerDefinition('Adds a default `@coversNothing` annotation to PHPUnit test classes that have no `@covers*` annotation.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+final class MyTest extends \ECSPrefix202510\PHPUnit_Framework_TestCase
 {
     public function testSomeTest()
     {
         $this->assertSame(a(), b());
     }
 }
-')]);
+\class_alias('ECSPrefix202510\\MyTest', 'MyTest', \false);
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}
      *
-     * Must run before PhpdocSeparationFixer.
+     * Must run before PhpUnitAttributesFixer, PhpdocSeparationFixer.
      */
     public function getPriority() : int
     {
-        return 0;
+        return 9;
     }
     protected function applyPhpUnitClassFix(Tokens $tokens, int $startIndex, int $endIndex) : void
     {
@@ -54,6 +63,6 @@ final class MyTest extends \\PHPUnit_Framework_TestCase
             return;
             // don't add `@covers` annotation for abstract base classes
         }
-        $this->ensureIsDocBlockWithAnnotation($tokens, $classIndex, 'coversNothing', ['covers', 'coversDefaultClass', 'coversNothing'], ['ECSPrefix202412\\phpunit\\framework\\attributes\\coversclass', 'ECSPrefix202412\\phpunit\\framework\\attributes\\coversnothing', 'ECSPrefix202412\\phpunit\\framework\\attributes\\coversmethod', 'ECSPrefix202412\\phpunit\\framework\\attributes\\coversfunction']);
+        $this->ensureIsDocBlockWithAnnotation($tokens, $classIndex, 'coversNothing', ['covers', 'coversDefaultClass', 'coversNothing'], ['ECSPrefix202510\\phpunit\\framework\\attributes\\coversclass', 'ECSPrefix202510\\phpunit\\framework\\attributes\\coversnothing', 'ECSPrefix202510\\phpunit\\framework\\attributes\\coversmethod', 'ECSPrefix202510\\phpunit\\framework\\attributes\\coversfunction', 'ECSPrefix202510\\phpunit\\framework\\attributes\\coverstrait']);
     }
 }

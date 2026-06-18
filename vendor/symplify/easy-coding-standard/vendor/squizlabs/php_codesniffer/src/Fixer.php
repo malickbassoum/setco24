@@ -12,6 +12,7 @@
  */
 namespace PHP_CodeSniffer;
 
+use InvalidArgumentException;
 use PHP_CodeSniffer\Exceptions\RuntimeException;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Common;
@@ -175,7 +176,7 @@ class Fixer
         }
         //end while
         $this->enabled = \false;
-        if ($this->numFixes > 0) {
+        if ($this->numFixes > 0 || $this->inConflict === \true) {
             if (\PHP_CODESNIFFER_VERBOSITY > 1) {
                 if (\ob_get_level() > 0) {
                     \ob_end_clean();
@@ -207,7 +208,7 @@ class Fixer
         }
         $cwd = \getcwd() . \DIRECTORY_SEPARATOR;
         if (\strpos($filePath, $cwd) === 0) {
-            $filename = \substr($filePath, \strlen($cwd));
+            $filename = (string) \substr($filePath, \strlen($cwd));
         } else {
             $filename = $filePath;
         }
@@ -331,7 +332,7 @@ class Fixer
             if ($bt[1]['class'] === __CLASS__) {
                 $sniff = 'Fixer';
             } else {
-                $sniff = Common::getSniffCode($bt[1]['class']);
+                $sniff = $this->getSniffCodeForDebug($bt[1]['class']);
             }
             $line = $bt[0]['line'];
             @\ob_end_clean();
@@ -404,7 +405,7 @@ class Fixer
                     $sniff = $bt[1]['class'];
                     $line = $bt[0]['line'];
                 }
-                $sniff = Common::getSniffCode($sniff);
+                $sniff = $this->getSniffCodeForDebug($sniff);
                 $numChanges = \count($this->changeset);
                 @\ob_end_clean();
                 echo "\t\tR: {$sniff}:{$line} rolled back the changeset ({$numChanges} changes)" . \PHP_EOL;
@@ -450,7 +451,7 @@ class Fixer
                 $sniff = $bt[1]['class'];
                 $line = $bt[0]['line'];
             }
-            $sniff = Common::getSniffCode($sniff);
+            $sniff = $this->getSniffCodeForDebug($sniff);
             $tokens = $this->currentFile->getTokens();
             $type = $tokens[$stackPtr]['type'];
             $tokenLine = $tokens[$stackPtr]['line'];
@@ -542,7 +543,7 @@ class Fixer
                 $sniff = $bt[1]['class'];
                 $line = $bt[0]['line'];
             }
-            $sniff = Common::getSniffCode($sniff);
+            $sniff = $this->getSniffCodeForDebug($sniff);
             $tokens = $this->currentFile->getTokens();
             $type = $tokens[$stackPtr]['type'];
             $tokenLine = $tokens[$stackPtr]['line'];
@@ -585,9 +586,9 @@ class Fixer
     {
         $current = $this->getTokenContent($stackPtr);
         if ($length === null) {
-            $newContent = \substr($current, $start);
+            $newContent = (string) \substr($current, $start);
         } else {
-            $newContent = \substr($current, $start, $length);
+            $newContent = (string) \substr($current, $start, $length);
         }
         return $this->replaceToken($stackPtr, $newContent);
     }
@@ -695,5 +696,23 @@ class Fixer
         }
     }
     //end changeCodeBlockIndent()
+    /**
+     * Get the sniff code for the current sniff or the class name if the passed class is not a sniff.
+     *
+     * @param string $className Class name.
+     *
+     * @return string
+     */
+    private function getSniffCodeForDebug($className)
+    {
+        try {
+            $sniffCode = Common::getSniffCode($className);
+            return $sniffCode;
+        } catch (InvalidArgumentException $e) {
+            // Sniff code could not be determined. This may be an abstract sniff class or a helper class.
+            return $className;
+        }
+    }
+    //end getSniffCodeForDebug()
 }
 //end class

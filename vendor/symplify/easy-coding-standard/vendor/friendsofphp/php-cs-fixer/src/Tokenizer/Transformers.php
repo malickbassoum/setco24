@@ -12,14 +12,15 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\Tokenizer;
 
-use ECSPrefix202412\Symfony\Component\Finder\Finder;
-use ECSPrefix202412\Symfony\Component\Finder\SplFileInfo;
+use ECSPrefix202510\Symfony\Component\Finder\Finder;
 /**
  * Collection of Transformer classes.
  *
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class Transformers
 {
@@ -85,11 +86,12 @@ final class Transformers
      */
     private function findBuiltInTransformers() : iterable
     {
-        /** @var SplFileInfo $file */
         foreach (Finder::create()->files()->in(__DIR__ . '/Transformer') as $file) {
             $relativeNamespace = $file->getRelativePath();
             $class = __NAMESPACE__ . '\\Transformer\\' . ('' !== $relativeNamespace ? $relativeNamespace . '\\' : '') . $file->getBasename('.php');
-            (yield new $class());
+            $instance = new $class();
+            \assert($instance instanceof \PhpCsFixer\Tokenizer\TransformerInterface);
+            (yield $instance);
         }
     }
 }

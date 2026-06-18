@@ -5,10 +5,12 @@
  * Copyright (c) 2004 David Grudl (https://davidgrudl.com)
  */
 declare (strict_types=1);
-namespace ECSPrefix202412\Nette\Utils;
+namespace ECSPrefix202510\Nette\Utils;
 
-use ECSPrefix202412\Nette;
+use ECSPrefix202510\Nette;
 use Random\Randomizer;
+use function strlen;
+use const PHP_VERSION_ID;
 /**
  * Secure random string generator.
  */
@@ -25,12 +27,12 @@ final class Random
             return \implode('', \range($m[0][0], $m[0][2]));
         }, $charlist);
         $charlist = \count_chars($charlist, 3);
-        $chLen = \strlen($charlist);
+        $chLen = strlen($charlist);
         if ($length < 1) {
             throw new Nette\InvalidArgumentException('Length must be greater than zero.');
         } elseif ($chLen < 2) {
             throw new Nette\InvalidArgumentException('Character list must contain at least two chars.');
-        } elseif (\PHP_VERSION_ID >= 80300) {
+        } elseif (PHP_VERSION_ID >= 80300) {
             return (new Randomizer())->getBytesFromString($charlist, $length);
         }
         $res = '';

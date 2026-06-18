@@ -17,13 +17,15 @@ use PhpCsFixer\Utils;
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 abstract class AbstractTransformer implements \PhpCsFixer\Tokenizer\TransformerInterface
 {
     public function getName() : string
     {
         $nameParts = \explode('\\', static::class);
-        $name = \substr(\end($nameParts), 0, -\strlen('Transformer'));
+        $name = (string) \substr(\end($nameParts), 0, -\strlen('Transformer'));
         return Utils::camelCaseToUnderscore($name);
     }
     public function getPriority() : int

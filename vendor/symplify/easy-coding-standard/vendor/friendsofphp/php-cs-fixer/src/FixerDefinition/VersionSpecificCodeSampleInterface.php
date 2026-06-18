@@ -14,6 +14,8 @@ namespace PhpCsFixer\FixerDefinition;
 
 /**
  * @author Andreas Moeller <am@localheinz.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 interface VersionSpecificCodeSampleInterface extends \PhpCsFixer\FixerDefinition\CodeSampleInterface
 {

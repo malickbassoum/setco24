@@ -29,7 +29,7 @@ class ComparisonOperatorUsageSniff implements Sniff
     /**
      * A list of invalid operators with their alternatives.
      *
-     * @var array<string, array<int, string>>
+     * @var array<string, array<int|string, string>>
      */
     private static $invalidOps = ['PHP' => [\T_IS_EQUAL => '===', \T_IS_NOT_EQUAL => '!==', \T_BOOLEAN_NOT => '=== FALSE'], 'JS' => [\T_IS_EQUAL => '===', \T_IS_NOT_EQUAL => '!==']];
     /**

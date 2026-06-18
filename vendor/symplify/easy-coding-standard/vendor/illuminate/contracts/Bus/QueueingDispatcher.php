@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\Illuminate\Contracts\Bus;
+namespace ECSPrefix202510\Illuminate\Contracts\Bus;
 
 interface QueueingDispatcher extends Dispatcher
 {

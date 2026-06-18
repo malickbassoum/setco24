@@ -8,14 +8,14 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\Console\Helper;
+namespace ECSPrefix202510\Symfony\Component\Console\Helper;
 
-use ECSPrefix202412\Symfony\Component\Console\Cursor;
-use ECSPrefix202412\Symfony\Component\Console\Exception\LogicException;
-use ECSPrefix202412\Symfony\Component\Console\Output\ConsoleOutputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Output\ConsoleSectionOutput;
-use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Terminal;
+use ECSPrefix202510\Symfony\Component\Console\Cursor;
+use ECSPrefix202510\Symfony\Component\Console\Exception\LogicException;
+use ECSPrefix202510\Symfony\Component\Console\Output\ConsoleOutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Output\ConsoleSectionOutput;
+use ECSPrefix202510\Symfony\Component\Console\Output\OutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Terminal;
 /**
  * The ProgressBar provides helpers to display progress output.
  *
@@ -275,7 +275,7 @@ final class ProgressBar
     }
     public function getRemaining() : float
     {
-        if (!$this->step) {
+        if (0 === $this->step || $this->step === $this->startingStep) {
             return 0;
         }
         return \round((\time() - $this->startTime) / ($this->step - $this->startingStep) * ($this->max - $this->step));
@@ -489,6 +489,11 @@ final class ProgressBar
                 if ($this->output instanceof ConsoleSectionOutput) {
                     $messageLines = \explode("\n", $this->previousMessage);
                     $lineCount = \count($messageLines);
+                    $lastLineWithoutDecoration = Helper::removeDecoration($this->output->getFormatter(), \end($messageLines) ?? '');
+                    // When the last previous line is empty (without formatting) it is already cleared by the section output, so we don't need to clear it again
+                    if ('' === $lastLineWithoutDecoration) {
+                        --$lineCount;
+                    }
                     foreach ($messageLines as $messageLine) {
                         $messageLineLength = Helper::width(Helper::removeDecoration($this->output->getFormatter(), $messageLine));
                         if ($messageLineLength > $this->terminal->getWidth()) {

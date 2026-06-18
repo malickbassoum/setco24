@@ -7,12 +7,14 @@ use Http\Promise\Promise;
 use Microsoft\Graph\Generated\Models\Authentication;
 use Microsoft\Graph\Generated\Models\ODataErrors\ODataError;
 use Microsoft\Graph\Generated\Users\Item\Authentication\EmailMethods\EmailMethodsRequestBuilder;
+use Microsoft\Graph\Generated\Users\Item\Authentication\ExternalAuthenticationMethods\ExternalAuthenticationMethodsRequestBuilder;
 use Microsoft\Graph\Generated\Users\Item\Authentication\Fido2Methods\Fido2MethodsRequestBuilder;
 use Microsoft\Graph\Generated\Users\Item\Authentication\Methods\MethodsRequestBuilder;
 use Microsoft\Graph\Generated\Users\Item\Authentication\MicrosoftAuthenticatorMethods\MicrosoftAuthenticatorMethodsRequestBuilder;
 use Microsoft\Graph\Generated\Users\Item\Authentication\Operations\OperationsRequestBuilder;
 use Microsoft\Graph\Generated\Users\Item\Authentication\PasswordMethods\PasswordMethodsRequestBuilder;
 use Microsoft\Graph\Generated\Users\Item\Authentication\PhoneMethods\PhoneMethodsRequestBuilder;
+use Microsoft\Graph\Generated\Users\Item\Authentication\PlatformCredentialMethods\PlatformCredentialMethodsRequestBuilder;
 use Microsoft\Graph\Generated\Users\Item\Authentication\SoftwareOathMethods\SoftwareOathMethodsRequestBuilder;
 use Microsoft\Graph\Generated\Users\Item\Authentication\TemporaryAccessPassMethods\TemporaryAccessPassMethodsRequestBuilder;
 use Microsoft\Graph\Generated\Users\Item\Authentication\WindowsHelloForBusinessMethods\WindowsHelloForBusinessMethodsRequestBuilder;
@@ -31,6 +33,13 @@ class AuthenticationRequestBuilder extends BaseRequestBuilder
     */
     public function emailMethods(): EmailMethodsRequestBuilder {
         return new EmailMethodsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * Provides operations to manage the externalAuthenticationMethods property of the microsoft.graph.authentication entity.
+    */
+    public function externalAuthenticationMethods(): ExternalAuthenticationMethodsRequestBuilder {
+        return new ExternalAuthenticationMethodsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -73,6 +82,13 @@ class AuthenticationRequestBuilder extends BaseRequestBuilder
     */
     public function phoneMethods(): PhoneMethodsRequestBuilder {
         return new PhoneMethodsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * Provides operations to manage the platformCredentialMethods property of the microsoft.graph.authentication entity.
+    */
+    public function platformCredentialMethods(): PlatformCredentialMethodsRequestBuilder {
+        return new PlatformCredentialMethodsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

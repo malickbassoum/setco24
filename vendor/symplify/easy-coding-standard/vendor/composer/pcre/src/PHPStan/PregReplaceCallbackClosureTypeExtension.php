@@ -1,23 +1,23 @@
 <?php
 
 declare (strict_types=1);
-namespace ECSPrefix202412\Composer\Pcre\PHPStan;
+namespace ECSPrefix202510\Composer\Pcre\PHPStan;
 
-use ECSPrefix202412\Composer\Pcre\Preg;
-use ECSPrefix202412\Composer\Pcre\Regex;
-use ECSPrefix202412\PhpParser\Node\Expr\StaticCall;
-use ECSPrefix202412\PHPStan\Analyser\Scope;
-use ECSPrefix202412\PHPStan\Reflection\MethodReflection;
-use ECSPrefix202412\PHPStan\Reflection\Native\NativeParameterReflection;
-use ECSPrefix202412\PHPStan\Reflection\ParameterReflection;
-use ECSPrefix202412\PHPStan\TrinaryLogic;
-use ECSPrefix202412\PHPStan\Type\ClosureType;
-use ECSPrefix202412\PHPStan\Type\Constant\ConstantArrayType;
-use ECSPrefix202412\PHPStan\Type\Php\RegexArrayShapeMatcher;
-use ECSPrefix202412\PHPStan\Type\StaticMethodParameterClosureTypeExtension;
-use ECSPrefix202412\PHPStan\Type\StringType;
-use ECSPrefix202412\PHPStan\Type\TypeCombinator;
-use ECSPrefix202412\PHPStan\Type\Type;
+use ECSPrefix202510\Composer\Pcre\Preg;
+use ECSPrefix202510\Composer\Pcre\Regex;
+use ECSPrefix202510\PhpParser\Node\Expr\StaticCall;
+use ECSPrefix202510\PHPStan\Analyser\Scope;
+use ECSPrefix202510\PHPStan\Reflection\MethodReflection;
+use ECSPrefix202510\PHPStan\Reflection\Native\NativeParameterReflection;
+use ECSPrefix202510\PHPStan\Reflection\ParameterReflection;
+use ECSPrefix202510\PHPStan\TrinaryLogic;
+use ECSPrefix202510\PHPStan\Type\ClosureType;
+use ECSPrefix202510\PHPStan\Type\Constant\ConstantArrayType;
+use ECSPrefix202510\PHPStan\Type\Php\RegexArrayShapeMatcher;
+use ECSPrefix202510\PHPStan\Type\StaticMethodParameterClosureTypeExtension;
+use ECSPrefix202510\PHPStan\Type\StringType;
+use ECSPrefix202510\PHPStan\Type\TypeCombinator;
+use ECSPrefix202510\PHPStan\Type\Type;
 final class PregReplaceCallbackClosureTypeExtension implements StaticMethodParameterClosureTypeExtension
 {
     /**

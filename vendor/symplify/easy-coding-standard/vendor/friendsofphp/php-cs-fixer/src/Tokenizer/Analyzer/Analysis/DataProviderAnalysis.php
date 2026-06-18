@@ -13,9 +13,13 @@ declare (strict_types=1);
 namespace PhpCsFixer\Tokenizer\Analyzer\Analysis;
 
 use PhpCsFixer\Console\Application;
-use PhpCsFixer\Utils;
+use PhpCsFixer\Future;
 /**
  * @internal
+ *
+ * @readonly
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class DataProviderAnalysis
 {
@@ -51,7 +55,7 @@ final class DataProviderAnalysis
             return \true;
         };
         if ([] === $usageIndices || !$arrayIsListFunction($usageIndices)) {
-            Utils::triggerDeprecation(new \InvalidArgumentException(\sprintf('Parameter "usageIndices" should be a non-empty-list. This will be enforced in version %d.0.', Application::getMajorVersion() + 1)));
+            Future::triggerDeprecation(new \InvalidArgumentException(\sprintf('Parameter "usageIndices" should be a non-empty-list. This will be enforced in version %d.0.', Application::getMajorVersion() + 1)));
         }
         $this->name = $name;
         $this->nameIndex = $nameIndex;

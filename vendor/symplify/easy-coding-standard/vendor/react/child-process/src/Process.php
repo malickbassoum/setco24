@@ -1,16 +1,16 @@
 <?php
 
-namespace ECSPrefix202412\React\ChildProcess;
+namespace ECSPrefix202510\React\ChildProcess;
 
-use ECSPrefix202412\Evenement\EventEmitter;
-use ECSPrefix202412\React\EventLoop\Loop;
-use ECSPrefix202412\React\EventLoop\LoopInterface;
-use ECSPrefix202412\React\Stream\ReadableResourceStream;
-use ECSPrefix202412\React\Stream\ReadableStreamInterface;
-use ECSPrefix202412\React\Stream\WritableResourceStream;
-use ECSPrefix202412\React\Stream\WritableStreamInterface;
-use ECSPrefix202412\React\Stream\DuplexResourceStream;
-use ECSPrefix202412\React\Stream\DuplexStreamInterface;
+use ECSPrefix202510\Evenement\EventEmitter;
+use ECSPrefix202510\React\EventLoop\Loop;
+use ECSPrefix202510\React\EventLoop\LoopInterface;
+use ECSPrefix202510\React\Stream\ReadableResourceStream;
+use ECSPrefix202510\React\Stream\ReadableStreamInterface;
+use ECSPrefix202510\React\Stream\WritableResourceStream;
+use ECSPrefix202510\React\Stream\WritableStreamInterface;
+use ECSPrefix202510\React\Stream\DuplexResourceStream;
+use ECSPrefix202510\React\Stream\DuplexStreamInterface;
 /**
  * Process component.
  *
@@ -103,8 +103,16 @@ class Process extends EventEmitter
      * @param null|array  $fds File descriptors to allocate for this process (or null = default STDIO streams)
      * @throws \LogicException On windows or when proc_open() is not installed
      */
-    public function __construct($cmd, $cwd = null, array $env = null, array $fds = null)
+    public function __construct($cmd, $cwd = null, $env = null, $fds = null)
     {
+        if ($env !== null && !\is_array($env)) {
+            // manual type check to support legacy PHP < 7.1
+            throw new \InvalidArgumentException('Argument #3 ($env) expected null|array');
+        }
+        if ($fds !== null && !\is_array($fds)) {
+            // manual type check to support legacy PHP < 7.1
+            throw new \InvalidArgumentException('Argument #4 ($fds) expected null|array');
+        }
         if (!\function_exists('proc_open')) {
             throw new \LogicException('The Process class relies on proc_open(), which is not available on your PHP installation.');
         }
@@ -151,8 +159,12 @@ class Process extends EventEmitter
      * @param float          $interval    Interval to periodically monitor process state (seconds)
      * @throws \RuntimeException If the process is already running or fails to start
      */
-    public function start(LoopInterface $loop = null, $interval = 0.1)
+    public function start($loop = null, $interval = 0.1)
     {
+        if ($loop !== null && !$loop instanceof LoopInterface) {
+            // manual type check to support legacy PHP < 7.1
+            throw new \InvalidArgumentException('Argument #1 ($loop) expected null|React\\EventLoop\\LoopInterface');
+        }
         if ($this->isRunning()) {
             throw new \RuntimeException('Process is already running');
         }

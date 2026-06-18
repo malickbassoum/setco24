@@ -21,6 +21,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Ceeram <ceeram@cakephp.org>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NoBlankLinesAfterClassOpeningFixer extends AbstractFixer implements WhitespacesAwareFixerInterface
 {
@@ -30,20 +32,26 @@ final class NoBlankLinesAfterClassOpeningFixer extends AbstractFixer implements 
     }
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('There should be no empty lines after class opening brace.', [new CodeSample('<?php
+        return new FixerDefinition('There should be no empty lines after class opening brace.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 final class Sample
 {
-
     protected function foo()
     {
     }
 }
-')]);
+\class_alias('ECSPrefix202510\\Sample', 'Sample', \false);
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}
      *
-     * Must run after OrderedClassElementsFixer.
+     * Must run after OrderedClassElementsFixer, PhpUnitDataProviderMethodOrderFixer.
      */
     public function getPriority() : int
     {

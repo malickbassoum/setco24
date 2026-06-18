@@ -13,6 +13,7 @@ declare (strict_types=1);
 namespace PhpCsFixer\RuleSet;
 
 use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
+use PhpCsFixer\Future;
 use PhpCsFixer\Utils;
 /**
  * Set of rules to be used by fixer.
@@ -22,6 +23,8 @@ use PhpCsFixer\Utils;
  * @readonly
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class RuleSet implements \PhpCsFixer\RuleSet\RuleSetInterface
 {
@@ -110,9 +113,9 @@ final class RuleSet implements \PhpCsFixer\RuleSet\RuleSetInterface
     private function resolveSubset(string $setName, bool $setValue) : array
     {
         $ruleSet = \PhpCsFixer\RuleSet\RuleSets::getSetDefinition($setName);
-        if ($ruleSet instanceof \PhpCsFixer\RuleSet\DeprecatedRuleSetDescriptionInterface) {
+        if ($ruleSet instanceof \PhpCsFixer\RuleSet\DeprecatedRuleSetDefinitionInterface) {
             $messageEnd = [] === $ruleSet->getSuccessorsNames() ? 'No replacement available' : \sprintf('Use %s instead', Utils::naturalLanguageJoin($ruleSet->getSuccessorsNames()));
-            Utils::triggerDeprecation(new \RuntimeException("Rule set \"{$setName}\" is deprecated. {$messageEnd}."));
+            Future::triggerDeprecation(new \RuntimeException("Rule set \"{$setName}\" is deprecated. {$messageEnd}."));
         }
         $rules = $ruleSet->getRules();
         foreach ($rules as $name => $value) {

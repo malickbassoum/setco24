@@ -52,6 +52,18 @@ class AttendanceRecord extends Entity implements Parsable
     }
 
     /**
+     * Gets the externalRegistrationInformation property value. The external information for a virtualEventRegistration.
+     * @return VirtualEventExternalRegistrationInformation|null
+    */
+    public function getExternalRegistrationInformation(): ?VirtualEventExternalRegistrationInformation {
+        $val = $this->getBackingStore()->get('externalRegistrationInformation');
+        if (is_null($val) || $val instanceof VirtualEventExternalRegistrationInformation) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'externalRegistrationInformation'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -60,14 +72,16 @@ class AttendanceRecord extends Entity implements Parsable
         return array_merge(parent::getFieldDeserializers(), [
             'attendanceIntervals' => fn(ParseNode $n) => $o->setAttendanceIntervals($n->getCollectionOfObjectValues([AttendanceInterval::class, 'createFromDiscriminatorValue'])),
             'emailAddress' => fn(ParseNode $n) => $o->setEmailAddress($n->getStringValue()),
+            'externalRegistrationInformation' => fn(ParseNode $n) => $o->setExternalRegistrationInformation($n->getObjectValue([VirtualEventExternalRegistrationInformation::class, 'createFromDiscriminatorValue'])),
             'identity' => fn(ParseNode $n) => $o->setIdentity($n->getObjectValue([Identity::class, 'createFromDiscriminatorValue'])),
+            'registrationId' => fn(ParseNode $n) => $o->setRegistrationId($n->getStringValue()),
             'role' => fn(ParseNode $n) => $o->setRole($n->getStringValue()),
             'totalAttendanceInSeconds' => fn(ParseNode $n) => $o->setTotalAttendanceInSeconds($n->getIntegerValue()),
         ]);
     }
 
     /**
-     * Gets the identity property value. Identity of the user associated with this attendance record.
+     * Gets the identity property value. The identity of the user associated with this attendance record. The specific type is one of the following derived types of identity, depending on the user type: communicationsUserIdentity, azureCommunicationServicesUserIdentity.
      * @return Identity|null
     */
     public function getIdentity(): ?Identity {
@@ -79,7 +93,19 @@ class AttendanceRecord extends Entity implements Parsable
     }
 
     /**
-     * Gets the role property value. Role of the attendee. Possible values are: None, Attendee, Presenter, and Organizer.
+     * Gets the registrationId property value. Unique identifier of a virtualEventRegistration that is available to all participants registered for the virtualEventWebinar.
+     * @return string|null
+    */
+    public function getRegistrationId(): ?string {
+        $val = $this->getBackingStore()->get('registrationId');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'registrationId'");
+    }
+
+    /**
+     * Gets the role property value. Role of the attendee. The possible values are: None, Attendee, Presenter, and Organizer.
      * @return string|null
     */
     public function getRole(): ?string {
@@ -110,7 +136,9 @@ class AttendanceRecord extends Entity implements Parsable
         parent::serialize($writer);
         $writer->writeCollectionOfObjectValues('attendanceIntervals', $this->getAttendanceIntervals());
         $writer->writeStringValue('emailAddress', $this->getEmailAddress());
+        $writer->writeObjectValue('externalRegistrationInformation', $this->getExternalRegistrationInformation());
         $writer->writeObjectValue('identity', $this->getIdentity());
+        $writer->writeStringValue('registrationId', $this->getRegistrationId());
         $writer->writeStringValue('role', $this->getRole());
         $writer->writeIntegerValue('totalAttendanceInSeconds', $this->getTotalAttendanceInSeconds());
     }
@@ -132,7 +160,15 @@ class AttendanceRecord extends Entity implements Parsable
     }
 
     /**
-     * Sets the identity property value. Identity of the user associated with this attendance record.
+     * Sets the externalRegistrationInformation property value. The external information for a virtualEventRegistration.
+     * @param VirtualEventExternalRegistrationInformation|null $value Value to set for the externalRegistrationInformation property.
+    */
+    public function setExternalRegistrationInformation(?VirtualEventExternalRegistrationInformation $value): void {
+        $this->getBackingStore()->set('externalRegistrationInformation', $value);
+    }
+
+    /**
+     * Sets the identity property value. The identity of the user associated with this attendance record. The specific type is one of the following derived types of identity, depending on the user type: communicationsUserIdentity, azureCommunicationServicesUserIdentity.
      * @param Identity|null $value Value to set for the identity property.
     */
     public function setIdentity(?Identity $value): void {
@@ -140,7 +176,15 @@ class AttendanceRecord extends Entity implements Parsable
     }
 
     /**
-     * Sets the role property value. Role of the attendee. Possible values are: None, Attendee, Presenter, and Organizer.
+     * Sets the registrationId property value. Unique identifier of a virtualEventRegistration that is available to all participants registered for the virtualEventWebinar.
+     * @param string|null $value Value to set for the registrationId property.
+    */
+    public function setRegistrationId(?string $value): void {
+        $this->getBackingStore()->set('registrationId', $value);
+    }
+
+    /**
+     * Sets the role property value. Role of the attendee. The possible values are: None, Attendee, Presenter, and Organizer.
      * @param string|null $value Value to set for the role property.
     */
     public function setRole(?string $value): void {

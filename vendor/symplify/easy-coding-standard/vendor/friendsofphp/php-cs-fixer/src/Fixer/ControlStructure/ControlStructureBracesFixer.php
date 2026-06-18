@@ -19,8 +19,12 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\AlternativeSyntaxAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class ControlStructureBracesFixer extends AbstractFixer
 {
+    private const CONTROL_TOKENS = [\T_DECLARE, \T_DO, \T_ELSE, \T_ELSEIF, \T_FINALLY, \T_FOR, \T_FOREACH, \T_IF, \T_WHILE, \T_TRY, \T_CATCH, \T_SWITCH];
     public function getDefinition() : FixerDefinitionInterface
     {
         return new FixerDefinition('The body of each control structure MUST be enclosed within braces.', [new CodeSample("<?php\nif (foo()) echo 'Hello!';\n")]);
@@ -41,10 +45,9 @@ final class ControlStructureBracesFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens) : void
     {
         $alternativeSyntaxAnalyzer = new AlternativeSyntaxAnalyzer();
-        $controlTokens = $this->getControlTokens();
         for ($index = $tokens->count() - 1; 0 <= $index; --$index) {
             $token = $tokens[$index];
-            if (!$token->isGivenKind($controlTokens)) {
+            if (!$token->isGivenKind(self::CONTROL_TOKENS)) {
                 continue;
             }
             if ($token->isGivenKind(\T_ELSE) && $tokens[$tokens->getNextMeaningfulToken($index)]->isGivenKind(\T_IF)) {
@@ -102,7 +105,7 @@ final class ControlStructureBracesFixer extends AbstractFixer
         if ($nextToken->equals('{')) {
             return $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $nextIndex);
         }
-        if ($nextToken->isGivenKind($this->getControlTokens())) {
+        if ($nextToken->isGivenKind(self::CONTROL_TOKENS)) {
             $parenthesisEndIndex = $this->findParenthesisEnd($tokens, $nextIndex);
             $endIndex = $this->findStatementEnd($tokens, $parenthesisEndIndex);
             if ($nextToken->isGivenKind([\T_IF, \T_TRY, \T_DO])) {
@@ -137,14 +140,6 @@ final class ControlStructureBracesFixer extends AbstractFixer
                 return $tokens->getPrevNonWhitespace($index);
             }
         }
-    }
-    /**
-     * @return list<int>
-     */
-    private function getControlTokens() : array
-    {
-        static $tokens = [\T_DECLARE, \T_DO, \T_ELSE, \T_ELSEIF, \T_FINALLY, \T_FOR, \T_FOREACH, \T_IF, \T_WHILE, \T_TRY, \T_CATCH, \T_SWITCH];
-        return $tokens;
     }
     /**
      * @return list<int>

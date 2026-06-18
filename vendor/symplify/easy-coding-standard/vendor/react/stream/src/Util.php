@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\React\Stream;
+namespace ECSPrefix202510\React\Stream;
 
 final class Util
 {

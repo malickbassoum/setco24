@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\Illuminate\Contracts\Redis;
+namespace ECSPrefix202510\Illuminate\Contracts\Redis;
 
 use Closure;
 interface Connection

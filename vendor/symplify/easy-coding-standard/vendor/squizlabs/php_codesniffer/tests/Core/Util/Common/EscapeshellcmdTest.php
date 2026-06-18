@@ -10,7 +10,7 @@
 namespace PHP_CodeSniffer\Tests\Core\Util\Common;
 
 use PHP_CodeSniffer\Util\Common;
-use ECSPrefix202412\PHPUnit\Framework\TestCase;
+use ECSPrefix202510\PHPUnit\Framework\TestCase;
 /**
  * Tests for the \PHP_CodeSniffer\Util\Common::escapeshellcmd() method.
  *
@@ -52,13 +52,13 @@ final class EscapeshellcmdTest extends TestCase
     public static function dataEscapeshellcmd()
     {
         return [
-            'Command is empty string' => ['text' => '', 'expected' => ''],
-            'Command is simple string' => ['text' => 'csslint', 'expected' => 'csslint'],
-            'Command containing characters which PHP escapes' => ['text' => '&#;`|*?~<>^()[]{}$\\,%!', 'expected' => '\\&\\#\\;\\`\\|\\*\\?\\~\\<\\>\\^\\(\\)\\[\\]\\{\\}\\$\\\\,%!', 'expectedWin' => '^&^#^;^`^|^*^?^~^<^>^^^(^)^[^]^{^}^$^\\,^%^!'],
+            'Command is empty string' => ['command' => '', 'expected' => ''],
+            'Command is simple string' => ['command' => 'csslint', 'expected' => 'csslint'],
+            'Command containing characters which PHP escapes' => ['command' => '&#;`|*?~<>^()[]{}$\\,%!', 'expected' => '\\&\\#\\;\\`\\|\\*\\?\\~\\<\\>\\^\\(\\)\\[\\]\\{\\}\\$\\\\,%!', 'expectedWin' => '^&^#^;^`^|^*^?^~^<^>^^^(^)^[^]^{^}^$^\\,^%^!'],
             // @link https://github.com/squizlabs/PHP_CodeSniffer/pull/3214
-            'Command containing spaces, which can cause problems on Windows' => ['text' => 'C:\\Program Files\\nodejs\\csslint.cmd', 'expected' => 'C:\\\\Program Files\\\\nodejs\\\\csslint.cmd', 'expectedWin' => 'C:^\\Program^ Files^\\nodejs^\\csslint.cmd'],
+            'Command containing spaces, which can cause problems on Windows' => ['command' => 'C:\\Program Files\\nodejs\\csslint.cmd', 'expected' => 'C:\\\\Program Files\\\\nodejs\\\\csslint.cmd', 'expectedWin' => 'C:^\\Program^ Files^\\nodejs^\\csslint.cmd'],
             // @link https://github.com/php/doc-en/pull/511
-            'Command containing spaces with additional arguments' => ['text' => 'php -f ./~home/path to/file.php', 'expected' => 'php -f ./\\~home/path to/file.php', 'expectedWin' => 'php^ -f^ ./^~home/path^ to/file.php'],
+            'Command containing spaces with additional arguments' => ['command' => 'php -f ./~home/path to/file.php', 'expected' => 'php -f ./\\~home/path to/file.php', 'expectedWin' => 'php^ -f^ ./^~home/path^ to/file.php'],
         ];
     }
     //end dataEscapeshellcmd()

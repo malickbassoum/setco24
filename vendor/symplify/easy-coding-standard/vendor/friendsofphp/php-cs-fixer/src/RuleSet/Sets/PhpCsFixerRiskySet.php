@@ -12,11 +12,13 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\RuleSet\Sets;
 
-use PhpCsFixer\RuleSet\AbstractRuleSetDescription;
+use PhpCsFixer\RuleSet\AbstractRuleSetDefinition;
 /**
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-final class PhpCsFixerRiskySet extends AbstractRuleSetDescription
+final class PhpCsFixerRiskySet extends AbstractRuleSetDefinition
 {
     public function getRules() : array
     {
@@ -30,6 +32,8 @@ final class PhpCsFixerRiskySet extends AbstractRuleSetDescription
             // @TODO: consider switching to `true`, like in @Symfony
             'native_constant_invocation' => ['fix_built_in' => \false, 'include' => ['DIRECTORY_SEPARATOR', 'PHP_INT_SIZE', 'PHP_SAPI', 'PHP_VERSION_ID'], 'scope' => 'namespaced', 'strict' => \true],
             'no_alias_functions' => ['sets' => ['@all']],
+            'no_trailing_whitespace_in_string' => \true,
+            // override Symfony to mimics PER / CS
             'no_unset_on_property' => \true,
             'php_unit_data_provider_name' => \true,
             'php_unit_data_provider_return_type' => \true,
@@ -44,6 +48,6 @@ final class PhpCsFixerRiskySet extends AbstractRuleSetDescription
     }
     public function getDescription() : string
     {
-        return 'Rule set as used by the PHP-CS-Fixer development team, highly opinionated.';
+        return 'Rule set as used by the PHP CS Fixer development team, highly opinionated.';
     }
 }

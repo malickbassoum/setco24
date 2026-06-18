@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\Illuminate\Container;
+namespace ECSPrefix202510\Illuminate\Container;
 
 use Countable;
 use IteratorAggregate;
@@ -24,7 +24,6 @@ class RewindableGenerator implements Countable, IteratorAggregate
      *
      * @param  callable  $generator
      * @param  callable|int  $count
-     * @return void
      */
     public function __construct(callable $generator, $count)
     {

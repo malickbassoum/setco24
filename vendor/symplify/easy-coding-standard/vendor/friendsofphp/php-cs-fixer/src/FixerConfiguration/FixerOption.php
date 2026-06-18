@@ -12,6 +12,11 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\FixerConfiguration;
 
+/**
+ * @readonly
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class FixerOption implements \PhpCsFixer\FixerConfiguration\FixerOptionInterface
 {
     /**
@@ -35,17 +40,17 @@ final class FixerOption implements \PhpCsFixer\FixerConfiguration\FixerOptionInt
      */
     private $allowedTypes;
     /**
-     * @var null|list<null|(callable(mixed): bool)|scalar>
+     * @var null|non-empty-list<null|(callable(mixed): bool)|scalar>
      */
     private $allowedValues;
     /**
-     * @var null|\Closure
+     * @var \Closure|null
      */
     private $normalizer;
     /**
-     * @param mixed                                          $default
-     * @param null|list<string>                              $allowedTypes
-     * @param null|list<null|(callable(mixed): bool)|scalar> $allowedValues
+     * @param mixed                                                    $default
+     * @param null|list<string>                                        $allowedTypes
+     * @param null|non-empty-list<null|(callable(mixed): bool)|scalar> $allowedValues
      */
     public function __construct(string $name, string $description, bool $isRequired = \true, $default = null, ?array $allowedTypes = null, ?array $allowedValues = null, ?\Closure $normalizer = null)
     {
@@ -67,6 +72,8 @@ final class FixerOption implements \PhpCsFixer\FixerConfiguration\FixerOptionInt
         $this->allowedValues = $allowedValues;
         if (null !== $normalizer) {
             $this->normalizer = $this->unbind($normalizer);
+        } else {
+            $this->normalizer = null;
         }
     }
     public function getName() : string
@@ -81,6 +88,9 @@ final class FixerOption implements \PhpCsFixer\FixerConfiguration\FixerOptionInt
     {
         return !$this->isRequired;
     }
+    /**
+     * @return mixed
+     */
     public function getDefault()
     {
         if (!$this->hasDefault()) {

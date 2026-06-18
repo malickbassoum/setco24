@@ -25,13 +25,20 @@ use PhpCsFixer\FixerDefinition\CodeSampleInterface;
 use PhpCsFixer\FixerDefinition\FileSpecificCodeSampleInterface;
 use PhpCsFixer\FixerDefinition\VersionSpecificCodeSampleInterface;
 use PhpCsFixer\Preg;
+use PhpCsFixer\RuleSet\AutomaticRuleSetDefinitionInterface;
+use PhpCsFixer\RuleSet\DeprecatedRuleSetDefinitionInterface;
 use PhpCsFixer\RuleSet\RuleSet;
+use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\StdinFileInfo;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Utils;
 /**
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class FixerDocumentGenerator
 {
@@ -43,10 +50,13 @@ final class FixerDocumentGenerator
      * @var \PhpCsFixer\Differ\FullDiffer
      */
     private $differ;
+    /** @var array<string, RuleSetDefinitionInterface> */
+    private $ruleSetDefinitions;
     public function __construct(\PhpCsFixer\Documentation\DocumentationLocator $locator)
     {
         $this->locator = $locator;
         $this->differ = new FullDiffer();
+        $this->ruleSetDefinitions = RuleSets::getSetDefinitions();
     }
     public function generateFixerDocumentation(FixerInterface $fixer) : string
     {
@@ -135,17 +145,22 @@ RST;
                 $allowed = HelpCommand::getDisplayableAllowedValues($option);
                 if (null === $allowed) {
                     $allowedKind = 'Allowed types';
-                    $allowed = \array_map(static function (string $value) : string {
-                        return '``' . Utils::convertArrayTypeToList($value) . '``';
-                    }, $option->getAllowedTypes());
+                    $allowedTypes = $option->getAllowedTypes();
+                    if (null !== $allowedTypes) {
+                        $allowed = \array_map(static function (string $value) : string {
+                            return '``' . Utils::convertArrayTypeToList($value) . '``';
+                        }, $allowedTypes);
+                    }
                 } else {
                     $allowedKind = 'Allowed values';
                     $allowed = \array_map(static function ($value) : string {
                         return $value instanceof AllowedValueSubset ? 'a subset of ``' . Utils::toString($value->getAllowedValues()) . '``' : '``' . Utils::toString($value) . '``';
                     }, $allowed);
                 }
-                $allowed = Utils::naturalLanguageJoin($allowed, '');
-                $optionInfo .= "\n\n{$allowedKind}: {$allowed}";
+                if (null !== $allowed) {
+                    $allowed = Utils::naturalLanguageJoin($allowed, '');
+                    $optionInfo .= "\n\n{$allowedKind}: {$allowed}";
+                }
                 if ($option->hasDefault()) {
                     $default = Utils::toString($option->getDefault());
                     $optionInfo .= "\n\nDefault value: ``{$default}``";
@@ -192,24 +207,32 @@ The rule is part of the following rule set{$plural}:
 RST;
             foreach ($ruleSetConfigs as $set => $config) {
                 $ruleSetPath = $this->locator->getRuleSetsDocumentationFilePath($set);
-                $ruleSetPath = \substr($ruleSetPath, \strrpos($ruleSetPath, '/'));
+                $ruleSetPath = (string) \substr($ruleSetPath, \strrpos($ruleSetPath, '/'));
+                \assert(isset($this->ruleSetDefinitions[$set]));
+                $ruleSetDefinition = $this->ruleSetDefinitions[$set];
+                if ($ruleSetDefinition instanceof AutomaticRuleSetDefinitionInterface) {
+                    continue;
+                }
+                $deprecatedDesc = $ruleSetDefinition instanceof DeprecatedRuleSetDefinitionInterface ? ' *(deprecated)*' : '';
                 $configInfo = null !== $config ? " with config:\n\n  ``" . Utils::toString($config) . "``\n" : '';
                 $doc .= <<<RST
-- `{$set} <./../../ruleSets{$ruleSetPath}>`_{$configInfo}
+- `{$set} <./../../ruleSets{$ruleSetPath}>`_{$deprecatedDesc}{$configInfo}
 
 RST;
             }
+            $doc = \trim($doc);
         }
         $reflectionObject = new \ReflectionObject($fixer);
         $className = \str_replace('\\', '\\\\', $reflectionObject->getName());
         $fileName = $reflectionObject->getFileName();
         $fileName = \str_replace('\\', '/', $fileName);
-        $fileName = \substr($fileName, \strrpos($fileName, '/src/Fixer/') + 1);
+        $fileName = (string) \substr($fileName, \strrpos($fileName, '/src/Fixer/') + 1);
         $fileName = "`{$className} <./../../../{$fileName}>`_";
         $testFileName = Preg::replace('~.*\\K/src/(?=Fixer/)~', '/tests/', $fileName);
         $testFileName = Preg::replace('~PhpCsFixer\\\\\\\\\\K(?=Fixer\\\\\\\\)~', 'Tests\\\\\\\\', $testFileName);
         $testFileName = Preg::replace('~(?= <|\\.php>)~', 'Test', $testFileName);
         $doc .= <<<RST
+
 
 References
 ----------

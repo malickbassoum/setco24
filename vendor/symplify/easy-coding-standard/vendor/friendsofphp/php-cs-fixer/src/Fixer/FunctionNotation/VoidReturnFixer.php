@@ -19,14 +19,18 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
 /**
  * @author Mark Nielsen
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class VoidReturnFixer extends AbstractFixer
 {
+    private const PREVIOUS_TOKENS = [\T_ABSTRACT, \T_FINAL, \T_PRIVATE, \T_PROTECTED, \T_PUBLIC, \T_STATIC, FCT::T_ATTRIBUTE];
     public function getDefinition() : FixerDefinitionInterface
     {
         return new FixerDefinition('Add `void` return type to functions with missing or empty return statements, but priority is given to `@return` annotations.', [new CodeSample("<?php\nfunction foo(\$a) {};\n")], null, 'Modifies the signature of functions.');
@@ -51,14 +55,13 @@ final class VoidReturnFixer extends AbstractFixer
     }
     protected function applyFix(\SplFileInfo $file, Tokens $tokens) : void
     {
-        // These cause syntax errors.
-        static $excludedFunctions = [[\T_STRING, '__clone'], [\T_STRING, '__construct'], [\T_STRING, '__debugInfo'], [\T_STRING, '__destruct'], [\T_STRING, '__isset'], [\T_STRING, '__serialize'], [\T_STRING, '__set_state'], [\T_STRING, '__sleep'], [\T_STRING, '__toString']];
         for ($index = $tokens->count() - 1; 0 <= $index; --$index) {
             if (!$tokens[$index]->isGivenKind(\T_FUNCTION)) {
                 continue;
             }
             $functionName = $tokens->getNextMeaningfulToken($index);
-            if ($tokens[$functionName]->equalsAny($excludedFunctions, \false)) {
+            // These cause syntax errors.
+            if ($tokens[$functionName]->equalsAny([[\T_STRING, '__clone'], [\T_STRING, '__construct'], [\T_STRING, '__debugInfo'], [\T_STRING, '__destruct'], [\T_STRING, '__isset'], [\T_STRING, '__serialize'], [\T_STRING, '__set_state'], [\T_STRING, '__sleep'], [\T_STRING, '__toString']], \false)) {
                 continue;
             }
             $startIndex = $tokens->getNextTokenOfKind($index, ['{', ';']);
@@ -166,17 +169,12 @@ final class VoidReturnFixer extends AbstractFixer
      */
     private function findReturnAnnotations(Tokens $tokens, int $index) : array
     {
-        $previousTokens = [\T_ABSTRACT, \T_FINAL, \T_PRIVATE, \T_PROTECTED, \T_PUBLIC, \T_STATIC];
-        if (\defined('T_ATTRIBUTE')) {
-            // @TODO: drop condition when PHP 8.0+ is required
-            $previousTokens[] = \T_ATTRIBUTE;
-        }
         do {
             $index = $tokens->getPrevNonWhitespace($index);
             if ($tokens[$index]->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
                 $index = $tokens->getPrevTokenOfKind($index, [[\T_ATTRIBUTE]]);
             }
-        } while ($tokens[$index]->isGivenKind($previousTokens));
+        } while ($tokens[$index]->isGivenKind(self::PREVIOUS_TOKENS));
         if (!$tokens[$index]->isGivenKind(\T_DOC_COMMENT)) {
             return [];
         }

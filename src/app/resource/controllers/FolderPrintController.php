@@ -19,8 +19,10 @@ use Attachment\models\AttachmentModel;
 use Attachment\models\AttachmentTypeModel;
 use Contact\controllers\ContactController;
 use Contact\models\ContactModel;
+use Contact\models\ContactParameterModel;
 use Convert\controllers\ConvertPdfController;
 use DateTime;
+use DateTimeZone;
 use Docserver\models\DocserverModel;
 use Docserver\models\DocserverTypeModel;
 use Doctype\models\DoctypeModel;
@@ -30,6 +32,8 @@ use Exception;
 use finfo;
 use Group\controllers\PrivilegeController;
 use IndexingModel\models\IndexingModelFieldModel;
+use MaarchCourrier\Contact\Infrastructure\Repository\ContactRepository;
+use MaarchCourrier\User\Infrastructure\Repository\UserRepository;
 use Note\models\NoteEntityModel;
 use Note\models\NoteModel;
 use Resource\Infrastructure\ResourceData;
@@ -1724,7 +1728,12 @@ class FolderPrintController
 
         $email = $args['email'];
 
-        $date = new DateTime($email['send_date']);
+        $timezone = CoreConfigModel::getTimezone();
+
+        $date = new DateTime(
+            $email['send_date'],
+            new DateTimeZone($timezone)
+        );
         $date = $date->format('d-m-Y H:i');
 
         $sentDate = _CREATED . ' ' . $date;
@@ -1736,17 +1745,9 @@ class FolderPrintController
 
         $sender = $sentBy . " ($sender)";
 
-        $recipients = json_decode($email['recipients'], true);
-        $recipients = implode(", ", $recipients);
-        $recipients = !empty($recipients) ? $recipients : _UNDEFINED;
-
-        $recipientsCopy = json_decode($email['cc'], true);
-        $recipientsCopy = implode(", ", $recipientsCopy);
-        $recipientsCopy = !empty($recipientsCopy) ? $recipientsCopy : _UNDEFINED;
-
-        $recipientsCopyHidden = json_decode($email['cci'], true);
-        $recipientsCopyHidden = implode(", ", $recipientsCopyHidden);
-        $recipientsCopyHidden = !empty($recipientsCopyHidden) ? $recipientsCopyHidden : _UNDEFINED;
+        $recipients            = FolderPrintController::resolveRecipientList($email['recipients']);
+        $recipientsCopy        = FolderPrintController::resolveRecipientList($email['cc']);
+        $recipientsCopyHidden  = FolderPrintController::resolveRecipientList($email['cci']);
 
         $subject = !empty($email['object']) ? $email['object'] : "<i>" . _EMPTY_SUBJECT . "</i>";
 
@@ -1818,6 +1819,68 @@ class FolderPrintController
         }
 
         return $filePathInTmpNoExtension . '.pdf';
+    }
+
+    private static function resolveRecipientList(string $json): string
+    {
+        $entries = json_decode($json, true);
+
+        $resolved = array_map(
+            fn($entry) => FolderPrintController::resolveRecipient($entry),
+            $entries
+        );
+
+        $result = implode(', ', $resolved);
+
+        return !empty($result) ? $result : _UNDEFINED;
+    }
+
+    private static function resolveRecipient(array $value): string
+    {
+        if ($value['type'] == 'user') {
+            $user = (new UserRepository())->getUserById($value['id']);
+
+            if ($user == null) {
+                return _UNDEFINED;
+            }
+
+            return !empty($user->getMail()) ? $user->getFullName() . ' (' . $user->getMail() . ')' : _UNDEFINED;
+        } elseif ($value['type'] == 'contact') {
+
+            $contact = (new ContactRepository())->getById($value['id']);
+
+            if ($contact === null) {
+                return _UNDEFINED;
+            } elseif (empty($contact->getEmail())) {
+                return $contact->getFullName(true, true) . ' (' . _UNDEFINED . ')';
+            }
+
+            $confidentialResult = $contact->getFullName(true, true) . ' (' . _CONFIDENTIAL . ')';
+            $emailResult = $contact->getFullName(true, true) . ' (' . $contact->getEmail() . ')';
+
+            if (!$contact->isConfidential()) {
+                return $emailResult;
+            }
+
+            $canViewConfidential = PrivilegeController::hasPrivilege([
+                'privilegeId' => 'view_confidential_contact_information',
+                'userId' => $GLOBALS['id']
+            ]);
+
+            if (!$canViewConfidential) {
+                return $confidentialResult;
+            }
+
+            $canViewConfidentialEmail = ContactParameterModel::get([
+                'select' => ['true'],
+                'where' => ['confidential = ?', 'identifier = ?'],
+                'data' => [true, 'email']
+            ]);
+
+            return !empty($canViewConfidentialEmail) ? $emailResult : $confidentialResult;
+        } else {
+            return !empty($value['email']) ? $value['email'] : _UNDEFINED;
+        }
     }
 
     /**

@@ -1,10 +1,10 @@
 <?php
 
-namespace ECSPrefix202412\React\Promise;
+namespace ECSPrefix202510\React\Promise;
 
-use ECSPrefix202412\React\Promise\Exception\CompositeException;
-use ECSPrefix202412\React\Promise\Internal\FulfilledPromise;
-use ECSPrefix202412\React\Promise\Internal\RejectedPromise;
+use ECSPrefix202510\React\Promise\Exception\CompositeException;
+use ECSPrefix202510\React\Promise\Internal\FulfilledPromise;
+use ECSPrefix202510\React\Promise\Internal\RejectedPromise;
 /**
  * Creates a promise for the supplied `$promiseOrValue`.
  *
@@ -226,8 +226,14 @@ function _checkTypehint(callable $callback, \Throwable $reason) : bool
 {
     if (\is_array($callback)) {
         $callbackReflection = new \ReflectionMethod($callback[0], $callback[1]);
+        if (\PHP_VERSION_ID < 80100) {
+            $callbackReflection->setAccessible(\true);
+        }
     } elseif (\is_object($callback) && !$callback instanceof \Closure) {
         $callbackReflection = new \ReflectionMethod($callback, '__invoke');
+        if (\PHP_VERSION_ID < 80100) {
+            $callbackReflection->setAccessible(\true);
+        }
     } else {
         \assert($callback instanceof \Closure || \is_string($callback));
         $callbackReflection = new \ReflectionFunction($callback);

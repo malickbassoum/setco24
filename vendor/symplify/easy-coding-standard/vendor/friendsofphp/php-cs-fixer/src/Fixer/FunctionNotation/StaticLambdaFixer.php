@@ -20,6 +20,9 @@ use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class StaticLambdaFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
@@ -33,6 +36,15 @@ final class StaticLambdaFixer extends AbstractFixer
     public function isRisky() : bool
     {
         return \true;
+    }
+    /**
+     * {@inheritdoc}
+     *
+     * Must run after StaticPrivateMethodFixer.
+     */
+    public function getPriority() : int
+    {
+        return parent::getPriority();
     }
     protected function applyFix(\SplFileInfo $file, Tokens $tokens) : void
     {
@@ -91,6 +103,15 @@ final class StaticLambdaFixer extends AbstractFixer
                 \T_EVAL,
             ])) {
                 return \true;
+            }
+            if ($tokens[$i]->isClassy()) {
+                $openBraceIndex = $tokens->getNextTokenOfKind($i, ['{']);
+                $i = $tokens->getNextMeaningfulToken($i);
+                if ($i <= $openBraceIndex && $this->hasPossibleReferenceToThis($tokens, $i, $openBraceIndex)) {
+                    return \true;
+                }
+                $i = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $openBraceIndex);
+                continue;
             }
             if ($tokens[$i]->equals('$')) {
                 $nextIndex = $tokens->getNextMeaningfulToken($i);

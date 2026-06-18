@@ -1,10 +1,10 @@
 <?php
 
-namespace ECSPrefix202412\React\Dns\Query;
+namespace ECSPrefix202510\React\Dns\Query;
 
-use ECSPrefix202412\React\Cache\CacheInterface;
-use ECSPrefix202412\React\Dns\Model\Message;
-use ECSPrefix202412\React\Promise\Promise;
+use ECSPrefix202510\React\Cache\CacheInterface;
+use ECSPrefix202510\React\Dns\Model\Message;
+use ECSPrefix202510\React\Promise\Promise;
 final class CachingExecutor implements ExecutorInterface
 {
     /**

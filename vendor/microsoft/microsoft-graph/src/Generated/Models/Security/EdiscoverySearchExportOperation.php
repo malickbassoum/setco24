@@ -26,7 +26,7 @@ class EdiscoverySearchExportOperation extends CaseOperation implements Parsable
     }
 
     /**
-     * Gets the additionalOptions property value. The additional items to include in the export. The possible values are: none, teamsAndYammerConversations, cloudAttachments, allDocumentVersions, subfolderContents, listAttachments, unknownFutureValue.
+     * Gets the additionalOptions property value. The additional items to include in the export. The possible values are: none, teamsAndYammerConversations, cloudAttachments, allDocumentVersions, subfolderContents, listAttachments, unknownFutureValue, htmlTranscripts, advancedIndexing, allItemsInFolder, includeFolderAndPath, condensePaths, friendlyName, splitSource, includeReport. Use the Prefer: include-unknown-enum-members request header to get the following values from this evolvable enum: htmlTranscripts, advancedIndexing, allItemsInFolder, includeFolderAndPath, condensePaths, friendlyName, splitSource, includeReport.
      * @return AdditionalOptions|null
     */
     public function getAdditionalOptions(): ?AdditionalOptions {
@@ -35,6 +35,18 @@ class EdiscoverySearchExportOperation extends CaseOperation implements Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalOptions'");
+    }
+
+    /**
+     * Gets the cloudAttachmentVersion property value. The versions of cloud attachments to include in messages. The possible values are: latest, recent10, recent100, all, unknownFutureValue.
+     * @return CloudAttachmentVersion|null
+    */
+    public function getCloudAttachmentVersion(): ?CloudAttachmentVersion {
+        $val = $this->getBackingStore()->get('cloudAttachmentVersion');
+        if (is_null($val) || $val instanceof CloudAttachmentVersion) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'cloudAttachmentVersion'");
     }
 
     /**
@@ -59,6 +71,18 @@ class EdiscoverySearchExportOperation extends CaseOperation implements Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'displayName'");
+    }
+
+    /**
+     * Gets the documentVersion property value. The versions of files in SharePoint to include. The possible values are: latest, recent10, recent100, all, unknownFutureValue.
+     * @return DocumentVersion|null
+    */
+    public function getDocumentVersion(): ?DocumentVersion {
+        $val = $this->getBackingStore()->get('documentVersion');
+        if (is_null($val) || $val instanceof DocumentVersion) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'documentVersion'");
     }
 
     /**
@@ -88,7 +112,7 @@ class EdiscoverySearchExportOperation extends CaseOperation implements Parsable
     }
 
     /**
-     * Gets the exportFormat property value. Format of the emails of the export. The possible values are: pst, msg, eml, unknownFutureValue.
+     * Gets the exportFormat property value. Format of the emails of the export. The possible values are: pst, msg, eml (deprecated), unknownFutureValue. The eml member is deprecated. It remains in v1.0 for backward compatibility. Going forward, use either pst or msg.
      * @return ExportFormat|null
     */
     public function getExportFormat(): ?ExportFormat {
@@ -131,8 +155,10 @@ class EdiscoverySearchExportOperation extends CaseOperation implements Parsable
         $o = $this;
         return array_merge(parent::getFieldDeserializers(), [
             'additionalOptions' => fn(ParseNode $n) => $o->setAdditionalOptions($n->getEnumValue(AdditionalOptions::class)),
+            'cloudAttachmentVersion' => fn(ParseNode $n) => $o->setCloudAttachmentVersion($n->getEnumValue(CloudAttachmentVersion::class)),
             'description' => fn(ParseNode $n) => $o->setDescription($n->getStringValue()),
             'displayName' => fn(ParseNode $n) => $o->setDisplayName($n->getStringValue()),
+            'documentVersion' => fn(ParseNode $n) => $o->setDocumentVersion($n->getEnumValue(DocumentVersion::class)),
             'exportCriteria' => fn(ParseNode $n) => $o->setExportCriteria($n->getEnumValue(ExportCriteria::class)),
             'exportFileMetadata' => fn(ParseNode $n) => $o->setExportFileMetadata($n->getCollectionOfObjectValues([ExportFileMetadata::class, 'createFromDiscriminatorValue'])),
             'exportFormat' => fn(ParseNode $n) => $o->setExportFormat($n->getEnumValue(ExportFormat::class)),
@@ -161,8 +187,10 @@ class EdiscoverySearchExportOperation extends CaseOperation implements Parsable
     public function serialize(SerializationWriter $writer): void {
         parent::serialize($writer);
         $writer->writeEnumValue('additionalOptions', $this->getAdditionalOptions());
+        $writer->writeEnumValue('cloudAttachmentVersion', $this->getCloudAttachmentVersion());
         $writer->writeStringValue('description', $this->getDescription());
         $writer->writeStringValue('displayName', $this->getDisplayName());
+        $writer->writeEnumValue('documentVersion', $this->getDocumentVersion());
         $writer->writeEnumValue('exportCriteria', $this->getExportCriteria());
         $writer->writeCollectionOfObjectValues('exportFileMetadata', $this->getExportFileMetadata());
         $writer->writeEnumValue('exportFormat', $this->getExportFormat());
@@ -172,11 +200,19 @@ class EdiscoverySearchExportOperation extends CaseOperation implements Parsable
     }
 
     /**
-     * Sets the additionalOptions property value. The additional items to include in the export. The possible values are: none, teamsAndYammerConversations, cloudAttachments, allDocumentVersions, subfolderContents, listAttachments, unknownFutureValue.
+     * Sets the additionalOptions property value. The additional items to include in the export. The possible values are: none, teamsAndYammerConversations, cloudAttachments, allDocumentVersions, subfolderContents, listAttachments, unknownFutureValue, htmlTranscripts, advancedIndexing, allItemsInFolder, includeFolderAndPath, condensePaths, friendlyName, splitSource, includeReport. Use the Prefer: include-unknown-enum-members request header to get the following values from this evolvable enum: htmlTranscripts, advancedIndexing, allItemsInFolder, includeFolderAndPath, condensePaths, friendlyName, splitSource, includeReport.
      * @param AdditionalOptions|null $value Value to set for the additionalOptions property.
     */
     public function setAdditionalOptions(?AdditionalOptions $value): void {
         $this->getBackingStore()->set('additionalOptions', $value);
+    }
+
+    /**
+     * Sets the cloudAttachmentVersion property value. The versions of cloud attachments to include in messages. The possible values are: latest, recent10, recent100, all, unknownFutureValue.
+     * @param CloudAttachmentVersion|null $value Value to set for the cloudAttachmentVersion property.
+    */
+    public function setCloudAttachmentVersion(?CloudAttachmentVersion $value): void {
+        $this->getBackingStore()->set('cloudAttachmentVersion', $value);
     }
 
     /**
@@ -196,6 +232,14 @@ class EdiscoverySearchExportOperation extends CaseOperation implements Parsable
     }
 
     /**
+     * Sets the documentVersion property value. The versions of files in SharePoint to include. The possible values are: latest, recent10, recent100, all, unknownFutureValue.
+     * @param DocumentVersion|null $value Value to set for the documentVersion property.
+    */
+    public function setDocumentVersion(?DocumentVersion $value): void {
+        $this->getBackingStore()->set('documentVersion', $value);
+    }
+
+    /**
      * Sets the exportCriteria property value. Items to be included in the export. The possible values are: searchHits, partiallyIndexed, unknownFutureValue.
      * @param ExportCriteria|null $value Value to set for the exportCriteria property.
     */
@@ -212,7 +256,7 @@ class EdiscoverySearchExportOperation extends CaseOperation implements Parsable
     }
 
     /**
-     * Sets the exportFormat property value. Format of the emails of the export. The possible values are: pst, msg, eml, unknownFutureValue.
+     * Sets the exportFormat property value. Format of the emails of the export. The possible values are: pst, msg, eml (deprecated), unknownFutureValue. The eml member is deprecated. It remains in v1.0 for backward compatibility. Going forward, use either pst or msg.
      * @param ExportFormat|null $value Value to set for the exportFormat property.
     */
     public function setExportFormat(?ExportFormat $value): void {

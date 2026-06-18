@@ -23,33 +23,59 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Kuba Werłos <werlos@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PhpUnitDataProviderReturnTypeFixer extends AbstractPhpUnitFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('The return type of PHPUnit data provider must be `iterable`.', [new CodeSample('<?php
-class FooTest extends TestCase {
+        return new FixerDefinition('The return type of PHPUnit data provider must be `iterable`.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+class FooTest extends TestCase
+{
     /**
-     * @dataProvider provideSomethingCases
-     */
-    public function testSomething($expected, $actual) {}
-    public function provideSomethingCases(): array {}
+    * @dataProvider provideSomethingCases
+    */
+    public function testSomething($expected, $actual)
+    {
+    }
+    public function provideSomethingCases() : array
+    {
+    }
 }
-'), new CodeSample('<?php
-class FooTest extends TestCase {
+\class_alias('ECSPrefix202510\\FooTest', 'FooTest', \false);
+
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+class FooTest extends TestCase
+{
     /**
-     * @dataProvider provideSomethingCases
-     */
-    public function testSomething($expected, $actual) {}
-    public function provideSomethingCases() {}
+    * @dataProvider provideSomethingCases
+    */
+    public function testSomething($expected, $actual)
+    {
+    }
+    public function provideSomethingCases()
+    {
+    }
 }
-')], 'Data provider must return `iterable`, either an array of arrays or an object that implements the `Traversable` interface.', 'Risky when relying on signature of the data provider.');
+\class_alias('ECSPrefix202510\\FooTest', 'FooTest', \false);
+
+PHP
+)], 'Data provider must return `iterable`, either an array of arrays or an object that implements the `Traversable` interface.', 'Risky when relying on signature of the data provider.');
     }
     /**
      * {@inheritdoc}
      *
-     * Must run before PhpUnitAttributesFixer, ReturnToYieldFromFixer, ReturnTypeDeclarationFixer.
+     * Must run before ReturnToYieldFromFixer, ReturnTypeDeclarationFixer.
      * Must run after CleanNamespaceFixer.
      */
     public function getPriority() : int

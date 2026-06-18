@@ -12,7 +12,7 @@ namespace PHP_CodeSniffer\Tests\Core;
 use PHP_CodeSniffer\Files\DummyFile;
 use PHP_CodeSniffer\Ruleset;
 use PHP_CodeSniffer\Tests\ConfigDouble;
-use ECSPrefix202412\PHPUnit\Framework\TestCase;
+use ECSPrefix202510\PHPUnit\Framework\TestCase;
 /**
  * Tests for PHP_CodeSniffer error suppression tags.
  *
@@ -380,7 +380,6 @@ EOD;
             $config->sniffs = ['PEAR.Functions.FunctionDeclaration'];
             $ruleset = new Ruleset($config);
         }
-        $content = '<?php ' . \PHP_EOL . $before . '$var = FALSE;' . $after . \PHP_EOL . '$var = FALSE;';
         $content = <<<EOD
 <?php
 class MyClass() {

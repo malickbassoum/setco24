@@ -12,12 +12,14 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\Cache;
 
-use ECSPrefix202412\Symfony\Component\Filesystem\Exception\IOException;
+use ECSPrefix202510\Symfony\Component\Filesystem\Exception\IOException;
 /**
  * @author Andreas Möller <am@localheinz.com>
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class FileHandler implements \PhpCsFixer\Cache\FileHandlerInterface
 {

@@ -25,12 +25,34 @@ use PhpCsFixer\Tokenizer\Tokens;
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @deprecated in favor of SpacesInsideParenthesisFixer
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NoSpacesInsideParenthesisFixer extends AbstractProxyFixer implements DeprecatedFixerInterface
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('There MUST NOT be a space after the opening parenthesis. There MUST NOT be a space before the closing parenthesis.', [new CodeSample("<?php\nif ( \$a ) {\n    foo( );\n}\n"), new CodeSample("<?php\nfunction foo( \$bar, \$baz )\n{\n}\n")]);
+        return new FixerDefinition('There MUST NOT be a space after the opening parenthesis. There MUST NOT be a space before the closing parenthesis.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+if ($a) {
+    foo();
+}
+
+PHP
+), new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+function foo($bar, $baz)
+{
+}
+
+PHP
+)]);
     }
     /**
      * {@inheritdoc}

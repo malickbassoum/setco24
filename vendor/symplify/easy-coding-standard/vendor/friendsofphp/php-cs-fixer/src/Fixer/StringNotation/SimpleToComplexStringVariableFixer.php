@@ -21,6 +21,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Dave van der Brugge <dmvdbrugge@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class SimpleToComplexStringVariableFixer extends AbstractFixer
 {
@@ -29,7 +31,7 @@ final class SimpleToComplexStringVariableFixer extends AbstractFixer
         return new FixerDefinition('Converts explicit variables in double-quoted strings and heredoc syntax from simple to complex format (`${` to `{$`).', [new CodeSample(<<<'EOT'
 <?php
 
-namespace ECSPrefix202412;
+namespace ECSPrefix202510;
 
 $name = 'World';
 echo "Hello {$name}!";
@@ -38,7 +40,7 @@ EOT
 ), new CodeSample(<<<'EOT'
 <?php
 
-namespace ECSPrefix202412;
+namespace ECSPrefix202510;
 
 $name = 'World';
 echo <<<TEST

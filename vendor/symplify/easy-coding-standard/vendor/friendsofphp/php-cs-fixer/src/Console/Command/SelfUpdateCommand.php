@@ -17,12 +17,12 @@ use PhpCsFixer\Console\SelfUpdate\NewVersionCheckerInterface;
 use PhpCsFixer\PharCheckerInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\ToolInfoInterface;
-use ECSPrefix202412\Symfony\Component\Console\Attribute\AsCommand;
-use ECSPrefix202412\Symfony\Component\Console\Command\Command;
-use ECSPrefix202412\Symfony\Component\Console\Input\InputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Input\InputOption;
-use ECSPrefix202412\Symfony\Component\Console\Output\ConsoleOutputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Attribute\AsCommand;
+use ECSPrefix202510\Symfony\Component\Console\Command\Command;
+use ECSPrefix202510\Symfony\Component\Console\Input\InputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Input\InputOption;
+use ECSPrefix202510\Symfony\Component\Console\Output\ConsoleOutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Output\OutputInterface;
 /**
  * @author Igor Wiedler <igor@wiedler.ch>
  * @author Stephane PY <py.stephane1@gmail.com>
@@ -30,10 +30,15 @@ use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class SelfUpdateCommand extends Command
 {
+    /** @TODO PHP 8.0 - remove the property */
     protected static $defaultName = 'self-update';
+    /** @TODO PHP 8.0 - remove the property */
+    protected static $defaultDescription = 'Update php-cs-fixer.phar to the latest stable version.';
     /**
      * @var \PhpCsFixer\Console\SelfUpdate\NewVersionCheckerInterface
      */
@@ -53,17 +58,25 @@ final class SelfUpdateCommand extends Command
         $this->toolInfo = $toolInfo;
         $this->pharChecker = $pharChecker;
     }
-    protected function configure() : void
+    /**
+     * {@inheritdoc}
+     *
+     * Override here to only generate the help copy when used.
+     */
+    public function getHelp() : string
     {
-        $this->setAliases(['selfupdate'])->setDefinition([new InputOption('--force', '-f', InputOption::VALUE_NONE, 'Force update to next major version if available.')])->setDescription('Update php-cs-fixer.phar to the latest stable version.')->setHelp(<<<'EOT'
+        return <<<'EOT'
 The <info>%command.name%</info> command replace your php-cs-fixer.phar by the
 latest version released on:
 <comment>https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/releases</comment>
 
 <info>$ php php-cs-fixer.phar %command.name%</info>
 
-EOT
-);
+EOT;
+    }
+    protected function configure() : void
+    {
+        $this->setAliases(['selfupdate'])->setDefinition([new InputOption('--force', '-f', InputOption::VALUE_NONE, 'Force update to next major version if available.')]);
     }
     protected function execute(InputInterface $input, OutputInterface $output) : int
     {

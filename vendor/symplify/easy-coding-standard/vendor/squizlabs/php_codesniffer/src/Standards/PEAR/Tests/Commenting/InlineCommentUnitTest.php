@@ -27,7 +27,7 @@ final class InlineCommentUnitTest extends AbstractSniffUnitTest
      */
     public function getErrorList()
     {
-        return [15 => 1, 24 => 1, 25 => 1, 27 => 1, 28 => 1, 29 => 1];
+        return [15 => 1, 24 => 1, 25 => 1, 27 => 1, 28 => 1, 29 => 1, 31 => 1];
     }
     //end getErrorList()
     /**

@@ -21,12 +21,14 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NoTrailingWhitespaceInCommentFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('There MUST be no trailing spaces inside comment or PHPDoc.', [new CodeSample('<?php
+        return new FixerDefinition('There must be no trailing whitespace at the end of lines in comments and PHPDocs.', [new CodeSample('<?php
 // This is ' . '
 // a comment. ' . '
 ')]);

@@ -31,7 +31,7 @@ class Standards
         $resolvedInstalledPaths = [];
         foreach ($installedPaths as $installedPath) {
             if (\substr($installedPath, 0, 1) === '.') {
-                $installedPath = \PHP_CodeSniffer\Util\Common::realPath(__DIR__ . $ds . '..' . $ds . '..' . $ds . $installedPath);
+                $installedPath = \PHP_CodeSniffer\Util\Common::realpath(__DIR__ . $ds . '..' . $ds . '..' . $ds . $installedPath);
                 if ($installedPath === \false) {
                     continue;
                 }
@@ -201,7 +201,7 @@ class Standards
         } else {
             // This could be a custom standard, installed outside our
             // standards directory.
-            $standard = \PHP_CodeSniffer\Util\Common::realPath($standard);
+            $standard = \PHP_CodeSniffer\Util\Common::realpath($standard);
             if ($standard === \false) {
                 return \false;
             }

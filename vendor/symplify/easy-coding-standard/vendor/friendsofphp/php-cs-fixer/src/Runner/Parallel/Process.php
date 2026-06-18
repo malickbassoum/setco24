@@ -12,11 +12,11 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\Runner\Parallel;
 
-use ECSPrefix202412\React\ChildProcess\Process as ReactProcess;
-use ECSPrefix202412\React\EventLoop\LoopInterface;
-use ECSPrefix202412\React\EventLoop\TimerInterface;
-use ECSPrefix202412\React\Stream\ReadableStreamInterface;
-use ECSPrefix202412\React\Stream\WritableStreamInterface;
+use ECSPrefix202510\React\ChildProcess\Process as ReactProcess;
+use ECSPrefix202510\React\EventLoop\LoopInterface;
+use ECSPrefix202510\React\EventLoop\TimerInterface;
+use ECSPrefix202510\React\Stream\ReadableStreamInterface;
+use ECSPrefix202510\React\Stream\WritableStreamInterface;
 /**
  * Represents single process that is handled within parallel run.
  * Inspired by:
@@ -26,6 +26,8 @@ use ECSPrefix202412\React\Stream\WritableStreamInterface;
  * @author Greg Korba <greg@codito.dev>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class Process
 {

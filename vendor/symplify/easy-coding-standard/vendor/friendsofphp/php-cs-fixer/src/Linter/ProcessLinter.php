@@ -14,15 +14,17 @@ namespace PhpCsFixer\Linter;
 
 use PhpCsFixer\FileReader;
 use PhpCsFixer\FileRemoval;
-use ECSPrefix202412\Symfony\Component\Filesystem\Exception\IOException;
-use ECSPrefix202412\Symfony\Component\Process\PhpExecutableFinder;
-use ECSPrefix202412\Symfony\Component\Process\Process;
+use ECSPrefix202510\Symfony\Component\Filesystem\Exception\IOException;
+use ECSPrefix202510\Symfony\Component\Process\PhpExecutableFinder;
+use ECSPrefix202510\Symfony\Component\Process\Process;
 /**
  * Handle PHP code linting using separated process of `php -l _file_`.
  *
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ProcessLinter implements \PhpCsFixer\Linter\LinterInterface
 {
@@ -36,8 +38,7 @@ final class ProcessLinter implements \PhpCsFixer\Linter\LinterInterface
     private $processBuilder;
     /**
      * Temporary file for code linting.
-     *
-     * @var null|string
+     * @var string|null
      */
     private $temporaryFile;
     /**

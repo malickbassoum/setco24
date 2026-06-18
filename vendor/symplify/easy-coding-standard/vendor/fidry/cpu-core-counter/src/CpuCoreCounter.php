@@ -9,11 +9,11 @@
  * file that was distributed with this source code.
  */
 declare (strict_types=1);
-namespace ECSPrefix202412\Fidry\CpuCoreCounter;
+namespace ECSPrefix202510\Fidry\CpuCoreCounter;
 
-use ECSPrefix202412\Fidry\CpuCoreCounter\Finder\CpuCoreFinder;
-use ECSPrefix202412\Fidry\CpuCoreCounter\Finder\EnvVariableFinder;
-use ECSPrefix202412\Fidry\CpuCoreCounter\Finder\FinderRegistry;
+use ECSPrefix202510\Fidry\CpuCoreCounter\Finder\CpuCoreFinder;
+use ECSPrefix202510\Fidry\CpuCoreCounter\Finder\EnvVariableFinder;
+use ECSPrefix202510\Fidry\CpuCoreCounter\Finder\FinderRegistry;
 use InvalidArgumentException;
 use function implode;
 use function max;
@@ -80,6 +80,8 @@ final class CpuCoreCounter
         $availableCores = max(1, $totalCoreCount - $reservedCpus);
         // Adjust available CPUs based on current load
         if (null !== $loadLimit) {
+            // https://github.com/phpstan/phpstan/issues/13198
+            /** @var float $correctedSystemLoadAverage */
             $correctedSystemLoadAverage = null === $systemLoadAverage ? sys_getloadavg()[0] ?? 0.0 : $systemLoadAverage;
             $availableCores = max(1, $loadLimit * ($availableCores - $correctedSystemLoadAverage));
         }

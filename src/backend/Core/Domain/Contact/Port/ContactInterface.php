@@ -75,6 +75,14 @@ interface ContactInterface
 
     public function isConfidential(): bool;
 
+    /**
+     * @param bool $includeCompany
+     * @param bool $useDoubleQuotes Use double quotes around the company name or parentheses.
+     * By default, parentheses are used.
+     * @return string
+     */
+    public function getFullName(bool $includeCompany = false, bool $useDoubleQuotes = false): string;
+
     //Setters
     public function setId(int $id): self;
 

@@ -20,11 +20,13 @@ namespace PhpCsFixer;
  * This reader unifies access to them.
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class FileReader
 {
     /**
-     * @var null|string
+     * @var string|null
      */
     private $stdinContent;
     public static function createSingleton() : self

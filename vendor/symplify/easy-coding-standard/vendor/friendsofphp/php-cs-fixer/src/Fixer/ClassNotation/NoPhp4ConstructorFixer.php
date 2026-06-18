@@ -20,20 +20,31 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
 /**
+ * @phpstan-import-type _PhpTokenPrototypePartial from Token
+ *
  * @author Matteo Beccati <matteo@beccati.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NoPhp4ConstructorFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Convert PHP4-style constructors to `__construct`.', [new CodeSample('<?php
+        return new FixerDefinition('Convert PHP4-style constructors to `__construct`.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 class Foo
 {
     public function Foo($bar)
     {
     }
 }
-')], null, 'Risky when old style constructor being fixed is overridden or overrides parent one.');
+\class_alias('ECSPrefix202510\\Foo', 'Foo', \false);
+
+PHP
+)], null, 'Risky when old style constructor being fixed is overridden or overrides parent one.');
     }
     /**
      * {@inheritdoc}
@@ -220,7 +231,7 @@ class Foo
      * @param int    $startIndex function/method start index
      * @param int    $bodyIndex  function/method body index
      *
-     * @return array{list<list<array{int, string}|int|string>>, array{3: false}}
+     * @return array{non-empty-list<non-empty-list<_PhpTokenPrototypePartial>>, array{3: false}}
      */
     private function getWrapperMethodSequence(Tokens $tokens, string $method, int $startIndex, int $bodyIndex) : array
     {

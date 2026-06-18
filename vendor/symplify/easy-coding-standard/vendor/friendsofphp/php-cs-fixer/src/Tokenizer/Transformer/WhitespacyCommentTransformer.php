@@ -21,6 +21,8 @@ use PhpCsFixer\Tokenizer\Tokens;
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class WhitespacyCommentTransformer extends AbstractTransformer
 {
@@ -39,7 +41,7 @@ final class WhitespacyCommentTransformer extends AbstractTransformer
         if ($content === $trimmedContent) {
             return;
         }
-        $whitespaces = \substr($content, \strlen($trimmedContent));
+        $whitespaces = (string) \substr($content, \strlen($trimmedContent));
         $tokens[$index] = new Token([$token->getId(), $trimmedContent]);
         if (isset($tokens[$index + 1]) && $tokens[$index + 1]->isWhitespace()) {
             $tokens[$index + 1] = new Token([\T_WHITESPACE, $whitespaces . $tokens[$index + 1]->getContent()]);

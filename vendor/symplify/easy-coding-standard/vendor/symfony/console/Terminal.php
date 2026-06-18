@@ -8,9 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\Console;
+namespace ECSPrefix202510\Symfony\Component\Console;
 
-use ECSPrefix202412\Symfony\Component\Console\Output\AnsiColorMode;
+use ECSPrefix202510\Symfony\Component\Console\Output\AnsiColorMode;
 class Terminal
 {
     public const DEFAULT_COLOR_MODE = AnsiColorMode::Ansi4;

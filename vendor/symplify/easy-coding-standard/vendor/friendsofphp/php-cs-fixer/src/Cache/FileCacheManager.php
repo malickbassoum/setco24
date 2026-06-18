@@ -12,7 +12,7 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\Cache;
 
-use PhpCsFixer\Tokenizer\CodeHasher;
+use PhpCsFixer\Hasher;
 /**
  * Class supports caching information about state of fixing files.
  *
@@ -28,6 +28,8 @@ use PhpCsFixer\Tokenizer\CodeHasher;
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class FileCacheManager implements \PhpCsFixer\Cache\CacheManagerInterface
 {
@@ -57,7 +59,7 @@ final class FileCacheManager implements \PhpCsFixer\Cache\CacheManagerInterface
      */
     private $signatureWasUpdated = \false;
     /**
-     * @var CacheInterface
+     * @var \PhpCsFixer\Cache\CacheInterface
      */
     private $cache;
     public function __construct(\PhpCsFixer\Cache\FileHandlerInterface $handler, \PhpCsFixer\Cache\SignatureInterface $signature, bool $isDryRun = \false, ?\PhpCsFixer\Cache\DirectoryInterface $cacheDirectory = null)
@@ -129,6 +131,6 @@ final class FileCacheManager implements \PhpCsFixer\Cache\CacheManagerInterface
     }
     private function calcHash(string $content) : string
     {
-        return CodeHasher::calculateCodeHash($content);
+        return Hasher::calculate($content);
     }
 }

@@ -49,6 +49,10 @@ class NonExecutableCodeSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $prev = $phpcsFile->findPrevious(Tokens::$emptyTokens, $stackPtr - 1, null, \true);
+        // Allow for PHP 8.4+ fully qualified use of exit/die.
+        if ($tokens[$stackPtr]['code'] === \T_EXIT && $tokens[$prev]['code'] === \T_NS_SEPARATOR) {
+            $prev = $phpcsFile->findPrevious(Tokens::$emptyTokens, $prev - 1, null, \true);
+        }
         // Tokens which can be used in inline expressions need special handling.
         if (isset($this->expressionTokens[$tokens[$stackPtr]['code']]) === \true) {
             // If this token is preceded by a logical operator, it only relates to one line
@@ -110,7 +114,7 @@ class NonExecutableCodeSniff implements Sniff
                         }
                         $line = $tokens[$i]['line'];
                         if ($line > $lastLine) {
-                            $type = \substr($tokens[$stackPtr]['type'], 2);
+                            $type = (string) \substr($tokens[$stackPtr]['type'], 2);
                             $warning = 'Code after the %s statement on line %s cannot be executed';
                             $data = [$type, $tokens[$stackPtr]['line']];
                             $phpcsFile->addWarning($warning, $i, 'Unreachable', $data);
@@ -216,7 +220,7 @@ class NonExecutableCodeSniff implements Sniff
             }
             $line = $tokens[$i]['line'];
             if ($line > $lastLine) {
-                $type = \substr($tokens[$stackPtr]['type'], 2);
+                $type = (string) \substr($tokens[$stackPtr]['type'], 2);
                 $warning = 'Code after the %s statement on line %s cannot be executed';
                 $data = [$type, $tokens[$stackPtr]['line']];
                 $phpcsFile->addWarning($warning, $i, 'Unreachable', $data);

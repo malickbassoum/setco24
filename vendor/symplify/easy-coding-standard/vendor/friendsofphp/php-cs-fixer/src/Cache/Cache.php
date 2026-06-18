@@ -17,6 +17,8 @@ use PhpCsFixer\Utils;
  * @author Andreas Möller <am@localheinz.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class Cache implements \PhpCsFixer\Cache\CacheInterface
 {
@@ -57,20 +59,21 @@ final class Cache implements \PhpCsFixer\Cache\CacheInterface
     }
     public function toJson() : string
     {
-        $json = \json_encode(['php' => $this->getSignature()->getPhpVersion(), 'version' => $this->getSignature()->getFixerVersion(), 'indent' => $this->getSignature()->getIndent(), 'lineEnding' => $this->getSignature()->getLineEnding(), 'rules' => $this->getSignature()->getRules(), 'hashes' => $this->hashes]);
-        if (\JSON_ERROR_NONE !== \json_last_error() || \false === $json) {
-            throw new \UnexpectedValueException(\sprintf('Cannot encode cache signature to JSON, error: "%s". If you have non-UTF8 chars in your signature, like in license for `header_comment`, consider enabling `ext-mbstring` or install `symfony/polyfill-mbstring`.', \json_last_error_msg()));
+        try {
+            return \json_encode(['php' => $this->getSignature()->getPhpVersion(), 'version' => $this->getSignature()->getFixerVersion(), 'indent' => $this->getSignature()->getIndent(), 'lineEnding' => $this->getSignature()->getLineEnding(), 'rules' => $this->getSignature()->getRules(), 'hashes' => $this->hashes], 0);
+        } catch (\JsonException $e) {
+            throw new \UnexpectedValueException(\sprintf('Cannot encode cache signature to JSON, error: "%s". If you have non-UTF8 chars in your signature, like in license for `header_comment`, consider enabling `ext-mbstring` or install `symfony/polyfill-mbstring`.', $e->getMessage()));
         }
-        return $json;
     }
     /**
      * @throws \InvalidArgumentException
      */
     public static function fromJson(string $json) : self
     {
-        $data = \json_decode($json, \true);
-        if (null === $data && \JSON_ERROR_NONE !== \json_last_error()) {
-            throw new \InvalidArgumentException(\sprintf('Value needs to be a valid JSON string, got "%s", error: "%s".', $json, \json_last_error_msg()));
+        try {
+            $data = \json_decode($json, \true, 512, 0);
+        } catch (\JsonException $e) {
+            throw new \InvalidArgumentException(\sprintf('Value needs to be a valid JSON string, got "%s", error: "%s".', $json, $e->getMessage()));
         }
         $requiredKeys = ['php', 'version', 'indent', 'lineEnding', 'rules', 'hashes'];
         $missingKeys = \array_diff_key(\array_flip($requiredKeys), $data);
@@ -80,7 +83,7 @@ final class Cache implements \PhpCsFixer\Cache\CacheInterface
         $signature = new \PhpCsFixer\Cache\Signature($data['php'], $data['version'], $data['indent'], $data['lineEnding'], $data['rules']);
         $cache = new self($signature);
         // before v3.11.1 the hashes were crc32 encoded and saved as integers
-        // @TODO: remove the to string cast/array_map in v4.0
+        // @TODO v4: remove the to string cast/array_map
         $cache->hashes = \array_map(static function ($v) : string {
             return \is_int($v) ? (string) $v : $v;
         }, $data['hashes']);

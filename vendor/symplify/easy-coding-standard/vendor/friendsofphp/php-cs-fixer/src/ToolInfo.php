@@ -19,6 +19,8 @@ use PhpCsFixer\Console\Application;
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ToolInfo implements \PhpCsFixer\ToolInfoInterface
 {
@@ -29,7 +31,7 @@ final class ToolInfo implements \PhpCsFixer\ToolInfoInterface
      */
     private $composerInstallationDetails;
     /**
-     * @var null|bool
+     * @var bool|null
      */
     private $isInstalledByComposer;
     public function getComposerInstallationDetails() : array
@@ -42,6 +44,7 @@ final class ToolInfo implements \PhpCsFixer\ToolInfoInterface
             if (\json_last_error() !== \JSON_ERROR_NONE) {
                 throw new \Exception(\json_last_error_msg());
             }
+            /** @var list<array{name: string, version: string, dist: array{reference?: string}}> $packages */
             $packages = $composerInstalled['packages'] ?? $composerInstalled;
             foreach ($packages as $package) {
                 if (\in_array($package['name'], [self::COMPOSER_PACKAGE_NAME, self::COMPOSER_LEGACY_PACKAGE_NAME], \true)) {

@@ -22,6 +22,8 @@ use PhpCsFixer\Tokenizer\Tokens;
  * Fixer for rules defined in PSR1 ¶2.2.
  *
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class EncodingFixer extends AbstractFixer
 {
@@ -36,10 +38,13 @@ final class EncodingFixer extends AbstractFixer
     }
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('PHP code MUST use only UTF-8 without BOM (remove BOM).', [new CodeSample($this->bom . '<?php
+        return new FixerDefinition('PHP code MUST use only UTF-8 without BOM (remove BOM).', [new CodeSample(<<<PHP
+{$this->bom}<?php
 
 echo "Hello!";
-')]);
+
+PHP
+)]);
     }
     public function getPriority() : int
     {
@@ -54,7 +59,7 @@ echo "Hello!";
     {
         $content = $tokens[0]->getContent();
         if (\strncmp($content, $this->bom, \strlen($this->bom)) === 0) {
-            $newContent = \substr($content, 3);
+            $newContent = (string) \substr($content, 3);
             if ('' === $newContent) {
                 $tokens->clearAt(0);
             } else {

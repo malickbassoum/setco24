@@ -11,7 +11,7 @@ namespace PHP_CodeSniffer\Tests\Core\Ruleset;
 
 use PHP_CodeSniffer\Ruleset;
 use PHP_CodeSniffer\Tests\ConfigDouble;
-use ECSPrefix202412\PHPUnit\Framework\TestCase;
+use ECSPrefix202510\PHPUnit\Framework\TestCase;
 /**
  * Tests for the \PHP_CodeSniffer\Ruleset class using a Linux-style absolute path to include a sniff.
  *
@@ -44,7 +44,7 @@ final class RuleInclusionAbsoluteLinuxTest extends TestCase
      *
      * @return void
      */
-    public function initializeConfigAndRuleset()
+    protected function initializeConfigAndRuleset()
     {
         $this->standard = __DIR__ . '/' . \basename(__FILE__, '.php') . '.xml';
         $repoRootDir = \dirname(\dirname(\dirname(__DIR__)));
@@ -71,7 +71,7 @@ final class RuleInclusionAbsoluteLinuxTest extends TestCase
      *
      * @return void
      */
-    public function resetRuleset()
+    protected function resetRuleset()
     {
         \file_put_contents($this->standard, $this->contents);
     }

@@ -19,15 +19,24 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class SetTypeToCastFixer extends AbstractFunctionReferenceFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('Cast shall be used, not `settype`.', [new CodeSample('<?php
-settype($foo, "integer");
-settype($bar, "string");
-settype($bar, "null");
-')], null, 'Risky when the `settype` function is overridden or when used as the 2nd or 3rd expression in a `for` loop .');
+        return new FixerDefinition('Cast shall be used, not `settype`.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
+\settype($foo, "integer");
+\settype($bar, "string");
+\settype($bar, "null");
+
+PHP
+)], null, 'Risky when the `settype` function is overridden or when used as the 2nd or 3rd expression in a `for` loop .');
     }
     /**
      * {@inheritdoc}
@@ -101,7 +110,7 @@ settype($bar, "null");
         }
     }
     /**
-     * @return list<list<int>>
+     * @return list<array{int, int, int}>
      */
     private function findSettypeCalls(Tokens $tokens) : array
     {

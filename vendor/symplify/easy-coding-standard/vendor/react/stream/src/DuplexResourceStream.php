@@ -1,10 +1,10 @@
 <?php
 
-namespace ECSPrefix202412\React\Stream;
+namespace ECSPrefix202510\React\Stream;
 
-use ECSPrefix202412\Evenement\EventEmitter;
-use ECSPrefix202412\React\EventLoop\Loop;
-use ECSPrefix202412\React\EventLoop\LoopInterface;
+use ECSPrefix202510\Evenement\EventEmitter;
+use ECSPrefix202510\React\EventLoop\Loop;
+use ECSPrefix202510\React\EventLoop\LoopInterface;
 use InvalidArgumentException;
 final class DuplexResourceStream extends EventEmitter implements DuplexStreamInterface
 {

@@ -101,7 +101,7 @@ class OperatorBracketSniff implements Sniff
             }
         }
         // Tokens that are allowed inside a bracketed operation.
-        $allowed = [\T_VARIABLE, \T_LNUMBER, \T_DNUMBER, \T_STRING, \T_WHITESPACE, \T_NS_SEPARATOR, \T_THIS, \T_SELF, \T_STATIC, \T_PARENT, \T_OBJECT_OPERATOR, \T_NULLSAFE_OBJECT_OPERATOR, \T_DOUBLE_COLON, \T_OPEN_SQUARE_BRACKET, \T_CLOSE_SQUARE_BRACKET, \T_MODULUS, \T_NONE, \T_BITWISE_NOT];
+        $allowed = [\T_VARIABLE => \T_VARIABLE, \T_LNUMBER => \T_LNUMBER, \T_DNUMBER => \T_DNUMBER, \T_STRING => \T_STRING, \T_WHITESPACE => \T_WHITESPACE, \T_NS_SEPARATOR => \T_NS_SEPARATOR, \T_THIS => \T_THIS, \T_SELF => \T_SELF, \T_STATIC => \T_STATIC, \T_PARENT => \T_PARENT, \T_OBJECT_OPERATOR => \T_OBJECT_OPERATOR, \T_NULLSAFE_OBJECT_OPERATOR => \T_NULLSAFE_OBJECT_OPERATOR, \T_DOUBLE_COLON => \T_DOUBLE_COLON, \T_OPEN_SQUARE_BRACKET => \T_OPEN_SQUARE_BRACKET, \T_CLOSE_SQUARE_BRACKET => \T_CLOSE_SQUARE_BRACKET, \T_NONE => \T_NONE, \T_BITWISE_NOT => \T_BITWISE_NOT];
         $allowed += Tokens::$operators;
         $lastBracket = \false;
         if (isset($tokens[$stackPtr]['nested_parenthesis']) === \true) {
@@ -118,7 +118,7 @@ class OperatorBracketSniff implements Sniff
                     // We allow simple operations to not be bracketed.
                     // For example, ceil($one / $two).
                     for ($prev = $stackPtr - 1; $prev > $bracket; $prev--) {
-                        if (\in_array($tokens[$prev]['code'], $allowed, \true) === \true) {
+                        if (isset($allowed[$tokens[$prev]['code']]) === \true) {
                             continue;
                         }
                         if ($tokens[$prev]['code'] === \T_CLOSE_PARENTHESIS) {
@@ -131,7 +131,7 @@ class OperatorBracketSniff implements Sniff
                         break;
                     }
                     for ($next = $stackPtr + 1; $next < $endBracket; $next++) {
-                        if (\in_array($tokens[$next]['code'], $allowed, \true) === \true) {
+                        if (isset($allowed[$tokens[$next]['code']]) === \true) {
                             continue;
                         }
                         if ($tokens[$next]['code'] === \T_OPEN_PARENTHESIS) {
@@ -209,7 +209,7 @@ class OperatorBracketSniff implements Sniff
     public function addMissingBracketsError($phpcsFile, $stackPtr)
     {
         $tokens = $phpcsFile->getTokens();
-        $allowed = [\T_VARIABLE => \true, \T_LNUMBER => \true, \T_DNUMBER => \true, \T_STRING => \true, \T_CONSTANT_ENCAPSED_STRING => \true, \T_DOUBLE_QUOTED_STRING => \true, \T_WHITESPACE => \true, \T_NS_SEPARATOR => \true, \T_THIS => \true, \T_SELF => \true, \T_STATIC => \true, \T_OBJECT_OPERATOR => \true, \T_NULLSAFE_OBJECT_OPERATOR => \true, \T_DOUBLE_COLON => \true, \T_MODULUS => \true, \T_ISSET => \true, \T_ARRAY => \true, \T_NONE => \true, \T_BITWISE_NOT => \true];
+        $allowed = [\T_VARIABLE => \true, \T_LNUMBER => \true, \T_DNUMBER => \true, \T_STRING => \true, \T_CONSTANT_ENCAPSED_STRING => \true, \T_DOUBLE_QUOTED_STRING => \true, \T_WHITESPACE => \true, \T_NS_SEPARATOR => \true, \T_THIS => \true, \T_SELF => \true, \T_STATIC => \true, \T_OBJECT_OPERATOR => \true, \T_NULLSAFE_OBJECT_OPERATOR => \true, \T_DOUBLE_COLON => \true, \T_ISSET => \true, \T_ARRAY => \true, \T_NONE => \true, \T_BITWISE_NOT => \true];
         // Find the first token in the expression.
         for ($before = $stackPtr - 1; $before > 0; $before--) {
             // Special case for plus operators because we can't tell if they are used

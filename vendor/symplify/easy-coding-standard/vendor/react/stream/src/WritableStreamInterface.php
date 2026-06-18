@@ -1,8 +1,8 @@
 <?php
 
-namespace ECSPrefix202412\React\Stream;
+namespace ECSPrefix202510\React\Stream;
 
-use ECSPrefix202412\Evenement\EventEmitterInterface;
+use ECSPrefix202510\Evenement\EventEmitterInterface;
 /**
  * The `WritableStreamInterface` is responsible for providing an interface for
  * write-only streams and the writable side of duplex streams.

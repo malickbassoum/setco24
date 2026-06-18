@@ -52,6 +52,12 @@ final class File extends BaseFile
      */
     private $filePath;
     /**
+     * @var array<class-string<Sniff>, int> A map of which sniffers have
+     *     requested themselves to be disabled, pointing to the index in
+     *     the files token stack that they are to be re-enabled.
+     */
+    private $disabledSniffers = [];
+    /**
      * @var array<class-string<Sniff>>
      */
     private $reportSniffClassesWarnings = [];
@@ -81,6 +87,9 @@ final class File extends BaseFile
      */
     public function process() : void
     {
+        // Since sniffs are re-run after they do fixes, we need to clear the old
+        // errors to avoid duplicates.
+        $this->sniffMetadataCollector->resetErrors();
         $this->parse();
         $this->fixer->startFile($this);
         $currentFilePath = $this->filePath;
@@ -92,14 +101,17 @@ final class File extends BaseFile
                 continue;
             }
             foreach ($this->tokenListeners[$token['code']] as $sniff) {
-                if ($this->skipper->shouldSkipElementAndFilePath($sniff, $currentFilePath)) {
+                $shouldSkipSniff = $this->skipper->shouldSkipElementAndFilePath($sniff, $currentFilePath);
+                $sniffIsDisabled = $this->isSniffStillDisabled(\get_class($sniff), $stackPtr);
+                if ($shouldSkipSniff || $sniffIsDisabled) {
                     continue;
                 }
                 $this->reportActiveSniffClass($sniff);
-                $sniff->process($this, $stackPtr);
+                $this->disableSnifferUntil(\get_class($sniff), $sniff->process($this, $stackPtr));
             }
         }
         $this->fixedCount += $this->fixer->getFixCount();
+        $this->disabledSniffers = [];
     }
     /**
      * Delegate to addError().
@@ -215,5 +227,24 @@ final class File extends BaseFile
             }
         }
         return \true;
+    }
+    private function isSniffStillDisabled(string $sniffClass, int $targetStackPtr) : bool
+    {
+        $disabledUntil = $this->disabledSniffers[$sniffClass] ?? 0;
+        if ($disabledUntil > $targetStackPtr) {
+            return \true;
+        }
+        unset($this->disabledSniffers[$sniffClass]);
+        return \false;
+    }
+    /**
+     * @param class-string<Sniff> $sniffClass
+     */
+    private function disableSnifferUntil(string $sniffClass, ?int $targetStackPtr = null) : void
+    {
+        if ($targetStackPtr === null) {
+            return;
+        }
+        $this->disabledSniffers[$sniffClass] = $targetStackPtr;
     }
 }

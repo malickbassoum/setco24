@@ -12,14 +12,12 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\RuleSet\Sets;
 
-use PhpCsFixer\RuleSet\AbstractMigrationSetDescription;
+use PhpCsFixer\RuleSet\AbstractMajorMinorDeprecationSetDefinition;
 /**
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-final class PHP84MigrationSet extends AbstractMigrationSetDescription
+final class PHP84MigrationSet extends AbstractMajorMinorDeprecationSetDefinition
 {
-    public function getRules() : array
-    {
-        return ['@PHP83Migration' => \true, 'nullable_type_declaration_for_default_null_value' => \true];
-    }
 }

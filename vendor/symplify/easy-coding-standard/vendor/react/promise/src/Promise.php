@@ -1,8 +1,8 @@
 <?php
 
-namespace ECSPrefix202412\React\Promise;
+namespace ECSPrefix202510\React\Promise;
 
-use ECSPrefix202412\React\Promise\Internal\RejectedPromise;
+use ECSPrefix202510\React\Promise\Internal\RejectedPromise;
 /**
  * @template T
  * @template-implements PromiseInterface<T>
@@ -78,6 +78,7 @@ final class Promise implements PromiseInterface
     public function finally(callable $onFulfilledOrRejected) : PromiseInterface
     {
         return $this->then(static function ($value) use($onFulfilledOrRejected) : PromiseInterface {
+            /** @var T $value */
             return resolve($onFulfilledOrRejected())->then(function () use($value) {
                 return $value;
             });
@@ -211,8 +212,14 @@ final class Promise implements PromiseInterface
         // if the callback creates an Exception (creating garbage cycles).
         if (\is_array($callback)) {
             $ref = new \ReflectionMethod($callback[0], $callback[1]);
+            if (\PHP_VERSION_ID < 80100) {
+                $ref->setAccessible(\true);
+            }
         } elseif (\is_object($callback) && !$callback instanceof \Closure) {
             $ref = new \ReflectionMethod($callback, '__invoke');
+            if (\PHP_VERSION_ID < 80100) {
+                $ref->setAccessible(\true);
+            }
         } else {
             \assert($callback instanceof \Closure || \is_string($callback));
             $ref = new \ReflectionFunction($callback);

@@ -46,8 +46,7 @@ class SyntaxSniff implements Sniff
         if ($this->phpPath === null) {
             $this->phpPath = Config::getExecutablePath('php');
         }
-        $fileName = \escapeshellarg($phpcsFile->getFilename());
-        $cmd = Common::escapeshellcmd($this->phpPath) . " -l -d display_errors=1 -d error_prepend_string='' {$fileName} 2>&1";
+        $cmd = $this->getPhpLintCommand($phpcsFile);
         $output = \shell_exec($cmd);
         $matches = [];
         if (\preg_match('/^.*error:(.*) in .* on line ([0-9]+)/m', \trim($output), $matches) === 1) {
@@ -59,5 +58,24 @@ class SyntaxSniff implements Sniff
         return $phpcsFile->numTokens;
     }
     //end process()
+    /**
+     * Returns the command used to lint PHP code.
+     *
+     * Uses a different command when the content is provided via STDIN.
+     *
+     * @param \PHP_CodeSniffer\Files\File $phpcsFile The File object.
+     *
+     * @return string The command used to lint PHP code.
+     */
+    private function getPhpLintCommand(File $phpcsFile)
+    {
+        if ($phpcsFile->getFilename() === 'STDIN') {
+            $content = $phpcsFile->getTokensAsString(0, $phpcsFile->numTokens);
+            return \sprintf("echo %s | %s -l -d display_errors=1 -d error_prepend_string='' 2>&1", \escapeshellarg($content), Common::escapeshellcmd($this->phpPath));
+        }
+        $fileName = \escapeshellarg($phpcsFile->getFilename());
+        return \sprintf("%s -l -d display_errors=1 -d error_prepend_string='' %s 2>&1", Common::escapeshellcmd($this->phpPath), $fileName);
+    }
+    //end getPhpLintCommand()
 }
 //end class

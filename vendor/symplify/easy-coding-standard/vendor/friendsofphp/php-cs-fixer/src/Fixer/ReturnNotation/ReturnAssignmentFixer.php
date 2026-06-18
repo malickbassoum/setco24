@@ -17,9 +17,13 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class ReturnAssignmentFixer extends AbstractFixer
 {
     /**
@@ -82,20 +86,6 @@ final class ReturnAssignmentFixer extends AbstractFixer
      */
     private function fixFunction(Tokens $tokens, int $functionIndex, int $functionOpenIndex, int $functionCloseIndex) : int
     {
-        static $riskyKinds = [
-            CT::T_DYNAMIC_VAR_BRACE_OPEN,
-            // "$h = ${$g};" case
-            \T_EVAL,
-            // "$c = eval('return $this;');" case
-            \T_GLOBAL,
-            \T_INCLUDE,
-            // loading additional symbols we cannot analyze here
-            \T_INCLUDE_ONCE,
-            // "
-            \T_REQUIRE,
-            // "
-            \T_REQUIRE_ONCE,
-        ];
         $inserted = 0;
         $candidates = [];
         $isRisky = \false;
@@ -142,7 +132,20 @@ final class ReturnAssignmentFixer extends AbstractFixer
             }
             // test if there is anything in the function body that might
             // change global state or indirect changes (like through references, eval, etc.)
-            if ($tokens[$index]->isGivenKind($riskyKinds)) {
+            if ($tokens[$index]->isGivenKind([
+                CT::T_DYNAMIC_VAR_BRACE_OPEN,
+                // "$h = ${$g};" case
+                \T_EVAL,
+                // "$c = eval('return $this;');" case
+                \T_GLOBAL,
+                \T_INCLUDE,
+                // loading additional symbols we cannot analyze here
+                \T_INCLUDE_ONCE,
+                // "
+                \T_REQUIRE,
+                // "
+                \T_REQUIRE_ONCE,
+            ])) {
                 $isRisky = \true;
                 continue;
             }
@@ -192,11 +195,11 @@ final class ReturnAssignmentFixer extends AbstractFixer
             }
             // Note: here we are @ "; return $a;" (or "; return $a ? >")
             while (\true) {
-                $prevMeaningFul = $tokens->getPrevMeaningfulToken($assignVarEndIndex);
-                if (!$tokens[$prevMeaningFul]->equals(')')) {
+                $prevMeaningful = $tokens->getPrevMeaningfulToken($assignVarEndIndex);
+                if (!$tokens[$prevMeaningful]->equals(')')) {
                     break;
                 }
-                $assignVarEndIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $prevMeaningFul);
+                $assignVarEndIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $prevMeaningful);
             }
             $assignVarOperatorIndex = $tokens->getPrevTokenOfKind($assignVarEndIndex, ['=', ';', '{', '}', [\T_OPEN_TAG], [\T_OPEN_TAG_WITH_ECHO]]);
             if ($tokens[$assignVarOperatorIndex]->equals('}')) {
@@ -248,7 +251,7 @@ final class ReturnAssignmentFixer extends AbstractFixer
         if ($tokens[$returnIndex - 1]->isWhitespace()) {
             $content = $tokens[$returnIndex - 1]->getContent();
             $fistLinebreakPos = \strrpos($content, "\n");
-            $content = \false === $fistLinebreakPos ? ' ' : \substr($content, $fistLinebreakPos);
+            $content = \false === $fistLinebreakPos ? ' ' : (string) \substr($content, $fistLinebreakPos);
             $tokens[$returnIndex - 1] = new Token([\T_WHITESPACE, $content]);
         }
         // remove the variable and the assignment
@@ -349,8 +352,7 @@ final class ReturnAssignmentFixer extends AbstractFixer
      */
     private function isOpenBraceOfMatch(Tokens $tokens, int $index) : ?int
     {
-        if (!\defined('T_MATCH') || !$tokens->isTokenKindFound(\T_MATCH)) {
-            // @TODO: drop condition when PHP 8.0+ is required
+        if (!$tokens->isTokenKindFound(FCT::T_MATCH)) {
             return null;
         }
         $index = $tokens->getPrevMeaningfulToken($index);

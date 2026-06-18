@@ -8,15 +8,18 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Contracts\Service\Test;
+namespace ECSPrefix202510\Symfony\Contracts\Service\Test;
 
-use ECSPrefix202412\PHPUnit\Framework\TestCase;
-use ECSPrefix202412\Psr\Container\ContainerExceptionInterface;
-use ECSPrefix202412\Psr\Container\ContainerInterface;
-use ECSPrefix202412\Psr\Container\NotFoundExceptionInterface;
-use ECSPrefix202412\Symfony\Contracts\Service\ServiceLocatorTrait;
+use ECSPrefix202510\PHPUnit\Framework\TestCase;
+use ECSPrefix202510\Psr\Container\ContainerExceptionInterface;
+use ECSPrefix202510\Psr\Container\ContainerInterface;
+use ECSPrefix202510\Psr\Container\NotFoundExceptionInterface;
+use ECSPrefix202510\Symfony\Contracts\Service\ServiceLocatorTrait;
 abstract class ServiceLocatorTestCase extends TestCase
 {
+    /**
+     * @param array<string, callable> $factories
+     */
     protected function getServiceLocator(array $factories) : ContainerInterface
     {
         return new class($factories) implements ContainerInterface
@@ -63,10 +66,8 @@ abstract class ServiceLocatorTestCase extends TestCase
         $locator = $this->getServiceLocator(['foo' => function () use(&$locator) {
             return $locator->get('bar');
         }]);
-        if (!$this->getExpectedException()) {
-            $this->expectException(NotFoundExceptionInterface::class);
-            $this->expectExceptionMessage('The service "foo" has a dependency on a non-existent service "bar". This locator only knows about the "foo" service.');
-        }
+        $this->expectException(NotFoundExceptionInterface::class);
+        $this->expectExceptionMessage('The service "foo" has a dependency on a non-existent service "bar". This locator only knows about the "foo" service.');
         $locator->get('foo');
     }
     public function testThrowsOnCircularReference()

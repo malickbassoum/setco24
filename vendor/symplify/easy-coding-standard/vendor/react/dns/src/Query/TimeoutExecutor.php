@@ -1,10 +1,10 @@
 <?php
 
-namespace ECSPrefix202412\React\Dns\Query;
+namespace ECSPrefix202510\React\Dns\Query;
 
-use ECSPrefix202412\React\EventLoop\Loop;
-use ECSPrefix202412\React\EventLoop\LoopInterface;
-use ECSPrefix202412\React\Promise\Promise;
+use ECSPrefix202510\React\EventLoop\Loop;
+use ECSPrefix202510\React\EventLoop\LoopInterface;
+use ECSPrefix202510\React\Promise\Promise;
 final class TimeoutExecutor implements ExecutorInterface
 {
     private $executor;

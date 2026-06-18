@@ -27,6 +27,8 @@ use PhpCsFixer\Preg;
  * copies or substantial portions of the Software.
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class DocLexer
 {
@@ -41,14 +43,13 @@ final class DocLexer
     public const T_CLOSE_PARENTHESIS = 103;
     public const T_COMMA = 104;
     public const T_EQUALS = 105;
-    public const T_FALSE = 106;
     public const T_NAMESPACE_SEPARATOR = 107;
     public const T_OPEN_CURLY_BRACES = 108;
     public const T_OPEN_PARENTHESIS = 109;
-    public const T_TRUE = 110;
-    public const T_NULL = 111;
     public const T_COLON = 112;
     public const T_MINUS = 113;
+    private const CATCHABLE_PATTERNS = ['[a-z_\\\\][a-z0-9_\\:\\\\]*[a-z_][a-z0-9_]*', '(?:[+-]?[0-9]+(?:[\\.][0-9]+)*)(?:[eE][+-]?[0-9]+)?', '"(?:""|[^"])*+"'];
+    private const NON_CATCHABLE_PATTERNS = ['\\s+', '\\*+', '(.)'];
     /** @var array<string, self::T_*> */
     private $noCase = ['@' => self::T_AT, ',' => self::T_COMMA, '(' => self::T_OPEN_PARENTHESIS, ')' => self::T_CLOSE_PARENTHESIS, '{' => self::T_OPEN_CURLY_BRACES, '}' => self::T_CLOSE_CURLY_BRACES, '=' => self::T_EQUALS, ':' => self::T_COLON, '-' => self::T_MINUS, '\\' => self::T_NAMESPACE_SEPARATOR];
     /** @var list<Token> */
@@ -84,27 +85,13 @@ final class DocLexer
         return null;
     }
     /**
-     * @return list<string>
-     */
-    private function getCatchablePatterns() : array
-    {
-        return ['[a-z_\\\\][a-z0-9_\\:\\\\]*[a-z_][a-z0-9_]*', '(?:[+-]?[0-9]+(?:[\\.][0-9]+)*)(?:[eE][+-]?[0-9]+)?', '"(?:""|[^"])*+"'];
-    }
-    /**
-     * @return list<string>
-     */
-    private function getNonCatchablePatterns() : array
-    {
-        return ['\\s+', '\\*+', '(.)'];
-    }
-    /**
      * @return self::T_*
      */
     private function getType(string &$value) : int
     {
         $type = self::T_NONE;
         if ('"' === $value[0]) {
-            $value = \str_replace('""', '"', \substr($value, 1, \strlen($value) - 2));
+            $value = \str_replace('""', '"', (string) \substr($value, 1, \strlen($value) - 2));
             return self::T_STRING;
         }
         if (isset($this->noCase[$value])) {
@@ -114,13 +101,13 @@ final class DocLexer
             return self::T_IDENTIFIER;
         }
         if (\is_numeric($value)) {
-            return \strpos($value, '.') !== \false || \false !== \stripos($value, 'e') ? self::T_FLOAT : self::T_INTEGER;
+            return \strpos($value, '.') !== \false || \strpos(\strtolower($value), 'e') !== \false ? self::T_FLOAT : self::T_INTEGER;
         }
         return $type;
     }
     private function scan(string $input) : void
     {
-        $this->regex = $this->regex ?? \sprintf('/(%s)|%s/%s', \implode(')|(', $this->getCatchablePatterns()), \implode('|', $this->getNonCatchablePatterns()), 'iu');
+        $this->regex = $this->regex ?? \sprintf('/(%s)|%s/%s', \implode(')|(', self::CATCHABLE_PATTERNS), \implode('|', self::NON_CATCHABLE_PATTERNS), 'iu');
         $flags = \PREG_SPLIT_NO_EMPTY | \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_OFFSET_CAPTURE;
         $matches = Preg::split($this->regex, $input, -1, $flags);
         foreach ($matches as $match) {

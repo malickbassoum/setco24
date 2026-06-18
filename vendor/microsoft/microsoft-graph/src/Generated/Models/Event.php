@@ -28,7 +28,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the allowNewTimeProposals property value. true if the meeting organizer allows invitees to propose a new time when responding; otherwise, false. Optional. Default is true.
+     * Gets the allowNewTimeProposals property value. true if the meeting organizer allows invitees to propose a new time when responding; otherwise, false. Optional. The default is true.
      * @return bool|null
     */
     public function getAllowNewTimeProposals(): ?bool {
@@ -80,7 +80,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the bodyPreview property value. The preview of the message associated with the event. It is in text format.
+     * Gets the bodyPreview property value. The preview of the message associated with the event. It's in text format.
      * @return string|null
     */
     public function getBodyPreview(): ?string {
@@ -104,6 +104,20 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
+     * Gets the cancelledOccurrences property value. Contains occurrenceId property values of canceled instances in a recurring series, if the event is the series master. Instances in a recurring series that are canceled are called canceled occurences.Returned only on $select in a Get operation which specifies the ID (seriesMasterId property value) of a series master event.
+     * @return array<string>|null
+    */
+    public function getCancelledOccurrences(): ?array {
+        $val = $this->getBackingStore()->get('cancelledOccurrences');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, 'string');
+            /** @var array<string>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'cancelledOccurrences'");
+    }
+
+    /**
      * Gets the end property value. The date, time, and time zone that the event ends. By default, the end time is in UTC.
      * @return DateTimeTimeZone|null
     */
@@ -113,6 +127,20 @@ class Event extends OutlookItem implements Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'end'");
+    }
+
+    /**
+     * Gets the exceptionOccurrences property value. Contains the id property values of the event instances that are exceptions in a recurring series.Exceptions can differ from other occurrences in a recurring series, such as the subject, start or end times, or attendees. Exceptions don't include canceled occurrences.Returned only on $select and $expand in a GET operation that specifies the ID (seriesMasterId property value) of a series master event.
+     * @return array<Event>|null
+    */
+    public function getExceptionOccurrences(): ?array {
+        $val = $this->getBackingStore()->get('exceptionOccurrences');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, Event::class);
+            /** @var array<Event>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'exceptionOccurrences'");
     }
 
     /**
@@ -142,7 +170,16 @@ class Event extends OutlookItem implements Parsable
             'body' => fn(ParseNode $n) => $o->setBody($n->getObjectValue([ItemBody::class, 'createFromDiscriminatorValue'])),
             'bodyPreview' => fn(ParseNode $n) => $o->setBodyPreview($n->getStringValue()),
             'calendar' => fn(ParseNode $n) => $o->setCalendar($n->getObjectValue([Calendar::class, 'createFromDiscriminatorValue'])),
+            'cancelledOccurrences' => function (ParseNode $n) {
+                $val = $n->getCollectionOfPrimitiveValues();
+                if (is_array($val)) {
+                    TypeUtils::validateCollectionValues($val, 'string');
+                }
+                /** @var array<string>|null $val */
+                $this->setCancelledOccurrences($val);
+            },
             'end' => fn(ParseNode $n) => $o->setEnd($n->getObjectValue([DateTimeTimeZone::class, 'createFromDiscriminatorValue'])),
+            'exceptionOccurrences' => fn(ParseNode $n) => $o->setExceptionOccurrences($n->getCollectionOfObjectValues([Event::class, 'createFromDiscriminatorValue'])),
             'extensions' => fn(ParseNode $n) => $o->setExtensions($n->getCollectionOfObjectValues([Extension::class, 'createFromDiscriminatorValue'])),
             'hasAttachments' => fn(ParseNode $n) => $o->setHasAttachments($n->getBooleanValue()),
             'hideAttendees' => fn(ParseNode $n) => $o->setHideAttendees($n->getBooleanValue()),
@@ -194,7 +231,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the hideAttendees property value. When set to true, each attendee only sees themselves in the meeting request and meeting Tracking list. Default is false.
+     * Gets the hideAttendees property value. When set to true, each attendee only sees themselves in the meeting request and meeting Tracking list. The default is false.
      * @return bool|null
     */
     public function getHideAttendees(): ?bool {
@@ -230,7 +267,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the instances property value. The occurrences of a recurring series, if the event is a series master. This property includes occurrences that are part of the recurrence pattern, and exceptions that have been modified, but does not include occurrences that have been cancelled from the series. Navigation property. Read-only. Nullable.
+     * Gets the instances property value. The occurrences of a recurring series, if the event is a series master. This property includes occurrences that are part of the recurrence pattern, and exceptions modified, but doesn't include occurrences canceled from the series. Navigation property. Read-only. Nullable.
      * @return array<Event>|null
     */
     public function getInstances(): ?array {
@@ -244,7 +281,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the isAllDay property value. Set to true if the event lasts all day. If true, regardless of whether it's a single-day or multi-day event, start and end time must be set to midnight and be in the same time zone.
+     * Gets the isAllDay property value. Set to true if the event lasts all day. If true, regardless of whether it's a single-day or multi-day event, start, and endtime must be set to midnight and be in the same time zone.
      * @return bool|null
     */
     public function getIsAllDay(): ?bool {
@@ -268,7 +305,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the isDraft property value. Set to true if the user has updated the meeting in Outlook but has not sent the updates to attendees. Set to false if all changes have been sent, or if the event is an appointment without any attendees.
+     * Gets the isDraft property value. Set to true if the user has updated the meeting in Outlook but hasn't sent the updates to attendees. Set to false if all changes are sent, or if the event is an appointment without any attendees.
      * @return bool|null
     */
     public function getIsDraft(): ?bool {
@@ -280,7 +317,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the isOnlineMeeting property value. True if this event has online meeting information (that is, onlineMeeting points to an onlineMeetingInfo resource), false otherwise. Default is false (onlineMeeting is null). Optional.  After you set isOnlineMeeting to true, Microsoft Graph initializes onlineMeeting. Subsequently Outlook ignores any further changes to isOnlineMeeting, and the meeting remains available online.
+     * Gets the isOnlineMeeting property value. True if this event has online meeting information (that is, onlineMeeting points to an onlineMeetingInfo resource), false otherwise. Default is false (onlineMeeting is null). Optional.  After you set isOnlineMeeting to true, Microsoft Graph initializes onlineMeeting. Subsequently, Outlook ignores any further changes to isOnlineMeeting, and the meeting remains available online.
      * @return bool|null
     */
     public function getIsOnlineMeeting(): ?bool {
@@ -292,7 +329,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the isOrganizer property value. Set to true if the calendar owner (specified by the owner property of the calendar) is the organizer of the event (specified by the organizer property of the event). This also applies if a delegate organized the event on behalf of the owner.
+     * Gets the isOrganizer property value. Set to true if the calendar owner (specified by the owner property of the calendar) is the organizer of the event (specified by the organizer property of the event). It also applies if a delegate organized the event on behalf of the owner.
      * @return bool|null
     */
     public function getIsOrganizer(): ?bool {
@@ -328,7 +365,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the locations property value. The locations where the event is held or attended from. The location and locations properties always correspond with each other. If you update the location property, any prior locations in the locations collection would be removed and replaced by the new location value.
+     * Gets the locations property value. The locations where the event is held or attended from. The location and locations properties always correspond with each other. If you update the location property, any prior locations in the locations collection are removed and replaced by the new location value.
      * @return array<Location>|null
     */
     public function getLocations(): ?array {
@@ -356,7 +393,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the onlineMeeting property value. Details for an attendee to join the meeting online. Default is null. Read-only. After you set the isOnlineMeeting and onlineMeetingProvider properties to enable a meeting online, Microsoft Graph initializes onlineMeeting. When set, the meeting remains available online, and you cannot change the isOnlineMeeting, onlineMeetingProvider, and onlneMeeting properties again.
+     * Gets the onlineMeeting property value. Details for an attendee to join the meeting online. The default is null. Read-only. After you set the isOnlineMeeting and onlineMeetingProvider properties to enable a meeting online, Microsoft Graph initializes onlineMeeting. When set, the meeting remains available online, and you can't change the isOnlineMeeting, onlineMeetingProvider, and onlneMeeting properties again.
      * @return OnlineMeetingInfo|null
     */
     public function getOnlineMeeting(): ?OnlineMeetingInfo {
@@ -368,7 +405,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the onlineMeetingProvider property value. Represents the online meeting service provider. By default, onlineMeetingProvider is unknown. The possible values are unknown, teamsForBusiness, skypeForBusiness, and skypeForConsumer. Optional.  After you set onlineMeetingProvider, Microsoft Graph initializes onlineMeeting. Subsequently you cannot change onlineMeetingProvider again, and the meeting remains available online.
+     * Gets the onlineMeetingProvider property value. Represents the online meeting service provider. By default, onlineMeetingProvider is unknown. The possible values are unknown, teamsForBusiness, skypeForBusiness, and skypeForConsumer. Optional.  After you set onlineMeetingProvider, Microsoft Graph initializes onlineMeeting. Subsequently, you can't change onlineMeetingProvider again, and the meeting remains available online.
      * @return OnlineMeetingProviderType|null
     */
     public function getOnlineMeetingProvider(): ?OnlineMeetingProviderType {
@@ -416,7 +453,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the originalStart property value. Represents the start time of an event when it is initially created as an occurrence or exception in a recurring series. This property is not returned for events that are single instances. Its date and time information is expressed in ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z
+     * Gets the originalStart property value. Represents the start time of an event when it's initially created as an occurrence or exception in a recurring series. This property is not returned for events that are single instances. Its date and time information is expressed in ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z
      * @return DateTime|null
     */
     public function getOriginalStart(): ?DateTime {
@@ -488,7 +525,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the sensitivity property value. Possible values are: normal, personal, private, confidential.
+     * Gets the sensitivity property value. The possible values are: normal, personal, private, and confidential.
      * @return Sensitivity|null
     */
     public function getSensitivity(): ?Sensitivity {
@@ -512,7 +549,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the showAs property value. The status to show. Possible values are: free, tentative, busy, oof, workingElsewhere, unknown.
+     * Gets the showAs property value. The status to show. The possible values are: free, tentative, busy, oof, workingElsewhere, unknown.
      * @return FreeBusyStatus|null
     */
     public function getShowAs(): ?FreeBusyStatus {
@@ -562,7 +599,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the transactionId property value. A custom identifier specified by a client app for the server to avoid redundant POST operations in case of client retries to create the same event. This is useful when low network connectivity causes the client to time out before receiving a response from the server for the client's prior create-event request. After you set transactionId when creating an event, you cannot change transactionId in a subsequent update. This property is only returned in a response payload if an app has set it. Optional.
+     * Gets the transactionId property value. A custom identifier specified by a client app for the server to avoid redundant POST operations in case of client retries to create the same event. It's useful when low network connectivity causes the client to time out before receiving a response from the server for the client's prior create-event request. After you set transactionId when creating an event, you can't change transactionId in a subsequent update. This property is only returned in a response payload if an app has set it. Optional.
      * @return string|null
     */
     public function getTransactionId(): ?string {
@@ -574,7 +611,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the type property value. The event type. Possible values are: singleInstance, occurrence, exception, seriesMaster. Read-only
+     * Gets the type property value. The event type. The possible values are: singleInstance, occurrence, exception, seriesMaster. Read-only
      * @return EventType|null
     */
     public function getType(): ?EventType {
@@ -586,7 +623,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Gets the webLink property value. The URL to open the event in Outlook on the web.Outlook on the web opens the event in the browser if you are signed in to your mailbox. Otherwise, Outlook on the web prompts you to sign in.This URL cannot be accessed from within an iFrame.
+     * Gets the webLink property value. The URL to open the event in Outlook on the web.Outlook on the web opens the event in the browser if you are signed in to your mailbox. Otherwise, Outlook on the web prompts you to sign in.This URL can't be accessed from within an iFrame.
      * @return string|null
     */
     public function getWebLink(): ?string {
@@ -609,7 +646,9 @@ class Event extends OutlookItem implements Parsable
         $writer->writeObjectValue('body', $this->getBody());
         $writer->writeStringValue('bodyPreview', $this->getBodyPreview());
         $writer->writeObjectValue('calendar', $this->getCalendar());
+        $writer->writeCollectionOfPrimitiveValues('cancelledOccurrences', $this->getCancelledOccurrences());
         $writer->writeObjectValue('end', $this->getEnd());
+        $writer->writeCollectionOfObjectValues('exceptionOccurrences', $this->getExceptionOccurrences());
         $writer->writeCollectionOfObjectValues('extensions', $this->getExtensions());
         $writer->writeBooleanValue('hasAttachments', $this->getHasAttachments());
         $writer->writeBooleanValue('hideAttendees', $this->getHideAttendees());
@@ -648,7 +687,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the allowNewTimeProposals property value. true if the meeting organizer allows invitees to propose a new time when responding; otherwise, false. Optional. Default is true.
+     * Sets the allowNewTimeProposals property value. true if the meeting organizer allows invitees to propose a new time when responding; otherwise, false. Optional. The default is true.
      * @param bool|null $value Value to set for the allowNewTimeProposals property.
     */
     public function setAllowNewTimeProposals(?bool $value): void {
@@ -680,7 +719,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the bodyPreview property value. The preview of the message associated with the event. It is in text format.
+     * Sets the bodyPreview property value. The preview of the message associated with the event. It's in text format.
      * @param string|null $value Value to set for the bodyPreview property.
     */
     public function setBodyPreview(?string $value): void {
@@ -696,11 +735,27 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
+     * Sets the cancelledOccurrences property value. Contains occurrenceId property values of canceled instances in a recurring series, if the event is the series master. Instances in a recurring series that are canceled are called canceled occurences.Returned only on $select in a Get operation which specifies the ID (seriesMasterId property value) of a series master event.
+     * @param array<string>|null $value Value to set for the cancelledOccurrences property.
+    */
+    public function setCancelledOccurrences(?array $value): void {
+        $this->getBackingStore()->set('cancelledOccurrences', $value);
+    }
+
+    /**
      * Sets the end property value. The date, time, and time zone that the event ends. By default, the end time is in UTC.
      * @param DateTimeTimeZone|null $value Value to set for the end property.
     */
     public function setEnd(?DateTimeTimeZone $value): void {
         $this->getBackingStore()->set('end', $value);
+    }
+
+    /**
+     * Sets the exceptionOccurrences property value. Contains the id property values of the event instances that are exceptions in a recurring series.Exceptions can differ from other occurrences in a recurring series, such as the subject, start or end times, or attendees. Exceptions don't include canceled occurrences.Returned only on $select and $expand in a GET operation that specifies the ID (seriesMasterId property value) of a series master event.
+     * @param array<Event>|null $value Value to set for the exceptionOccurrences property.
+    */
+    public function setExceptionOccurrences(?array $value): void {
+        $this->getBackingStore()->set('exceptionOccurrences', $value);
     }
 
     /**
@@ -720,7 +775,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the hideAttendees property value. When set to true, each attendee only sees themselves in the meeting request and meeting Tracking list. Default is false.
+     * Sets the hideAttendees property value. When set to true, each attendee only sees themselves in the meeting request and meeting Tracking list. The default is false.
      * @param bool|null $value Value to set for the hideAttendees property.
     */
     public function setHideAttendees(?bool $value): void {
@@ -744,7 +799,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the instances property value. The occurrences of a recurring series, if the event is a series master. This property includes occurrences that are part of the recurrence pattern, and exceptions that have been modified, but does not include occurrences that have been cancelled from the series. Navigation property. Read-only. Nullable.
+     * Sets the instances property value. The occurrences of a recurring series, if the event is a series master. This property includes occurrences that are part of the recurrence pattern, and exceptions modified, but doesn't include occurrences canceled from the series. Navigation property. Read-only. Nullable.
      * @param array<Event>|null $value Value to set for the instances property.
     */
     public function setInstances(?array $value): void {
@@ -752,7 +807,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the isAllDay property value. Set to true if the event lasts all day. If true, regardless of whether it's a single-day or multi-day event, start and end time must be set to midnight and be in the same time zone.
+     * Sets the isAllDay property value. Set to true if the event lasts all day. If true, regardless of whether it's a single-day or multi-day event, start, and endtime must be set to midnight and be in the same time zone.
      * @param bool|null $value Value to set for the isAllDay property.
     */
     public function setIsAllDay(?bool $value): void {
@@ -768,7 +823,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the isDraft property value. Set to true if the user has updated the meeting in Outlook but has not sent the updates to attendees. Set to false if all changes have been sent, or if the event is an appointment without any attendees.
+     * Sets the isDraft property value. Set to true if the user has updated the meeting in Outlook but hasn't sent the updates to attendees. Set to false if all changes are sent, or if the event is an appointment without any attendees.
      * @param bool|null $value Value to set for the isDraft property.
     */
     public function setIsDraft(?bool $value): void {
@@ -776,7 +831,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the isOnlineMeeting property value. True if this event has online meeting information (that is, onlineMeeting points to an onlineMeetingInfo resource), false otherwise. Default is false (onlineMeeting is null). Optional.  After you set isOnlineMeeting to true, Microsoft Graph initializes onlineMeeting. Subsequently Outlook ignores any further changes to isOnlineMeeting, and the meeting remains available online.
+     * Sets the isOnlineMeeting property value. True if this event has online meeting information (that is, onlineMeeting points to an onlineMeetingInfo resource), false otherwise. Default is false (onlineMeeting is null). Optional.  After you set isOnlineMeeting to true, Microsoft Graph initializes onlineMeeting. Subsequently, Outlook ignores any further changes to isOnlineMeeting, and the meeting remains available online.
      * @param bool|null $value Value to set for the isOnlineMeeting property.
     */
     public function setIsOnlineMeeting(?bool $value): void {
@@ -784,7 +839,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the isOrganizer property value. Set to true if the calendar owner (specified by the owner property of the calendar) is the organizer of the event (specified by the organizer property of the event). This also applies if a delegate organized the event on behalf of the owner.
+     * Sets the isOrganizer property value. Set to true if the calendar owner (specified by the owner property of the calendar) is the organizer of the event (specified by the organizer property of the event). It also applies if a delegate organized the event on behalf of the owner.
      * @param bool|null $value Value to set for the isOrganizer property.
     */
     public function setIsOrganizer(?bool $value): void {
@@ -808,7 +863,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the locations property value. The locations where the event is held or attended from. The location and locations properties always correspond with each other. If you update the location property, any prior locations in the locations collection would be removed and replaced by the new location value.
+     * Sets the locations property value. The locations where the event is held or attended from. The location and locations properties always correspond with each other. If you update the location property, any prior locations in the locations collection are removed and replaced by the new location value.
      * @param array<Location>|null $value Value to set for the locations property.
     */
     public function setLocations(?array $value): void {
@@ -824,7 +879,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the onlineMeeting property value. Details for an attendee to join the meeting online. Default is null. Read-only. After you set the isOnlineMeeting and onlineMeetingProvider properties to enable a meeting online, Microsoft Graph initializes onlineMeeting. When set, the meeting remains available online, and you cannot change the isOnlineMeeting, onlineMeetingProvider, and onlneMeeting properties again.
+     * Sets the onlineMeeting property value. Details for an attendee to join the meeting online. The default is null. Read-only. After you set the isOnlineMeeting and onlineMeetingProvider properties to enable a meeting online, Microsoft Graph initializes onlineMeeting. When set, the meeting remains available online, and you can't change the isOnlineMeeting, onlineMeetingProvider, and onlneMeeting properties again.
      * @param OnlineMeetingInfo|null $value Value to set for the onlineMeeting property.
     */
     public function setOnlineMeeting(?OnlineMeetingInfo $value): void {
@@ -832,7 +887,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the onlineMeetingProvider property value. Represents the online meeting service provider. By default, onlineMeetingProvider is unknown. The possible values are unknown, teamsForBusiness, skypeForBusiness, and skypeForConsumer. Optional.  After you set onlineMeetingProvider, Microsoft Graph initializes onlineMeeting. Subsequently you cannot change onlineMeetingProvider again, and the meeting remains available online.
+     * Sets the onlineMeetingProvider property value. Represents the online meeting service provider. By default, onlineMeetingProvider is unknown. The possible values are unknown, teamsForBusiness, skypeForBusiness, and skypeForConsumer. Optional.  After you set onlineMeetingProvider, Microsoft Graph initializes onlineMeeting. Subsequently, you can't change onlineMeetingProvider again, and the meeting remains available online.
      * @param OnlineMeetingProviderType|null $value Value to set for the onlineMeetingProvider property.
     */
     public function setOnlineMeetingProvider(?OnlineMeetingProviderType $value): void {
@@ -864,7 +919,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the originalStart property value. Represents the start time of an event when it is initially created as an occurrence or exception in a recurring series. This property is not returned for events that are single instances. Its date and time information is expressed in ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z
+     * Sets the originalStart property value. Represents the start time of an event when it's initially created as an occurrence or exception in a recurring series. This property is not returned for events that are single instances. Its date and time information is expressed in ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z
      * @param DateTime|null $value Value to set for the originalStart property.
     */
     public function setOriginalStart(?DateTime $value): void {
@@ -912,7 +967,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the sensitivity property value. Possible values are: normal, personal, private, confidential.
+     * Sets the sensitivity property value. The possible values are: normal, personal, private, and confidential.
      * @param Sensitivity|null $value Value to set for the sensitivity property.
     */
     public function setSensitivity(?Sensitivity $value): void {
@@ -928,7 +983,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the showAs property value. The status to show. Possible values are: free, tentative, busy, oof, workingElsewhere, unknown.
+     * Sets the showAs property value. The status to show. The possible values are: free, tentative, busy, oof, workingElsewhere, unknown.
      * @param FreeBusyStatus|null $value Value to set for the showAs property.
     */
     public function setShowAs(?FreeBusyStatus $value): void {
@@ -960,7 +1015,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the transactionId property value. A custom identifier specified by a client app for the server to avoid redundant POST operations in case of client retries to create the same event. This is useful when low network connectivity causes the client to time out before receiving a response from the server for the client's prior create-event request. After you set transactionId when creating an event, you cannot change transactionId in a subsequent update. This property is only returned in a response payload if an app has set it. Optional.
+     * Sets the transactionId property value. A custom identifier specified by a client app for the server to avoid redundant POST operations in case of client retries to create the same event. It's useful when low network connectivity causes the client to time out before receiving a response from the server for the client's prior create-event request. After you set transactionId when creating an event, you can't change transactionId in a subsequent update. This property is only returned in a response payload if an app has set it. Optional.
      * @param string|null $value Value to set for the transactionId property.
     */
     public function setTransactionId(?string $value): void {
@@ -968,7 +1023,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the type property value. The event type. Possible values are: singleInstance, occurrence, exception, seriesMaster. Read-only
+     * Sets the type property value. The event type. The possible values are: singleInstance, occurrence, exception, seriesMaster. Read-only
      * @param EventType|null $value Value to set for the type property.
     */
     public function setType(?EventType $value): void {
@@ -976,7 +1031,7 @@ class Event extends OutlookItem implements Parsable
     }
 
     /**
-     * Sets the webLink property value. The URL to open the event in Outlook on the web.Outlook on the web opens the event in the browser if you are signed in to your mailbox. Otherwise, Outlook on the web prompts you to sign in.This URL cannot be accessed from within an iFrame.
+     * Sets the webLink property value. The URL to open the event in Outlook on the web.Outlook on the web opens the event in the browser if you are signed in to your mailbox. Otherwise, Outlook on the web prompts you to sign in.This URL can't be accessed from within an iFrame.
      * @param string|null $value Value to set for the webLink property.
     */
     public function setWebLink(?string $value): void {

@@ -12,8 +12,9 @@
 namespace PHP_CodeSniffer\Standards\Squiz\Sniffs\CSS;
 
 use PHP_CodeSniffer\Files\File;
+use PHP_CodeSniffer\Sniffs\DeprecatedSniff;
 use PHP_CodeSniffer\Sniffs\Sniff;
-class ShorthandSizeSniff implements Sniff
+class ShorthandSizeSniff implements Sniff, DeprecatedSniff
 {
     /**
      * A list of tokenizers this sniff supports.
@@ -68,7 +69,7 @@ class ShorthandSizeSniff implements Sniff
         // Account for a !important annotation.
         $content = $origContent;
         if (\substr($content, -10) === '!important') {
-            $content = \substr($content, 0, -10);
+            $content = (string) \substr($content, 0, -10);
             $content = \trim($content);
         }
         // Check if this style value is a set of numbers with optional prefixes.
@@ -141,5 +142,35 @@ class ShorthandSizeSniff implements Sniff
         }
     }
     //end process()
+    /**
+     * Provide the version number in which the sniff was deprecated.
+     *
+     * @return string
+     */
+    public function getDeprecationVersion()
+    {
+        return 'v3.9.0';
+    }
+    //end getDeprecationVersion()
+    /**
+     * Provide the version number in which the sniff will be removed.
+     *
+     * @return string
+     */
+    public function getRemovalVersion()
+    {
+        return 'v4.0.0';
+    }
+    //end getRemovalVersion()
+    /**
+     * Provide a custom message to display with the deprecation.
+     *
+     * @return string
+     */
+    public function getDeprecationMessage()
+    {
+        return 'Support for scanning CSS files will be removed completely in v4.0.0.';
+    }
+    //end getDeprecationMessage()
 }
 //end class

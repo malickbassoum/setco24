@@ -11,10 +11,11 @@
  */
 namespace PHP_CodeSniffer\Standards\MySource\Sniffs\Channels;
 
+use PHP_CodeSniffer\Sniffs\DeprecatedSniff;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
-class DisallowSelfActionsSniff implements Sniff
+class DisallowSelfActionsSniff implements Sniff, DeprecatedSniff
 {
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -82,7 +83,7 @@ class DisallowSelfActionsSniff implements Sniff
             $foundCalls[$i] = ['name' => $funcName, 'type' => \strtolower($tokens[$prevToken]['content'])];
         }
         //end for
-        $errorClassName = \substr($className, 0, -7);
+        $errorClassName = (string) \substr($className, 0, -7);
         foreach ($foundCalls as $token => $funcData) {
             if (isset($foundFunctions[$funcData['name']]) === \false) {
                 // Function was not in this class, might have come from the parent.
@@ -99,5 +100,35 @@ class DisallowSelfActionsSniff implements Sniff
         }
     }
     //end process()
+    /**
+     * Provide the version number in which the sniff was deprecated.
+     *
+     * @return string
+     */
+    public function getDeprecationVersion()
+    {
+        return 'v3.9.0';
+    }
+    //end getDeprecationVersion()
+    /**
+     * Provide the version number in which the sniff will be removed.
+     *
+     * @return string
+     */
+    public function getRemovalVersion()
+    {
+        return 'v4.0.0';
+    }
+    //end getRemovalVersion()
+    /**
+     * Provide a custom message to display with the deprecation.
+     *
+     * @return string
+     */
+    public function getDeprecationMessage()
+    {
+        return 'The MySource standard will be removed completely in v4.0.0.';
+    }
+    //end getDeprecationMessage()
 }
 //end class

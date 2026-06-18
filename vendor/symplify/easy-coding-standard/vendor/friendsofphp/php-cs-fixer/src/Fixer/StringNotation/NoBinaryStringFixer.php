@@ -20,6 +20,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author ntzm
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NoBinaryStringFixer extends AbstractFixer
 {
@@ -46,7 +48,7 @@ final class NoBinaryStringFixer extends AbstractFixer
             if ($token->isGivenKind([\T_CONSTANT_ENCAPSED_STRING, \T_START_HEREDOC])) {
                 $content = $token->getContent();
                 if ('b' === \strtolower($content[0])) {
-                    $tokens[$index] = new Token([$token->getId(), \substr($content, 1)]);
+                    $tokens[$index] = new Token([$token->getId(), (string) \substr($content, 1)]);
                 }
             } elseif ($token->equals('b"')) {
                 $tokens[$index] = new Token('"');

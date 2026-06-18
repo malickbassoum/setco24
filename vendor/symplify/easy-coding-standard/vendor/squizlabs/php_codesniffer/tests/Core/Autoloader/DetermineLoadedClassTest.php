@@ -10,7 +10,7 @@
 namespace PHP_CodeSniffer\Tests\Core\Autoloader;
 
 use PHP_CodeSniffer\Autoload;
-use ECSPrefix202412\PHPUnit\Framework\TestCase;
+use ECSPrefix202510\PHPUnit\Framework\TestCase;
 /**
  * Tests for the \PHP_CodeSniffer\Autoload::determineLoadedClass method.
  *
@@ -40,7 +40,7 @@ final class DetermineLoadedClassTest extends TestCase
         $classesBeforeLoad = ['classes' => [], 'interfaces' => [], 'traits' => []];
         $classesAfterLoad = ['classes' => ['PHP_CodeSniffer\\Tests\\Core\\Autoloader\\A', 'PHP_CodeSniffer\\Tests\\Core\\Autoloader\\B', 'PHP_CodeSniffer\\Tests\\Core\\Autoloader\\C', 'PHP_CodeSniffer\\Tests\\Core\\Autoloader\\Sub\\C'], 'interfaces' => [], 'traits' => []];
         $className = Autoload::determineLoadedClass($classesBeforeLoad, $classesAfterLoad);
-        $this->assertEquals('PHP_CodeSniffer\\Tests\\Core\\Autoloader\\Sub\\C', $className);
+        $this->assertSame('PHP_CodeSniffer\\Tests\\Core\\Autoloader\\Sub\\C', $className);
     }
     //end testOrdered()
     /**
@@ -53,13 +53,13 @@ final class DetermineLoadedClassTest extends TestCase
         $classesBeforeLoad = ['classes' => [], 'interfaces' => [], 'traits' => []];
         $classesAfterLoad = ['classes' => ['PHP_CodeSniffer\\Tests\\Core\\Autoloader\\A', 'PHP_CodeSniffer\\Tests\\Core\\Autoloader\\Sub\\C', 'PHP_CodeSniffer\\Tests\\Core\\Autoloader\\C', 'PHP_CodeSniffer\\Tests\\Core\\Autoloader\\B'], 'interfaces' => [], 'traits' => []];
         $className = Autoload::determineLoadedClass($classesBeforeLoad, $classesAfterLoad);
-        $this->assertEquals('PHP_CodeSniffer\\Tests\\Core\\Autoloader\\Sub\\C', $className);
+        $this->assertSame('PHP_CodeSniffer\\Tests\\Core\\Autoloader\\Sub\\C', $className);
         $classesAfterLoad = ['classes' => ['PHP_CodeSniffer\\Tests\\Core\\Autoloader\\A', 'PHP_CodeSniffer\\Tests\\Core\\Autoloader\\C', 'PHP_CodeSniffer\\Tests\\Core\\Autoloader\\Sub\\C', 'PHP_CodeSniffer\\Tests\\Core\\Autoloader\\B'], 'interfaces' => [], 'traits' => []];
         $className = Autoload::determineLoadedClass($classesBeforeLoad, $classesAfterLoad);
-        $this->assertEquals('PHP_CodeSniffer\\Tests\\Core\\Autoloader\\Sub\\C', $className);
+        $this->assertSame('PHP_CodeSniffer\\Tests\\Core\\Autoloader\\Sub\\C', $className);
         $classesAfterLoad = ['classes' => ['PHP_CodeSniffer\\Tests\\Core\\Autoloader\\Sub\\C', 'PHP_CodeSniffer\\Tests\\Core\\Autoloader\\A', 'PHP_CodeSniffer\\Tests\\Core\\Autoloader\\C', 'PHP_CodeSniffer\\Tests\\Core\\Autoloader\\B'], 'interfaces' => [], 'traits' => []];
         $className = Autoload::determineLoadedClass($classesBeforeLoad, $classesAfterLoad);
-        $this->assertEquals('PHP_CodeSniffer\\Tests\\Core\\Autoloader\\Sub\\C', $className);
+        $this->assertSame('PHP_CodeSniffer\\Tests\\Core\\Autoloader\\Sub\\C', $className);
     }
     //end testUnordered()
 }

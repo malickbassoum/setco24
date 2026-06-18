@@ -1,12 +1,12 @@
 <?php
 
-namespace ECSPrefix202412\React\EventLoop;
+namespace ECSPrefix202510\React\EventLoop;
 
 use BadMethodCallException;
 use Event;
 use EventBase;
-use ECSPrefix202412\React\EventLoop\Tick\FutureTickQueue;
-use ECSPrefix202412\React\EventLoop\Timer\Timer;
+use ECSPrefix202510\React\EventLoop\Tick\FutureTickQueue;
+use ECSPrefix202510\React\EventLoop\Timer\Timer;
 use SplObjectStorage;
 /**
  * [Deprecated] An `ext-libevent` based event loop.

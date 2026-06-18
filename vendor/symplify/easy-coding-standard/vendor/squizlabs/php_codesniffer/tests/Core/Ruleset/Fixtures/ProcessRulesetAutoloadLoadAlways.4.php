@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412;
+namespace ECSPrefix202510;
 
 /**
  * Test fixture.

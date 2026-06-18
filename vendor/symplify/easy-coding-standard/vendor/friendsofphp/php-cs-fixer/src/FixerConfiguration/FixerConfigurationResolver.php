@@ -12,10 +12,15 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\FixerConfiguration;
 
+use PhpCsFixer\Future;
 use PhpCsFixer\Preg;
-use PhpCsFixer\Utils;
-use ECSPrefix202412\Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
-use ECSPrefix202412\Symfony\Component\OptionsResolver\OptionsResolver;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use ECSPrefix202510\Symfony\Component\OptionsResolver\OptionsResolver;
+/**
+ * @readonly
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class FixerConfigurationResolver implements \PhpCsFixer\FixerConfiguration\FixerConfigurationResolverInterface
 {
     /**
@@ -51,7 +56,7 @@ final class FixerConfigurationResolver implements \PhpCsFixer\FixerConfiguration
                     if (\array_key_exists($name, $configuration)) {
                         throw new InvalidOptionsException(\sprintf('Aliased option "%s"/"%s" is passed multiple times.', $name, $alias));
                     }
-                    Utils::triggerDeprecation(new \RuntimeException(\sprintf('Option "%s" is deprecated, use "%s" instead.', $alias, $name)));
+                    Future::triggerDeprecation(new \RuntimeException(\sprintf('Option "%s" is deprecated, use "%s" instead.', $alias, $name)));
                     $configuration[$name] = $configuration[$alias];
                     unset($configuration[$alias]);
                 }
@@ -74,8 +79,8 @@ final class FixerConfigurationResolver implements \PhpCsFixer\FixerConfiguration
             }
             $allowedTypes = $option->getAllowedTypes();
             if (null !== $allowedTypes) {
-                // Symfony OptionsResolver doesn't support `array<foo, bar>` natively, let's simplify the type
                 $allowedTypesNormalised = \array_map(static function (string $type) : string {
+                    // Symfony OptionsResolver doesn't support `array<foo, bar>` natively, let's simplify the type
                     $matches = [];
                     if (\true === Preg::match('/array<\\w+,\\s*(\\??[\\w\'|]+)>/', $type, $matches)) {
                         if ('?' === $matches[1][0]) {
@@ -86,7 +91,8 @@ final class FixerConfigurationResolver implements \PhpCsFixer\FixerConfiguration
                         }
                         return $matches[1] . '[]';
                     }
-                    return $type;
+                    // Symfony OptionsResolver doesn't support 'class-string' natively, let's simplify the type
+                    return \str_replace('class-string', 'string', $type);
                 }, $allowedTypes);
                 $resolver->setAllowedTypes($name, $allowedTypesNormalised);
             }

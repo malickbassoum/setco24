@@ -19,6 +19,9 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class FopenFlagOrderFixer extends AbstractFopenFlagFixer
 {
     public function getDefinition() : FixerDefinitionInterface
@@ -49,10 +52,10 @@ final class FopenFlagOrderFixer extends AbstractFopenFlagFixer
             $binPrefix = $contentQuote;
             $contentQuote = $content[1];
             // `'` or `"`
-            $mode = \substr($content, 2, -1);
+            $mode = (string) \substr($content, 2, -1);
         } else {
             $binPrefix = '';
-            $mode = \substr($content, 1, -1);
+            $mode = (string) \substr($content, 1, -1);
         }
         $modeLength = \strlen($mode);
         if ($modeLength < 2) {

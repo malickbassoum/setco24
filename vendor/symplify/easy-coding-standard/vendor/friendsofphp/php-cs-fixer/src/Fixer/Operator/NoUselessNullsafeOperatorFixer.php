@@ -19,18 +19,29 @@ use PhpCsFixer\FixerDefinition\VersionSpecification;
 use PhpCsFixer\FixerDefinition\VersionSpecificCodeSample;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class NoUselessNullsafeOperatorFixer extends AbstractFixer
 {
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('There should not be useless Null-safe operator `?->` used.', [new VersionSpecificCodeSample('<?php
+        return new FixerDefinition('There should not be useless Null-safe operator `?->` used.', [new VersionSpecificCodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510;
+
 class Foo extends Bar
 {
-    public function test() {
+    public function test()
+    {
         echo $this?->parentMethod();
     }
 }
-', new VersionSpecification(80000))]);
+\class_alias('ECSPrefix202510\\Foo', 'Foo', \false);
+
+PHP
+, new VersionSpecification(80000))]);
     }
     public function isCandidate(Tokens $tokens) : bool
     {

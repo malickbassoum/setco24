@@ -13,9 +13,13 @@ declare (strict_types=1);
 namespace PhpCsFixer\Tokenizer;
 
 /**
+ * @phpstan-import-type _PhpTokenPrototype from Token
+ *
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 abstract class AbstractTypeTransformer extends \PhpCsFixer\Tokenizer\AbstractTransformer
 {
@@ -39,7 +43,7 @@ abstract class AbstractTypeTransformer extends \PhpCsFixer\Tokenizer\AbstractTra
     ];
     protected abstract function replaceToken(\PhpCsFixer\Tokenizer\Tokens $tokens, int $index) : void;
     /**
-     * @param array{0: int, 1: string}|string $originalToken
+     * @param _PhpTokenPrototype $originalToken
      */
     protected function doProcess(\PhpCsFixer\Tokenizer\Tokens $tokens, int $index, $originalToken) : void
     {

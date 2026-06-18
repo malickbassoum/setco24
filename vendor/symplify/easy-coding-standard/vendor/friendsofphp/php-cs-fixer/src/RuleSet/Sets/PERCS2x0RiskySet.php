@@ -12,23 +12,25 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\RuleSet\Sets;
 
-use PhpCsFixer\RuleSet\AbstractRuleSetDescription;
+use PhpCsFixer\RuleSet\AbstractRuleSetDefinition;
 /**
  * @internal
  *
  * PER Coding Style v2.0.
  *
  * @see https://github.com/php-fig/per-coding-style/blob/2.0.0/spec.md
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-final class PERCS2x0RiskySet extends AbstractRuleSetDescription
+final class PERCS2x0RiskySet extends AbstractRuleSetDefinition
 {
     public function getName() : string
     {
-        return '@PER-CS2.0:risky';
+        return '@PER-CS2x0:risky';
     }
     public function getRules() : array
     {
-        return ['@PER-CS1.0:risky' => \true];
+        return ['@PER-CS1x0:risky' => \true];
     }
     public function getDescription() : string
     {

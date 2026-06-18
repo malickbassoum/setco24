@@ -12,6 +12,9 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\FixerConfiguration;
 
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 interface DeprecatedFixerOptionInterface extends \PhpCsFixer\FixerConfiguration\FixerOptionInterface
 {
     public function getDeprecationMessage() : string;

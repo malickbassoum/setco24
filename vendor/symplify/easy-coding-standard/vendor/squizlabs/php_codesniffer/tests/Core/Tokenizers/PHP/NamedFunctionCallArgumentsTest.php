@@ -70,6 +70,10 @@ final class NamedFunctionCallArgumentsTest extends AbstractTokenizerTestCase
             'class instantiation with "static"' => ['testMarker' => '/* testClassInstantiationStatic */', 'parameters' => ['label', 'more']],
             'anonymous class instantiation' => ['testMarker' => '/* testAnonClass */', 'parameters' => ['label', 'more']],
             'function call with non-ascii characters in the variable name labels' => ['testMarker' => '/* testNonAsciiNames */', 'parameters' => ['💩💩💩', 'Пасха', '_valid']],
+            'PHP 8.4+: named arg in exit()' => ['testMarker' => '/* testPHP84Exit */', 'parameters' => ['status']],
+            'PHP 8.4+: named arg in die()' => ['testMarker' => '/* testPHP84Die */', 'parameters' => ['status']],
+            'PHP 8.4+: named arg in fully qualified exit()' => ['testMarker' => '/* testPHP84FullyQualifiedExit */', 'parameters' => ['status']],
+            'PHP 8.4+: named arg in fully qualified die()' => ['testMarker' => '/* testPHP84FullyQualifiedDie */', 'parameters' => ['status']],
             // Coding errors which should still be handled.
             'invalid: named arg before positional (compile error)' => ['testMarker' => '/* testCompileErrorNamedBeforePositional */', 'parameters' => ['param']],
             'invalid: duplicate parameter name [1]' => ['testMarker' => '/* testDuplicateName1 */', 'parameters' => ['param']],
@@ -77,7 +81,6 @@ final class NamedFunctionCallArgumentsTest extends AbstractTokenizerTestCase
             'invalid: named arg before variadic (error exception)' => ['testMarker' => '/* testIncorrectOrderWithVariadic */', 'parameters' => ['start_index']],
             'invalid: named arg after variadic (compile error)' => ['testMarker' => '/* testCompileErrorIncorrectOrderWithVariadic */', 'parameters' => ['param']],
             'invalid: named arg without value (parse error)' => ['testMarker' => '/* testParseErrorNoValue */', 'parameters' => ['param1', 'param2']],
-            'invalid: named arg in exit() (parse error)' => ['testMarker' => '/* testParseErrorExit */', 'parameters' => ['status']],
             'invalid: named arg in empty() (parse error)' => ['testMarker' => '/* testParseErrorEmpty */', 'parameters' => ['variable']],
             'invalid: named arg in eval() (parse error)' => ['testMarker' => '/* testParseErrorEval */', 'parameters' => ['code']],
             'invalid: named arg in arbitrary parentheses (parse error)' => ['testMarker' => '/* testParseErrorArbitraryParentheses */', 'parameters' => ['something']],
@@ -302,7 +305,7 @@ final class NamedFunctionCallArgumentsTest extends AbstractTokenizerTestCase
         // Third colon should be T_COLON for the return type.
         $colonCount = 0;
         for ($i = $startOfStatement + 1; $tokens[$i]['line'] === $tokens[$startOfStatement]['line']; $i++) {
-            $this->assertNotEquals(\T_PARAM_NAME, $tokens[$i]['code'], "Token {$i} is tokenized as parameter label");
+            $this->assertNotSame(\T_PARAM_NAME, $tokens[$i]['code'], "Token {$i} is tokenized as parameter label");
             if ($tokens[$i]['content'] === ':') {
                 ++$colonCount;
                 if ($colonCount === 1) {

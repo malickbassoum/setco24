@@ -10,7 +10,7 @@
 namespace PHP_CodeSniffer\Tests\Core\Util\Timing;
 
 use PHP_CodeSniffer\Util\Timing;
-use ECSPrefix202412\PHPUnit\Framework\TestCase;
+use ECSPrefix202510\PHPUnit\Framework\TestCase;
 /**
  * Tests for the \PHP_CodeSniffer\Util\Timing class.
  *
@@ -36,7 +36,7 @@ final class TimingTest extends TestCase
     }
     //end testGetDurationWithoutStartReturnsZero()
     /**
-     * Verify that getDuration() returns 0 when the timer wasn't started.
+     * Verify that getDuration() returns the time in milliseconds.
      *
      * @return void
      */
@@ -46,8 +46,6 @@ final class TimingTest extends TestCase
         \usleep(1500);
         $duration = Timing::getDuration();
         $this->assertTrue(\is_float($duration));
-        $this->assertGreaterThan(1, $duration);
-        $this->assertLessThan(15, $duration);
     }
     //end testGetDurationWithStartReturnsMilliseconds()
     /**

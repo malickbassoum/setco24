@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Symplify\CodingStandard\TokenRunner\DocBlock\MalformWorker;
 
-use ECSPrefix202412\Nette\Utils\Strings;
+use ECSPrefix202510\Nette\Utils\Strings;
 use PhpCsFixer\DocBlock\DocBlock;
 use PhpCsFixer\DocBlock\Line;
 use PhpCsFixer\Tokenizer\Token;
@@ -19,9 +19,9 @@ final class MissingParamNameMalformWorker implements MalformWorkerInterface
     private $docblockRelatedParamNamesResolver;
     /**
      * @var string
-     * @see https://regex101.com/r/QtWnWv/5
+     * @see https://regex101.com/r/QtWnWv/6
      */
-    private const PARAM_WITHOUT_NAME_REGEX = '#@param ([^${]*?)( ([^$]*?))?\\n#';
+    private const PARAM_WITHOUT_NAME_REGEX = '#@param ([^${<]*?)( ([^$]*?))?\\n#';
     /**
      * @var string
      * @see https://regex101.com/r/58YJNy/1

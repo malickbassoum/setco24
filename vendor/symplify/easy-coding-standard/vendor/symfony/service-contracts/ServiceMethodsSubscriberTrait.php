@@ -8,11 +8,11 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Contracts\Service;
+namespace ECSPrefix202510\Symfony\Contracts\Service;
 
-use ECSPrefix202412\Psr\Container\ContainerInterface;
-use ECSPrefix202412\Symfony\Contracts\Service\Attribute\Required;
-use ECSPrefix202412\Symfony\Contracts\Service\Attribute\SubscribedService;
+use ECSPrefix202510\Psr\Container\ContainerInterface;
+use ECSPrefix202510\Symfony\Contracts\Service\Attribute\Required;
+use ECSPrefix202510\Symfony\Contracts\Service\Attribute\SubscribedService;
 /**
  * Implementation of ServiceSubscriberInterface that determines subscribed services
  * from methods that have the #[SubscribedService] attribute.
@@ -48,7 +48,7 @@ trait ServiceMethodsSubscriberTrait
             $attribute = $attribute->newInstance();
             $attribute->key = $attribute->key ?? self::class . '::' . $method->name;
             $attribute->type = $attribute->type ?? $returnType instanceof \ReflectionNamedType ? $returnType->getName() : (string) $returnType;
-            $attribute->nullable = $returnType->allowsNull();
+            $attribute->nullable = $attribute->nullable ?: $returnType->allowsNull();
             if ($attribute->attributes) {
                 $services[] = $attribute;
             } else {

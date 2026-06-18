@@ -12,8 +12,8 @@ declare (strict_types=1);
  */
 namespace PhpCsFixer\Console\Command;
 
-use ECSPrefix202412\Clue\React\NDJson\Decoder;
-use ECSPrefix202412\Clue\React\NDJson\Encoder;
+use ECSPrefix202510\Clue\React\NDJson\Decoder;
+use ECSPrefix202510\Clue\React\NDJson\Encoder;
 use PhpCsFixer\Cache\NullCacheManager;
 use PhpCsFixer\Config;
 use PhpCsFixer\Console\ConfigurationResolver;
@@ -24,27 +24,31 @@ use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 use PhpCsFixer\Runner\Parallel\ParallelisationException;
 use PhpCsFixer\Runner\Runner;
 use PhpCsFixer\ToolInfoInterface;
-use ECSPrefix202412\React\EventLoop\StreamSelectLoop;
-use ECSPrefix202412\React\Socket\ConnectionInterface;
-use ECSPrefix202412\React\Socket\TcpConnector;
-use ECSPrefix202412\Symfony\Component\Console\Attribute\AsCommand;
-use ECSPrefix202412\Symfony\Component\Console\Command\Command;
-use ECSPrefix202412\Symfony\Component\Console\Input\InputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Input\InputOption;
-use ECSPrefix202412\Symfony\Component\Console\Output\ConsoleOutputInterface;
-use ECSPrefix202412\Symfony\Component\Console\Output\OutputInterface;
-use ECSPrefix202412\Symfony\Component\EventDispatcher\EventDispatcher;
-use ECSPrefix202412\Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use ECSPrefix202510\React\EventLoop\StreamSelectLoop;
+use ECSPrefix202510\React\Socket\ConnectionInterface;
+use ECSPrefix202510\React\Socket\TcpConnector;
+use ECSPrefix202510\Symfony\Component\Console\Attribute\AsCommand;
+use ECSPrefix202510\Symfony\Component\Console\Command\Command;
+use ECSPrefix202510\Symfony\Component\Console\Input\InputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Input\InputOption;
+use ECSPrefix202510\Symfony\Component\Console\Output\ConsoleOutputInterface;
+use ECSPrefix202510\Symfony\Component\Console\Output\OutputInterface;
+use ECSPrefix202510\Symfony\Component\EventDispatcher\EventDispatcher;
+use ECSPrefix202510\Symfony\Component\EventDispatcher\EventDispatcherInterface;
 /**
  * @author Greg Korba <greg@codito.dev>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class WorkerCommand extends Command
 {
     /** @var string Prefix used before JSON-encoded error printed in the worker's process */
     public const ERROR_PREFIX = 'WORKER_ERROR::';
+    /** @TODO PHP 8.0 - remove the property */
     protected static $defaultName = 'worker';
+    /** @TODO PHP 8.0 - remove the property */
     protected static $defaultDescription = 'Internal command for running fixers in parallel';
     /**
      * @var \PhpCsFixer\ToolInfoInterface
@@ -74,7 +78,7 @@ final class WorkerCommand extends Command
     }
     protected function configure() : void
     {
-        $this->setDefinition([new InputOption('port', null, InputOption::VALUE_REQUIRED, 'Specifies parallelisation server\'s port.'), new InputOption('identifier', null, InputOption::VALUE_REQUIRED, 'Specifies parallelisation process\' identifier.'), new InputOption('allow-risky', '', InputOption::VALUE_REQUIRED, 'Are risky fixers allowed (can be `yes` or `no`).'), new InputOption('config', '', InputOption::VALUE_REQUIRED, 'The path to a config file.'), new InputOption('dry-run', '', InputOption::VALUE_NONE, 'Only shows which files would have been modified.'), new InputOption('rules', '', InputOption::VALUE_REQUIRED, 'List of rules that should be run against configured paths.'), new InputOption('using-cache', '', InputOption::VALUE_REQUIRED, 'Should cache be used (can be `yes` or `no`).'), new InputOption('cache-file', '', InputOption::VALUE_REQUIRED, 'The path to the cache file.'), new InputOption('diff', '', InputOption::VALUE_NONE, 'Prints diff for each file.'), new InputOption('stop-on-violation', '', InputOption::VALUE_NONE, 'Stop execution on first violation.')]);
+        $this->setDefinition([new InputOption('port', null, InputOption::VALUE_REQUIRED, 'Specifies parallelisation server\'s port.'), new InputOption('identifier', null, InputOption::VALUE_REQUIRED, 'Specifies parallelisation process\' identifier.'), new InputOption('allow-risky', '', InputOption::VALUE_REQUIRED, \PhpCsFixer\Console\Command\HelpCommand::getDescriptionWithAllowedValues('Are risky fixers allowed (%s).', ConfigurationResolver::BOOL_VALUES), null, ConfigurationResolver::BOOL_VALUES), new InputOption('config', '', InputOption::VALUE_REQUIRED, 'The path to a config file.'), new InputOption('dry-run', '', InputOption::VALUE_NONE, 'Only shows which files would have been modified.'), new InputOption('rules', '', InputOption::VALUE_REQUIRED, 'List of rules that should be run against configured paths.'), new InputOption('using-cache', '', InputOption::VALUE_REQUIRED, \PhpCsFixer\Console\Command\HelpCommand::getDescriptionWithAllowedValues('Should cache be used (%s).', ConfigurationResolver::BOOL_VALUES), null, ConfigurationResolver::BOOL_VALUES), new InputOption('cache-file', '', InputOption::VALUE_REQUIRED, 'The path to the cache file.'), new InputOption('diff', '', InputOption::VALUE_NONE, 'Prints diff for each file.'), new InputOption('stop-on-violation', '', InputOption::VALUE_NONE, 'Stop execution on first violation.')]);
     }
     protected function execute(InputInterface $input, OutputInterface $output) : int
     {
@@ -94,9 +98,8 @@ final class WorkerCommand extends Command
         $tcpConnector->connect(\sprintf('127.0.0.1:%d', $port))->then(
             /** @codeCoverageIgnore */
             function (ConnectionInterface $connection) use($loop, $runner, $identifier) : void {
-                $jsonInvalidUtf8Ignore = \defined('JSON_INVALID_UTF8_IGNORE') ? \JSON_INVALID_UTF8_IGNORE : 0;
-                $out = new Encoder($connection, $jsonInvalidUtf8Ignore);
-                $in = new Decoder($connection, \true, 512, $jsonInvalidUtf8Ignore);
+                $out = new Encoder($connection, \JSON_INVALID_UTF8_IGNORE);
+                $in = new Decoder($connection, \true, 512, \JSON_INVALID_UTF8_IGNORE);
                 // [REACT] Initialise connection with the parallelisation operator
                 $out->write(['action' => ParallelAction::WORKER_HELLO, 'identifier' => $identifier]);
                 $handleError = static function (\Throwable $error) use($out) : void {
@@ -118,10 +121,10 @@ final class WorkerCommand extends Command
                     }
                     /** @var iterable<int, string> $files */
                     $files = $json['files'];
-                    foreach ($files as $absolutePath) {
+                    foreach ($files as $path) {
                         // Reset events because we want to collect only those coming from analysed files chunk
                         $this->events = [];
-                        $runner->setFileIterator(new \ArrayIterator([new \SplFileInfo($absolutePath)]));
+                        $runner->setFileIterator(new \ArrayIterator([new \SplFileInfo($path)]));
                         $analysisResult = $runner->fix();
                         if (1 !== \count($this->events)) {
                             throw new ParallelisationException('Runner did not report a fixing event or reported too many.');
@@ -129,7 +132,7 @@ final class WorkerCommand extends Command
                         if (1 < \count($analysisResult)) {
                             throw new ParallelisationException('Runner returned more analysis results than expected.');
                         }
-                        $out->write(['action' => ParallelAction::WORKER_RESULT, 'file' => $absolutePath, 'fileHash' => $this->events[0]->getFileHash(), 'status' => $this->events[0]->getStatus(), 'fixInfo' => \array_pop($analysisResult), 'errors' => $this->errorsManager->forPath($absolutePath)]);
+                        $out->write(['action' => ParallelAction::WORKER_RESULT, 'file' => $path, 'fileHash' => $this->events[0]->getFileHash(), 'status' => $this->events[0]->getStatus(), 'fixInfo' => \array_pop($analysisResult), 'errors' => $this->errorsManager->forPath($path)]);
                     }
                     // Request another file chunk (if available, the parallelisation operator will request new "run" action)
                     $out->write(['action' => ParallelAction::WORKER_GET_FILE_CHUNK]);
@@ -170,7 +173,7 @@ final class WorkerCommand extends Command
                 'stop-on-violation' => $input->getOption('stop-on-violation'),
             ],
             \getcwd(),
-            // @phpstan-ignore-line
+            // @phpstan-ignore argument.type
             $this->toolInfo
         );
         return new Runner(

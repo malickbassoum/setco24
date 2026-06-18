@@ -8,10 +8,10 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace ECSPrefix202412\Symfony\Component\Console\Helper;
+namespace ECSPrefix202510\Symfony\Component\Console\Helper;
 
-use ECSPrefix202412\Symfony\Component\Console\Formatter\OutputFormatterInterface;
-use ECSPrefix202412\Symfony\Component\String\UnicodeString;
+use ECSPrefix202510\Symfony\Component\Console\Formatter\OutputFormatterInterface;
+use ECSPrefix202510\Symfony\Component\String\UnicodeString;
 /**
  * Helper is the base class for all helper classes.
  *
@@ -41,9 +41,9 @@ abstract class Helper implements HelperInterface
     public static function width(?string $string) : int
     {
         $string = $string ?? '';
-        return \mb_strlen($string);
         if (\preg_match('//u', $string)) {
-            return (new UnicodeString($string))->width(\false);
+            $string = \preg_replace('/[\\p{Cc}\\x7F]++/u', '', $string, -1, $count);
+            return (new UnicodeString($string))->width(\false) + $count;
         }
         if (\false === ($encoding = \mb_detect_encoding($string, null, \true))) {
             return \strlen($string);
@@ -57,7 +57,6 @@ abstract class Helper implements HelperInterface
     public static function length(?string $string) : int
     {
         $string = $string ?? '';
-        return \mb_strlen($string);
         if (\preg_match('//u', $string)) {
             return (new UnicodeString($string))->length();
         }
@@ -72,8 +71,11 @@ abstract class Helper implements HelperInterface
     public static function substr(?string $string, int $from, ?int $length = null) : string
     {
         $string = $string ?? '';
+        if (\preg_match('//u', $string)) {
+            return (new UnicodeString($string))->slice($from, $length);
+        }
         if (\false === ($encoding = \mb_detect_encoding($string, null, \true))) {
-            return \substr($string, $from, $length);
+            return (string) \substr($string, $from, $length);
         }
         return \mb_substr($string, $from, $length, $encoding);
     }

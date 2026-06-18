@@ -14,7 +14,11 @@ namespace PhpCsFixer\Console\Output\Progress;
 
 use PhpCsFixer\Runner\Event\FileProcessed;
 /**
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NullOutput implements \PhpCsFixer\Console\Output\Progress\ProgressOutputInterface
 {

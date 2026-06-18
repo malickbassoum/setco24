@@ -20,6 +20,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 abstract class AbstractShortOperatorFixer extends AbstractFixer
 {
@@ -163,16 +165,16 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
     }
     private function isOperatorCommutative(Token $operatorToken) : bool
     {
-        static $commutativeKinds = ['*', '|', '&', '^'];
-        // note that for arrays in PHP `+` is not commutative
-        static $nonCommutativeKinds = ['-', '/', '.', '%', '+'];
         if ($operatorToken->isGivenKind(\T_COALESCE)) {
             return \false;
         }
-        if ($operatorToken->equalsAny($commutativeKinds)) {
+        // check for commutative kinds
+        if ($operatorToken->equalsAny(['*', '|', '&', '^'])) {
+            // note that for arrays in PHP `+` is not commutative
             return \true;
         }
-        if ($operatorToken->equalsAny($nonCommutativeKinds)) {
+        // check for non-commutative kinds
+        if ($operatorToken->equalsAny(['-', '/', '.', '%', '+'])) {
             return \false;
         }
         throw new \InvalidArgumentException(\sprintf('Not supported operator "%s".', $operatorToken->toJson()));

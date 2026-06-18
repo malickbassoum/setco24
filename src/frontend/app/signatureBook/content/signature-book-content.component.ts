@@ -282,7 +282,7 @@ export class MaarchSbContentComponent implements OnInit, OnDestroy {
 
     getTitle(): string {
         if (this.documentType === 'attachments') {
-            return `${this.getLabel()} (${this.documentData.typeLabel})`;
+            return `${this.getLabel()} (${this.documentData?.typeLabel})`;
         } else if (this.documentType === 'resources') {
             return `${this.getLabel()}`;
         }

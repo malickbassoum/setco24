@@ -1,21 +1,23 @@
 <?php
 
-namespace ECSPrefix202412\Illuminate\Container\Attributes;
+namespace ECSPrefix202510\Illuminate\Container\Attributes;
 
 use Attribute;
-use ECSPrefix202412\Illuminate\Contracts\Container\Container;
-use ECSPrefix202412\Illuminate\Contracts\Container\ContextualAttribute;
+use ECSPrefix202510\Illuminate\Contracts\Container\Container;
+use ECSPrefix202510\Illuminate\Contracts\Container\ContextualAttribute;
+use UnitEnum;
 #[Attribute(Attribute::TARGET_PARAMETER)]
 class Database implements ContextualAttribute
 {
     /**
-     * @var string|null
+     * @var \UnitEnum|string|null
      */
-    public $connection;
+    public $connection = null;
     /**
      * Create a new class instance.
+     * @param \UnitEnum|string|null $connection
      */
-    public function __construct(?string $connection = null)
+    public function __construct($connection = null)
     {
         $this->connection = $connection;
     }

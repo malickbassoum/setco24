@@ -18,11 +18,13 @@ use PhpCsFixer\Tokenizer\Tokens;
  * @internal
  *
  * @author Vladimir Reznichenko <kalessil@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 abstract class AbstractFunctionReferenceFixer extends \PhpCsFixer\AbstractFixer
 {
     /**
-     * @var null|FunctionsAnalyzer
+     * @var \PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer|null
      */
     private $functionsAnalyzer;
     public function isCandidate(Tokens $tokens) : bool

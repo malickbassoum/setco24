@@ -1,8 +1,8 @@
 <?php
 
-namespace ECSPrefix202412\Illuminate\Contracts\View;
+namespace ECSPrefix202510\Illuminate\Contracts\View;
 
-use ECSPrefix202412\Illuminate\Contracts\Support\Renderable;
+use ECSPrefix202510\Illuminate\Contracts\Support\Renderable;
 interface View extends Renderable
 {
     /**

@@ -14,12 +14,16 @@ namespace PhpCsFixer\Tokenizer\Analyzer;
 
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\AttributeAnalysis;
+use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @internal
  *
  * @phpstan-import-type _AttributeItems from AttributeAnalysis
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class AttributeAnalyzer
 {
@@ -29,7 +33,7 @@ final class AttributeAnalyzer
      */
     public static function isAttribute(Tokens $tokens, int $index) : bool
     {
-        if (!\defined('T_ATTRIBUTE') || !$tokens[$index]->isGivenKind(\T_STRING) || !$tokens->isAnyTokenKindsFound([\T_ATTRIBUTE])) {
+        if (!$tokens[$index]->isGivenKind(\T_STRING) || !$tokens->isAnyTokenKindsFound([FCT::T_ATTRIBUTE])) {
             return \false;
         }
         $attributeStartIndex = $tokens->getPrevTokenOfKind($index, self::TOKEN_KINDS_NOT_ALLOWED_IN_ATTRIBUTE);
@@ -50,7 +54,7 @@ final class AttributeAnalyzer
     /**
      * Find all consecutive elements that start with #[ and end with ] and the attributes inside.
      *
-     * @return list<AttributeAnalysis>
+     * @return non-empty-list<AttributeAnalysis>
      */
     public static function collect(Tokens $tokens, int $index) : array
     {
@@ -61,7 +65,6 @@ final class AttributeAnalyzer
         while ($tokens[$prevIndex = $tokens->getPrevMeaningfulToken($index)]->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
             $index = $tokens->findBlockStart(Tokens::BLOCK_TYPE_ATTRIBUTE, $prevIndex);
         }
-        /** @var list<AttributeAnalysis> $elements */
         $elements = [];
         $openingIndex = $index;
         do {
@@ -87,6 +90,27 @@ final class AttributeAnalyzer
         $closingIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ATTRIBUTE, $index);
         $endIndex = $tokens->getNextNonWhitespace($closingIndex);
         return new AttributeAnalysis($startIndex, $endIndex - 1, $index, $closingIndex, self::collectAttributes($tokens, $index, $closingIndex));
+    }
+    public static function determineAttributeFullyQualifiedName(Tokens $tokens, string $name, int $index) : string
+    {
+        if ('\\' === $name[0]) {
+            return $name;
+        }
+        if (!$tokens[$index]->isGivenKind([\T_STRING, \T_NS_SEPARATOR])) {
+            $index = $tokens->getNextTokenOfKind($index, [[\T_STRING], [\T_NS_SEPARATOR]]);
+        }
+        [$namespaceAnalysis, $namespaceUseAnalyses] = \PhpCsFixer\Tokenizer\Analyzer\NamespacesAnalyzer::collectNamespaceAnalysis($tokens, $index);
+        $namespace = $namespaceAnalysis->getFullName();
+        $firstTokenOfName = $tokens[$index]->getContent();
+        $namespaceUseAnalysis = $namespaceUseAnalyses[$firstTokenOfName] ?? \false;
+        if ($namespaceUseAnalysis instanceof NamespaceUseAnalysis) {
+            $namespace = $namespaceUseAnalysis->getFullName();
+            if ($name === $firstTokenOfName) {
+                return $namespace;
+            }
+            $name = (string) \substr((string) \strstr($name, '\\'), 1);
+        }
+        return $namespace . '\\' . $name;
     }
     /**
      * @return _AttributeItems
@@ -123,23 +147,6 @@ final class AttributeAnalyzer
             }
             --$index;
         }
-        $arrayIsListFunction = function (array $array) : bool {
-            if (\function_exists('array_is_list')) {
-                return \array_is_list($array);
-            }
-            if ($array === []) {
-                return \true;
-            }
-            $current_key = 0;
-            foreach ($array as $key => $noop) {
-                if ($key !== $current_key) {
-                    return \false;
-                }
-                ++$current_key;
-            }
-            return \true;
-        };
-        \assert($arrayIsListFunction($elements));
         return $elements;
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace ECSPrefix202412\Illuminate\Contracts\Database;
+namespace ECSPrefix202510\Illuminate\Contracts\Database;
 
 class ModelIdentifier
 {
@@ -43,7 +43,6 @@ class ModelIdentifier
      * @param  mixed  $id
      * @param  array  $relations
      * @param  mixed  $connection
-     * @return void
      */
     public function __construct($class, $id, array $relations, $connection)
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Spot.php
  *
@@ -7,8 +9,8 @@
  * @category  Library
  * @package   Color
  * @author    Nicola Asuni <info@tecnick.com>
- * @copyright 2015-2024 Nicola Asuni - Tecnick.com LTD
- * @license   http://www.gnu.org/copyleft/lesser.html GNU-LGPL v3 (see LICENSE.TXT)
+ * @copyright 2015-2026 Nicola Asuni - Tecnick.com LTD
+ * @license   https://www.gnu.org/copyleft/lesser.html GNU-LGPL v3 (see LICENSE.TXT)
  * @link      https://github.com/tecnickcom/tc-lib-color
  *
  * This file is part of tc-lib-color software library.
@@ -18,6 +20,7 @@ namespace Com\Tecnick\Color;
 
 use Com\Tecnick\Color\Exception as ColorException;
 use Com\Tecnick\Color\Model\Cmyk;
+use Com\Tecnick\Color\Model\Lab;
 
 /**
  * Com\Tecnick\Color\Spot
@@ -28,15 +31,25 @@ use Com\Tecnick\Color\Model\Cmyk;
  * @category  Library
  * @package   Color
  * @author    Nicola Asuni <info@tecnick.com>
- * @copyright 2015-2024 Nicola Asuni - Tecnick.com LTD
- * @license   http://www.gnu.org/copyleft/lesser.html GNU-LGPL v3 (see LICENSE.TXT)
+ * @copyright 2015-2026 Nicola Asuni - Tecnick.com LTD
+ * @license   https://www.gnu.org/copyleft/lesser.html GNU-LGPL v3 (see LICENSE.TXT)
  * @link      https://github.com/tecnickcom/tc-lib-color
  *
+ * @phpstan-type TLabTriplet array{0: float, 1: float, 2: float}
+ * @phpstan-type TLabRange array{0: float, 1: float, 2: float, 3: float}
  * @phpstan-type TSpotColor array{
  *                 'i': int,
  *                 'n': int,
  *                 'name': string,
  *                 'color': Cmyk,
+ *                 'space': 'DeviceCMYK'|'Lab',
+ *                 'lab': array{
+ *                   'whitepoint': TLabTriplet,
+ *                   'blackpoint': TLabTriplet,
+ *                   'range': TLabRange,
+ *                   'c0': TLabTriplet,
+ *                   'model': Lab,
+ *                 }|null,
  *               }
  */
 class Spot extends \Com\Tecnick\Color\Web
@@ -174,7 +187,7 @@ class Spot extends \Com\Tecnick\Color\Web
      *
      * @var array<string, TSpotColor>
      */
-    protected $spot_colors = [];
+    protected array $spot_colors = [];
 
     /**
      * Returns the array of spot colors.
@@ -193,7 +206,7 @@ class Spot extends \Com\Tecnick\Color\Web
      */
     public function normalizeSpotColorName(string $name): string
     {
-        $ret = preg_replace('/[^a-z0-9]*+/', '', strtolower($name));
+        $ret = \preg_replace('/[^a-z0-9]+/', '', \strtolower($name));
         return $ret ?? '';
     }
 
@@ -209,16 +222,22 @@ class Spot extends \Com\Tecnick\Color\Web
     public function getSpotColor(string $name): array
     {
         $key = $this->normalizeSpotColorName($name);
-        if (empty($this->spot_colors[$key])) {
+        if (!\array_key_exists($key, $this->spot_colors)) {
             // search on default spot colors
-            if (empty(self::DEFAULT_SPOT_COLORS[$key])) {
+            $defaultSpotColor = self::DEFAULT_SPOT_COLORS[$key] ?? null;
+            if ($defaultSpotColor === null) {
                 throw new ColorException('unable to find the spot color: ' . $key);
             }
 
-            $this->addSpotColor($key, new Cmyk(self::DEFAULT_SPOT_COLORS[$key]['color']));
+            $this->addSpotColor($key, new Cmyk($defaultSpotColor['color']));
         }
 
-        return $this->spot_colors[$key];
+        $spotColor = $this->spot_colors[$key] ?? null;
+        if (!\is_array($spotColor)) {
+            throw new ColorException('unable to find the spot color: ' . $key);
+        }
+
+        return $spotColor;
     }
 
     /**
@@ -230,8 +249,24 @@ class Spot extends \Com\Tecnick\Color\Web
      */
     public function getSpotColorObj(string $name): Cmyk
     {
+        return $this->getSpotColor($name)['color'];
+    }
+
+    /**
+     * Return the requested spot color Lab object.
+     *
+     * @param string $name Full name of the spot color.
+     *
+     * @throws ColorException if the color is not found
+     */
+    public function getSpotLabColorObj(string $name): Lab
+    {
         $spot = $this->getSpotColor($name);
-        return $spot['color'];
+        if (\is_array($spot['lab'])) {
+            return $spot['lab']['model'];
+        }
+
+        return new Lab($spot['color']->toLabArray());
     }
 
     /**
@@ -245,16 +280,166 @@ class Spot extends \Com\Tecnick\Color\Web
     public function addSpotColor(string $name, Cmyk $cmyk): string
     {
         $key = $this->normalizeSpotColorName($name);
-        $num = isset($this->spot_colors[$key]) ? $this->spot_colors[$key]['i'] : (count($this->spot_colors) + 1);
+        $num = $this->spot_colors[$key]['i'] ?? (\count($this->spot_colors) + 1);
 
         $this->spot_colors[$key] = [
             'i' => $num, // color index
             'n' => 0, // PDF object number
             'name' => $name, // color name (key)
             'color' => $cmyk, // CMYK color object
+            'space' => 'DeviceCMYK', // alternate color space in PDF Separation
+            'lab' => null, // optional Lab metadata
         ];
 
         return $key;
+    }
+
+    /**
+     * Add a new spot color from an array of CMYK components.
+     *
+     * @param string                         $name       Full name of the spot color.
+     * @param array<string, int|float|string> $components CMYK components.
+     *
+     * @return string Spot color key.
+     */
+    public function addSpotColorFromArray(string $name, array $components): string
+    {
+        return $this->addSpotColor($name, new Cmyk($components));
+    }
+
+    /**
+     * Add a new Lab-based spot color or overwrite an existing one with the same name.
+     *
+     * @param string                               $name       Full name of the spot color.
+     * @param float                                $lstar      Lab L* component in [0..100].
+     * @param float                                $astar      Lab a* component.
+     * @param float                                $bstar      Lab b* component.
+     * @param array<array-key, TLabTriplet|TLabRange> $labOptions Optional Lab settings in order:
+     *                                                       [whitepoint, blackpoint, range, col0].
+     *
+     * @return string Spot color key.
+     */
+    public function addSpotLabColor(
+        string $name,
+        float $lstar,
+        float $astar,
+        float $bstar,
+        array ...$labOptions,
+    ): string {
+        $whitepoint = $this->resolveTripletOption($labOptions, 0, [0.9505, 1.0000, 1.0890]);
+        $blackpoint = $this->resolveTripletOption($labOptions, 1, [0.0, 0.0, 0.0]);
+        $range = $this->resolveRangeOption($labOptions, 2, [-128.0, 127.0, -128.0, 127.0]);
+        $col0 = $this->resolveTripletOption($labOptions, 3, [100.0, 0.0, 0.0]);
+
+        $key = $this->normalizeSpotColorName($name);
+        $num = $this->spot_colors[$key]['i'] ?? (\count($this->spot_colors) + 1);
+        $labModel = $this->buildLabModel($lstar, $astar, $bstar, $range);
+
+        $this->spot_colors[$key] = [
+            'i' => $num, // color index
+            'n' => 0, // PDF object number
+            'name' => $name, // color name (key)
+            'color' => new Cmyk($labModel->toCmykArray()), // CMYK equivalent
+            'space' => 'Lab', // alternate color space in PDF Separation
+            'lab' => $this->buildLabMetadata($whitepoint, $blackpoint, $range, $col0, $labModel),
+        ];
+
+        return $key;
+    }
+
+    /**
+     * @param array<array-key, TLabTriplet|TLabRange> $labOptions
+     * @param TLabTriplet                       $default
+     *
+     * @return TLabTriplet
+     */
+    private function resolveTripletOption(array $labOptions, int $index, array $default): array
+    {
+        $option = $labOptions[$index] ?? $default;
+        return [
+            $option[0] ?? $default[0],
+            $option[1] ?? $default[1],
+            $option[2] ?? $default[2],
+        ];
+    }
+
+    /**
+     * @param array<array-key, TLabTriplet|TLabRange> $labOptions
+     * @param TLabRange                         $default
+     *
+     * @return TLabRange
+     */
+    private function resolveRangeOption(array $labOptions, int $index, array $default): array
+    {
+        $option = $labOptions[$index] ?? $default;
+        return [
+            $option[0] ?? $default[0],
+            $option[1] ?? $default[1],
+            $option[2] ?? $default[2],
+            $option[3] ?? $default[3],
+        ];
+    }
+
+    /**
+     * @param TLabRange $labRange
+     */
+    private function buildLabModel(float $lstar, float $astar, float $bstar, array $labRange): Lab
+    {
+        return new Lab([
+            'lstar' => \max(0.0, \min(100.0, $lstar)),
+            'astar' => \max($labRange[0], \min($labRange[1], $astar)),
+            'bstar' => \max($labRange[2], \min($labRange[3], $bstar)),
+            'alpha' => 1.0,
+        ]);
+    }
+
+    /**
+     * @param TLabTriplet $whitepoint
+     * @param TLabTriplet $blackpoint
+     * @param TLabRange   $range
+     * @param TLabTriplet $col0
+     *
+     * @return array{
+     *     whitepoint: TLabTriplet,
+     *     blackpoint: TLabTriplet,
+     *     range: TLabRange,
+     *     c0: TLabTriplet,
+     *     model: Lab
+     * }
+     */
+    private function buildLabMetadata(
+        array $whitepoint,
+        array $blackpoint,
+        array $range,
+        array $col0,
+        Lab $labModel,
+    ): array {
+        return [
+            'whitepoint' => $whitepoint,
+            'blackpoint' => $blackpoint,
+            'range' => $range,
+            'c0' => [
+                \max(0.0, \min(100.0, $col0[0])),
+                \max($range[0], \min($range[1], $col0[1])),
+                \max($range[2], \min($range[3], $col0[2])),
+            ],
+            'model' => $labModel,
+        ];
+    }
+
+    /**
+     * Returns a PDF-formatted numeric array.
+     *
+     * @param array<int, float> $values
+     */
+    private function getPdfNumArray(array $values): string
+    {
+        $out = [];
+        foreach ($values as $value) {
+            $out[] = \sprintf('%F', $value);
+        }
+
+        return '[' . \implode(' ', $out) . ']';
     }
 
     /**
@@ -268,33 +453,83 @@ class Spot extends \Com\Tecnick\Color\Web
     {
         $out = '';
         foreach ($this->spot_colors as $name => $color) {
-            $out .= (++$pon) . ' 0 obj' . "\n";
+            $out .= ++$pon . ' 0 obj' . "\n";
             $this->spot_colors[$name]['n'] = $pon;
-            $out .= '[/Separation /' . str_replace(' ', '#20', $name)
+
+            if ($color['space'] === 'Lab' && \is_array($color['lab'])) {
+                $lab = $color['lab']['model']->toLabArray();
+                $out .=
+                    '[/Separation /'
+                    . \str_replace(' ', '#20', $name)
+                    . ' [/Lab <<'
+                    . ' /WhitePoint '
+                    . $this->getPdfNumArray($color['lab']['whitepoint'])
+                    . ' /BlackPoint '
+                    . $this->getPdfNumArray($color['lab']['blackpoint'])
+                    . ' /Range '
+                    . $this->getPdfNumArray($color['lab']['range'])
+                    . '>>] <<'
+                    . ' /FunctionType 2'
+                    . ' /Domain [0 1]'
+                    . ' /C0 '
+                    . $this->getPdfNumArray($color['lab']['c0'])
+                    . ' /C1 '
+                    . $this->getPdfNumArray([
+                        $lab['lstar'] ?? 0.0,
+                        $lab['astar'] ?? 0.0,
+                        $lab['bstar'] ?? 0.0,
+                    ])
+                    . ' /N 1'
+                    . '>>]'
+                    . "\n"
+                    . 'endobj'
+                    . "\n";
+                continue;
+            }
+
+            if (!$this->isCmykSpotColor($color['color'])) {
+                continue;
+            }
+
+            $out .=
+                '[/Separation /'
+                . \str_replace(' ', '#20', $name)
                 . ' /DeviceCMYK <<'
                 . '/Range [0 1 0 1 0 1 0 1]'
                 . ' /C0 [0 0 0 0]'
-                . ' /C1 [' . $color['color']->getComponentsString() . ']'
+                . ' /C1 ['
+                . $color['color']->getComponentsString()
+                . ']'
                 . ' /FunctionType 2'
                 . ' /Domain [0 1]'
                 . ' /N 1'
-                . '>>]' . "\n"
-                . 'endobj' . "\n";
+                . '>>]'
+                . "\n"
+                . 'endobj'
+                . "\n";
         }
 
         return $out;
     }
 
     /**
+     * Check whether a value is a CMYK color model.
+     */
+    private function isCmykSpotColor(mixed $color): bool
+    {
+        return $color instanceof Cmyk;
+    }
+
+    /**
      * Returns the PDF command to output the provided Spot color resources.
      *
-     * @param array<string, array{'i': int, 'n': int}> $data Spot color array.
+     * @param array<string, array{'i': int, 'n': int}|TSpotColor> $data Spot color array.
      *
      * @return string PDF command
      */
     private function getOutPdfSpotResources(array $data): string
     {
-        if (empty($data)) {
+        if ($data === []) {
             return '';
         }
 
@@ -326,16 +561,22 @@ class Spot extends \Com\Tecnick\Color\Web
      */
     public function getPdfSpotResourcesByKeys(array $keys): string
     {
-        if (empty($keys)) {
+        if ($keys === []) {
             return '';
         }
 
         $data = [];
         foreach ($keys as $key) {
-            $data[$key] = [
-                'i' => $this->spot_colors[$key]['i'],
-                'n' => $this->spot_colors[$key]['n'],
-            ];
+            if (!\array_key_exists($key, $this->spot_colors)) {
+                continue;
+            }
+
+            $spotColor = $this->spot_colors[$key] ?? null;
+            if (!\is_array($spotColor)) {
+                continue;
+            }
+
+            $data[$key] = $spotColor;
         }
 
         return $this->getOutPdfSpotResources($data);

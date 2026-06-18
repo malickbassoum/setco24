@@ -15,7 +15,11 @@ namespace PhpCsFixer\Tokenizer\Analyzer\Analysis;
 /**
  * @author Kuba Werłos <werlos@gmail.com>
  *
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class CaseAnalysis
 {

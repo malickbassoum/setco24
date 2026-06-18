@@ -137,7 +137,7 @@ class Qna extends SearchAnswer implements Parsable
     }
 
     /**
-     * Gets the platforms property value. List of devices and operating systems that are able to view this QnA. Possible values are: android, androidForWork, ios, macOS, windowsPhone81, windowsPhone81AndLater, windows10AndLater, androidWorkProfile, unknown, androidASOP, androidMobileApplicationManagement, iOSMobileApplicationManagement, unknownFutureValue.
+     * Gets the platforms property value. List of devices and operating systems that are able to view this QnA. The possible values are: android, androidForWork, ios, macOS, windowsPhone81, windowsPhone81AndLater, windows10AndLater, androidWorkProfile, unknown, androidASOP, androidMobileApplicationManagement, iOSMobileApplicationManagement, unknownFutureValue.
      * @return array<DevicePlatformType>|null
     */
     public function getPlatforms(): ?array {
@@ -163,7 +163,7 @@ class Qna extends SearchAnswer implements Parsable
     }
 
     /**
-     * Gets the targetedVariations property value. Variations of a QnA for different countries or devices. Use when you need to show different content to users based on their device, country/region, or both. The date and group settings apply to all variations.
+     * Gets the targetedVariations property value. Variations of a QnA for different countries/regions or devices. Use when you need to show different content to users based on their device, country/region, or both. The date and group settings apply to all variations.
      * @return array<AnswerVariant>|null
     */
     public function getTargetedVariations(): ?array {
@@ -242,7 +242,7 @@ class Qna extends SearchAnswer implements Parsable
     }
 
     /**
-     * Sets the platforms property value. List of devices and operating systems that are able to view this QnA. Possible values are: android, androidForWork, ios, macOS, windowsPhone81, windowsPhone81AndLater, windows10AndLater, androidWorkProfile, unknown, androidASOP, androidMobileApplicationManagement, iOSMobileApplicationManagement, unknownFutureValue.
+     * Sets the platforms property value. List of devices and operating systems that are able to view this QnA. The possible values are: android, androidForWork, ios, macOS, windowsPhone81, windowsPhone81AndLater, windows10AndLater, androidWorkProfile, unknown, androidASOP, androidMobileApplicationManagement, iOSMobileApplicationManagement, unknownFutureValue.
      * @param array<DevicePlatformType>|null $value Value to set for the platforms property.
     */
     public function setPlatforms(?array $value): void {
@@ -258,7 +258,7 @@ class Qna extends SearchAnswer implements Parsable
     }
 
     /**
-     * Sets the targetedVariations property value. Variations of a QnA for different countries or devices. Use when you need to show different content to users based on their device, country/region, or both. The date and group settings apply to all variations.
+     * Sets the targetedVariations property value. Variations of a QnA for different countries/regions or devices. Use when you need to show different content to users based on their device, country/region, or both. The date and group settings apply to all variations.
      * @param array<AnswerVariant>|null $value Value to set for the targetedVariations property.
     */
     public function setTargetedVariations(?array $value): void {

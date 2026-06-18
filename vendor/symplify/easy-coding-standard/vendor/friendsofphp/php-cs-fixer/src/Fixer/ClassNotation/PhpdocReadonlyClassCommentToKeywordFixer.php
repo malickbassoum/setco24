@@ -22,6 +22,8 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Marcel Behrmann <marcel@behrmann.dev>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class PhpdocReadonlyClassCommentToKeywordFixer extends AbstractFixer
 {
@@ -72,7 +74,7 @@ EOT
             $index = $tokens->getNextMeaningfulToken($index);
             $addReadonly = \true;
             while ($tokens[$index]->isGivenKind([\T_ABSTRACT, \T_FINAL, \T_PRIVATE, \T_PUBLIC, \T_PROTECTED, \T_READONLY])) {
-                if ($tokens[$index]->isGivenKind([\T_READONLY])) {
+                if ($tokens[$index]->isGivenKind(\T_READONLY)) {
                     $addReadonly = \false;
                 }
                 $index = $tokens->getNextMeaningfulToken($index);

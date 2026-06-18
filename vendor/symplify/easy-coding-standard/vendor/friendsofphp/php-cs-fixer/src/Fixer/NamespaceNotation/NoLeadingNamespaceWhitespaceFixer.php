@@ -22,6 +22,8 @@ use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @author Bram Gotink <bram@gotink.me>
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class NoLeadingNamespaceWhitespaceFixer extends AbstractFixer implements WhitespacesAwareFixerInterface
 {
@@ -31,10 +33,16 @@ final class NoLeadingNamespaceWhitespaceFixer extends AbstractFixer implements W
     }
     public function getDefinition() : FixerDefinitionInterface
     {
-        return new FixerDefinition('The namespace declaration line shouldn\'t contain leading whitespace.', [new CodeSample('<?php
- namespace Test8a;
-    namespace Test8b;
-')]);
+        return new FixerDefinition('The namespace declaration line shouldn\'t contain leading whitespace.', [new CodeSample(<<<'PHP'
+<?php
+
+namespace ECSPrefix202510\Test8a;
+
+namespace ECSPrefix202510\Test8b;
+
+
+PHP
+)]);
     }
     protected function applyFix(\SplFileInfo $file, Tokens $tokens) : void
     {
@@ -60,7 +68,7 @@ final class NoLeadingNamespaceWhitespaceFixer extends AbstractFixer implements W
                     $tokens[$beforeNamespaceIndex] = new Token([\T_WHITESPACE, ' ']);
                 }
             } else {
-                $tokens[$beforeNamespaceIndex] = new Token([\T_WHITESPACE, \substr($beforeNamespace->getContent(), 0, $lastNewline + 1)]);
+                $tokens[$beforeNamespaceIndex] = new Token([\T_WHITESPACE, (string) \substr($beforeNamespace->getContent(), 0, $lastNewline + 1)]);
             }
         }
     }

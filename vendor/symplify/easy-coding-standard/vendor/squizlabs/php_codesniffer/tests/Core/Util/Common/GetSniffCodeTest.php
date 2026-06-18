@@ -10,7 +10,7 @@
 namespace PHP_CodeSniffer\Tests\Core\Util\Common;
 
 use PHP_CodeSniffer\Util\Common;
-use ECSPrefix202412\PHPUnit\Framework\TestCase;
+use ECSPrefix202510\PHPUnit\Framework\TestCase;
 /**
  * Tests for the \PHP_CodeSniffer\Util\Common::getSniffCode() method.
  *
@@ -21,7 +21,7 @@ final class GetSniffCodeTest extends TestCase
     /**
      * Test receiving an expected exception when the $sniffClass parameter is not passed a string value or is passed an empty string.
      *
-     * @param string $input NOT a fully qualified sniff class name.
+     * @param mixed $input NOT a fully qualified sniff class name.
      *
      * @dataProvider dataGetSniffCodeThrowsExceptionOnInvalidInput
      *
@@ -47,7 +47,7 @@ final class GetSniffCodeTest extends TestCase
      *
      * @see testGetSniffCodeThrowsExceptionOnInvalidInput()
      *
-     * @return array<string, array<string>>
+     * @return array<string, array<mixed>>
      */
     public static function dataGetSniffCodeThrowsExceptionOnInvalidInput()
     {
@@ -88,7 +88,7 @@ final class GetSniffCodeTest extends TestCase
      */
     public static function dataGetSniffCodeThrowsExceptionOnInputWhichIsNotASniffTestClass()
     {
-        return ['Unqualified class name' => ['ClassName'], 'Fully qualified class name, not enough parts' => ['ECSPrefix202412\\Fully\\Qualified\\ClassName'], 'Fully qualified class name, doesn\'t end on Sniff or UnitTest' => ['ECSPrefix202412\\Fully\\Sniffs\\Qualified\\ClassName']];
+        return ['Unqualified class name' => ['ClassName'], 'Fully qualified class name, not enough parts' => ['ECSPrefix202510\\Fully\\Qualified\\ClassName'], 'Fully qualified class name, doesn\'t end on Sniff or UnitTest' => ['ECSPrefix202510\\Fully\\Sniffs\\Qualified\\ClassName']];
     }
     //end dataGetSniffCodeThrowsExceptionOnInputWhichIsNotASniffTestClass()
     /**
@@ -118,21 +118,24 @@ final class GetSniffCodeTest extends TestCase
         return [
             'PHPCS native sniff' => ['fqnClass' => 'PHP_CodeSniffer\\Standards\\Generic\\Sniffs\\Arrays\\ArrayIndentSniff', 'expected' => 'Generic.Arrays.ArrayIndent'],
             'Class is a PHPCS native test class' => ['fqnClass' => 'PHP_CodeSniffer\\Standards\\Generic\\Tests\\Arrays\\ArrayIndentUnitTest', 'expected' => 'Generic.Arrays.ArrayIndent'],
-            'Sniff in external standard without namespace prefix' => ['fqnClass' => 'ECSPrefix202412\\MyStandard\\Sniffs\\PHP\\MyNameSniff', 'expected' => 'MyStandard.PHP.MyName'],
-            'Test in external standard without namespace prefix' => ['fqnClass' => 'ECSPrefix202412\\MyStandard\\Tests\\PHP\\MyNameSniff', 'expected' => 'MyStandard.PHP.MyName'],
-            'Sniff in external standard with namespace prefix' => ['fqnClass' => 'ECSPrefix202412\\Vendor\\Package\\MyStandard\\Sniffs\\Category\\AnalyzeMeSniff', 'expected' => 'MyStandard.Category.AnalyzeMe'],
-            'Test in external standard with namespace prefix' => ['fqnClass' => 'ECSPrefix202412\\Vendor\\Package\\MyStandard\\Tests\\Category\\AnalyzeMeUnitTest', 'expected' => 'MyStandard.Category.AnalyzeMe'],
+            'Sniff in external standard without namespace prefix' => ['fqnClass' => 'ECSPrefix202510\\MyStandard\\Sniffs\\PHP\\MyNameSniff', 'expected' => 'MyStandard.PHP.MyName'],
+            'Test in external standard without namespace prefix' => ['fqnClass' => 'ECSPrefix202510\\MyStandard\\Tests\\PHP\\MyNameUnitTest', 'expected' => 'MyStandard.PHP.MyName'],
+            'Sniff in external standard with namespace prefix' => ['fqnClass' => 'ECSPrefix202510\\Vendor\\Package\\MyStandard\\Sniffs\\Category\\AnalyzeMeSniff', 'expected' => 'MyStandard.Category.AnalyzeMe'],
+            'Test in external standard with namespace prefix' => ['fqnClass' => 'ECSPrefix202510\\Vendor\\Package\\MyStandard\\Tests\\Category\\AnalyzeMeUnitTest', 'expected' => 'MyStandard.Category.AnalyzeMe'],
             /*
              * These are not valid sniff codes and is an undesirable result, but can't be helped
              * as changing this would be a BC-break.
              * Supporting these to allow for <rule> tags directly including sniff files.
              * See: https://github.com/PHPCSStandards/PHP_CodeSniffer/issues/675
              */
-            'Fully qualified class name, ends on Sniff, but isn\'t' => ['fqnClass' => 'ECSPrefix202412\\Fully\\Sniffs\\AbstractSomethingSniff', 'expected' => '.Sniffs.AbstractSomething'],
+            'Fully qualified class name, ends on Sniff, but isn\'t' => ['fqnClass' => 'ECSPrefix202510\\Fully\\Sniffs\\AbstractSomethingSniff', 'expected' => '.Sniffs.AbstractSomething'],
             'Sniff provided via file include and doesn\'t comply with naming conventions [1]' => ['fqnClass' => 'CheckMeSniff', 'expected' => '..CheckMe'],
-            'Sniff provided via file include and doesn\'t comply with naming conventions [2]' => ['fqnClass' => 'ECSPrefix202412\\CompanyName\\CheckMeSniff', 'expected' => '.CompanyName.CheckMe'],
-            'Sniff provided via file include and doesn\'t comply with naming conventions [3]' => ['fqnClass' => 'ECSPrefix202412\\CompanyName\\Sniffs\\CheckMeSniff', 'expected' => '.Sniffs.CheckMe'],
-            'Sniff provided via file include and doesn\'t comply with naming conventions [4]' => ['fqnClass' => 'ECSPrefix202412\\CompanyName\\CustomSniffs\\Whatever\\CheckMeSniff', 'expected' => 'CompanyName.Whatever.CheckMe'],
+            'Sniff provided via file include and doesn\'t comply with naming conventions [2]' => ['fqnClass' => 'ECSPrefix202510\\CompanyName\\CheckMeSniff', 'expected' => '.CompanyName.CheckMe'],
+            'Sniff provided via file include and doesn\'t comply with naming conventions [3]' => ['fqnClass' => 'ECSPrefix202510\\CompanyName\\Sniffs\\CheckMeSniff', 'expected' => '.Sniffs.CheckMe'],
+            'Sniff provided via file include and doesn\'t comply with naming conventions [4]' => ['fqnClass' => 'ECSPrefix202510\\CompanyName\\CustomSniffs\\Whatever\\CheckMeSniff', 'expected' => 'CompanyName.Whatever.CheckMe'],
+            'Sniff provided via file include and doesn\'t comply with naming conventions [5]' => ['fqnClass' => 'ECSPrefix202510\\CompanyName\\Sniffs\\Category\\Sniff', 'expected' => 'CompanyName.Category.'],
+            'Sniff provided via file include and doesn\'t comply with naming conventions [6]' => ['fqnClass' => 'ECSPrefix202510\\CompanyName\\Tests\\Category\\UnitTest', 'expected' => 'CompanyName.Category.'],
+            'Sniff provided via file include and doesn\'t comply with naming conventions [7]' => ['fqnClass' => 'ECSPrefix202510\\Sniffs\\Category\\NamedSniff', 'expected' => '.Category.Named'],
         ];
     }
     //end dataGetSniffCode()

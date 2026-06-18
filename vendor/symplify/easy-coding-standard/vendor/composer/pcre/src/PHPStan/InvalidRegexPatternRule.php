@@ -1,19 +1,19 @@
 <?php
 
 declare (strict_types=1);
-namespace ECSPrefix202412\Composer\Pcre\PHPStan;
+namespace ECSPrefix202510\Composer\Pcre\PHPStan;
 
-use ECSPrefix202412\Composer\Pcre\Preg;
-use ECSPrefix202412\Composer\Pcre\Regex;
-use ECSPrefix202412\Composer\Pcre\PcreException;
-use ECSPrefix202412\Nette\Utils\RegexpException;
-use ECSPrefix202412\Nette\Utils\Strings;
-use ECSPrefix202412\PhpParser\Node;
-use ECSPrefix202412\PhpParser\Node\Expr\StaticCall;
-use ECSPrefix202412\PhpParser\Node\Name\FullyQualified;
-use ECSPrefix202412\PHPStan\Analyser\Scope;
-use ECSPrefix202412\PHPStan\Rules\Rule;
-use ECSPrefix202412\PHPStan\Rules\RuleErrorBuilder;
+use ECSPrefix202510\Composer\Pcre\Preg;
+use ECSPrefix202510\Composer\Pcre\Regex;
+use ECSPrefix202510\Composer\Pcre\PcreException;
+use ECSPrefix202510\Nette\Utils\RegexpException;
+use ECSPrefix202510\Nette\Utils\Strings;
+use ECSPrefix202510\PhpParser\Node;
+use ECSPrefix202510\PhpParser\Node\Expr\StaticCall;
+use ECSPrefix202510\PhpParser\Node\Name\FullyQualified;
+use ECSPrefix202510\PHPStan\Analyser\Scope;
+use ECSPrefix202510\PHPStan\Rules\Rule;
+use ECSPrefix202510\PHPStan\Rules\RuleErrorBuilder;
 use function in_array;
 use function sprintf;
 /**
