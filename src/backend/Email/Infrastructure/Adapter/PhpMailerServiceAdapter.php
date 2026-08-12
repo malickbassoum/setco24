@@ -105,7 +105,7 @@ class PhpMailerServiceAdapter implements EmailServiceAdapterInterface
                     'eventType' => 'ERROR',
                     'eventId'   => 'PhpMailerServiceAdapter - sendEmail',
                     'userId'    => $this->sendByUser->getId(),
-                    'info'      => $str
+                    'info'      => mb_scrub($str, 'UTF-8')
                 ]);
             }
         };
