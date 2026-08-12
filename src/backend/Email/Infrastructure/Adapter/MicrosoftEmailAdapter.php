@@ -223,7 +223,7 @@ class MicrosoftEmailAdapter implements EmailServiceAdapterInterface
                         'eventType' => 'ERROR',
                         'eventId'   => 'MicrosoftEmailAdapter - send - onRejected',
                         'userId'    => $this->sendByUser->getId(),
-                        'info'      => $msg
+                        'info'      => mb_scrub($msg, 'UTF-8')
                     ]);
                     return false;
                 }
