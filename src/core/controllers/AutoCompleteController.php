@@ -237,11 +237,14 @@ class AutoCompleteController
             'data'   => [$GLOBALS['id']]
         ]);
         $subscriberIds = array_values(
-            array_unique(
-                array_column(
-                    $subscriberIds,
-                    'fastParapheurSubscriberId'
-                )
+            array_filter(
+                array_unique(
+                    array_column(
+                        $subscriberIds,
+                        'fastParapheurSubscriberId'
+                    )
+                ),
+                static fn ($subscriberId) => $subscriberId !== null && $subscriberId !== ''
             )
         );
 
