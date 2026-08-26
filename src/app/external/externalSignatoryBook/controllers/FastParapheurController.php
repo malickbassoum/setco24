@@ -2113,8 +2113,11 @@ class FastParapheurController
                 CURLOPT_SSLCERTTYPE   => $args['config']['certType']
             ]
         ]);
+
         if (!empty($curlReturn['errors'])) {
             return ['code' => $curlReturn['code'], 'errors' => $curlReturn['errors']];
+        } elseif (!empty($curlReturn['response']['developerMessage'])) {
+            return ['code' => 500, 'errors' => $curlReturn['response']['developerMessage']];
         } elseif (empty($curlReturn['response']['users'])) {
             return [];
         }
