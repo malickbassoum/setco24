@@ -8,7 +8,7 @@ import { AuthService } from '@service/auth.service';
 import { FunctionsService } from '@service/functions.service';
 import { ResourceStep } from '@models/resource-step.model';
 import { UserWorkflow } from '@models/user-workflow.model';
-import { GoodflagService } from "@service/externalSignatoryBook/goodflag.service";
+import { GoodflagService } from '@service/externalSignatoryBook/goodflag.service';
 
 @Injectable()
 

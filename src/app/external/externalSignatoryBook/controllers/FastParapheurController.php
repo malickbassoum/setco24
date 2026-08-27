@@ -2116,22 +2116,18 @@ class FastParapheurController
 
         if (!empty($curlReturn['errors'])) {
             return [
-                'code'   => $curlReturn['code'],
-                'errors' => [
-                    'source'  => 'FastParapheur',
-                    'message' => "Unable to contact FastParapheur API while retrieving users.",
-                    'details' => $curlReturn['errors']
-                ]
+                'code'    => $curlReturn['code'],
+                'errors'  => "Erreur API FastParapheur : impossible de récupérer les utilisateurs.",
+                'details' => $curlReturn['errors']
             ];
         } elseif (!empty($curlReturn['response']['developerMessage'])) {
             return [
-                'code'   => 500,
-                'errors' => [
-                    'source'               => 'FastParapheur',
-                    'message'              => 'FastParapheur API returned an error while retrieving users.',
-                    'fastErrorCode'        => $curlReturn['response']['errorCode'] ?? null,
-                    'fastUserMessage'      => $curlReturn['response']['userFriendlyMessage'] ?? null,
-                    'fastDeveloperMessage' => $curlReturn['response']['developerMessage']
+                'code'    => 500,
+                'errors'  => "Erreur API FastParapheur : impossible de récupérer les utilisateurs.",
+                'details' => [
+                    'errorCode'        => $curlReturn['response']['errorCode'] ?? null,
+                    'userMessage'      => $curlReturn['response']['userFriendlyMessage'] ?? null,
+                    'developerMessage' => $curlReturn['response']['developerMessage']
                 ]
             ];
         } elseif (empty($curlReturn['response']['users'])) {
