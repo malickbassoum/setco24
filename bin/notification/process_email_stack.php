@@ -2,6 +2,7 @@
 
 use History\models\BatchHistoryModel;
 use MaarchCourrier\Core\Infrastructure\Configuration\ConfigurationRepository;
+use MaarchCourrier\Core\Infrastructure\ProcessFileLockService;
 use MaarchCourrier\Email\Domain\AdminEmailServerPrivilege;
 use MaarchCourrier\Email\Domain\Email;
 use MaarchCourrier\Email\Domain\EmailStatus;
@@ -48,15 +49,31 @@ try {
     DatabasePDO::reset();
     new DatabasePDO(['customId' => $customID]);
 
-    $GLOBALS['lckFile'] = "{$file['config']['maarchDirectory']}/bin/notification/{$customID}process_email_stack.lck";
+    $maarchDirectory = rtrim($file['config']['maarchDirectory'], '/');
+    $lockPath = "$maarchDirectory/bin/notification/{$customID}_process_email_stack.lck";
+    $processLock = new ProcessFileLockService($lockPath);
+    $processLock->registerShutdownHandler(
+        static function (string $lockPath): void {
+            $message = "Unable to fully release process_email_stack lock file: $lockPath";
 
-    $lockFile = @fopen($GLOBALS['lckFile'], 'x');
-    if (!$lockFile) {
-        writeLog(['message' => "An instance of process_email_stack is already in progress", 'level' => 'INFO']);
+            try {
+                writeLog(['message' => $message, 'level' => 'ERROR']);
+            } catch (Throwable $e) {
+                error_log($message . ". Logging error: {$e->getMessage()}");
+            }
+        }
+    );
+
+    if (!$processLock->acquire()) {
+        if ($processLock->exists()) {
+            $message = "Execution of process_email_stack blocked: lock file already exists at {$lockPath}";
+        } else {
+            $message = "Unable to create process_email_stack lock file at {$lockPath}. Check path and permissions";
+        }
+        writeLog(['message' => $message, 'level' => 'ERROR']);
         exit();
     }
-    fwrite($lockFile, '1');
-    fclose($lockFile);
+    writeLog(['message' => "process_email_stack lock file created at {$lockPath}", 'level' => 'INFO']);
 
     setBatchNumber();
 
@@ -68,7 +85,7 @@ try {
     require_once("src/core/lang/lang-$language.php");
 
     UserController::setAbsences();
-} catch (Exception $e) {
+} catch (Throwable $e) {
     writeLog(['message' => "Initialize: {$e->getMessage()}", 'level' => 'ERROR']);
     exit();
 }
@@ -81,14 +98,12 @@ try {
     $totalEmailsToProcess = count($notificationEmails);
     if ($totalEmailsToProcess === 0) {
         writeLog(['message' => "No notifications to send", 'level' => 'INFO', 'history' => true]);
-        unlink($GLOBALS['lckFile']);
         exit();
     }
     $emailsInError = 0;
     writeLog(['message' => "$totalEmailsToProcess notification(s) to send", 'level' => 'INFO']);
-} catch (Exception $e) {
+} catch (Throwable $e) {
     writeLog(['message' => "First step: {$e->getMessage()}", 'level' => 'ERROR']);
-    unlink($GLOBALS['lckFile']);
     exit();
 }
 
@@ -140,9 +155,8 @@ try {
 
         $notificationEmailRepository->setExecutionDate($notificationEmail, $statusResult);
     }
-} catch (Exception $e) {
+} catch (Throwable $e) {
     writeLog(['message' => "Second step: {$e->getMessage()}", 'level' => 'ERROR']);
-    unlink($GLOBALS['lckFile']);
     exit();
 }
 
@@ -157,11 +171,9 @@ try {
     }
     writeLog(['message' => "$emailsSent notification(s) sent, end of process", 'level' => 'INFO']);
 
-    unlink($GLOBALS['lckFile']);
     updateBatchNumber();
-} catch (Exception $e) {
+} catch (Throwable $e) {
     writeLog(['message' => "Third step: {$e->getMessage()}", 'level' => 'ERROR']);
-    unlink($GLOBALS['lckFile']);
     exit();
 }
 
