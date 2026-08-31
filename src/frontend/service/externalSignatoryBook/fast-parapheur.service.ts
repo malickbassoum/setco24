@@ -138,7 +138,7 @@ export class FastParapheurService {
                     }),
                     catchError((err: any) => {
                         this.notify.handleSoftErrors(err);
-                        resolve(null);
+                        resolve([]);
                         return of(false);
                     })
                 ).subscribe();
@@ -245,7 +245,7 @@ export class FastParapheurService {
     downloadProof(fastParapheurWorkflowId: string): Promise<boolean> {
         return new Promise((resolve) => {
             resolve(true);
-        })
+        });
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
