@@ -13,7 +13,7 @@ import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { AdministrationService } from '@appRoot/administration/administration.service';
 import { PluginConfigInterface } from './plugin-manager.service';
-import { ProConnectService } from "@service/proconnect.service";
+import { ProConnectService } from '@service/proconnect.service';
 
 @Injectable({
     providedIn: 'root',
@@ -29,7 +29,7 @@ export class AuthService {
     user: any = {};
     maarchUrl: string = '';
     noInstall: boolean = false;
-    externalSignatoryBook: { id: string, from?: string, integratedWorkflow?: boolean, optionOtp?: boolean } = { id: '', from: '', integratedWorkflow: false, optionOtp: false };
+    externalSignatoryBook: { id: string; from?: string; integratedWorkflow?: boolean; optionOtp?: boolean } = { id: '', from: '', integratedWorkflow: false, optionOtp: false };
     idleTime: number; // Inactivity time
     plugins: PluginConfigInterface[];
 
@@ -144,7 +144,7 @@ export class AuthService {
     async logout(cleanUrl: boolean = true, forcePageLogin: boolean = false, history: boolean = false) {
         this.clearFilters();
         this.headerService.tiles = undefined;
-        if (['cas', 'keycloak', 'sso'].indexOf(this.authMode) > -1 && !forcePageLogin) {
+        if (['cas', 'keycloak', 'sso', 'azure_saml'].indexOf(this.authMode) > -1 && !forcePageLogin) {
             this.SsoLogout(cleanUrl);
         } else {
             if (history) {

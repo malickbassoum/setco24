@@ -206,6 +206,9 @@ analyse:
     APP_PATH: $CI_PROJECT_DIR
   before_script:
     - git config --global --add safe.directory $CI_PROJECT_DIR
+  script:
+    - cd $APP_PATH
+    - composer audit --locked --format=table
 
 # Fix for NPM CVE
 .npm-cve-dependency-check-script:
