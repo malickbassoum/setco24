@@ -23,8 +23,9 @@ class MailevaConfiguration
 {
     // Constants for Maileva environments
     public const MAILEVA_PRODUCTION_URI = 'https://api.maileva.com';
-    public const MAILEVA_PRODUCTION_CLIENT_ID = 'MAARCH';
-    public const MAILEVA_PRODUCTION_CLIENT_SECRET = 'Rh28hvVp3xKWVBE5nxyuTMOKschpwwyj';
+    public const MAILEVA_PRODUCTION_CLIENT_ID = 'MLV-CUSTOMER-MAARCH';
+    public const MAILEVA_PRODUCTION_CLIENT_SECRET = 'TPGQUcDzIrEDGz11j62LW0r6'
+    . 'wlgGRmkCnG4gsyKXpmkDQ6DpLNFCBOj91dpdO2Pg';
     public const MAILEVA_SANDBOX_URI = 'https://api.sandbox.maileva.net';
     public const MAILEVA_SANDBOX_CLIENT_ID = 'MAARCH-sandbox';
     public const MAILEVA_SANDBOX_CLIENT_SECRET = 'LDgZbqrqSp4dQx4HBA5lamvPh6bvVvjs';
