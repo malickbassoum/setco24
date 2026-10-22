@@ -3,6 +3,92 @@ ARG ADDIN_OUTLOOK_IMAGE=registry.maarch.org/maarch-dev/courrier-plugin-outlook:l
 
 FROM ${BASE_REGISTRY}php:8.2-apache-bullseye AS base
 
+# Bullseye is archived: use repositories whose indexes and packages stay in sync.
+RUN sed -ri \
+        -e 's|deb\.debian\.org/debian-security|archive.debian.org/debian-security|g' \
+        -e 's|deb\.debian\.org/debian|archive.debian.org/debian|g' \
+        /etc/apt/sources.list \
+    && printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99archive-bullseye
+
+# The Bullseye variant is no longer rebuilt upstream. Replace the PHP runtime
+# and the source archive used by docker-php-ext-* with the patched release.
+ENV PHP_VERSION=8.2.35 \
+    PHP_URL=https://www.php.net/distributions/php-8.2.35.tar.xz \
+    PHP_SHA256=5737b98601fe5ab1b8c5db0c82ed3158acb9283ed3081ffe2faffb9ac81455e6
+
+RUN set -eux; \
+    savedAptMark="$(apt-mark showmanual)"; \
+    phpConfigureOptions="$(php-config --configure-options)"; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        apache2-dev \
+        libargon2-dev \
+        libcurl4-openssl-dev \
+        libonig-dev \
+        libreadline-dev \
+        libsodium-dev \
+        libsqlite3-dev \
+        libssl-dev \
+        libxml2-dev \
+        xz-utils \
+        zlib1g-dev \
+    ; \
+    apacheModuleDir="$(apxs -q LIBEXECDIR)"; \
+    curl -fsSL -o /usr/src/php.tar.xz "$PHP_URL"; \
+    echo "$PHP_SHA256 */usr/src/php.tar.xz" | sha256sum -c -; \
+    rm -rf /usr/src/php; \
+    mkdir -p /usr/src/php; \
+    tar -Jxf /usr/src/php.tar.xz -C /usr/src/php --strip-components=1; \
+    cd /usr/src/php; \
+    export \
+        CFLAGS="$PHP_CFLAGS" \
+        CPPFLAGS="$PHP_CPPFLAGS" \
+        LDFLAGS="$PHP_LDFLAGS" \
+        PHP_BUILD_PROVIDER='https://github.com/docker-library/php' \
+        PHP_UNAME='Linux - Docker' \
+    ; \
+    eval "./configure $phpConfigureOptions"; \
+    make -j "$(nproc)"; \
+    find . -type f -name '*.a' -delete; \
+    rm -rf \
+        /usr/local/bin/pear \
+        /usr/local/bin/peardev \
+        /usr/local/bin/pecl \
+        /usr/local/bin/phar \
+        /usr/local/bin/phar.phar \
+        /usr/local/bin/php \
+        /usr/local/bin/php-cgi \
+        /usr/local/bin/php-config \
+        /usr/local/bin/phpdbg \
+        /usr/local/bin/phpize \
+        /usr/local/include/php \
+        /usr/local/lib/php \
+        /usr/local/php \
+        "$apacheModuleDir/libphp.so" \
+    ; \
+    make install; \
+    find /usr/local -type f -perm '/0111' -exec sh -euxc 'strip --strip-all "$@" || :' -- '{}' +; \
+    make clean; \
+    cp -v php.ini-* "$PHP_INI_DIR/"; \
+    cd /; \
+    rm -rf /usr/src/php; \
+    php --version; \
+    php -r 'exit(PHP_VERSION === getenv("PHP_VERSION") ? 0 : 1);'; \
+    test -s "$apacheModuleDir/libphp.so"; \
+    apt-mark auto '.*' > /dev/null; \
+    if [ -n "$savedAptMark" ]; then apt-mark manual $savedAptMark; fi; \
+    find /usr/local -type f -executable -exec ldd '{}' ';' \
+        | awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) next; gsub("^/(usr/)?", "", so); print so }' \
+        | sort -u \
+        | xargs -r dpkg-query --search \
+        | cut -d: -f1 \
+        | sort -u \
+        | xargs -r apt-mark manual; \
+    apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \
+    rm -rf /var/lib/apt/lists/* \
+
+RUN php --version
+
 # Copy dependencies lists
 COPY ./container/dependences.apt ./container/dependences.php /mnt/
 
@@ -35,7 +121,7 @@ RUN chmod +x /usr/local/bin/install-php-extensions  \
 # Install Postgresql-16
 RUN apt-get update \
     && apt-get install -y wget gnupg lsb-release \
-    && echo "deb https://apt.postgresql.org/pub/repos/apt bullseye-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+    && echo "deb https://apt-archive.postgresql.org/pub/repos/apt bullseye-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
     && wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | apt-key add - \
     && apt-get update \
     && apt-get install -y postgresql-client-16 \
