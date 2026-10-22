@@ -131,7 +131,7 @@ build-prod:
 #
 test-functional-unit:
   extends: .test_base_template
-  image: php:8.1.19-apache
+  image: php:8.2.35-apache
   stage: test
   services:
     - name: postgres:10.1
