@@ -85,7 +85,7 @@ cache:
     - sed 's/127.0.0.1/postgres/' config/config.json.default > config/config.json
     - sed -i 's/"lockAdvancedPrivileges"\ \:\ true/"lockAdvancedPrivileges"\ \:\ false/' config/config.json
     - cp modules/visa/xml/remoteSignatoryBooks.xml.default modules/visa/xml/remoteSignatoryBooks.xml
-    - apt-get install -yqq openjdk-11-jdk > /dev/null
+    - apt-get install -yqq openjdk-17-jdk > /dev/null
     - sed -i 's/rights="none" pattern="PDF"/rights="read | write" pattern="PDF"/' /etc/ImageMagick-6/policy.xml
     - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
     - php composer-setup.php
@@ -131,7 +131,7 @@ build-prod:
 #
 test-functional-unit:
   extends: .test_base_template
-  image: php:8.2.35-apache
+  image: php:8.2.35-apache-bookworm #With apache-bookworm OpenJDK is v17 only for ci.
   stage: test
   services:
     - name: postgres:10.1
