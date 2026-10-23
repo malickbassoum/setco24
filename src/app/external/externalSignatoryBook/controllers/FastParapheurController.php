@@ -2113,8 +2113,23 @@ class FastParapheurController
                 CURLOPT_SSLCERTTYPE   => $args['config']['certType']
             ]
         ]);
+
         if (!empty($curlReturn['errors'])) {
-            return ['code' => $curlReturn['code'], 'errors' => $curlReturn['errors']];
+            return [
+                'code'    => $curlReturn['code'],
+                'errors'  => "Erreur API FastParapheur : impossible de récupérer les utilisateurs.",
+                'details' => $curlReturn['errors']
+            ];
+        } elseif (!empty($curlReturn['response']['developerMessage'])) {
+            return [
+                'code'    => 500,
+                'errors'  => "Erreur API FastParapheur : impossible de récupérer les utilisateurs.",
+                'details' => [
+                    'errorCode'        => $curlReturn['response']['errorCode'] ?? null,
+                    'userMessage'      => $curlReturn['response']['userFriendlyMessage'] ?? null,
+                    'developerMessage' => $curlReturn['response']['developerMessage']
+                ]
+            ];
         } elseif (empty($curlReturn['response']['users'])) {
             return [];
         }

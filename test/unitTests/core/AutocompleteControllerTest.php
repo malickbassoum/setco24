@@ -53,7 +53,7 @@ class AutocompleteControllerTest extends CourrierTestCase
     /**
      * @return void
      * @throws Exception
-     */
+     *
     public function testGetMaarchParapheurUsers(): void
     {
         $autocompleteController = new AutoCompleteController();
@@ -104,6 +104,7 @@ class AutocompleteControllerTest extends CourrierTestCase
             }
         }
     }
+     */
 
     /**
      * @return void

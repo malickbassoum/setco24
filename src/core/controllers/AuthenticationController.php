@@ -120,6 +120,17 @@ class AuthenticationController
                 ? json_decode($ssoConfiguration['value'], true)
                 : null;
             $authUri = $ssoConfiguration['url'] ?? null;
+        } elseif ($loggingMethod['id'] == 'azure_saml') {
+            $libDir = CoreConfigModel::getLibrariesDirectory();
+            if (is_file($libDir . 'simplesamlphp/lib/_autoload.php')) {
+                require_once($libDir . 'simplesamlphp/lib/_autoload.php');
+                if (class_exists(Simple::class)) {
+                    $as = new Simple('default-sp');
+                    // Generate the login URL that redirects to the Azure IdP
+                    // ReturnTo allows the user to return to Maarch after successful authentication
+                    $authUri = $as->getLoginURL(UrlController::getCoreUrl() . '/dist/index.html');
+                }
+            }
         }
 
         $emailConfiguration = ConfigurationModel::getByPrivilege(
@@ -392,6 +403,7 @@ class AuthenticationController
     public function authenticate(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
+        $login = null;
 
         $proConnectAuthentication = false;
         if (!empty($body['mode']) && $body['mode'] == 'proconnect') {
@@ -554,7 +566,7 @@ class AuthenticationController
 
         $response = $response->withHeader('Token', AuthenticationController::getJWT());
         $response = $response->withHeader('Refresh-Token', $refreshToken);
-        if ($proConnectAuthentication) {
+        if ($proConnectAuthentication && isset($proConnectIdToken)) {
             $response = $response->withHeader('Proconnect-idToken', $proConnectIdToken);
         }
 
@@ -1073,6 +1085,7 @@ class AuthenticationController
 
     /**
      * @return array|string[]
+     * @throws Exception
      */
     private static function azureSamlDisconnection(): array
     {
@@ -1082,8 +1095,27 @@ class AuthenticationController
         }
 
         include_once $libDir . 'simplesamlphp/lib/_autoload.php';
-        $as = new Simple('default-sp');
-        $url = $as->getLogoutURL();
+        if (!class_exists(Simple::class)) {
+            return ['errors' => 'Library simplesamlphp not working properly'];
+        }
+
+        new Simple('default-sp');
+
+        $finalDestination = UrlController::getCoreUrl() . '/dist/index.html';
+
+        $azureLogout = 'https://login.microsoftonline.com/common/oauth2/logout?post_logout_redirect_uri=' . urlencode($finalDestination);
+
+        $url = $azureLogout;
+
+        if (!empty($GLOBALS['id'])) {
+            UserModel::update([
+                'set'   => [
+                    'refresh_token' => json_encode([])
+                ],
+                'where' => ['id = ?'],
+                'data'  => [$GLOBALS['id']]
+            ]);
+        }
 
         session_destroy();
         return ['logoutUrl' => $url];

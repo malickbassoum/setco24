@@ -237,18 +237,24 @@ class AutoCompleteController
             'data'   => [$GLOBALS['id']]
         ]);
         $subscriberIds = array_values(
-            array_unique(
-                array_column(
-                    $subscriberIds,
-                    'fastParapheurSubscriberId'
-                )
+            array_filter(
+                array_unique(
+                    array_column(
+                        $subscriberIds,
+                        'fastParapheurSubscriberId'
+                    )
+                ),
+                static fn ($subscriberId) => $subscriberId !== null && $subscriberId !== ''
             )
         );
 
         if (empty($subscriberIds)) {
             $fpUsers = FastParapheurController::getUsers(['config' => $config]);
             if (!empty($fpUsers['errors'])) {
-                return $response->withStatus(400)->withJson(['errors' => $fpUsers['errors']]);
+                return $response->withStatus(400)->withJson([
+                    'errors'  => $fpUsers['errors'],
+                    'details' => $fpUsers['details'] ?? null
+                ]);
             }
         } else {
             foreach ($subscriberIds as $subscriberId) {
@@ -259,7 +265,10 @@ class AutoCompleteController
                     ]
                 );
                 if (!empty($subscriberUsers['errors'])) {
-                    return $response->withStatus(400)->withJson(['errors' => $subscriberUsers['errors']]);
+                    return $response->withStatus(400)->withJson([
+                        'errors'  => $subscriberUsers['errors'],
+                        'details' => $subscriberUsers['details'] ?? null
+                    ]);
                 }
                 $fpUsers = array_merge($fpUsers, $subscriberUsers);
             }
