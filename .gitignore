@@ -24,3 +24,20 @@ compose.dev.yml
 
 # ignore the build info file
 src/frontend/assets/build-info.json
+# Dépendances (peuvent être réinstallées via composer/npm)
+/vendor/
+/node_modules/
+
+# Fichiers de configuration contenant des secrets (mots de passe BDD, clés API)
+/config/config.json
+/config/config.xml
+/custom/*/config/config.json
+/custom/*/config/config.xml
+
+# Fichiers temporaires, logs et caches
+/tmp/
+/log/
+*.log
+
+# Docservers (si stockés dans le répertoire web)
+/docservers/
